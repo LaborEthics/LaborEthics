@@ -1,0 +1,64 @@
+[Home](../README.md) · **Overview** · [Developers](./DEVELOPERS.md) · [Roadmap (WIP)](./ROADMAP.md) · [AI Guide](../AI_GUIDE.md)
+
+# Labor Ethics Platform — Overview for Everyone
+
+**For workers, advocates, organizers, and anyone trying to understand what this project does and how they can use it.**
+
+Labor Ethics is open civic infrastructure for running worker-rights campaigns and contacting state or local representatives cleanly, without dark patterns, tracking cookies, or account walls.
+
+---
+
+## 1. What This Project Is
+
+Many hiring and workplace abuses—like automated one-way video interviews used to screen out applicants before a human ever reviews an application—affect people locally, state by state. Launching a trustworthy website to explain an issue, share facts, and help constituents contact the right lawmakers usually requires hiring developers or relying on commercial petition platforms that harvest supporter data.
+
+This repository gives any community group or organizer two reusable pieces:
+
+1. **The Website Platform (`public/`):** Clean, accessible, plain-English web pages with zero advertising, zero tracking cookies, and strict supporter privacy guardrails.
+2. **Shareable Campaign Briefs (`campaigns/` + `regions/`):** Portable JSON files containing a jurisdiction's representative lookup links, issue summary, legal citations, and constituent talking points.
+
+---
+
+## 2. Two Ways to Run It (Your Privacy Choice)
+
+You do **not** have to collect anyone's personal data to use this software. Choose the option that fits your organization:
+
+| Option | How It Works | What You Store | Best For |
+| :--- | :--- | :--- | :--- |
+| **No-Database Option (Default)** | Visitors read the issue brief, look up their state or local representatives via official lookup links, and draft their own email or phone message. | **Nothing.** Zero database, zero supporter records, zero server cost. | Groups and individuals who want zero custody of supporter data. |
+| **Private Petition Option (Optional)** | Run the included Firebase configuration on **your own Firebase project** so supporters can submit signed petition letters and contribute to public counts. | Only what you configure in your own Firebase project (names, district, comments, or optional proof you review). | Coalitions running a formal signature drive under their own legal and privacy policy. |
+
+> **Important:** Forking or cloning this repository does **not** send your supporters' data to the creators of this repo or to `laborethics.org`. Every instance runs independently.
+
+---
+
+## 3. Live Reference Campaign: New York "Human Review First"
+
+The repository ships with one live, state-specific reference campaign in New York (`/ny/human-review-first/`). Its plain-English policy ask has three parts:
+
+1. **Bar Pre-Application Video Gatekeeping:** Employers cannot require pre-application one-way video interviews or AI-scored video screens before an applicant can submit a full application and receive human review.
+2. **Require Notice & a Human Alternative:** Later-stage automated video or AI screening must be disclosed up front, and applicants must have a real way to request human evaluation without penalty.
+3. **Require Basic Audit Records:** Employers using automated screening tools must keep minimal records on how screening criteria affect applicants, without turning hiring records into invasive surveillance.
+
+New York was verified first—complete with NYS Senate and NYS Assembly lookup guidance—while remaining states and local campaigns are tracked in [research/README.md](../research/README.md) and [ROADMAP.md](./ROADMAP.md).
+
+---
+
+## 4. What Anyone Can Do Right Now
+
+- **Read or share the New York campaign:** Inspect [public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html) or preview the site locally in 30 seconds (see [Developers](./DEVELOPERS.md)).
+- **Borrow the plain-language campaign copy:** All campaign briefs under `campaigns/` are dedicated to the public domain (`CC0 1.0`). Adapt the issue text, emails, and talking points for your state or union without asking permission.
+- **Launch a campaign with AI help:** Share [AI_GUIDE.md](../AI_GUIDE.md) or [REPLICATE_WITH_AI.md](../REPLICATE_WITH_AI.md) with an AI coding assistant to adapt the lookup directory and copy to your jurisdiction.
+- **Help research another state:** See [research/README.md](../research/README.md) to help verify legislator lookup directories and state rules outside New York.
+
+---
+
+## 5. Trust & Open-Source Boundaries
+
+- **Software License (`MIT`):** Website code, styles, build tests, and region lookup packs are free to reuse, modify, and self-host with attribution. See [LICENSE](../LICENSE).
+- **Campaign Copy (`CC0 1.0`):** Issue briefs and constituent templates in `campaigns/` are public domain.
+- **Independence:** Do not use the `laborethics.org` domain name or imply official endorsement by the upstream maintainers on independent forks. Keep contact and coordination on GitHub rather than listing founder email addresses on forked campaign pages.
+
+---
+
+**Next:** Ready to preview locally, fork, or deploy? Read **[Developers & Technical Organizers →](./DEVELOPERS.md)** or check **[Roadmap (WIP) →](./ROADMAP.md)**.

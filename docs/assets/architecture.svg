@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Three-layer system architecture: Platform Engine, Region Pack, and Campaign Brief combine into a deployed civic campaign site">
+  <title>Three-Layer Architecture</title>
+  <!-- Outer Ledger Sheet -->
+  <rect x="2" y="2" width="1196" height="296" fill="#EDF2F7" stroke="#11161F" stroke-width="4"/>
+
+  <!-- Top Header Strip -->
+  <rect x="2" y="2" width="1196" height="44" fill="#11161F"/>
+  <text x="24" y="30" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700" letter-spacing="1.8">THREE-LAYER SYSTEM ARCHITECTURE</text>
+  <text x="1176" y="30" text-anchor="end" fill="#F4C430" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.4">FORK ONLY THE LAYER YOU NEED</text>
+
+  <!-- Card 1: Platform Engine -->
+  <rect x="24" y="66" width="340" height="140" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="24" y="66" width="340" height="34" fill="#11161F"/>
+  <text x="40" y="88" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.1">01 · PLATFORM ENGINE [MIT]</text>
+  <text x="40" y="126" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Reusable Website Software</text>
+  <text x="40" y="150" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Accessible UI, privacy controls, lookup</text>
+  <text x="40" y="170" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">flow, and optional petition backend.</text>
+  <text x="40" y="194" fill="#184A66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">public/  ·  firestore.rules</text>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="368" y1="136" x2="414" y2="136" stroke="#184A66" stroke-width="3"/>
+  <polygon points="414,129 427,136 414,143" fill="#184A66"/>
+
+  <!-- Card 2: Region Pack -->
+  <rect x="430" y="66" width="340" height="140" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="430" y="66" width="340" height="34" fill="#184A66"/>
+  <text x="446" y="88" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.1">02 · REGION PACK [MIT]</text>
+  <text x="446" y="126" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">State or City Directory</text>
+  <text x="446" y="150" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Representative lookup fields, labels,</text>
+  <text x="446" y="170" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">chambers, and official find-your-rep URLs.</text>
+  <text x="446" y="194" fill="#184A66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">regions/us-ny.config.json · public/regions/</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="774" y1="136" x2="820" y2="136" stroke="#184A66" stroke-width="3"/>
+  <polygon points="820,129 833,136 820,143" fill="#184A66"/>
+
+  <!-- Card 3: Campaign Brief -->
+  <rect x="836" y="66" width="340" height="140" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="836" y="66" width="340" height="34" fill="#146C3B"/>
+  <text x="852" y="88" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.1">03 · CAMPAIGN BRIEF [CC0]</text>
+  <text x="852" y="126" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Issue, Ask &amp; Action Copy</text>
+  <text x="852" y="150" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">Policy demands, citations, and</text>
+  <text x="852" y="170" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="500">shareable supporter talking points.</text>
+  <text x="852" y="194" fill="#184A66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">campaigns/&lt;slug&gt;/campaign.json</text>
+
+  <!-- Vertical drop lines into output bar -->
+  <line x1="194" y1="206" x2="194" y2="230" stroke="#11161F" stroke-width="2"/>
+  <line x1="600" y1="206" x2="600" y2="230" stroke="#11161F" stroke-width="2"/>
+  <line x1="1006" y1="206" x2="1006" y2="230" stroke="#11161F" stroke-width="2"/>
+
+  <!-- Output Result Bar -->
+  <rect x="24" y="230" width="1152" height="48" fill="#F4C430" stroke="#11161F" stroke-width="2"/>
+  <text x="44" y="260" fill="#11161F" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1.1">DEPLOYED RESULT:</text>
+  <text x="208" y="260" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="800">Independent Local Civic Campaign Site</text>
+  <text x="1156" y="259" text-anchor="end" fill="#1E2736" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">NO SHARED BRANDING OR LOCK-IN REQUIRED</text>
+</svg>

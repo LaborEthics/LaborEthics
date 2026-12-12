@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="Labor Ethics Platform compliance placard banner">
+  <title>Labor Ethics Platform</title>
+  <!-- Outer placard frame and Notice Yellow field -->
+  <rect x="2" y="2" width="1196" height="256" fill="#F4C430" stroke="#11161F" stroke-width="4"/>
+  <!-- Bottom compliance metadata strip -->
+  <rect x="4" y="218" width="1192" height="38" fill="#FFFFFF"/>
+  <line x1="2" y1="218" x2="1198" y2="218" stroke="#11161F" stroke-width="4"/>
+
+  <!-- Left brand block reproducing public/logo.svg -->
+  <rect x="2" y="2" width="216" height="216" fill="#11161F"/>
+  <line x1="218" y1="2" x2="218" y2="218" stroke="#11161F" stroke-width="4"/>
+  <g transform="translate(40, 40) scale(1.4)">
+    <path d="M11 11H23V77H89V89H11Z" fill="#FFFFFF"/>
+    <path d="M33 11H89V23H45V33H89V45H45V55H89V67H33Z" fill="#F4C430"/>
+  </g>
+
+  <!-- Placard header copy -->
+  <text x="256" y="54" fill="#1E2736" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="2.2">OPEN CIVIC INFRASTRUCTURE · NOTICE TO WORKERS &amp; ORGANIZERS</text>
+  <line x1="256" y1="70" x2="1160" y2="70" stroke="#11161F" stroke-width="2"/>
+
+  <text x="256" y="128" fill="#11161F" font-family="'Arial Narrow', 'Helvetica Neue', Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="-0.6">LABOR ETHICS PLATFORM</text>
+  <text x="256" y="170" fill="#1E2736" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600">Open campaign software, state lookup directories, and shareable issue briefs.</text>
+
+  <!-- Bottom rule bar text -->
+  <text x="24" y="242" fill="#11161F" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.2">LICENSE: MIT (SOFTWARE) + CC0 1.0 (CAMPAIGN COPY)</text>
+  <text x="1174" y="242" text-anchor="end" fill="#184A66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.2">ZERO TRACKING · NO-DATABASE OPTION · FORK READY</text>
+</svg>

@@ -48,8 +48,16 @@ This repository is intentionally split into three loosely coupled layers so orga
 
 ```text
 /
-├── README.md                                 # 3-audience entry point (Everyone, Developers, AI Agents, WIP)
+├── README.md                                 # Slim visual front door routing readers to docs/ and AI_GUIDE.md
 ├── AI_GUIDE.md                               # This file — verbose technical blueprint for AI assistants (WIP)
+├── docs/                                     # Split audience documentation & placard SVGs
+│   ├── OVERVIEW.md                           # Audience 1: Plain-English guide for workers & organizers
+│   ├── DEVELOPERS.md                         # Audience 2: Architecture, local run, deploy modes, tests & discovery
+│   ├── ROADMAP.md                            # Forking & easy setup status tracker (WIP)
+│   └── assets/
+│       ├── banner.svg                        # Placard banner graphic embedded in README.md
+│       ├── architecture.svg                  # Three-layer architecture diagram embedded in README.md
+│       └── deploy-modes.svg                  # Static vs. Firebase deployment comparison embedded in docs/DEVELOPERS.md
 ├── PRODUCT.md                                # Product truth, users, voice, evidence, confirmed absences
 ├── DESIGN.md                                 # Visual design system spec & tokens
 ├── REPLICATE_WITH_AI.md                      # 5-question, 5-surface fork checklist

@@ -74,9 +74,9 @@ Run these checks before publishing your fork:
   node scripts/test_region_pack.mjs
   node scripts/test_campaign_pack.mjs
   ```
-- [ ] **No leftover `laborethics.org` or `launch-placeholder` strings:**
+- [ ] **No leftover `laborethics.org`, `launch-placeholder` or NY deletion-date strings** (Firebase mode: set your own deletion date in the privacy section):
   ```bash
-  grep -rn "laborethics\.org\|launch-placeholder" public/ --include="*.html"
+  grep -rn "laborethics\.org\|launch-placeholder\|December 31, 2027" public/ --include="*.html"
   ```
 - [ ] **Local preview tested on desktop and mobile (`360px`):**
   ```bash

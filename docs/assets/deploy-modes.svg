@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" width="1200" height="250" role="img" aria-label="Deployment Modes comparison: Static Zero-Database Mode vs Optional Firebase Petition Mode">
+  <title>Deployment Modes</title>
+  <!-- Outer Sheet -->
+  <rect x="2" y="2" width="1196" height="246" fill="#EDF2F7" stroke="#11161F" stroke-width="4"/>
+
+  <!-- Header Strip -->
+  <rect x="2" y="2" width="1196" height="42" fill="#11161F"/>
+  <text x="24" y="29" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1.8">DEPLOYMENT MODES</text>
+  <text x="1176" y="29" text-anchor="end" fill="#F4C430" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.3">SAME FRONTEND · PICK YOUR DATA CUSTODY MODEL</text>
+
+  <!-- Mode A: Static / No-Database -->
+  <rect x="24" y="62" width="564" height="164" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="24" y="62" width="564" height="36" fill="#146C3B"/>
+  <text x="42" y="85" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.1">MODE A · NO-DATABASE STATIC SITE (DEFAULT)</text>
+
+  <text x="42" y="124" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Best for:</text>
+  <text x="122" y="124" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15">Organizations avoiding collection of personal data</text>
+
+  <text x="42" y="150" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Hosting:</text>
+  <text x="122" y="150" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15">GitHub Pages, Netlify, Cloudflare Pages, or any static host</text>
+
+  <text x="42" y="176" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Actions:</text>
+  <text x="122" y="176" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15">District lookup + pre-filled email and call script generation</text>
+
+  <line x1="42" y1="194" x2="570" y2="194" stroke="#DCE4EE" stroke-width="1.5"/>
+  <text x="42" y="214" fill="#146C3B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">ZERO SERVER COST · ZERO SUPPORTER DATABASE TO SECURE</text>
+
+  <!-- Mode B: Firebase Backend -->
+  <rect x="612" y="62" width="564" height="164" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="612" y="62" width="564" height="36" fill="#184A66"/>
+  <text x="630" y="85" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.1">MODE B · PRIVATE PETITION SITE ON FIREBASE (OPTIONAL)</text>
+
+  <text x="630" y="124" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Best for:</text>
+  <text x="710" y="124" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15">Campaigns collecting verified signatures and counts</text>
+
+  <text x="630" y="150" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Hosting:</text>
+  <text x="710" y="150" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15">Your own Firebase project (Hosting + Firestore + Storage)</text>
+
+  <text x="630" y="176" fill="#11161F" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Actions:</text>
+  <text x="710" y="176" fill="#364152" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15">Write-validated petitions, private proof, and live totals</text>
+
+  <line x1="630" y1="194" x2="1158" y2="194" stroke="#DCE4EE" stroke-width="1.5"/>
+  <text x="630" y="214" fill="#184A66" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.8">YOU OWN THE DATA · LOCKED-DOWN SECURITY RULES INCLUDED</text>
+</svg>
