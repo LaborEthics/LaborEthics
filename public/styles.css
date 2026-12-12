@@ -2213,38 +2213,14 @@ dialog.confirm-dialog p {
 }
 
 .footer-brand-head {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: var(--text-subhead);
-}
-
-.footer-logo {
-  display: block;
-  flex: none;
-  width: 1.25em;
-  height: 1.25em;
-  margin-inline-start: -0.1375em;
-  transform: translateY(0.1375em);
-}
-
-@supports not (text-box: trim-both cap alphabetic) {
-  .footer-logo {
-    transform: translateY(0.1875em);
-  }
-}
-
-.footer-inner strong {
-  font-family: var(--font-display);
-  font-size: 1em;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--notice-yellow);
-  text-box: trim-both cap alphabetic;
+  gap: 0.6rem;
+  flex-wrap: wrap;
 }
 
 .footer-inner p {
-  margin: 0.5rem 0 0;
+  margin: 0.55rem 0 0;
   font-size: var(--text-sm);
   color: var(--ink-on-dark-muted);
   max-width: 65ch;
@@ -2351,13 +2327,13 @@ dialog.confirm-dialog p {
     flex-wrap: nowrap;
   }
 
-  .masthead-brand-link {
+  .masthead .masthead-brand-link {
     font-size: var(--text-body);
   }
 
-  .masthead-sep,
-  .masthead-sub,
-  .masthead-role,
+  .masthead .masthead-sep,
+  .masthead .masthead-sub,
+  .masthead .masthead-role,
   .masthead-nav a:not(.masthead-cta) {
     display: none;
   }

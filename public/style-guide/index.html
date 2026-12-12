@@ -36,6 +36,7 @@
         <span class="masthead-sub">STYLE GUIDE</span>
       </div>
       <nav class="masthead-nav" aria-label="Style guide sections">
+        <a href="#brand">Brand &amp; Assets</a>
         <a href="#colors">Colors</a>
         <a href="#type">Type</a>
         <a href="#components">Components</a>
@@ -51,8 +52,123 @@
         <div class="sg-title-frame">
           <h1 id="main-heading" tabindex="-1">Style Guide</h1>
           <p>
-            Visual tokens and live UI components from <code class="inline-code">public/styles.css</code>. Full spec in <code class="inline-code">docs/DESIGN.md</code>; AI build guide in <code class="inline-code">AGENTS.md</code> and <code class="inline-code">docs/AI_GUIDE.md</code>.
+            Visual tokens, brand mark, exported icons, and live UI components from <code class="inline-code">public/styles.css</code>. Full spec in <code class="inline-code">docs/DESIGN.md</code>; AI build guide in <code class="inline-code">AGENTS.md</code> and <code class="inline-code">docs/AI_GUIDE.md</code>.
           </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-slate-section" id="brand" aria-labelledby="brand-heading">
+      <div class="section-container">
+        <div class="section-header-split">
+          <h2 id="brand-heading">Brand Mark &amp; Assets</h2>
+          <p>Shared header/footer lockup and exported favicon/PWA icons built from <code class="inline-code">public/logo.svg</code>.</p>
+        </div>
+
+        <div class="sg-brand-grid">
+          <article class="sg-brand-card">
+            <div class="sg-lockup-stage">
+              <div class="sg-lockup-specimen">
+                <span class="sg-lockup-label">Campaign Header &amp; Footer Lockup</span>
+                <div class="masthead-brand">
+                  <span class="masthead-brand-link">
+                    <span class="seal-mark" aria-hidden="true">
+                      <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+                    </span>
+                    <span class="masthead-title">LABOR ETHICS</span>
+                  </span>
+                  <span class="masthead-sep" aria-hidden="true">/</span>
+                  <span class="masthead-sub">HUMAN REVIEW FIRST · NY</span>
+                </div>
+              </div>
+
+              <div class="sg-lockup-specimen">
+                <span class="sg-lockup-label">Platform Header &amp; Footer Lockup</span>
+                <div class="masthead-brand">
+                  <span class="masthead-brand-link">
+                    <span class="seal-mark" aria-hidden="true">
+                      <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+                    </span>
+                    <span class="masthead-title">LABOR ETHICS</span>
+                  </span>
+                  <span class="masthead-role">Open-Source Platform</span>
+                </div>
+              </div>
+            </div>
+            <div class="sg-brand-meta">
+              <h3>Cap-Height Lockup Alignment</h3>
+              <p>
+                Used identically in <code class="inline-code">.masthead</code> and <code class="inline-code">.site-footer</code>. The logo scales to <code class="inline-code">1.25em</code> so the nested yellow <strong>E</strong> (<code class="inline-code">56%</code> of the <code class="inline-code">100×100</code> grid) matches the <code class="inline-code">0.70em</code> cap height of <code class="inline-code">Barlow Condensed</code>, aligned via <code class="inline-code">text-box: trim-both cap alphabetic</code> and a <code class="inline-code">0.1375em</code> vertical offset.
+              </p>
+            </div>
+          </article>
+
+          <article class="sg-brand-card">
+            <div class="sg-mark-header">
+              <img src="../logo.svg" width="68" height="68" alt="Labor Ethics square LE monogram" decoding="async">
+              <div class="sg-mark-summary">
+                <h3>Square Monogram &amp; Exports</h3>
+                <p>
+                  <code class="inline-code">100×100</code> grid (<code class="inline-code">#11161F</code> / <code class="inline-code">#FFFFFF</code> / <code class="inline-code">#F4C430</code>): <code class="inline-code">12u</code> stroke, <code class="inline-code">10u</code> gap &amp; counters, <code class="inline-code">11u</code> margin.
+                </p>
+              </div>
+            </div>
+            <ul class="sg-asset-list">
+              <li class="sg-asset-row">
+                <code>logo.svg</code>
+                <span class="sg-asset-desc">Scalable SVG · favicon &amp; header/footer mark</span>
+                <a class="sg-asset-link" href="../logo.svg" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>favicon.ico</code>
+                <span class="sg-asset-desc">16 / 32 / 48 px · multi-frame root fallback</span>
+                <a class="sg-asset-link" href="../favicon.ico" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>favicon-16x16.png</code>
+                <span class="sg-asset-desc">16×16 · pixel-snapped tab icon</span>
+                <a class="sg-asset-link" href="../favicon-16x16.png" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>favicon-32x32.png</code>
+                <span class="sg-asset-desc">32×32 · pixel-snapped Retina tab icon</span>
+                <a class="sg-asset-link" href="../favicon-32x32.png" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>favicon-48x48.png</code>
+                <span class="sg-asset-desc">48×48 · Google Search &amp; desktop shortcut</span>
+                <a class="sg-asset-link" href="../favicon-48x48.png" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>apple-touch-icon.png</code>
+                <span class="sg-asset-desc">180×180 · iOS / Safari (13% padding)</span>
+                <a class="sg-asset-link" href="../apple-touch-icon.png" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>icon-192.png</code>
+                <span class="sg-asset-desc">192×192 · Android / PWA manifest icon</span>
+                <a class="sg-asset-link" href="../icon-192.png" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>icon-512.png</code>
+                <span class="sg-asset-desc">512×512 · PWA splash &amp; avatar PNG</span>
+                <a class="sg-asset-link" href="../icon-512.png" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>icon-maskable-512.png</code>
+                <span class="sg-asset-desc">512×512 · Android adaptive (24% safe zone)</span>
+                <a class="sg-asset-link" href="../icon-maskable-512.png" download>Download</a>
+              </li>
+              <li class="sg-asset-row">
+                <code>site.webmanifest</code>
+                <span class="sg-asset-desc">JSON · PWA icons &amp; #11161F theme color</span>
+                <a class="sg-asset-link" href="../site.webmanifest">View</a>
+              </li>
+            </ul>
+            <p class="sg-asset-footnote">
+              Regenerate all raster exports with <code class="inline-code">python3 scripts/export_icons.py</code>.
+            </p>
+          </article>
         </div>
       </div>
     </section>
@@ -655,8 +771,14 @@
     <div class="section-container footer-inner">
       <div class="footer-brand">
         <div class="footer-brand-head">
-          <img class="footer-logo" src="../logo.svg" width="25" height="25" alt="" decoding="async">
-          <strong>Labor Ethics · Style Guide</strong>
+          <a class="masthead-brand-link" href="../" aria-label="Labor Ethics home">
+            <span class="seal-mark" aria-hidden="true">
+              <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+            </span>
+            <span class="masthead-title">LABOR ETHICS</span>
+          </a>
+          <span class="masthead-sep" aria-hidden="true">/</span>
+          <span class="masthead-sub">STYLE GUIDE</span>
         </div>
         <p>Live tokens and components from <code class="inline-code">public/styles.css</code>. See <code class="inline-code">docs/DESIGN.md</code> and <code class="inline-code">AGENTS.md</code> in the repository.</p>
       </div>
