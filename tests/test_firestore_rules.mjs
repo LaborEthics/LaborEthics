@@ -1,9 +1,9 @@
-// Tests firestore.rules against the local Firestore emulator, acting as an unauthenticated
+// Tests firebase/firestore.rules against the local Firestore emulator, acting as an unauthenticated
 // public visitor. It never talks to a real Firebase project.
 //
-// Run from the project root before every rules deploy (needs Node 18+, Java, and the Firebase CLI):
+// Run from the project root before every rules deploy (needs Node 18+, JDK 21+, and the Firebase CLI):
 //
-//   npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node scripts/test_firestore_rules.mjs"
+//   npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
 //
 // Exit code is 0 when every case passes and 1 otherwise. When firestore.rules gains or loses
 // a field or an allowed value, add or change a case here in the same edit.
@@ -109,7 +109,7 @@ const cases = [
     }
     return { status: 200 };
   }],
-  // Handshake AI is intentionally excluded from the company list (see NY_Ban_PreApplication_Video_Interviews.md).
+  // Handshake AI is intentionally excluded from the company list (see campaigns/human-review-first/RESEARCH.md).
   ['removed company value handshake_ai', 403, () => create({ ...base, company: str('handshake_ai') })],
   ['unknown company value', 403, () => create({ ...base, company: str('acme') })],
   ['public read of the collection', 403, async () => ({ status: (await fetch(`${BASE}/submissions`)).status })],

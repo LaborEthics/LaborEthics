@@ -3,7 +3,7 @@
 > **Status: preliminary.** One external AI research session, December 11, 2026. Not independently checked. Only New York is verified and built. Confirm any fact here against the official page before building on it. See `README.md` in this folder.
 
 **Prepared:** December 11, 2026  
-**Scope:** All 49 US states excluding New York + the District of Columbia (50 jurisdictions, **98 chambers**), plus the **5 US territories** (`PR`, `GU`, `VI`, `AS`, `MP`, **8 chambers**). New York (2 chambers) is held out as the baseline from `REGION_RESEARCH_HANDOFF.md`.  
+**Scope:** All 49 US states excluding New York + the District of Columbia (50 jurisdictions, **98 chambers**), plus the **5 US territories** (`PR`, `GU`, `VI`, `AS`, `MP`, **8 chambers**). New York (2 chambers) is held out as the verified baseline.  
 **Checked On:** `2026-12-11` (live official websites, `data.openstates.org/people/current/{abbr}.csv`, and `www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/` 2024 ZCTA-to-SLD relationship files).
 
 ---

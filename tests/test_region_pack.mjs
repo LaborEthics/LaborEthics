@@ -1,17 +1,17 @@
 /* Checks the region logic and every region pack, with the same code the page runs.
 
    Run from the project root, no emulator or install needed:
-       node scripts/test_region_pack.mjs
+       node tests/test_region_pack.mjs
 
    Three parts:
-     1. Hard cases. scripts/fixtures/hard-cases.region.json is a made-up region holding the shapes
+     1. Hard cases. tests/fixtures/hard-cases.region.json is a made-up region holding the shapes
         found in other US states: several members per district, lettered and named seats, an address
         that belongs to the seat, a seat reached only by contact form, a seat with nothing on file.
      2. Refusals. A pack that would show wrong or unsafe contact details must be refused.
      3. Shipped packs. Every file in public/regions/ must pass, and every campaign HTML page under
         public/ that declares <meta name="region-pack"> must agree with its form postal pattern.
         When intake-mode is firebase the page must also declare the region and campaign its
-        signatures are filed under, and firestore.rules and storage.rules must accept both. */
+        signatures are filed under, and firebase/firestore.rules and firebase/storage.rules must accept both. */
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -39,7 +39,7 @@ function test(name, fn) {
   }
 }
 
-const fixture = () => JSON.parse(read('scripts', 'fixtures', 'hard-cases.region.json'));
+const fixture = () => JSON.parse(read('tests', 'fixtures', 'hard-cases.region.json'));
 const officeAt = (region, code, chamberKey, index = 0) =>
   region.officesFor(code).find((group) => group.chamber.key === chamberKey).items[index];
 
@@ -309,20 +309,20 @@ function rulesPostalPattern(rules, regionCode) {
   return line?.[1]?.replace(/\\\\/g, '\\');
 }
 
-// A fork that runs without Firebase may delete both rules files; then there is nothing to keep in step.
-const haveRules = existsSync(join(ROOT, 'firestore.rules')) && existsSync(join(ROOT, 'storage.rules'));
+// A fork that runs without Firebase may delete the firebase/ rules files; then there is nothing to keep in step.
+const haveRules = existsSync(join(ROOT, 'firebase', 'firestore.rules')) && existsSync(join(ROOT, 'firebase', 'storage.rules'));
 if (haveRules) {
-  test('firestore.rules and storage.rules accept the same regions and campaigns', () => {
-    const firestoreRules = read('firestore.rules');
-    const storageRules = read('storage.rules');
+  test('firebase/firestore.rules and firebase/storage.rules accept the same regions and campaigns', () => {
+    const firestoreRules = read('firebase', 'firestore.rules');
+    const storageRules = read('firebase', 'storage.rules');
     const regions = rulesList(firestoreRules, 'isValidRegion');
     const campaigns = rulesList(firestoreRules, 'isValidCampaign');
-    assert.ok(regions?.length, 'isValidRegion() in firestore.rules lists no regions');
-    assert.ok(campaigns?.length, 'isValidCampaign() in firestore.rules lists no campaigns');
-    assert.deepEqual(rulesList(storageRules, 'isAcceptedRegion'), regions, 'isAcceptedRegion() in storage.rules');
-    assert.deepEqual(rulesList(storageRules, 'isAcceptedCampaign'), campaigns, 'isAcceptedCampaign() in storage.rules');
+    assert.ok(regions?.length, 'isValidRegion() in firebase/firestore.rules lists no regions');
+    assert.ok(campaigns?.length, 'isValidCampaign() in firebase/firestore.rules lists no campaigns');
+    assert.deepEqual(rulesList(storageRules, 'isAcceptedRegion'), regions, 'isAcceptedRegion() in firebase/storage.rules');
+    assert.deepEqual(rulesList(storageRules, 'isAcceptedCampaign'), campaigns, 'isAcceptedCampaign() in firebase/storage.rules');
     for (const code of regions) {
-      assert.ok(rulesPostalPattern(firestoreRules, code), `isValidPostalCode() in firestore.rules has no line for ${code}`);
+      assert.ok(rulesPostalPattern(firestoreRules, code), `isValidPostalCode() in firebase/firestore.rules has no line for ${code}`);
     }
   });
 }
@@ -383,8 +383,8 @@ for (const { fullPath, relPath, html } of campaignPages) {
       assert.match(declaredCampaign || '', /^[a-z][a-z0-9-]{0,31}$/,
         `${relPath} is in firebase mode and needs <meta name="campaign"> (lower-case letters, digits and hyphens)`);
 
-      const firestoreRules = read('firestore.rules');
-      const storageRules = read('storage.rules');
+      const firestoreRules = read('firebase', 'firestore.rules');
+      const storageRules = read('firebase', 'storage.rules');
       assert.ok(rulesList(firestoreRules, 'isValidRegion')?.includes(declaredRegion),
         `isValidRegion() in firestore.rules does not accept ${declaredRegion}, so ${relPath} could not save a signature`);
       assert.ok(rulesList(firestoreRules, 'isValidCampaign')?.includes(declaredCampaign),

@@ -1,7 +1,7 @@
 /* Checks client-side district geolocation matching and the shipped NY boundary pack.
 
    Run from the project root, no emulator or install needed:
-       node scripts/test_district_locate.mjs */
+       node tests/test_district_locate.mjs */
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -80,28 +80,29 @@ test('resolves real NY landmarks across NYC and upstate cleanly with mobile GPS 
   assert.equal(chelsea.appliedPicks.senate, '47');
   assert.equal(chelsea.appliedPicks.assembly, '75');
 
-  // Brooklyn 11238 north (Clinton Hill / Fulton St -> Senate 25, Assembly 57)
-  const bkNorth = locateDistricts({
+  // Manhattan 10003 southwest (Washington Square -> Senate 27, Assembly 66)
+  const villageWest = locateDistricts({
     boundsPack: nyBounds,
-    lat: 40.6845,
-    lon: -73.9630,
+    lat: 40.7308,
+    lon: -73.9973,
     accuracyMeters: 20,
-    candidateOfficesByChamber: nyRegion.postalCodes['11238']
+    candidateOfficesByChamber: nyRegion.postalCodes['10003']
   });
-  assert.equal(bkNorth.outcome, 'matched');
-  assert.ok(nyRegion.postalCodes['11238'].senate.includes(bkNorth.appliedPicks.senate));
-  assert.ok(nyRegion.postalCodes['11238'].assembly.includes(bkNorth.appliedPicks.assembly));
+  assert.equal(villageWest.outcome, 'matched');
+  assert.ok(nyRegion.postalCodes['10003'].senate.includes(villageWest.appliedPicks.senate));
+  assert.ok(nyRegion.postalCodes['10003'].assembly.includes(villageWest.appliedPicks.assembly));
 
-  // Brooklyn 11238 south (near Brooklyn Museum / Eastern Pkwy -> Senate 20)
-  const bkSouth = locateDistricts({
+  // Manhattan 10003 northeast (Stuyvesant Square -> Senate 59, Assembly 74)
+  const villageEast = locateDistricts({
     boundsPack: nyBounds,
-    lat: 40.6712,
-    lon: -73.9636,
+    lat: 40.7359,
+    lon: -73.9845,
     accuracyMeters: 20,
-    candidateOfficesByChamber: nyRegion.postalCodes['11238']
+    candidateOfficesByChamber: nyRegion.postalCodes['10003']
   });
-  assert.equal(bkSouth.outcome, 'matched');
-  assert.notEqual(bkNorth.appliedPicks.senate, bkSouth.appliedPicks.senate, 'expected two sides of 11238 to resolve to different Senate districts');
+  assert.equal(villageEast.outcome, 'matched');
+  assert.notEqual(villageWest.appliedPicks.senate, villageEast.appliedPicks.senate, 'expected two sides of 10003 to resolve to different Senate districts');
+  assert.notEqual(villageWest.appliedPicks.assembly, villageEast.appliedPicks.assembly, 'expected two sides of 10003 to resolve to different Assembly districts');
 
   // Albany Capitol & Buffalo City Hall (no ZIP filter)
   const albany = locateDistricts({ boundsPack: nyBounds, lat: 42.6526, lon: -73.7573, accuracyMeters: 25 });
@@ -114,13 +115,13 @@ test('resolves real NY landmarks across NYC and upstate cleanly with mobile GPS 
 });
 
 test('ZIP mismatch guard catches when user is not at their entered home ZIP (e.g. commuting)', () => {
-  // User entered Brooklyn 11238, but GPS is in West Chelsea, Manhattan
+  // User entered Buffalo 14202, but GPS is in West Chelsea, Manhattan
   const commuting = locateDistricts({
     boundsPack: nyBounds,
     lat: 40.7505,
     lon: -74.0005,
     accuracyMeters: 20,
-    candidateOfficesByChamber: nyRegion.postalCodes['11238']
+    candidateOfficesByChamber: nyRegion.postalCodes['14202']
   });
   assert.equal(commuting.outcome, 'outside-zip');
   assert.deepEqual(commuting.appliedPicks, {});
@@ -129,10 +130,10 @@ test('ZIP mismatch guard catches when user is not at their entered home ZIP (e.g
 test('coarse desktop/VPN accuracy circle overlapping a district border reports ambiguous-accuracy honestly', () => {
   const coarse = locateDistricts({
     boundsPack: nyBounds,
-    lat: 40.6805,
-    lon: -73.9630,
+    lat: 40.7335,
+    lon: -73.9905,
     accuracyMeters: 2500,
-    candidateOfficesByChamber: nyRegion.postalCodes['11238']
+    candidateOfficesByChamber: nyRegion.postalCodes['10003']
   });
   assert.equal(coarse.outcome, 'ambiguous-accuracy');
   assert.deepEqual(coarse.appliedPicks, {});

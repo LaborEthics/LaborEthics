@@ -9,14 +9,12 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Internal AI handoffs & design review tooling (kept local only)
+# Local working notes, AI handoffs & design review tooling (never published)
+.local/
 .claude/
 .impeccable/
-HANDOFF.md
-*_HANDOFF.md
-MVP_HANDOFF.md
-STRATEGY_HANDOFF.md
-UNIVERSALIZATION_HANDOFF.md
+**/*HANDOFF*.md
+**/*handoff*.md
 
 # Secrets, environment variables & credentials
 .env

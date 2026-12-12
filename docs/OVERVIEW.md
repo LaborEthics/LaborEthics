@@ -1,4 +1,4 @@
-[Home](../README.md) · **Overview** · [Developers](./DEVELOPERS.md) · [Roadmap (WIP)](./ROADMAP.md) · [AI Guide](../AI_GUIDE.md)
+[Home](../README.md) · **Overview** · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · [Roadmap (WIP)](./ROADMAP.md) · [AI Guide](./AI_GUIDE.md)
 
 # Labor Ethics Platform — Overview for Everyone
 
@@ -40,7 +40,7 @@ The repository ships with one live, state-specific reference campaign in New Yor
 2. **Require Notice & a Human Alternative:** Later-stage automated video or AI screening must be disclosed up front, and applicants must have a real way to request human evaluation without penalty.
 3. **Require Basic Audit Records:** Employers using automated screening tools must keep minimal records on how screening criteria affect applicants, without turning hiring records into invasive surveillance.
 
-New York was verified first—complete with NYS Senate and NYS Assembly lookup guidance—while remaining states and local campaigns are tracked in [research/README.md](../research/README.md) and [ROADMAP.md](./ROADMAP.md).
+New York was verified first—complete with NYS Senate and NYS Assembly lookup guidance—while remaining states and local campaigns are tracked in [docs/research/README.md](./research/README.md) and [ROADMAP.md](./ROADMAP.md).
 
 ---
 
@@ -48,8 +48,8 @@ New York was verified first—complete with NYS Senate and NYS Assembly lookup g
 
 - **Read or share the New York campaign:** Inspect [public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html) or preview the site locally in 30 seconds (see [Developers](./DEVELOPERS.md)).
 - **Borrow the plain-language campaign copy:** All campaign briefs under `campaigns/` are dedicated to the public domain (`CC0 1.0`). Adapt the issue text, emails, and talking points for your state or union without asking permission.
-- **Launch a campaign with AI help:** Share [AI_GUIDE.md](../AI_GUIDE.md) or [REPLICATE_WITH_AI.md](../REPLICATE_WITH_AI.md) with an AI coding assistant to adapt the lookup directory and copy to your jurisdiction.
-- **Help research another state:** See [research/README.md](../research/README.md) to help verify legislator lookup directories and state rules outside New York.
+- **Launch a campaign with AI help:** Point an AI coding assistant at [AGENTS.md](../AGENTS.md) and [FORKING.md](./FORKING.md) to adapt the lookup directory and copy to your jurisdiction.
+- **Help research another state:** See [docs/research/README.md](./research/README.md) to help verify legislator lookup directories and state rules outside New York.
 
 ---
 

@@ -19,12 +19,12 @@ Usage, from the project root:
     python3 scripts/build_us_region.py regions/us-ny.config.json                    # rewrites public/regions/us-ny.json
     python3 scripts/build_us_region.py regions/us-ny.config.json path/to/copy.json  # writes elsewhere, to compare first
 
-Then run `node scripts/test_region_pack.mjs`, which checks the pack with the same code the page uses.
+Then run `node tests/test_region_pack.mjs`, which checks the pack with the same code the page uses.
 
 Only New York has been built and verified with this script. It handles numbered or lettered
 districts whose ids match between OpenStates and the Census files. It prints a warning where they
 do not match (named districts, as in Massachusetts or Vermont), and it does not yet handle seats
-elected region-wide or districts with a mixed number of seats. See research/README.md.
+elected region-wide or districts with a mixed number of seats. See docs/research/README.md.
 
 A region outside the US needs its own builder that writes the same pack shape.
 """

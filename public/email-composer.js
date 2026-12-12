@@ -1,6 +1,6 @@
 /* Pure, region-neutral lawmaker email composition logic.
    This module never touches the DOM and holds no facts about a place, so
-   scripts/test_email_composer.mjs can exercise every recipient, preset,
+   tests/test_email_composer.mjs can exercise every recipient, preset,
    provider, and length edge case directly in Node. */
 
 import {

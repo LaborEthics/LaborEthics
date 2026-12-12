@@ -74,6 +74,24 @@
   border-block-end: var(--border-heavy) solid var(--ink-black);
 }
 
+.sg-chip-notice-yellow { background-color: var(--notice-yellow); color: var(--ink-black); }
+.sg-chip-notice-yellow-shade { background-color: var(--notice-yellow-shade); color: var(--ink-black); }
+.sg-chip-civic-blue { background-color: var(--civic-blue); color: var(--paper-white); }
+.sg-chip-civic-blue-hover { background-color: var(--civic-blue-hover); color: var(--paper-white); }
+.sg-chip-civic-blue-wash { background-color: var(--civic-blue-wash); color: var(--civic-blue); }
+.sg-chip-alert-red { background-color: var(--alert-red); color: var(--paper-white); }
+.sg-chip-alert-red-wash { background-color: var(--alert-red-wash); color: var(--alert-red); }
+.sg-chip-valid-green { background-color: var(--valid-green); color: var(--paper-white); }
+.sg-chip-valid-green-wash { background-color: var(--valid-green-wash); color: var(--valid-green); }
+.sg-chip-ink-black { background-color: var(--ink-black); color: var(--notice-yellow); }
+.sg-chip-ink-on-yellow-sub { background-color: var(--ink-on-yellow-sub); color: var(--notice-yellow); }
+.sg-chip-ink-on-dark-muted { background-color: var(--ink-black); color: var(--ink-on-dark-muted); }
+.sg-chip-ink-muted { background-color: var(--ink-muted); color: var(--paper-white); }
+.sg-chip-border-control { background-color: var(--border-control); color: var(--paper-white); }
+.sg-chip-paper-white { background-color: var(--paper-white); color: var(--ink-black); }
+.sg-chip-paper-ledger { background-color: var(--paper-ledger); color: var(--ink-black); }
+.sg-chip-paper-wash { background-color: var(--paper-wash); color: var(--ink-black); }
+
 .sg-chip-aa {
   font-family: var(--font-display);
   font-weight: 800;

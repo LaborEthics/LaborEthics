@@ -1,7 +1,7 @@
 /* Checks the pure lawmaker email composer logic and the shipped NY campaign letter presets.
 
    Run from the project root, no emulator or install needed:
-       node scripts/test_email_composer.mjs
+       node tests/test_email_composer.mjs
 
    Four parts:
      1. Recipient readiness across unambiguous, single-split, dual-split, vacant/no-email,
@@ -44,7 +44,7 @@ const {
 } = await import(composerUrl);
 
 const nyRegion = createRegion(JSON.parse(read('public', 'regions', 'us-ny.json')));
-const hardRegion = createRegion(JSON.parse(read('scripts', 'fixtures', 'hard-cases.region.json')));
+const hardRegion = createRegion(JSON.parse(read('tests', 'fixtures', 'hard-cases.region.json')));
 
 const nyCommittees = [
   {
@@ -116,8 +116,8 @@ test('single-chamber split NY ZIP 10001 allows partial outreach to matched Assem
   assert.equal(resolved.greeting, "Hi Senator Erik Bottcher and Assemblymember Tony Simone's teams,");
 });
 
-test('dual-split NY ZIPs 10003 and 11238 stay unresolved and never silently fall back to committee', () => {
-  for (const zip of ['10003', '11238']) {
+test('dual-split NY ZIPs 10003 and 10011 stay unresolved and never silently fall back to committee', () => {
+  for (const zip of ['10003', '10011']) {
     const plan = resolveRecipientPlan({
       region: nyRegion,
       code: zip,
@@ -136,7 +136,7 @@ test('dual-split NY ZIPs 10003 and 11238 stay unresolved and never silently fall
 test('explicit committee-only alternative uses committee staff greeting rather than district lawmaker greeting', () => {
   const plan = resolveRecipientPlan({
     region: nyRegion,
-    code: '11238',
+    code: '10003',
     picks: {},
     committees: nyCommittees,
     committeeOnly: true
@@ -197,7 +197,7 @@ test('hard-cases fixture: multi-member, vacant seat email, contact-form-only, em
   const seatEmail = resolveRecipientPlan({ region: hardRegion, code: '90003', committees: testCommittees });
   assert.equal(seatEmail.toEmails.includes('h12@house.example'), true);
   // Test vacant seat-only greeting when only that seat is emailed
-  const singleChamberPack = JSON.parse(read('scripts', 'fixtures', 'hard-cases.region.json'));
+  const singleChamberPack = JSON.parse(read('tests', 'fixtures', 'hard-cases.region.json'));
   singleChamberPack.chambers = [singleChamberPack.chambers[1]];
   for (const rec of Object.values(singleChamberPack.postalCodes)) delete rec.senate;
   const seatOnlyPlan = resolveRecipientPlan({

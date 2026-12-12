@@ -1,8 +1,13 @@
-# Portable Campaign Packs (`campaigns/<slug>/campaign.json`)
+# Campaigns & Portable Campaign Packs (`campaigns/<slug>/`)
 
-A **Campaign Pack** separates *what a campaign is asking for* from *the website code* and *the state/country lawmaker directory*.
+Every campaign in this repository—both active and draft—lives in its own folder under `campaigns/<slug>/`:
 
-That lets organizers share a single policy campaign across states or countries without bundling executable code or tying it to New York.
+| Folder | Status | Contents |
+| :--- | :--- | :--- |
+| **[`human-review-first/`](./human-review-first/campaign.json)** | **Active** (`/ny/human-review-first/`) | [`campaign.json`](./human-review-first/campaign.json) (portable CC0 Campaign Pack) + [`RESEARCH.md`](./human-review-first/RESEARCH.md) (primary-source dossier) |
+| **[`ghost-jobs/`](./ghost-jobs/README.md)** | **Draft / Scoping** | [`README.md`](./ghost-jobs/README.md) (4-pillar statutory rubric) + [`RESEARCH.md`](./ghost-jobs/RESEARCH.md) (empirical & legislative dossier; no `campaign.json` yet) |
+
+A **Campaign Pack** (`campaign.json`) separates *what a campaign is asking for* from *the website code* (`public/`) and *the state/country lawmaker directory* (`public/regions/`), so organizers can share a policy campaign across states or countries without bundling executable code.
 
 ---
 
@@ -21,7 +26,7 @@ Each pack lives at `campaigns/<slug>/campaign.json` (or `campaign.json` at the r
 - `letter`: `{ subject, body }` region-neutral constituent email template
 - `companyOptions` *(optional)*: `{ value, label }` choices for Firebase intake dropdowns
 
-See [`human-review-first/campaign.json`](./human-review-first/campaign.json) as the complete reference pack.
+*(Draft folders inside `campaigns/` that do not yet have a `campaign.json` are skipped automatically by `tests/test_campaign_pack.mjs` until promoted.)*
 
 ---
 
@@ -30,7 +35,7 @@ See [`human-review-first/campaign.json`](./human-review-first/campaign.json) as 
 1. Create or update `campaigns/<your-slug>/campaign.json` (or publish a standalone GitHub repo with `campaign.json` at its root).
 2. Validate it locally before pushing:
    ```bash
-   node scripts/test_campaign_pack.mjs
+   node tests/test_campaign_pack.mjs
    ```
 3. Add the GitHub repository topic **`laborethics-campaign`** (and if you also host a live independent site using the platform, tag your site repo **`laborethics-site`**).
 

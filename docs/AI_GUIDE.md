@@ -1,7 +1,9 @@
-# AI Engineering & Forking Guide (`AI_GUIDE.md`)
+[Home](../README.md) · [Overview](./OVERVIEW.md) · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · [Roadmap (WIP)](./ROADMAP.md) · **AI Guide**
+
+# AI Engineering & Forking Guide (`docs/AI_GUIDE.md`)
 
 > **Status: Working Draft / Work in Progress.**  
-> This document is the verbose technical blueprint for AI coding assistants (Claude, Gemini, ChatGPT, Cursor, Antigravity) tasked with understanding, extending, or helping a human fork **Labor Ethics** (`laborethics.org`). Parts of the universalization pipeline (one-command fork scaffolding, non-US postal codes, and remaining US state edge cases) are still evolving and are explicitly marked below so you never assume unbuilt automation already exists.
+> Root [`AGENTS.md`](../AGENTS.md) is automatically loaded by AI coding assistants and points here for deep architectural details. Parts of the universalization pipeline (one-command fork scaffolding, non-US postal codes, and remaining US state edge cases) are still evolving and are explicitly marked below so you never assume unbuilt automation already exists.
 
 ---
 
@@ -10,11 +12,10 @@
 Before modifying code, copy, or configuration, read these files in order so you do not violate product, legal, or visual constraints:
 
 1. [`PRODUCT.md`](./PRODUCT.md) — Product truth, target users, voice commitments, primary evidence on hand, and **confirmed absences** (what must never be invented).
-2. [`DESIGN.md`](./DESIGN.md) & [`public/style-guide/index.html`](./public/style-guide/index.html) — Visual tokens, typography rules, named design rules, and live CSS components.
-3. [`REPLICATE_WITH_AI.md`](./REPLICATE_WITH_AI.md) — The 5 setup questions and 5 bounded adaptation surfaces for human-guided forks.
-4. [`campaigns/README.md`](./campaigns/README.md) — Portable `campaign.json` schema and plain-text safety validation rules.
-5. [`research/README.md`](./research/README.md) — What legislative data is verified (New York only) vs. preliminary external AI leads (other 49 US states and DC).
-6. [`HANDOFF.md`](./HANDOFF.md) — Engineering history, emulator/verification notes, and architecture decisions.
+2. [`DESIGN.md`](./DESIGN.md) & [`../public/style-guide/index.html`](../public/style-guide/index.html) — Visual tokens, typography rules, named design rules, and live CSS components.
+3. [`FORKING.md`](./FORKING.md) — The 5 setup questions and 5 bounded adaptation surfaces for human-guided forks.
+4. [`../campaigns/README.md`](../campaigns/README.md) — Portable `campaign.json` schema and plain-text safety validation rules.
+5. [`./research/README.md`](./research/README.md) — What legislative data is verified (New York only) vs. preliminary external AI leads (other 49 US states and DC).
 
 ---
 
@@ -26,14 +27,14 @@ This repository is intentionally split into three loosely coupled layers so orga
 
 | Layer | Where It Lives | License | What It Owns |
 |---|---|---|---|
-| **1. Platform (Engine)** | `public/styles.css`, `public/fonts.css`, `public/app.js`, `public/region.js`, `public/campaign.js`, `firestore.rules`, `storage.rules` | **MIT** | Layout, accessibility, postal-to-lawmaker lookup, `static` vs. `firebase` backend switch, and write-only cloud rules. Contains **no place names** and **no campaign copy**. |
-| **2. Region Pack** | `public/regions/<code>.json` + `regions/<code>.config.json` + `scripts/build_us_region.py` | **MIT** | Postal validation regex, locality prefixes, legislative chambers, office/seat records, incumbent holders, and postal-to-office lookup map. |
-| **3. Campaign Pack** | `campaigns/<slug>/campaign.json` | **CC0 1.0** | Plain-text policy demands, dated `https://` primary sources, `lastVerified` date, and neutral constituent letter template. |
+| **1. Platform (Engine)** | `public/`, `firebase/firestore.rules`, `firebase/storage.rules` | **MIT** | Layout, accessibility, postal-to-lawmaker lookup, email composer, client-side geolocation district matcher, `static` vs. `firebase` backend switch, and write-only cloud rules. Contains **no place names** and **no campaign copy**. |
+| **2. Region Pack** | `public/regions/<code>.json` + `public/regions/<code>.bounds.json` + `regions/<code>.config.json` + `scripts/build_us_*.py` | **MIT** | Postal validation regex, locality prefixes, legislative chambers, office/seat records, incumbent holders, postal-to-office lookup map, and optional TIGER district polygons. |
+| **3. Campaign Pack** | `campaigns/<slug>/campaign.json` (+ `RESEARCH.md`) | **CC0 1.0** | Plain-text policy demands, dated `https://` primary sources, `lastVerified` date, and neutral constituent letter template. |
 
 ### Hard Trust & Affiliation Boundary
 
-- `laborethics.org` hosts and vouches **only** for the official campaigns linked from [`public/index.html`](./public/index.html).
-- Independent forks for other states, provinces, or countries are **self-hosted and self-verified**. When helping someone fork this repo, you **must scrub** `Labor Ethics`, `laborethics.org`, `github.com/laborethics`, `11238`, `privacy@laborethics.org`, and `contact@laborethics.org` from their fork and replace them with their own domain, repository URL, and contact email (see [`LICENSE`](./LICENSE)).
+- `laborethics.org` hosts and vouches **only** for the official campaigns linked from [`../public/index.html`](../public/index.html).
+- Independent forks for other states, provinces, or countries are **self-hosted and self-verified**. When helping someone fork this repo, you **must scrub** `Labor Ethics`, `laborethics.org`, `github.com/laborethics`, `privacy@laborethics.org`, and `contact@laborethics.org` from their fork and replace them with their own domain, repository URL, and contact email (see [`../LICENSE`](../LICENSE)).
 
 ### Honesty & Primary-Source Rules
 
@@ -48,76 +49,87 @@ This repository is intentionally split into three loosely coupled layers so orga
 
 ```text
 /
-├── README.md                                 # Slim visual front door routing readers to docs/ and AI_GUIDE.md
-├── AI_GUIDE.md                               # This file — verbose technical blueprint for AI assistants (WIP)
-├── docs/                                     # Split audience documentation & placard SVGs
-│   ├── OVERVIEW.md                           # Audience 1: Plain-English guide for workers & organizers
-│   ├── DEVELOPERS.md                         # Audience 2: Architecture, local run, deploy modes, tests & discovery
-│   ├── ROADMAP.md                            # Forking & easy setup status tracker (WIP)
-│   └── assets/
-│       ├── banner.svg                        # Placard banner graphic embedded in README.md
-│       ├── architecture.svg                  # Three-layer architecture diagram embedded in README.md
-│       └── deploy-modes.svg                  # Static vs. Firebase deployment comparison embedded in docs/DEVELOPERS.md
-├── PRODUCT.md                                # Product truth, users, voice, evidence, confirmed absences
-├── DESIGN.md                                 # Visual design system spec & tokens
-├── REPLICATE_WITH_AI.md                      # 5-question, 5-surface fork checklist
-├── HANDOFF.md                                # Technical handoff & verification log
-├── MVP_HANDOFF.md                            # Early MVP handoff history
-├── STRATEGY_HANDOFF.md                       # Multi-plank strategy notes (Human Review First + Ghost Jobs)
-├── UNIVERSALIZATION_HANDOFF.md               # Architecture log for separating platform, region, and campaign packs
-├── NY_Ban_PreApplication_Video_Interviews.md # Primary-source research dossier for Human Review First NY
+├── README.md                                 # Slim visual front door routing readers to docs/ and AGENTS.md
+├── AGENTS.md                                 # Auto-loaded concise AI contract & read order
+├── SECURITY.md                               # Responsible disclosure & supporter-privacy policy
 ├── LICENSE                                   # Dual MIT (code) / CC0 1.0 (policy text) + domain boundary
-├── firebase.json                             # Firebase Hosting (`public/`), cleanUrls, woff2 caching, rules paths
-├── firestore.rules                           # Write-only public `submissions` rules; admin-only read/delete
-├── firestore.indexes.json                    # Firestore composite index definitions
-├── storage.rules                             # Write-only public PNG/JPEG/WebP upload rules; admin-only read/delete
+├── firebase.json                             # Firebase Hosting (`public/`), security headers, `firebase/` rules paths
 │
 ├── public/                                   # Deployable web root (served directly as static files; NO bundler)
 │   ├── index.html                            # Foundation homepage (laborethics.org/)
 │   ├── styles.css                            # Shared stylesheet & all CSS custom properties
 │   ├── fonts.css                             # @font-face rules for self-hosted WOFF2 fonts
 │   ├── fonts/                                # barlow-condensed-{0,1}, public-sans-{0,normal-0..2}, jetbrains-mono-{0,1}
-│   ├── app.js                                # Client engine: static/firebase modes, validation, ZIP lookup, mailto
+│   ├── app.js                                # Client engine: static/firebase modes, validation, lookup, geolocation, composer UI
 │   ├── region.js                             # Pure ESM region-pack validator (`checkPack`) & lookup helpers
+│   ├── district-locate.js                    # Pure ESM client-side point-in-polygon district matcher
+│   ├── email-composer.js                     # Pure ESM multi-provider email composer & recipient readiness model
 │   ├── campaign.js                           # Pure ESM Campaign Pack validator (`checkCampaignPack`, freshness, URL check)
 │   ├── firebase-config.js                    # Optional Firebase web config + emulator toggle (unused in static mode)
 │   ├── regions/
-│   │   └── us-ny.json                        # Generated NY region pack (63 Senate, 150 Assembly, 1,826 ZIPs)
+│   │   ├── us-ny.json                        # Generated NY region pack (63 Senate, 150 Assembly, 1,826 ZIPs)
+│   │   └── us-ny.bounds.json                 # Generated NY legislative district polygons (lazy-loaded on click)
 │   ├── ny/human-review-first/
 │   │   └── index.html                        # Live NY campaign page (/ny/human-review-first)
 │   └── style-guide/
-│       ├── index.html                        # Simple visual Style Guide webpage (/style-guide/)
+│       ├── index.html                        # Visual Style Guide webpage (/style-guide/)
 │       ├── style-guide.css                   # Scoped .sg-* styles inheriting ../styles.css
 │       └── style-guide.js                    # Invoker Commands copy-button handler with legacy fallback
 │
-├── campaigns/
+├── campaigns/                                # One folder per campaign (active & draft)
 │   ├── README.md                             # Campaign Pack format & decentralized sharing guide
-│   └── human-review-first/
-│       └── campaign.json                     # Reference CC0 data-only Campaign Pack
+│   ├── human-review-first/
+│   │   ├── campaign.json                     # Reference CC0 data-only Campaign Pack
+│   │   └── RESEARCH.md                       # Primary-source research dossier for Human Review First NY
+│   └── ghost-jobs/
+│       ├── README.md                         # Draft scoping notes for 2nd NY campaign (indefinite/reposted jobs)
+│       └── RESEARCH.md                       # Background research on NY S8877 / A6292A & ghost-job laws
 │
 ├── regions/
-│   └── us-ny.config.json                     # Hand-written NY input config for build_us_region.py
+│   └── us-ny.config.json                     # Hand-written NY input config for build_us_region.py & build_us_bounds.py
 │
-├── scripts/
+├── firebase/
+│   ├── firestore.rules                       # Write-only public `submissions` rules; admin-only read/delete
+│   ├── firestore.indexes.json                # Firestore composite index definitions
+│   └── storage.rules                         # Write-only public PNG/JPEG/WebP upload rules; admin-only read/delete
+│
+├── docs/                                     # Documentation, specs & public research
+│   ├── OVERVIEW.md                           # Audience 1: Plain-English guide for workers & organizers
+│   ├── DEVELOPERS.md                         # Audience 2: Architecture, local run, deploy modes, tests & discovery
+│   ├── FORKING.md                            # 5-question, 5-surface fork checklist
+│   ├── AI_GUIDE.md                           # This file — verbose technical blueprint for AI assistants
+│   ├── PRODUCT.md                            # Product truth, users, voice, evidence, confirmed absences
+│   ├── DESIGN.md                             # Visual design system spec & tokens
+│   ├── ROADMAP.md                            # Forking & easy setup status tracker (WIP)
+│   ├── research/
+│   │   ├── README.md                         # Verification ledger: NY verified; 49 states & DC preliminary
+│   │   └── US_CHAMBERS.md                    # Unverified preliminary findings for 98 US chambers + 8 territory chambers
+│   └── assets/
+│       ├── banner.svg                        # Placard banner graphic embedded in README.md
+│       ├── architecture.svg                  # Three-layer architecture diagram embedded in README.md
+│       └── deploy-modes.svg                  # Static vs. Firebase deployment comparison embedded in docs/DEVELOPERS.md
+│
+├── scripts/                                  # Offline Python build & asset generators
 │   ├── build_us_region.py                    # Builds public/regions/<code>.json from OpenStates + 2024 US Census
+│   ├── build_us_bounds.py                    # Builds public/regions/<code>.bounds.json from 2024 Census TIGER
+│   ├── build_docs_svgs.py                    # Renders docs/assets/*.svg using outlined WOFF2 brand fonts
+│   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
+│
+├── tests/                                    # Automated verification suites
+│   ├── run_all.mjs                           # One-command runner for all Node unit/schema suites
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern sync
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
-│   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firestore.rules
-│   ├── test_storage_rules.mjs                # Firebase Emulator test suite for storage.rules
+│   ├── test_district_locate.mjs              # Node 18+ tests: point-in-polygon, border accuracy, ZIP mismatch guards
+│   ├── test_email_composer.mjs               # Node 18+ tests: recipient readiness, presets, provider URLs, length caps
+│   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
+│   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
 │   └── fixtures/
 │       └── hard-cases.region.json            # Synthetic multi-member/lettered/form-only test region pack
 │
 ├── tools/
 │   └── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
 │
-├── research/
-│   ├── README.md                             # Verification ledger: NY verified; 49 states & DC preliminary; world pending
-│   ├── REGION_RESEARCH_HANDOFF.md            # Prompt used for external region research
-│   └── REGION_RESEARCH_FINDINGS_US.md        # Unverified preliminary findings for 98 US chambers
-│
-└── ghost-jobs/
-    ├── README.md                             # Scoping notes for potential 2nd NY campaign (indefinite/reposted jobs)
-    └── PRELIMINARY_RESEARCH.md               # Background research on NY S8877 / A6292A & ghost-job laws
+└── .local/                                   # Gitignored local scratchpad, handoffs & competitive notes (NEVER commit)
 ```
 
 ---
@@ -130,9 +142,9 @@ There is no `package.json` build step, no TypeScript compiler, no React/Vue/Svel
 
 ### Campaign Page `<meta>` Tag Contract
 
-Every campaign HTML page (modeled on [`public/ny/human-review-first/index.html`](./public/ny/human-review-first/index.html)) controls `public/app.js` through `<meta>` tags in `<head>`:
+Every campaign HTML page (modeled on [`../public/ny/human-review-first/index.html`](../public/ny/human-review-first/index.html)) controls `public/app.js` through `<meta>` tags in `<head>`:
 
-| `<meta name="...">` | Required? | Values / Format | Behavior in `public/app.js` & `scripts/test_region_pack.mjs` |
+| `<meta name="...">` | Required? | Values / Format | Behavior in `public/app.js` & `tests/test_region_pack.mjs` |
 |---|---|---|---|
 | `region-pack` | **Yes (campaign pages)** | Relative or root-relative path inside `public/`, e.g. `../../regions/us-ny.json` | Fetched on load (same-origin enforced via `url.origin !== location.origin`), validated by `checkPack()`. **Never add this tag to non-campaign pages** like `/style-guide/` or `public/index.html`, because `test_region_pack.mjs` treats any HTML file declaring `region-pack` as a campaign petition page. |
 | `intake-mode` | **Recommended** (defaults to `"firebase"` if omitted) | `"static"` or `"firebase"` | `"static"` disables all Firebase logic and hides `#petition-form`; `"firebase"` enables private signature/screenshot intake. |
@@ -171,7 +183,7 @@ Every campaign HTML page (modeled on [`public/ny/human-review-first/index.html`]
 
 ### A. Region Pack (`schemaVersion: 3` in `public/region.js`)
 
-Validated by `checkPack(pack)` in `public/region.js` and tested by `scripts/test_region_pack.mjs` (49 checks including `scripts/fixtures/hard-cases.region.json`).
+Validated by `checkPack(pack)` in `public/region.js` and tested by `tests/test_region_pack.mjs` (49 checks including `tests/fixtures/hard-cases.region.json`).
 
 Key schema structure:
 
@@ -190,7 +202,7 @@ Key schema structure:
     "pattern": "^(06390|1[0-4][0-9]{3})$",
     "unlistedReason": "Optional explanation when a valid code is absent from postalCodes",
     "localities": [
-      { "prefixes": ["112"], "name": "Brooklyn, NY" }
+      { "prefixes": ["100", "101", "102"], "name": "Manhattan, NY" }
     ]
   },
   "chambers": [
@@ -226,9 +238,9 @@ Key schema structure:
     }
   ],
   "postalCodes": {
-    "11238": {
-      "senate": ["25"],
-      "assembly": ["57"]
+    "10006": {
+      "senate": ["27"],
+      "assembly": ["61"]
     }
   }
 }
@@ -246,19 +258,19 @@ Key schema structure:
    python3 scripts/build_us_region.py regions/us-<abbr>.config.json
    ```
    This fetches `https://data.openstates.org/people/current/{slug}.csv` and `https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_{layer}202420_zcta520_st{fips}.txt` (keeping districts covering ≥ `MIN_LAND_SHARE = 0.05` of a ZCTA's land).
-3. Read every warning printed by the script, check [`research/README.md`](./research/README.md) for known state quirks, and verify official chamber websites manually.
+3. Read every warning printed by the script, check [`./research/README.md`](./research/README.md) for known state quirks, and verify official chamber websites manually.
 
 **Mandatory 3-Way Postal Pattern Sync:**
 The exact regex string in `postal.pattern` (e.g. `^(06390|1[0-4][0-9]{3})$`) **must match verbatim** in:
 1. `public/regions/<code>.json` -> `postal.pattern`
 2. Campaign HTML `<input id="zip-code" pattern="...">` and `<input id="static-zip-code" pattern="...">`
-3. `firestore.rules` -> `isValidPostalCode(region, code)` (if `firebase` mode is active)
+3. `firebase/firestore.rules` -> `isValidPostalCode(region, code)` (if `firebase` mode is active)
 
-`node scripts/test_region_pack.mjs` automatically fails if any of those three disagree.
+`node tests/test_region_pack.mjs` automatically fails if any of those three disagree.
 
 ### B. Campaign Pack (`schemaVersion: 1` in `public/campaign.js`)
 
-Validated by `checkCampaignPack(pack)` in `public/campaign.js` and tested by `scripts/test_campaign_pack.mjs`.
+Validated by `checkCampaignPack(pack)` in `public/campaign.js` and tested by `tests/test_campaign_pack.mjs`.
 
 - Lives at `campaigns/<slug>/campaign.json` (where `slug` matches `/^[a-z0-9]+(?:-[a-z0-9]+)*$/` and equals the folder name).
 - **Required fields:** `schemaVersion` (`1`), `slug`, `title`, `headline`, `summary`, `license` (recommended `CC0-1.0`), `lastVerified` (`YYYY-MM-DD`), `proposals` (`[{ title, body }]`), `evidence` (`[{ entity, subtitle?, requirement, finePrint, sources: [{ label, url, readDate? }] }]`), `letter` (`{ subject, body }`).
@@ -269,7 +281,7 @@ Validated by `checkCampaignPack(pack)` in `public/campaign.js` and tested by `sc
   - `campaignFreshness()` flags any pack whose `lastVerified` is missing, invalid, or older than `RECOMMENDED_MAX_AGE_DAYS = 180`.
 - **Note on campaign pages today:** Currently `public/ny/human-review-first/index.html` renders static HTML copy directly in the page (for instant SSR-like load and zero layout shift) while `campaigns/human-review-first/campaign.json` carries the portable, region-neutral pack for forks and `tools/browse-campaigns.html` inspection. When adapting copy in a fork, keep the page copy and `campaign.json` consistent.
 
-### C. Firebase Security Rules (`firestore.rules` & `storage.rules`)
+### C. Firebase Security Rules (`firebase/firestore.rules` & `firebase/storage.rules`)
 
 If a fork uses `intake-mode="firebase"`, both rules files work together as a strict **write-only intake funnel**:
 
@@ -277,16 +289,16 @@ If a fork uses `intake-mode="firebase"`, both rules files work together as a str
 - **Firestore `submissions/{submissionId}` fields (`firestore.rules`):**
   - Required: `region` (in `isValidRegion()`), `campaign` (in `isValidCampaign()`), `zipCode` (matches `isValidPostalCode(region, code)`), `signerName` (string, `<= 120` chars, trimmed `>= 2`), `createdAt` (`== request.time`).
   - Optional: `signerEmail` (`0..160` chars, empty or `EMAIL_REGEX`), `company` (allowlisted enum `'mercor'`, `'alignerr'`, `'outlier_scale'`, `'micro1'`, `'hirevue_corporate'`, `'other'`, or `''`), `companyOther` (`0..120` chars; non-empty only when `company` is `'other'` or `'hirevue_corporate'`), `note` (`0..2000` chars), `screenshotPath` (`evidence/{region}/{campaign}/{file}` matching `^[A-Za-z0-9_-]{8,64}\.(png|jpg|jpeg|webp)$`), `followUpOf` (`20`-char doc ID).
-  - **Warning:** If your fork changes `<select id="company">` options in HTML, update the `company` enum check in `firestore.rules` and `scripts/test_firestore_rules.mjs`.
-- **Storage `evidence/{region}/{campaign}/{fileName}` (`storage.rules`):**
+  - **Warning:** If your fork changes `<select id="company">` options in HTML, update the `company` enum check in `firebase/firestore.rules` and `tests/test_firestore_rules.mjs`.
+- **Storage `evidence/{region}/{campaign}/{fileName}` (`firebase/storage.rules`):**
   - `allow create: if resource == null` (blocks overwriting existing files), region in `isAcceptedRegion(region)`, campaign in `isAcceptedCampaign(campaign)`, `0 < size <= 8 MB`, and `isMatchingSafeImage(fileName, contentType)` enforcing exact extension-to-MIME parity (`png`, `jpg`/`jpeg`, `webp`).
-- **Keep regions & campaigns synced:** `isValidRegion()` / `isValidCampaign()` in `firestore.rules` must match `isAcceptedRegion()` / `isAcceptedCampaign()` in `storage.rules` (enforced by `scripts/test_region_pack.mjs`).
+- **Keep regions & campaigns synced:** `isValidRegion()` / `isValidCampaign()` in `firebase/firestore.rules` must match `isAcceptedRegion()` / `isAcceptedCampaign()` in `firebase/storage.rules` (enforced by `tests/test_region_pack.mjs`).
 
 ---
 
 ## 6. Design System & Editorial Voice Contract
 
-See [`DESIGN.md`](./DESIGN.md) and [`public/style-guide/index.html`](./public/style-guide/index.html) for full visual tokens and live specimens. Summary of non-negotiable UI rules:
+See [`DESIGN.md`](./DESIGN.md) and [`../public/style-guide/index.html`](../public/style-guide/index.html) for full visual tokens and live specimens. Summary of non-negotiable UI rules:
 
 - **Visual North Star ("The Inverted Labor Compliance Placard"):** Saturated safety-yellow poster upper field (`#F4C430`, shade `#E3B321`) paired with crisp white (`#FFFFFF`) and cool municipal slate (`#EDF2F7` / `#DCE4EE`), press-black ink (`#11161F`), and civic slate blue (`#184A66`, hover `#0F354B`, wash `#E7F0F5`). Status colors: `--alert-red` (`#B42318` / `#FEF3F2`) and `--valid-green` (`#146C3B` / `#ECFDF3`).
 - **Hard Bans:**
@@ -310,13 +322,13 @@ See [`DESIGN.md`](./DESIGN.md) and [`public/style-guide/index.html`](./public/st
 
 ### Playbook A: Guide a Human Through Forking for Another US State
 
-1. **Ask the 5 setup questions** (from [`REPLICATE_WITH_AI.md`](./REPLICATE_WITH_AI.md)):
+1. **Ask the 5 setup questions** (from [`FORKING.md`](./FORKING.md)):
    1. Target jurisdiction (which state)?
    2. Campaign Pack (`campaigns/human-review-first/campaign.json`, community pack, or new pack)?
    3. Backend mode (`static` recommended default vs. `firebase`)?
    4. Optional external petition URL (for `static` mode)?
    5. Brand name, domain, repository URL, and contact/privacy email?
-2. **Check `research/README.md` and `research/REGION_RESEARCH_FINDINGS_US.md`** for that state's chamber quirks, then verify official legislature websites live before building.
+2. **Check `docs/research/README.md` and `docs/research/US_CHAMBERS.md`** for that state's chamber quirks, then verify official legislature websites live before building.
 3. **Create region config & build pack:**
    - Copy `regions/us-ny.config.json` -> `regions/us-<xx>.config.json`.
    - Run `python3 scripts/build_us_region.py regions/us-<xx>.config.json`.
@@ -325,15 +337,15 @@ See [`DESIGN.md`](./DESIGN.md) and [`public/style-guide/index.html`](./public/st
    - Copy `public/ny/human-review-first/index.html` to `public/<xx>/<slug>/index.html` (adjusting relative `../../` asset paths if depth changes).
    - Set `<meta name="region-pack">`, `<meta name="intake-mode">`, `<meta name="region">`, `<meta name="campaign">`, and matching `pattern="..."` on `#zip-code` / `#static-zip-code`.
    - Replace NY copy, local law loopholes, `#statewide-offices`, `#constituent-template`, privacy notice, and organizer attribution.
-5. **If `firebase` mode:** Update `firestore.rules` (`isValidRegion`, `isValidCampaign`, `isValidPostalCode`, and `company` enum if changed), `storage.rules` (`isAcceptedRegion`, `isAcceptedCampaign`), `scripts/test_firestore_rules.mjs`, `scripts/test_storage_rules.mjs`, and `public/firebase-config.js` (if not deploying on Firebase Hosting). If `static` mode, you may delete the Firebase config/rules files.
-6. **Scrub NY branding** across `public/index.html` and the campaign HTML (`laborethics.org`, `Labor Ethics`, `11238`, `@laborethics.org`, and any `.launch-placeholder` elements).
+5. **If `firebase` mode:** Update `firebase/firestore.rules` (`isValidRegion`, `isValidCampaign`, `isValidPostalCode`, and `company` enum if changed), `firebase/storage.rules` (`isAcceptedRegion`, `isAcceptedCampaign`), `tests/test_firestore_rules.mjs`, `tests/test_storage_rules.mjs`, and `public/firebase-config.js` (if not deploying on Firebase Hosting). If `static` mode, you may delete `firebase.json`, `firebase/`, and `public/firebase-config.js`.
+6. **Scrub NY branding** across `public/index.html` and the campaign HTML (`laborethics.org`, `Labor Ethics`, `@laborethics.org`, and any `.launch-placeholder` elements).
 7. **Run all verification checks** (Section 9) before handing back.
 
 ### Playbook B: Author a New Portable Campaign Pack
 
-1. Create `campaigns/<slug>/campaign.json` matching `schemaVersion: 1` (use [`campaigns/human-review-first/campaign.json`](./campaigns/human-review-first/campaign.json) as reference).
+1. Create `campaigns/<slug>/campaign.json` matching `schemaVersion: 1` (use [`../campaigns/human-review-first/campaign.json`](../campaigns/human-review-first/campaign.json) as reference).
 2. Ensure every named company or policy row has at least one verified `https://` primary source URL, zero HTML tags or `javascript:` links, and today's `lastVerified` ISO date.
-3. Run `node scripts/test_campaign_pack.mjs` and inspect it visually in `tools/browse-campaigns.html` (opened locally via `file://`).
+3. Run `node tests/test_campaign_pack.mjs` and inspect it visually in `tools/browse-campaigns.html` (opened locally via `file://`).
 
 ### Playbook C: Adapt for Another Country (Non-US)
 
@@ -352,16 +364,16 @@ See [`DESIGN.md`](./DESIGN.md) and [`public/style-guide/index.html`](./public/st
 
 Do not tell a user these exist yet—they are open engineering items tracked across the repo:
 
-1. **Guided Fork / Brand-Scrub Automation:** Currently forking requires manual edits across the 5 surfaces in `REPLICATE_WITH_AI.md`. A CLI scaffold/scrub script is planned.
-2. **US State Builder Edge Cases ([`research/README.md`](./research/README.md)):**
+1. **Guided Fork / Brand-Scrub Automation:** Currently forking requires manual edits across the 5 surfaces in `docs/FORKING.md`. A CLI scaffold/scrub script is planned.
+2. **US State Builder Edge Cases ([`./research/README.md`](./research/README.md)):**
    - At-large seats alongside district seats (DC, Puerto Rico, Guam, US Virgin Islands).
    - Mixed-seat districts within one chamber (MD, ND, SD, VT — `build_us_region.py` assumes one seat count per chamber).
    - Floterial districts where a resident falls in two districts of the same chamber (NH).
    - OpenStates-vs-Census district naming mismatches (MA, VT, NH House, DC, ID House).
    - States that redrew legislative districts after the 2024 Census ZCTA files (AL Senate, MI Senate, MS, ND, WA).
    - Form-only chambers where OpenStates still lists stale/unmonitored emails (CA, NJ, SC, TX, WA).
-3. **Non-US Research & Alphanumeric Postcodes:** `research/REGION_RESEARCH_FINDINGS_WORLD.md` has not been received yet, and `public/app.js` still hardcodes 5-digit numeric postal cleaning (`POSTAL_CODE_DIGITS = 5`).
-4. **Additional Starter Campaign Packs:** [`ghost-jobs/`](./ghost-jobs/README.md) holds scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
+3. **Non-US Research & Alphanumeric Postcodes:** `docs/research/WORLD_CHAMBERS.md` has not been received yet, and `public/app.js` still hardcodes 5-digit numeric postal cleaning (`POSTAL_CODE_DIGITS = 5`).
+4. **Additional Starter Campaign Packs:** [`../campaigns/ghost-jobs/`](../campaigns/ghost-jobs/README.md) holds scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
 5. **Hosted Documentation Hub:** Expanding repo docs into a browsable GitHub Pages docs site alongside `/style-guide/`.
 
 ---
@@ -371,27 +383,24 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 Run these commands from the repo root after any edit:
 
 ```bash
-# 1. Region pack schema, hard-case fixture, HTML/rules sync
-node scripts/test_region_pack.mjs
+# 1. All pure-Node verification suites (region, campaign, district locate, email composer)
+node tests/run_all.mjs
 
-# 2. Campaign pack schema, plain-text security, primary sources, freshness
-node scripts/test_campaign_pack.mjs
-
-# 3. Confirm no placeholder markers remain in public HTML
+# 2. Confirm no placeholder markers remain in public HTML
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 
 If editing an **independent fork**, also verify NY branding is scrubbed:
 
 ```bash
-grep -rn "laborethics\.org\|11238" public/ --include="*.html"
+grep -rn "laborethics\.org" public/ --include="*.html"
 ```
 
-If **`intake-mode="firebase"`** is active and `firestore.rules` or `storage.rules` changed, run both local Firebase emulator suites (requires Node 18+, Java, and Firebase CLI):
+If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 18+, JDK 21+, and Firebase CLI):
 
 ```bash
-npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node scripts/test_firestore_rules.mjs"
-npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node scripts/test_storage_rules.mjs"
+npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
+npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
 ```
 
 Finally, preview locally (`python3 -m http.server 5050 --bind 127.0.0.1 -d public`) and inspect both desktop (`1440px`) and mobile (`360px`–`390px`) in a real browser—checking font loading, zero horizontal overflow, valid/out-of-region/split-district postal lookup, and in `static` mode confirming zero network requests to `firebase-config.js`, `/__/firebase/init.json`, or `gstatic.com`.

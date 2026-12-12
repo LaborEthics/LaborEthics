@@ -1,5 +1,5 @@
 /* Pure, region-neutral client-side district matching from browser geolocation coordinates.
-   Never touches the DOM or the network, so scripts/test_district_locate.mjs can verify real
+   Never touches the DOM or the network, so tests/test_district_locate.mjs can verify real
    coordinates, border accuracy circles, and ZIP-mismatch guards directly in Node. */
 
 export const BOUNDS_SCHEMA_VERSION = 1;

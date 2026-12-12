@@ -12,7 +12,7 @@ Ships with a verified New York reference campaign (**Human Review First**, `/ny/
 | :--- | :--- | :--- |
 | **Everyone & Organizers** | **[docs/OVERVIEW.md](./docs/OVERVIEW.md)** | Plain-English explanation, privacy choices, NY policy ask, and how to reuse campaign copy |
 | **Developers & Technical Leads** | **[docs/DEVELOPERS.md](./docs/DEVELOPERS.md)** | Architecture, static vs. Firebase deployment, test commands, and decentralized discovery |
-| **AI Coding Assistants** | **[AI_GUIDE.md](./AI_GUIDE.md)** + **[REPLICATE_WITH_AI.md](./REPLICATE_WITH_AI.md)** | Full codebase blueprint, invariants, and 5-question fork setup workflow *(WIP)* |
+| **AI Coding Assistants** | **[AGENTS.md](./AGENTS.md)** + **[docs/FORKING.md](./docs/FORKING.md)** | Auto-loaded AI contract, [docs/AI_GUIDE.md](./docs/AI_GUIDE.md) blueprint, and 5-question fork workflow |
 | **Forking & Roadmap** | **[docs/ROADMAP.md](./docs/ROADMAP.md)** | What works today, unverified jurisdictions, and easy-setup work in progress |
 
 ---
@@ -31,38 +31,36 @@ Run the site locally with Python (zero build step required):
 python3 -m http.server 5050 --bind 127.0.0.1 -d public
 ```
 
-Open `http://127.0.0.1:5050/` (platform landing), `http://127.0.0.1:5050/ny/human-review-first/` (NY campaign), or `http://127.0.0.1:5050/style-guide/` (design tokens). Validate data packs before pushing changes:
+Open `http://127.0.0.1:5050/` (platform landing), `http://127.0.0.1:5050/ny/human-review-first/` (NY campaign), or `http://127.0.0.1:5050/style-guide/` (design tokens). Run all verification suites in one command before pushing changes:
 
 ```bash
-node scripts/test_region_pack.mjs && node scripts/test_campaign_pack.mjs
+node tests/run_all.mjs
 ```
 
-See **[docs/DEVELOPERS.md](./docs/DEVELOPERS.md)** for full deployment, district-lookup, email-composer, and Firebase emulator rule tests.
+See **[docs/DEVELOPERS.md](./docs/DEVELOPERS.md)** for full deployment options and Firebase emulator rule tests.
 
 ---
 
 ## For AI Agents
 
-Point an AI coding assistant at **[AI_GUIDE.md](./AI_GUIDE.md)** (verbose technical blueprint) and **[REPLICATE_WITH_AI.md](./REPLICATE_WITH_AI.md)** (5 setup questions & checklist). Copy-paste starter prompt:
+Modern AI tools auto-load **[AGENTS.md](./AGENTS.md)** from the repository root. You can also paste this starter prompt directly:
 
-> Read `AI_GUIDE.md`, `REPLICATE_WITH_AI.md`, `PRODUCT.md`, and `DESIGN.md` in this repository first. Ask me the 5 setup questions from `REPLICATE_WITH_AI.md`, then adapt the region pack, campaign brief, and UI copy for my jurisdiction and run the verification checks in `docs/DEVELOPERS.md`.
-
----
-
-## Documentation Map
-
-- **[docs/OVERVIEW.md](./docs/OVERVIEW.md)** — Plain-language overview for everyone & non-technical organizers
-- **[docs/DEVELOPERS.md](./docs/DEVELOPERS.md)** — Setup, static vs. Firebase hosting modes, tests & discovery (`laborethics-campaign` / `laborethics-site`)
-- **[docs/ROADMAP.md](./docs/ROADMAP.md)** — Work-in-progress fork tooling, state coverage status & 4-step fork path today
-- **[PRODUCT.md](./PRODUCT.md)** & **[DESIGN.md](./DESIGN.md)** — Voice principles, privacy rules & visual placard system
-- **[campaigns/README.md](./campaigns/README.md)** & **[research/README.md](./research/README.md)** — Campaign JSON schema & state verification status
+> Read `AGENTS.md`, `docs/FORKING.md`, `docs/PRODUCT.md`, and `docs/DESIGN.md` in this repository first. Ask me the 5 setup questions from `docs/FORKING.md`, then adapt the region pack, campaign brief, and UI copy for my jurisdiction and run `node tests/run_all.mjs`.
 
 ---
 
-## Forking & Status (Work in Progress)
+## Repository Layout
 
-The core platform, visual design system, and New York launch pack work end-to-end today; turnkey single-command fork tooling and verified lookup packs for the remaining 49 states & D.C. are actively in progress. See **[docs/ROADMAP.md](./docs/ROADMAP.md)**.
+- **`public/`** — Deployable static web root (`index.html`, `/ny/human-review-first/`, `/style-guide/`, JS modules, CSS, fonts)
+- **`campaigns/`** — Portable Campaign Packs & research dossiers (`human-review-first/`, plus draft `ghost-jobs/`)
+- **`regions/`** — Jurisdiction builder configs (`us-ny.config.json`)
+- **`firebase/`** — Optional write-only `firestore.rules`, `firestore.indexes.json`, and `storage.rules`
+- **`docs/`** — Documentation, visual design & product specs, and 50-state legislative directory research (`docs/research/`)
+- **`scripts/`** & **`tests/`** — Offline Python pack/asset builders and zero-dependency Node/emulator test suites
+- **`tools/`** — Local-only organizer tools (`browse-campaigns.html`, never deployed publicly)
 
-## License & Trust Boundary
+---
 
-Code and region packs are licensed under **MIT**; public-domain campaign copy in `campaigns/` is dedicated under **CC0 1.0** ([LICENSE](./LICENSE)). Independent forks never share supporter data with `laborethics.org` and should direct questions or bug reports to this repository on GitHub.
+## License & Security
+
+Code and region packs are licensed under **MIT**; public-domain campaign copy in `campaigns/` is dedicated under **CC0 1.0** ([LICENSE](./LICENSE)). See [SECURITY.md](./SECURITY.md) for supporter privacy architecture and responsible vulnerability disclosure.

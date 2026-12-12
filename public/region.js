@@ -5,7 +5,7 @@
    region has chambers. A chamber has offices, one per seat or district. An office may have holders,
    the people in it now. The office is the record; holders are optional and change.
 
-   This file does not touch the page, so scripts/test_region_pack.mjs can run it in Node. */
+   This file does not touch the page, so tests/test_region_pack.mjs can run it in Node. */
 
 // Bump together with SCHEMA_VERSION in scripts/build_us_region.py.
 export const PACK_SCHEMA_VERSION = 3;

@@ -1,7 +1,7 @@
 /* Checks the Campaign Pack validator and every shipped pack in campaigns/<slug>/campaign.json.
 
    Run from the project root, no emulator or install needed:
-       node scripts/test_campaign_pack.mjs
+       node tests/test_campaign_pack.mjs
 
    Three parts:
      1. Validator & freshness checks.

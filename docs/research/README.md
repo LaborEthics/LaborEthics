@@ -27,9 +27,8 @@ Two spot checks happened as a side effect of testing the builder (see below). Oh
 
 | File | What it is |
 |---|---|
-| `REGION_RESEARCH_HANDOFF.md` | The research request given to an external AI. Part A is the United States in full. Part B samples other countries by structural type. |
-| `REGION_RESEARCH_FINDINGS_US.md` | What came back for Part A: an assumption scorecard, one row per chamber for 98 chambers, nine hard cases, exceptions by assumption, unknowns and sources. |
-| `REGION_RESEARCH_FINDINGS_WORLD.md` | Part B. Not here yet. |
+| [`US_CHAMBERS.md`](./US_CHAMBERS.md) | Preliminary survey of 98 US state/DC chambers and 8 territory chambers: assumption scorecard, per-chamber contact patterns, hard cases, unknowns, and sources. |
+| `WORLD_CHAMBERS.md` | Non-US structural sample. Not received yet. |
 
 ## What the US findings say, in short
 
@@ -62,7 +61,7 @@ The region pack (`public/regions/<code>.json`, validated by `public/region.js`) 
 | District lines redrawn since the data | `notice` on the chamber, shown with the results | Fixture test |
 | A postal pattern cannot identify a region | The pattern is only a coarse gate for signing; the pack's postal table decides which offices are shown | New York, all ZIPs |
 
-The fixture test is `node scripts/test_region_pack.mjs`. The fixture is a made-up region, `scripts/fixtures/hard-cases.region.json`.
+The fixture test is `node tests/test_region_pack.mjs`. The fixture is a made-up region, `tests/fixtures/hard-cases.region.json`.
 
 **Trial builds.** To test that a second state needs no change to shared code, Ohio and New Jersey were built once in a scratch folder from a config file each, using patterns from the findings. Both packs passed the page's checks. Neither was kept or shipped, and neither state's facts were verified.
 
@@ -83,11 +82,7 @@ Known from the findings, deliberately not built:
 1. Read its rows in the findings, then open the official pages and confirm them.
 2. Copy `regions/us-ny.config.json`, rename it for the region, and change every value.
 3. Run `python3 scripts/build_us_region.py regions/<code>.config.json` and read its warnings.
-4. Run `node scripts/test_region_pack.mjs`.
+4. Run `node tests/test_region_pack.mjs`.
 5. Point a copy of the page at the new pack, and change the page's own wording and its postal pattern to match.
 
 A region outside the US needs its own builder that writes the same pack shape.
-
-## Related research
-
-- [`COMPETITIVE_RESEARCH_GITHUB.md`](./COMPETITIVE_RESEARCH_GITHUB.md) — Survey of open-source civic/advocacy platforms on GitHub, license matrix, and patterns to borrow.

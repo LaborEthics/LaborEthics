@@ -154,30 +154,20 @@ def load_fonts() -> dict[str, FontFace]:
 def build_banner(fonts: dict[str, FontFace]) -> str:
     headline = fonts["display_800"].text_path(
         "LABOR ETHICS",
-        x=218,
-        baseline_y=96,
-        font_size=82,
-        fill="#11161F",
-        letter_spacing=0.6,
+        x=152,
+        baseline_y=100,
+        font_size=80,
+        fill="#FFFFFF",
+        letter_spacing=2.4,
     )
-    subtitle = fonts["body_600"].text_path(
-        "Practical campaigns for fair hiring and work.",
-        x=220,
-        baseline_y=134,
-        font_size=24,
-        fill="#1E2736",
-    )
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 176" width="1200" height="176" role="img" aria-label="Labor Ethics — Practical campaigns for fair hiring and work.">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 160" width="1200" height="160" role="img" aria-label="Labor Ethics">
   <title>Labor Ethics</title>
-  <rect x="2" y="2" width="1196" height="172" fill="#F4C430" stroke="#11161F" stroke-width="4"/>
-  <rect x="2" y="2" width="172" height="172" fill="#11161F"/>
-  <line x1="174" y1="2" x2="174" y2="174" stroke="#11161F" stroke-width="4"/>
-  <g transform="translate(30, 30) scale(1.16)">
+  <rect width="1200" height="160" fill="#11161F"/>
+  <g transform="translate(37, 33)">
     <path d="M11 11H23V77H89V89H11Z" fill="#FFFFFF"/>
     <path d="M33 11H89V23H45V33H89V45H45V55H89V67H33Z" fill="#F4C430"/>
   </g>
   {headline}
-  {subtitle}
 </svg>
 '''
 
@@ -194,7 +184,7 @@ def build_architecture(fonts: dict[str, FontFace]) -> str:
         d8.text_path("01 · PLATFORM [MIT]", 40, 86, 19, "#FFFFFF", letter_spacing=0.6),
         b6.text_path("Website & Lookup Engine", 40, 120, 17, "#11161F"),
         b4.text_path("Accessible UI, lookup & optional backend", 40, 144, 14, "#364152"),
-        m7.text_path("public/ · firestore.rules", 40, 167, 12.5, "#184A66"),
+        m7.text_path("public/ · firebase/", 40, 167, 12.5, "#184A66"),
         # Card 2
         d8.text_path("02 · REGION PACK [MIT]", 446, 86, 19, "#FFFFFF", letter_spacing=0.6),
         b6.text_path("State or City Directory", 446, 120, 17, "#11161F"),

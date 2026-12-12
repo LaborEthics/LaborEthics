@@ -1,7 +1,7 @@
 # Indefinite & Unfilled Job Listings ("Ghost Jobs") — Initial Thinking
 
 *Preliminary scoping & strategy notes — New York State, December 2026*  
-*Companion exploration to [Human Review First NY](../NY_Ban_PreApplication_Video_Interviews.md)*
+*Companion exploration to [Human Review First NY](../human-review-first/RESEARCH.md)*
 
 ---
 
@@ -32,7 +32,7 @@ Before drafting a petition or legislative pitch, we have to account for a major 
 3. **`100+ W-2 employee` threshold misses key offenders:** Lean venture-backed companies and **1099 contractor / AI marketplaces** (`Mercor`, `Alignerr`, `Micro1`, `Outlier`)—which maintain permanent speculative "domain expert" listings—fall outside a 100-W2-employee cutoff.
 4. **No close-out notice or data purge on unfilled jobs:** Employers face no requirement to tell applicants a role closed unfilled, nor to delete the resumes and personal data harvested from an abandoned listing.
 
-*(Full statutory, international, empirical, and Reddit loophole details are documented in [PRELIMINARY_RESEARCH.md](./PRELIMINARY_RESEARCH.md).)*
+*(Full statutory, international, empirical, and Reddit loophole details are documented in [RESEARCH.md](./RESEARCH.md).)*
 
 ---
 

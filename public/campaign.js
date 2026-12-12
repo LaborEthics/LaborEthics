@@ -1,4 +1,4 @@
-/* Portable Campaign Pack validation, shared by scripts/test_campaign_pack.mjs and local organizer tools.
+/* Portable Campaign Pack validation, shared by tests/test_campaign_pack.mjs and local organizer tools.
    A Campaign Pack is strictly data-only JSON (no HTML, no executable JS) so organizers can share and
    inspect issue briefs safely across states and countries without running untrusted code.
 

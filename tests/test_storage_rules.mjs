@@ -1,9 +1,9 @@
-// Tests storage.rules against the local Cloud Storage emulator. It never talks to a real
+// Tests firebase/storage.rules against the local Cloud Storage emulator. It never talks to a real
 // Firebase project.
 //
-// Run from the project root before every rules deploy (needs Node 18+, Java, and the Firebase CLI):
+// Run from the project root before every rules deploy (needs Node 18+, JDK 21+, and the Firebase CLI):
 //
-//   npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node scripts/test_storage_rules.mjs"
+//   npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
 //
 // Exit code is 0 when every case passes and 1 otherwise. When storage.rules changes (file types,
 // size limit, file-name pattern, who may read), add or change a case here in the same edit.
