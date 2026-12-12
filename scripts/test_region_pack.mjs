@@ -240,7 +240,9 @@ test('refuses something that is not a pack at all', () => {
 
 /* 3. Shipped packs */
 const packDir = join(ROOT, 'public', 'regions');
-const packFiles = existsSync(packDir) ? readdirSync(packDir).filter((name) => name.endsWith('.json')).sort() : [];
+const packFiles = existsSync(packDir)
+  ? readdirSync(packDir).filter((name) => name.endsWith('.json') && !name.endsWith('.bounds.json')).sort()
+  : [];
 const summaries = [];
 
 test('at least one region pack is shipped', () => {
@@ -344,6 +346,15 @@ for (const { fullPath, relPath, html } of campaignPages) {
     assert.ok(existsSync(file), `${packPath} (resolved from ${relPath}) does not exist under public/`);
     const pack = JSON.parse(readFileSync(file, 'utf8'));
     const pattern = pack.postal.pattern;
+    const boundsPath = html.match(/<meta\s+name="region-bounds"\s+content="([^"]+)"/)?.[1];
+    if (boundsPath) {
+      const boundsFile = boundsPath.startsWith('/')
+        ? join(publicDir, boundsPath.slice(1))
+        : resolve(dirname(fullPath), boundsPath);
+      assert.ok(existsSync(boundsFile), `${boundsPath} (resolved from ${relPath}) does not exist under public/`);
+      const bounds = JSON.parse(readFileSync(boundsFile, 'utf8'));
+      assert.equal(bounds.region, pack.region.code, `<meta name="region-bounds"> in ${relPath} against ${packPath}`);
+    }
     const declaredRegion = html.match(/<meta\s+name="region"\s+content="([^"]*)"/)?.[1];
     const declaredCampaign = html.match(/<meta\s+name="campaign"\s+content="([^"]*)"/)?.[1];
     // A page that names a region must name its pack's region, or app.js refuses the pack.

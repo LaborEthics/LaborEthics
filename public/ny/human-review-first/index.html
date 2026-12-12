@@ -9,6 +9,8 @@
        Its postal pattern must match the pattern on #zip-code below and the region's line in
        isValidPostalCode() in firestore.rules. -->
   <meta name="region-pack" content="../../regions/us-ny.json">
+  <!-- Optional companion geometry pack for client-side split-ZIP district matching (lazy-loaded only on click). -->
+  <meta name="region-bounds" content="../../regions/us-ny.bounds.json">
   <!-- Where this page's signatures and screenshots are filed (firebase mode). The region must be the code of the
        pack above, and firestore.rules and storage.rules must list both values or nothing is saved. -->
   <meta name="region" content="US-NY">
@@ -410,6 +412,16 @@
               >
             </div>
             <p id="rep-lookup-hint" class="local-reps-hint">Synced with the petition above—matched in your browser.</p>
+            <div class="split-locate-bar" id="split-locate-bar" hidden>
+              <div class="split-locate-row">
+                <button type="button" id="locate-district-btn" class="btn-link-inline locate-btn">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2"/></svg>
+                  <span>Use my location</span>
+                </button>
+                <span class="split-locate-hint">Optional—checks in your browser if you're at home.</span>
+              </div>
+              <p id="locate-status" class="locate-status" role="status" aria-live="polite" hidden></p>
+            </div>
             <p id="reps-status-live" class="visually-hidden" aria-live="polite"></p>
             <div class="local-reps-body" id="local-reps-list">
               <p class="local-reps-empty">Enter any 5-digit New York ZIP code to display your State Senator and Assemblymember here.</p>

@@ -5,6 +5,7 @@ import {
   PROVIDERS, buildProviderUrl, composeDraft, defaultPicks, formatRecipientsForCopy, getProvider,
   resolveRecipientPlan, updateGreetingLine
 } from './email-composer.js';
+import { checkBoundsPack, locateDistricts } from './district-locate.js';
 
 /* This file holds no facts about a place. Everything the page knows about its region (name, postal
    codes, chambers, offices, who holds them) comes from the region pack named in
@@ -604,6 +605,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactsHeading = document.getElementById('contacts-heading');
   const signedNote = document.getElementById('contacts-signed-note');
   const repZipLookup = document.getElementById('rep-zip-lookup');
+  const splitLocateBar = document.getElementById('split-locate-bar');
+  const locateDistrictBtn = document.getElementById('locate-district-btn');
+  const locateStatus = document.getElementById('locate-status');
   const repsStatusLive = document.getElementById('reps-status-live');
   const localRepsList = document.getElementById('local-reps-list');
   const localRepsNote = document.getElementById('local-reps-note');
@@ -684,7 +688,58 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeObjectUrl = null;
   let region = null;
   let regionLoadFailed = false;
+  let boundsPackPromise = null;
   let firstSubmissionId = null;
+
+  const boundsMetaPath = (document.querySelector('meta[name="region-bounds"]')?.content || '').trim();
+  const canUseBrowserLocation = Boolean(boundsMetaPath && navigator.geolocation);
+
+  const loadBoundsPack = () => {
+    if (!boundsMetaPath) return Promise.resolve(null);
+    if (!boundsPackPromise) {
+      boundsPackPromise = (async () => {
+        const url = new URL(boundsMetaPath, document.baseURI);
+        if (url.origin !== location.origin) return null;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const pack = await res.json();
+        const problems = checkBoundsPack(pack);
+        if (problems.length) {
+          console.error('Region bounds pack refused:', problems);
+          return null;
+        }
+        if (region && pack.region !== region.code) {
+          console.error(`Bounds pack region ${pack.region} does not match ${region.code}.`);
+          return null;
+        }
+        return pack;
+      })().catch((err) => {
+        console.error('Region bounds pack unavailable:', err);
+        boundsPackPromise = null;
+        return null;
+      });
+    }
+    return boundsPackPromise;
+  };
+
+  const setLocateStatus = (message, tone = 'info') => {
+    if (!locateStatus) return;
+    locateStatus.hidden = !message;
+    locateStatus.dataset.tone = tone;
+    locateStatus.textContent = '';
+    if (message) {
+      requestAnimationFrame(() => {
+        locateStatus.textContent = message;
+      });
+    }
+  };
+
+  const updateLocateBarVisibility = (matched) => {
+    if (!splitLocateBar) return;
+    const isSplit = Boolean(matched && matched.some(({ items }) => items.length > 1));
+    splitLocateBar.hidden = !(canUseBrowserLocation && isSplit);
+    if (splitLocateBar.hidden) setLocateStatus('');
+  };
 
   const emptyRepsMessage = localRepsList?.querySelector('.local-reps-empty')?.textContent.trim()
     || 'Enter your postal code to display your lawmakers here.';
@@ -1334,6 +1389,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.autoPicked = new Set();
       state.committeeOnly = false;
       clearFeedback();
+      setLocateStatus('');
     }
 
     // Split ZIPs start on the district covering most of the code, so the draft is ready to open at once.
@@ -1344,12 +1400,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (code.length < POSTAL_CODE_DIGITS) {
+      updateLocateBarVisibility(null);
       showRepsEmpty(emptyRepsMessage);
       recomputeAndRender({ reason: codeChanged ? 'zip' : 'init' });
       return;
     }
 
     if (!region) {
+      updateLocateBarVisibility(null);
       showRepsEmpty(regionLoadFailed
         ? 'We could not load the lawmaker directory. Use the official street lookup links or email the committee instead.'
         : 'Loading the lawmaker directory…');
@@ -1358,6 +1416,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (!region.accepts(code)) {
+      updateLocateBarVisibility(null);
       showRepsEmpty(`${region.postalName} ${code} is outside ${region.longName}. Enter a ${POSTAL_CODE_DIGITS}-digit ${region.abbr} ${region.postalName} code to display your ${lawmakerTitles('memberLongTitle')}.`);
       recomputeAndRender({ reason: 'zip' });
       if (announce) announceRepsStatus(`${region.postalName} ${code} is outside ${region.longName}.`);
@@ -1366,6 +1425,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const matched = region.officesFor(code);
     if (!matched) {
+      updateLocateBarVisibility(null);
       const locality = region.localityFor(code);
       showRepsEmpty(`${region.postalName} ${code}${locality ? ` (${locality})` : ''} is not in our district directory. Use the official street lookup links below to find your ${lawmakerTitles('memberTitle')}.`);
       recomputeAndRender({ reason: 'zip' });
@@ -1373,6 +1433,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    updateLocateBarVisibility(matched);
     const groups = matched.map(({ chamber, items }) =>
       buildChamberGroup({ chamber, items, pickedId: state.picks[chamber.key], code })
     );
@@ -1667,6 +1728,98 @@ document.addEventListener('DOMContentLoaded', () => {
   emailInput?.addEventListener('input', () => {
     emailInput.setCustomValidity('');
     recomputeAndRender({ reason: 'details' });
+  });
+
+  /* Subtle client-side geolocation for split ZIPs (coordinates never leave the browser) */
+  locateDistrictBtn?.addEventListener('click', async () => {
+    if (!canUseBrowserLocation || !region || !state.code) return;
+    const matched = region.officesFor(state.code);
+    if (!matched) return;
+
+    const labelSpan = locateDistrictBtn.querySelector('span');
+    const originalLabel = labelSpan?.textContent || 'Use my location';
+    locateDistrictBtn.disabled = true;
+    if (labelSpan) labelSpan.textContent = 'Checking location…';
+    setLocateStatus('Checking your district locally in this browser…');
+
+    const getPosition = () => new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 60000
+      });
+    });
+
+    try {
+      const [boundsPack, position] = await Promise.all([loadBoundsPack(), getPosition()]);
+      if (!boundsPack) {
+        setLocateStatus('Could not load the local district map. Pick your district below or check on the official site.', 'warning');
+        return;
+      }
+
+      const candidateOfficesByChamber = {};
+      for (const { chamber, items } of matched) {
+        candidateOfficesByChamber[chamber.key] = items.map((item) => item.id);
+      }
+
+      const result = locateDistricts({
+        boundsPack,
+        lat: position.coords.latitude,
+        lon: position.coords.longitude,
+        accuracyMeters: position.coords.accuracy,
+        candidateOfficesByChamber
+      });
+
+      const appliedLabels = [];
+      for (const [chamberKey, districtId] of Object.entries(result.appliedPicks)) {
+        const chamberGroup = matched.find((g) => g.chamber.key === chamberKey);
+        const officeItem = chamberGroup?.items.find((item) => item.id === districtId);
+        if (!chamberGroup || !officeItem) continue;
+        state.picks[chamberKey] = districtId;
+        state.autoPicked.delete(chamberKey);
+        const radio = localRepsList?.querySelector(
+          `input[type="radio"][name="rep-pick-${CSS.escape(chamberKey)}"][value="${CSS.escape(districtId)}"]`
+        );
+        if (radio) radio.checked = true;
+        appliedLabels.push(`${chamberGroup.chamber.shortName} ${seatName(officeItem.office, districtId)}`);
+      }
+
+      if (appliedLabels.length) {
+        clearFeedback();
+        recomputeAndRender({ reason: 'pick' });
+      }
+
+      const accText = result.accuracyMeters >= 1000
+        ? `~${(result.accuracyMeters / 1000).toFixed(1)} km`
+        : `~${result.accuracyMeters} m`;
+
+      if (result.outcome === 'matched') {
+        setLocateStatus(`Matched ${appliedLabels.join(' and ')} from your location.`, 'success');
+      } else if (result.outcome === 'partial') {
+        const ambiguousChambers = region.chambers
+          .filter((c) => result.chambers[c.key]?.status === 'ambiguous-accuracy')
+          .map((c) => c.shortName);
+        const extra = ambiguousChambers.length
+          ? ` Browser accuracy (${accText}) overlaps more than one ${ambiguousChambers.join(' / ')} district—verify below.`
+          : ' Verify the remaining chamber below.';
+        setLocateStatus(`Matched ${appliedLabels.join(' and ')}.${extra}`, 'info');
+      } else if (result.outcome === 'outside-zip') {
+        setLocateStatus(`Your current location doesn't match ${region.postalName} ${state.code} (only use location if you're at home).`, 'warning');
+      } else if (result.outcome === 'ambiguous-accuracy') {
+        setLocateStatus(`Browser location accuracy (${accText}) overlaps multiple districts in ${region.postalName} ${state.code}—pick yours below or check the official site.`, 'warning');
+      } else {
+        setLocateStatus(`Your current location appears to be outside ${region.longName}.`, 'warning');
+      }
+    } catch (err) {
+      if (err?.code === 1) {
+        setLocateStatus('Location permission was declined. Pick your district below or check on the official site.', 'warning');
+      } else {
+        setLocateStatus('Could not get a location fix from your browser. Pick your district below or check on the official site.', 'warning');
+      }
+    } finally {
+      locateDistrictBtn.disabled = false;
+      if (labelSpan) labelSpan.textContent = originalLabel;
+    }
   });
 
   /* Split-ZIP district radio choice (updates state without destroying radio DOM or focus) */
