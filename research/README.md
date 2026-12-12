@@ -87,3 +87,7 @@ Known from the findings, deliberately not built:
 5. Point a copy of the page at the new pack, and change the page's own wording and its postal pattern to match.
 
 A region outside the US needs its own builder that writes the same pack shape.
+
+## Related research
+
+- [`COMPETITIVE_RESEARCH_GITHUB.md`](./COMPETITIVE_RESEARCH_GITHUB.md) — Survey of open-source civic/advocacy platforms on GitHub, license matrix, and patterns to borrow.

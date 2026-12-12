@@ -10,8 +10,10 @@ Thumbs.db
 .vscode/
 
 # Internal AI handoffs & design review tooling (kept local only)
+.claude/
 .impeccable/
 HANDOFF.md
+*_HANDOFF.md
 MVP_HANDOFF.md
 STRATEGY_HANDOFF.md
 UNIVERSALIZATION_HANDOFF.md

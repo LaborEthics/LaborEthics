@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Labor Ethics — Open-Source Platform &amp; Campaigns for Fair Hiring and Work</title>
-  <meta name="description" content="Labor Ethics (laborethics.org) publishes focused New York worker-protection campaigns plus two open-source building blocks anyone can share and reuse independently: the site platform and portable Campaign Packs.">
+  <title>Labor Ethics — Fair Hiring Campaigns &amp; Open-Source Advocacy Platform</title>
+  <meta name="description" content="Labor Ethics (laborethics.org) runs focused New York campaigns for fair hiring and publishes the open-source website platform and shareable campaign briefs anyone can reuse in their own state or country.">
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./fonts.css">
@@ -13,25 +14,22 @@
 <body>
   <a class="skip-link" href="#main-heading">Skip to main content</a>
 
-  <header class="masthead">
+  <header class="masthead masthead--platform">
     <div class="masthead-inner">
       <div class="masthead-brand">
         <a class="masthead-brand-link" href="./" aria-current="page">
           <span class="seal-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
-              <rect x="3" y="3" width="18" height="18"/>
-              <path d="M7 8h10M7 12h10M7 16h6"/>
-            </svg>
+            <img src="./logo.svg" width="25" height="25" alt="" decoding="async">
           </span>
           <span class="masthead-title">LABOR ETHICS</span>
         </a>
+        <span class="masthead-role">Open-Source Platform</span>
       </div>
       <nav class="masthead-nav" aria-label="Primary">
-        <a href="#campaigns">Campaigns</a>
-        <a href="#building-blocks">Platform &amp; Packs</a>
-        <a href="#start-your-own">Share &amp; Trust</a>
+        <a href="#campaigns">Active Campaigns</a>
+        <a href="#building-blocks">How It Works</a>
         <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="masthead-cta" href="./ny/human-review-first/">NY Campaign</a>
+        <a class="masthead-cta" href="#start-your-own">Start a Campaign</a>
       </nav>
     </div>
   </header>
@@ -44,25 +42,25 @@
             <h1 id="main-heading" tabindex="-1">Practical Campaigns for Fair Hiring and Work.</h1>
 
             <p class="hero-lead">
-              Labor law mostly protects workers <em>after</em> they are hired—leaving a wide gap in how companies treat job seekers, 1099 contractors, and applicants screened by automated tools. <strong>Labor Ethics</strong> hosts focused New York campaigns and publishes two open-source pieces anyone can share independently: <strong>the site platform</strong> and <strong>portable Campaign Packs</strong>.
+              Most labor law protects workers <em>after</em> they are hired. Job seekers and independent contractors are largely on their own when companies force unpaid video interviews, hide AI-training clauses in fine print, or waste applicants' time before a human ever reads a resume.
             </p>
 
             <p class="hero-sub">
-              We are not a centralized national hub. <code class="inline-code">laborethics.org</code> hosts only the New York campaign(s) listed here, while organizers in other states and countries fork the platform, swap in any Campaign Pack they trust, and run their own independent site—with or without a database.
+              <strong>Labor Ethics</strong> runs focused, evidence-backed campaigns to put straightforward protections into state law—starting in New York. Everything we build is open-source so organizers in other states and countries can copy the site and run their own independent campaigns.
             </p>
 
             <ol class="proposal-list" aria-label="How Labor Ethics works">
               <li>
-                <strong>Two shareable parts: Platform + Campaign Packs.</strong>
-                <span>The <strong>platform</strong> handles layout, lawmaker lookup, and static/Firebase modes. A <strong>Campaign Pack</strong> (<code class="inline-code">campaign.json</code>) holds plain-text policy demands, dated primary sources, and a letter template—so one campaign can be reused in any state or country.</span>
+                <strong>Plain evidence over empty clicks.</strong>
+                <span>Each campaign pairs real worker experiences and verbatim company terms with clear, passable law changes—the kind of local proof lawmakers actually read.</span>
               </li>
               <li>
-                <strong>Run completely static, or add Firebase.</strong>
-                <span>Set <code class="inline-code">intake-mode="static"</code> to deploy a zero-database, zero-PII lawmaker email site for $0, or set <code class="inline-code">firebase</code> on your own cloud project for private petition and screenshot intake.</span>
+                <strong>Built to respect a job seeker's time.</strong>
+                <span>No accounts, no tracking scripts, and no long questionnaires. Visitors can read the facts, add their name, and email their own representatives in under a minute.</span>
               </li>
               <li>
-                <strong>Decentralized discovery, local trust.</strong>
-                <span>Community packs and forks are shared on GitHub under <code class="inline-code">laborethics-campaign</code> and <code class="inline-code">laborethics-site</code>—never auto-published on this domain. Each organizer verifies sources locally before publishing.</span>
+                <strong>Free for any state or country to copy.</strong>
+                <span>Organizers anywhere can reuse our website template and plain-text campaign briefs for free—either as a simple no-database site or with private petition intake on their own server.</span>
               </li>
             </ol>
           </div>
@@ -71,10 +69,9 @@
             <div class="petition-header">
               <div class="petition-header-top">
                 <h2 id="campaigns-heading">Active Campaigns</h2>
-                <span class="petition-time">Hosted here</span>
               </div>
               <p class="petition-sub">
-                Official campaigns maintained directly under <strong>laborethics.org</strong>. Each campaign has its own standalone URL so it can be shared on its own.
+                Live campaigns run directly under <strong>laborethics.org</strong>. Share any campaign page on its own.
               </p>
             </div>
 
@@ -82,12 +79,11 @@
               <li class="campaign-card">
                 <div class="campaign-card-head">
                   <h3>Human Review First · NY</h3>
-                  <span class="campaign-tag">Active · Jan 2027 Session</span>
+                  <span class="campaign-status">Active · Jan 2027 Session</span>
                 </div>
                 <p>
                   End mandatory pre-application AI and one-way video interviews in New York State, stop automated mass video requests before human review, and void AI-training rights over applicant recordings.
                 </p>
-                <span class="campaign-path">/ny/human-review-first</span>
                 <div class="campaign-actions">
                   <a class="btn-primary" href="./ny/human-review-first/">
                     <span>Open Human Review First NY</span>
@@ -98,11 +94,11 @@
             </ul>
 
             <div class="foundation-github-box">
-              <strong>Platform &amp; Campaign Packs on GitHub</strong>
+              <strong>Want to run this in your state or country?</strong>
               <p>
-                Fork the MIT-licensed platform, reuse the CC0 <code class="inline-code">human-review-first</code> Campaign Pack, or browse community-shared packs on GitHub topics.
+                Copy the free website platform, reuse a shareable campaign brief, or explore community-shared campaigns on GitHub.
               </p>
-              <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">Browse github.com/laborethics</a>
+              <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">View open-source platform on GitHub</a>
             </div>
           </aside>
         </div>
@@ -112,38 +108,38 @@
     <section class="ledger-section" id="building-blocks" aria-labelledby="blocks-heading">
       <div class="section-container">
         <div class="section-header-split">
-          <h2 id="blocks-heading">What You Can Share &amp; Reuse</h2>
-          <p>The codebase separates site infrastructure, geography, and policy issues into three clean pieces—so you can fork the platform once and pair it with any campaign or region.</p>
+          <h2 id="blocks-heading">Two Open-Source Building Blocks</h2>
+          <p>We separate the website template, the lawmaker directory, and the policy brief so you can copy the platform once and adapt it for any issue or place.</p>
         </div>
 
         <div class="modes-grid">
           <article class="mode-card">
             <div class="mode-card-head">
-              <h3>1. The Platform (MIT License)</h3>
-              <span class="mode-badge">static or firebase</span>
+              <h3>1. The Website Platform</h3>
+              <span class="meta-label">MIT License</span>
             </div>
             <p>
-              The zero-bundler website engine, accessible placard styles, lawmaker directory lookup (<code class="inline-code">region.js</code>), and optional Firebase write-only security rules.
+              A fast, accessible campaign site with built-in postal-code lawmaker lookup and ready-to-edit constituent emails—no accounts, no trackers, and no build tools required.
             </p>
             <ul class="mode-facts">
-              <li><strong>Static Mode (<code class="inline-code">intake-mode="static"</code>):</strong> $0/month on GitHub Pages, Cloudflare Pages, or Netlify—zero database, zero PII, direct ZIP-to-lawmaker email.</li>
-              <li><strong>Firebase Mode (<code class="inline-code">intake-mode="firebase"</code>):</strong> Optional private petition + screenshot docket on your own Firebase project, with emulator rule tests included.</li>
-              <li><strong>Region Packs:</strong> Build any US state with <code class="inline-code">scripts/build_us_region.py</code> or drop in a JSON pack for another country.</li>
+              <li><strong>No-database option (recommended default):</strong> Free to host on GitHub Pages, Cloudflare Pages, or Netlify—no server and no personal data stored (<code class="inline-code">intake-mode="static"</code>).</li>
+              <li><strong>Private petition option:</strong> Collect private constituent signatures and optional screenshots on your own Firebase project with write-only security rules (<code class="inline-code">intake-mode="firebase"</code>).</li>
+              <li><strong>Regional lawmaker directories:</strong> Build any US state directory with <code class="inline-code">scripts/build_us_region.py</code> or drop in a JSON directory for another country.</li>
             </ul>
           </article>
 
           <article class="mode-card">
             <div class="mode-card-head">
-              <h3>2. Portable Campaign Packs (CC0)</h3>
-              <span class="mode-badge">campaigns/&lt;slug&gt;/campaign.json</span>
+              <h3>2. Shareable Campaign Briefs</h3>
+              <span class="meta-label">Public Domain (CC0)</span>
             </div>
             <p>
-              Region-neutral, <strong>data-only JSON</strong> files containing a campaign's policy points, company/policy evidence with <code class="inline-code">https://</code> sources, verification date, and letter template.
+              Plain-text JSON briefs (<code class="inline-code">campaigns/&lt;slug&gt;/campaign.json</code>) holding a campaign's policy proposals, dated primary sources, and a neutral letter template.
             </p>
             <ul class="mode-facts">
-              <li><strong>Zero executable code:</strong> Plain text only—automated validation refuses HTML tags, scripts, or non-<code class="inline-code">https://</code> links so sharing packs never introduces malicious code.</li>
-              <li><strong>Built-in provenance:</strong> Every evidence row requires primary-source URLs and a <code class="inline-code">lastVerified</code> date (packs older than 180 days are flagged as stale).</li>
-              <li><strong>Starter pack included:</strong> <code class="inline-code">campaigns/human-review-first/campaign.json</code> is ready to adapt for any state or country.</li>
+              <li><strong>Plain text only, zero runnable code:</strong> Automated checks reject HTML, scripts, and non-<code class="inline-code">https://</code> links so sharing briefs stays safe.</li>
+              <li><strong>Every claim requires a live source:</strong> Each company or policy row cites primary-source URLs and a <code class="inline-code">lastVerified</code> date (briefs older than 180 days are flagged for review).</li>
+              <li><strong>Starter brief included:</strong> Adapt <code class="inline-code">campaigns/human-review-first/campaign.json</code> for your own state or country, or write a new one.</li>
             </ul>
           </article>
         </div>
@@ -152,37 +148,37 @@
 
     <section class="fork-band" id="start-your-own" aria-labelledby="fork-heading">
       <div class="section-container">
-        <h2 id="fork-heading">Decentralized Discovery &amp; Trust</h2>
+        <h2 id="fork-heading">Start an Independent Campaign</h2>
         <p class="fork-lead">
-          We do not run a central directory or approve outside campaigns. Instead, organizers share and find campaigns through public GitHub topics and verify packs locally before publishing on their own domain.
+          <strong>laborethics.org</strong> hosts and vouches only for the New York campaign(s) listed above. Instead of running a central national hub, we make it easy for local organizers to find each other's work on GitHub, verify every source themselves, and publish under their own name.
         </p>
 
-        <ol class="proposal-list fork-steps" aria-label="How decentralized sharing and verification work">
+        <ol class="proposal-list fork-steps" aria-label="How independent campaigns work">
           <li>
-            <strong>Share a campaign with topic <code class="inline-code">laborethics-campaign</code>.</strong>
-            <span>Publish a validated <code class="inline-code">campaign.json</code> in any public GitHub repo (and tag live independent sites with <code class="inline-code">laborethics-site</code>) so others can find it via GitHub search, stars, and commit history.</span>
+            <strong>Share your brief or site on GitHub.</strong>
+            <span>Tag standalone campaign briefs with <code class="inline-code">laborethics-campaign</code> and live independent sites with <code class="inline-code">laborethics-site</code> so other organizers can find them through public GitHub search and history.</span>
           </li>
           <li>
-            <strong>Inspect packs locally with <code class="inline-code">tools/browse-campaigns.html</code>.</strong>
-            <span>The repository includes an offline-capable organizer tool (never hosted on <code class="inline-code">laborethics.org</code>) that queries GitHub topics, runs schema and safety checks, and previews every source URL before you copy anything.</span>
+            <strong>Inspect community briefs locally first.</strong>
+            <span>Use the included offline organizer tool (<code class="inline-code">tools/browse-campaigns.html</code>) to search GitHub topics, run safety checks, and review every source link before copying anything.</span>
           </li>
           <li>
-            <strong>Verify every claim yourself before going live.</strong>
-            <span>Unverified community packs are never auto-loaded onto this site. Each fork owner checks local statutes, dates, and source links—and owns the credibility of their own domain.</span>
+            <strong>Verify local laws and quotes yourself.</strong>
+            <span>External briefs are never auto-published on this site. Every local team checks its own statutes, dates, and source links—and stands behind its own domain.</span>
           </li>
           <li>
-            <strong>Default to Static Mode to prevent PII abuse.</strong>
-            <span>Unless an active local team is ready to act as data custodian for a Firebase docket, deploy in <code class="inline-code">static</code> mode so no personal information is ever collected or exposed.</span>
+            <strong>Start with no database unless you need one.</strong>
+            <span>Unless your team is ready to manage privacy notices and data deletion for a private petition, deploy in no-database mode so no personal information is ever collected.</span>
           </li>
         </ol>
 
         <div class="fork-cta-row">
           <a class="btn-primary" href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">
-            <span>View Platform &amp; Starter Pack on GitHub</span>
+            <span>View Platform on GitHub</span>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
           </a>
-          <a class="btn-secondary-sm" href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Browse GitHub Topic: laborethics-campaign</a>
-          <a class="btn-secondary-sm" href="./ny/human-review-first/">See Live NY Campaign</a>
+          <a class="btn-secondary" href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Browse Community Briefs</a>
+          <a class="btn-secondary" href="./ny/human-review-first/">See Live NY Campaign</a>
         </div>
       </div>
     </section>
@@ -190,17 +186,31 @@
 
   <footer class="site-footer">
     <div class="section-container footer-inner">
-      <div>
-        <strong>Labor Ethics (laborethics.org)</strong>
-        <p>Open-source platform and starter Campaign Packs for practical, evidence-backed labor advocacy. This domain hosts and vouches only for the New York campaign(s) listed above; independent forks and community packs run on their own domains.</p>
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <img class="footer-logo" src="./logo.svg" width="25" height="25" alt="" decoding="async">
+          <strong>Labor Ethics</strong>
+        </div>
+        <p>Open-source platform and shareable briefs for fair hiring campaigns. Share ideas, report issues, or contribute on GitHub.</p>
       </div>
-      <div class="footer-tools">
-        <a href="./ny/human-review-first/">Human Review First NY</a>
-        <a href="./style-guide/">Style Guide</a>
-        <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Campaign Topic</a>
-        <a href="mailto:contact@laborethics.org">contact@laborethics.org</a>
-      </div>
+      <nav class="footer-groups" aria-label="Footer">
+        <div class="footer-col">
+          <h2 class="footer-col-title">Platform</h2>
+          <ul class="footer-links">
+            <li><a href="#campaigns">Active Campaigns</a></li>
+            <li><a href="#building-blocks">How It Works</a></li>
+            <li><a href="#start-your-own">Start a Campaign</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-col-title">Open Source</h2>
+          <ul class="footer-links">
+            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Community Briefs</a></li>
+            <li><a href="./style-guide/">Style Guide</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
   </footer>
 </body>

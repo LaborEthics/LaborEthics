@@ -13,6 +13,7 @@ colors:
   valid-green-wash: "#ECFDF3"
   ink-black: "#11161F"
   ink-on-yellow-sub: "#1E2736"
+  ink-on-dark-muted: "#D7DEE8"
   ink-muted: "#364152"
   border-control: "#526071"
   paper-white: "#FFFFFF"
@@ -40,10 +41,29 @@ typography:
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
+  lead:
+    fontFamily: "'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+    fontSize: "1.08rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  sm:
+    fontFamily: "'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+    fontSize: "0.9rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  xs:
+    fontFamily: "'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif"
+    fontSize: "0.8rem"
+    fontWeight: 400
+    lineHeight: 1.4
   label:
     fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
-    fontSize: "0.78rem"
+    fontSize: "0.75rem"
     fontWeight: 700
+  mono:
+    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace"
+    fontSize: "0.82rem"
+    fontWeight: 500
 rounded:
   sharp: "0px"
 spacing:
@@ -64,6 +84,12 @@ components:
   button-primary-hover:
     backgroundColor: "{colors.civic-blue-hover}"
   button-secondary:
+    backgroundColor: "{colors.paper-white}"
+    textColor: "{colors.ink-black}"
+    rounded: "{rounded.sharp}"
+    padding: "0.65rem 1.15rem"
+    height: "50px"
+  button-secondary-sm:
     backgroundColor: "{colors.paper-white}"
     textColor: "{colors.ink-black}"
     rounded: "{rounded.sharp}"
@@ -114,6 +140,7 @@ The system is direct, architectural, and uncluttered. It pairs saturated safety-
 ### Neutral
 - **Press Black Ink** (`ink-black`): Display and body ink, sticky masthead and footer grounds, table headers, and structural poster rules.
 - **Tinted Poster Sub-Ink** (`ink-on-yellow-sub`): Secondary running prose over `notice-yellow`.
+- **Dark-Bar Footer Ink** (`ink-on-dark-muted`): Secondary footer prose over `ink-black`.
 - **Sworn Ledger White** (`paper-white`): Primary reading and form surface for the petition panel, 3-point rule list, company table, and email box.
 - **Cool Municipal Bond** (`paper-ledger` / wash `paper-wash`): Alternating lower section background, alternating table rows, and email textarea background.
 - **Docket Slate Muted** (`ink-muted`) & **Control Rule Slate** (`border-control`): Secondary hints and high-contrast input borders.
@@ -158,16 +185,18 @@ All panels, inputs, buttons, callout boxes, and table borders use crisp `0px` sq
 
 ## Components
 
-### Buttons
+### Buttons, Status &amp; Metadata
 - **Primary (`btn-primary`):** `civic-blue` fill with `paper-white` uppercase `Barlow Condensed` 800 text (`50px` min-height), darkening to `civic-blue-hover` on hover.
-- **Secondary (`btn-secondary-sm`):** `paper-white` fill, `1.5px solid` `ink-black` border, highlighting to `notice-yellow` on hover.
+- **Secondary (`btn-secondary` & `btn-secondary-sm`):** `paper-white` fill, `ink-black` border (`2px` at `50px` height alongside primary CTAs; `1.5px` at `38px` height for compact inline controls), highlighting to `notice-yellow` on hover.
+- **Status & Metadata (`campaign-status`, `meta-label`, `rep-badge`):** Borderless typography with zero pastel box fills (`campaign-status` pairs an `8px` square green or red indicator with uppercase `Public Sans`; `meta-label` and `rep-badge` stay clean borderless text).
 
 ### Inputs & Screenshot Callout
 - **Inputs:** `0px` radius, `1.5px solid` `border-control`, `48px` min-height (`52px` on touch). Validation is deferred to `:user-invalid` with live ARIA sync.
 - **Screenshot Callout (`screenshot-callout`):** Soft `civic-blue-wash` box with `1.5px solid` `civic-blue` border framing the optional upload alongside plain-language copy explaining why NY screenshots help without forcing an upload.
 
-### Navigation
-- **Sticky Masthead:** `ink-black` bar with `notice-yellow` placard mark, section links, and primary `notice-yellow` `"Sign Petition"` CTA.
+### Navigation & Footer
+- **Sticky Masthead (`.masthead`):** `ink-black` bar with `notice-yellow` placard mark. Uses two explicit variants: `.masthead--platform` (open-source hub, style guide, and local tools: muted `Open-Source Platform` role and white-outlined CTA) and `.masthead--campaign` (live advocacy pages: `BRAND / CAMPAIGN` breadcrumb, `data-hide-in-static` on duplicate anchor links, and solid `notice-yellow` action CTA).
+- **2-Column Grouped Footer (`.site-footer`):** `ink-black` band pairing `.footer-brand` (mark + concise scope line) with a 2-column `.footer-groups` link grid (separating campaign/local links from open-source links). Footers do not include founder/contact email links; platform inquiries route to GitHub.
 
 ## Do's and Don'ts
 
@@ -179,4 +208,4 @@ All panels, inputs, buttons, callout boxes, and table borders use crisp `0px` sq
 ### Don't:
 - **Don't** place warm cream or beige backgrounds anywhere in the palette; non-yellow neutrals stay crisp white or cool municipal slate (`#EDF2F7`).
 - **Don't** add eyebrows/kickers above headings, redundant UI mockups, or bureaucratic jargon (`docket`, `clerk stamp`, `ambush`).
-- **Don't** use rounded pill buttons, gradient text, or zero-blur neobrutalist drop shadows.
+- **Don't** use rounded pill buttons, pastel-bordered badge/chip boxes, gradient text, or zero-blur neobrutalist drop shadows.

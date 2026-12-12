@@ -1,6 +1,6 @@
 # Labor Ethics (`laborethics.org`)
 
-Labor law mostly protects workers *after* they are hired, leaving job seekers and 1099 contractors to fend for themselves during the application process. **Labor Ethics** runs focused New York hiring-fairness campaigns and publishes the open-source site platform plus portable Campaign Packs so organizers anywhere can spin up their own independent campaign.
+Labor law mostly protects workers *after* they are hired, leaving job seekers and independent contractors to fend for themselves during the application process. **Labor Ethics** runs focused New York hiring-fairness campaigns and publishes the open-source website platform plus shareable campaign briefs so organizers anywhere can launch their own independent site.
 
 [1. For Everyone](#1-for-everyone) · [2. For Developers & Technical Organizers](#2-for-developers--technical-organizers) · [3. For AI Agents](#3-for-ai-agents) · [4. Forking & Easy Setup (Work in Progress)](#4-forking--easy-setup-work-in-progress)
 
@@ -24,8 +24,8 @@ Our active New York campaign (`/ny/human-review-first`) asks Albany lawmakers to
 
 We built this repository so organizers in other states and countries can reuse the pieces separately:
 
-- **The Platform** — a fast, zero-tracking campaign website template with ZIP-to-lawmaker lookup and a switch between **Static Mode** (no database, no personal data stored) and **Firebase Mode** (private petition signatures and optional screenshots).
-- **Campaign Packs** — plain-text JSON files (`campaigns/<slug>/campaign.json`) holding policy proposals, dated primary sources, and neutral letter templates that can be paired with any state or country.
+- **The Website Platform** — a fast, zero-tracking campaign website template with postal-code lawmaker lookup that works either as a **no-database site** (free to host, no personal data ever stored) or as a **private petition site** on your own server (collecting signatures and optional screenshots).
+- **Shareable Campaign Briefs** — plain-text JSON briefs (`campaigns/<slug>/campaign.json`, also called Campaign Packs) holding policy proposals, dated primary sources, and neutral constituent letter templates that can be paired with any state or country.
 
 > **Scope & Trust Boundary:** `laborethics.org` hosts and vouches **only** for the New York campaign(s) listed on its homepage. We are not a central national hub and we do not endorse or verify external forks. Organizers elsewhere copy the platform, verify local laws and sources themselves, and publish under their own domain and name.
 
@@ -41,7 +41,7 @@ The site uses clean vanilla HTML, CSS, and ES modules inside `public/`—no bund
 |---|---|---|---|
 | **Platform (Engine)** | `public/styles.css`, `public/app.js`, `public/region.js`, `public/campaign.js`, `firestore.rules`, `storage.rules` | **MIT** | Accessible placard UI, ZIP/postal lookup, `static` vs. `firebase` mode switch, and write-only security rules. |
 | **Region Pack** | `public/regions/<code>.json`, `scripts/build_us_region.py` | **MIT** | Postal validation regex, locality prefixes, legislative chambers, and official lawmaker contact records. |
-| **Campaign Pack** | `campaigns/<slug>/campaign.json` | **CC0 1.0** | Plain-text policy demands, dated `https://` primary sources, `lastVerified` date, and neutral letter template. |
+| **Campaign Brief / Pack** | `campaigns/<slug>/campaign.json` | **CC0 1.0** | Plain-text policy demands, dated `https://` primary sources, `lastVerified` date, and neutral letter template. |
 
 ### Local Preview (30 Seconds)
 
@@ -107,9 +107,9 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 
 ### Decentralized Discovery
 
-- Publish standalone Campaign Packs with the GitHub topic **`laborethics-campaign`**.
+- Publish standalone Campaign Briefs (`campaign.json` / Campaign Packs) with the GitHub topic **`laborethics-campaign`**.
 - Publish live independent forks with the GitHub topic **`laborethics-site`**.
-- Inspect and validate community packs locally using [`tools/browse-campaigns.html`](./tools/browse-campaigns.html) before copying anything—external packs are never auto-published on `laborethics.org`.
+- Inspect and validate community briefs locally using [`tools/browse-campaigns.html`](./tools/browse-campaigns.html) before copying anything—external briefs are never auto-published on `laborethics.org`.
 
 ### Documentation Map (Browsable on GitHub)
 
@@ -117,8 +117,9 @@ All project specifications and research live directly in this repository (and th
 
 | Document | What It Covers |
 |---|---|
+| [`AI_GUIDE.md`](./AI_GUIDE.md) | **Verbose technical & build guide for AI agents** *(Work in Progress)* |
 | [`DESIGN.md`](./DESIGN.md) | Complete visual design tokens, named rules, and component specs |
-| [`public/style-guide/index.html`](./public/style-guide/index.html) | Live Style Guide & AI quick-reference webpage (`/style-guide/`) |
+| [`public/style-guide/index.html`](./public/style-guide/index.html) | Simple visual Style Guide webpage (colors, type, live components) |
 | [`PRODUCT.md`](./PRODUCT.md) | Product truth, target users, voice commitments, and confirmed absences |
 | [`REPLICATE_WITH_AI.md`](./REPLICATE_WITH_AI.md) | Step-by-step adaptation guide for another state, country, or campaign |
 | [`campaigns/README.md`](./campaigns/README.md) | Portable `campaign.json` schema, safety checks, and sharing guide |
@@ -131,58 +132,31 @@ All project specifications and research live directly in this repository (and th
 
 ## 3. For AI Agents
 
-This section is an operational brief for AI coding assistants (Claude, Gemini, ChatGPT, Cursor, Antigravity) helping a human inspect, maintain, or fork this repository.
+If you are an AI coding assistant (Claude, Gemini, ChatGPT, Cursor, Antigravity) helping a human understand, maintain, or fork this repository, start with **[`AI_GUIDE.md`](./AI_GUIDE.md)**.
 
-### Read Order Before Editing Anything
+`AI_GUIDE.md` holds the verbose, thorough engineering specification: complete repository map, runtime `static` vs. `firebase` behavior, `region.js` (`schemaVersion: 3`) and `campaign.js` (`schemaVersion: 1`) schemas, write-only security rules, non-negotiable UI bans, step-by-step adaptation playbooks, and known WIP gaps.
 
-1. [`PRODUCT.md`](./PRODUCT.md) — mission, voice, evidence boundaries, and confirmed absences (never fabricate counts, endorsements, or bill numbers).
-2. [`DESIGN.md`](./DESIGN.md) and [`public/style-guide/index.html`](./public/style-guide/index.html) — exact CSS tokens, named rules, component classes, and UI copy rules.
-3. [`REPLICATE_WITH_AI.md`](./REPLICATE_WITH_AI.md) — the 5 setup questions and 5 bounded adaptation surfaces.
-4. [`campaigns/README.md`](./campaigns/README.md) — strict data-only `campaign.json` contract.
-5. [`research/README.md`](./research/README.md) — what is verified (New York only) vs. unverified preliminary leads elsewhere.
+### Quick Entry Checklist for AI Sessions
 
-### Non-Negotiable System Invariants
-
-- **Zero build pipeline:** Keep vanilla HTML, CSS, and ES modules in `public/`. Do not introduce React, Tailwind, bundlers, external font CDNs, or third-party tracking scripts; use the self-hosted WOFF2 fonts in `public/fonts.css`.
-- **Static Mode by default for forks:** Default forks to `<meta name="intake-mode" content="static">`. Only configure `firebase` when the human explicitly accepts data-controller responsibilities (domestic cloud region, working contact email, privacy notice, and post-session deletion schedule).
-- **Keep postal regexes in sync across three places:** `postal.pattern` in `public/regions/<code>.json`, `pattern="..."` on `#zip-code` / `#static-zip-code` in HTML, and `isValidPostalCode()` in `firestore.rules` (Firebase mode) must match identically. For non-5-digit postcodes (UK, Canada, etc.), also update `POSTAL_CODE_DIGITS` and `applyZipAcrossPage()` in `public/app.js`.
-- **Keep `campaign.json` strictly data-only:** Plain text and live `https://` primary sources with a valid `lastVerified` ISO date only. No HTML tags, `<script>`, or `javascript:` URLs.
-- **Keep Firebase write-only:** Public users may only `create` valid submissions; `read`, `update`, and `delete` stay restricted to `request.auth.token.admin == true` in `firestore.rules` and `storage.rules`.
-- **Honor the placard design system:** `0px` square corners, safety yellow (`#F4C430`) + crisp white (`#FFFFFF`) + cool slate (`#EDF2F7`)—never warm cream or beige, never stacked uppercase eyebrows above headings, and never remove `SAFE_MAILTO_LENGTH = 1900` in `public/app.js`.
-- **Scrub New York branding in independent forks:** Replace `Labor Ethics`, `laborethics.org`, `privacy@laborethics.org`, `contact@laborethics.org`, and all `.launch-placeholder` elements with the fork owner's own details.
-
-### 5 Questions to Ask the User Before Forking
-
-1. **Jurisdiction:** Which US state, province, or country will this site cover?
-2. **Campaign Pack:** Are we adapting `campaigns/human-review-first/campaign.json`, importing a community pack, or authoring a new `campaigns/<slug>/campaign.json`?
-3. **Backend mode:** `static` (recommended default, zero PII, $0 hosting) or `firebase` (private petition + screenshot intake)?
-4. **External petition URL (Static mode only):** Do you have an `https://` Action Network, Coworker.org, or similar link for `<meta name="external-petition-url">`?
-5. **Your brand, domain, and contact email:** What organization name, domain, repository URL, and contact/privacy email replace `laborethics.org`?
+1. Read **[`AI_GUIDE.md`](./AI_GUIDE.md)**, [`PRODUCT.md`](./PRODUCT.md), [`DESIGN.md`](./DESIGN.md), and [`REPLICATE_WITH_AI.md`](./REPLICATE_WITH_AI.md) before editing files.
+2. Default independent forks to **`intake-mode="static"`** (zero PII, zero Firebase) unless the human explicitly accepts Firebase data-controller responsibilities.
+3. Keep the postal regex identical across `public/regions/<code>.json`, HTML `pattern`, and `firestore.rules`, and scrub all `laborethics.org` / `11238` / placeholder references in forks.
+4. Never fabricate signer counts, bill numbers, or endorsements.
 
 ### Copy-Paste Starter Prompt for Humans
 
 ```text
-Read README.md, REPLICATE_WITH_AI.md, DESIGN.md, and public/style-guide/index.html.
+Read AI_GUIDE.md, PRODUCT.md, DESIGN.md, and REPLICATE_WITH_AI.md.
 Ask me the 5 setup questions, then help me adapt this repository for [State / Country]
 using [campaigns/human-review-first/campaign.json or a new campaign] in [static / firebase] mode.
-Verify all tests and link/placeholder checks before finishing.
+Run all verification commands in AI_GUIDE.md before finishing.
 ```
-
-### Required Verification Before Finishing Any Fork or Edit
-
-```bash
-node scripts/test_region_pack.mjs
-node scripts/test_campaign_pack.mjs
-grep -rn "laborethics\.org\|launch-placeholder" public/ --include="*.html"
-```
-
-*(If running in `firebase` mode, also run both local emulator suites for `firestore.rules` and `storage.rules` listed in Section 2.)*
 
 ---
 
 ## 4. Forking & Easy Setup (Work in Progress)
 
-> **Status: Work in Progress.** The New York campaign, static/Firebase engine, US region pack generator, Campaign Pack validator, and Style Guide work end-to-end today. The items below are actively planned to make forking and localizing the repository faster for non-technical organizers.
+> **Status: Work in Progress.** The New York campaign, static/Firebase engine, US region pack generator, Campaign Pack validator, and visual Style Guide work end-to-end today. Both [`AI_GUIDE.md`](./AI_GUIDE.md) and the easy-fork setup workflow below are active works in progress that we intend to revisit and tighten further.
 
 ### What Works Today
 
@@ -190,7 +164,7 @@ grep -rn "laborethics\.org\|launch-placeholder" public/ --include="*.html"
 - Toggleable `static` ($0/mo, zero PII) and `firebase` (write-only Firestore + Storage) backend modes
 - US state region pack builder (`scripts/build_us_region.py`) pulling OpenStates + US Census ZCTA data
 - Portable Campaign Pack format (`campaigns/<slug>/campaign.json`) + offline inspector (`tools/browse-campaigns.html`)
-- Live visual Style Guide (`/style-guide/`) + automated Node and Firebase emulator test suites
+- Visual Style Guide (`/style-guide/`) + verbose [`AI_GUIDE.md`](./AI_GUIDE.md) draft + automated Node and Firebase emulator test suites
 
 ### Planned Setup Improvements for Future Forkers
 
@@ -213,4 +187,4 @@ grep -rn "laborethics\.org\|launch-placeholder" public/ --include="*.html"
 
 - **Code, templates, scripts, and security rules:** [MIT License](./LICENSE)
 - **Policy proposals, Campaign Packs, constituent letters, and research dossiers:** [CC0 1.0 Public Domain](./LICENSE)
-- **Affiliation boundary:** **Labor Ethics** and **`laborethics.org`** belong solely to the New York project; independent forks must use their own domain, branding, and contact details.
+- **Affiliation boundary:** **Labor Ethics** and **`laborethics.org`** belong solely to the official hosted project; independent forks must use their own domain, branding, and contact details.
