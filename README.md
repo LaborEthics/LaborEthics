@@ -1,4 +1,4 @@
-![Labor Ethics Platform](./docs/assets/banner.svg)
+![Labor Ethics](./docs/assets/banner.svg)
 
 Open civic campaign software, state legislative lookup directories, and public-domain issue briefs—built so workers and community organizers can run clean, accountable campaigns without tracking cookies, account walls, or dark patterns.
 
@@ -6,7 +6,7 @@ Ships with a verified New York reference campaign (**Human Review First**, `/ny/
 
 ---
 
-## Choose Your Guide
+## Guides
 
 | Audience | Read First | What You Will Find |
 | :--- | :--- | :--- |
