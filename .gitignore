@@ -1,0 +1,43 @@
+# OS & Editor metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Internal AI handoffs & design review tooling (kept local only)
+.impeccable/
+HANDOFF.md
+MVP_HANDOFF.md
+STRATEGY_HANDOFF.md
+UNIVERSALIZATION_HANDOFF.md
+
+# Secrets, environment variables & credentials
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*service-account*.json
+*credentials*.json
+*.pem
+*.key
+
+# Firebase & Node local state / emulator logs
+.firebase/
+.firebaserc
+firebase-debug.log*
+firestore-debug.log*
+storage-debug.log*
+pubsub-debug.log*
+ui-debug.log*
+database-debug.log*
+node_modules/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/

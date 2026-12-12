@@ -1,0 +1,54 @@
+{
+  "about": "Hand-written facts about one region. scripts/build_us_region.py reads this file and writes public/regions/us-ny.json, the region pack the page loads. Edit this file, never the generated one.",
+  "region": {
+    "code": "US-NY",
+    "country": "US",
+    "name": "New York",
+    "longName": "New York State",
+    "abbr": "NY"
+  },
+  "postal": {
+    "name": "ZIP",
+    "pattern": "^(06390|1[0-4][0-9]{3})$",
+    "localities": [
+      { "prefixes": ["06390"], "name": "Fishers Island, NY" },
+      { "prefixes": ["11004", "11005"], "name": "Queens, NY" },
+      { "prefixes": ["100", "101", "102"], "name": "Manhattan, NY" },
+      { "prefixes": ["103"], "name": "Staten Island, NY" },
+      { "prefixes": ["104"], "name": "Bronx, NY" },
+      { "prefixes": ["105", "106", "107", "108", "109"], "name": "Lower Hudson Valley, NY" },
+      { "prefixes": ["110", "115", "117", "118", "119"], "name": "Long Island, NY" },
+      { "prefixes": ["111", "113", "114", "116"], "name": "Queens, NY" },
+      { "prefixes": ["112"], "name": "Brooklyn, NY" },
+      { "prefixes": ["120", "121", "122", "123"], "name": "Capital Region, NY" },
+      { "prefixes": ["124", "125", "126", "127", "128", "129"], "name": "Mid-Hudson & Adirondacks, NY" },
+      { "prefixes": ["13"], "name": "Central NY & Southern Tier" },
+      { "prefixes": ["14"], "name": "Western NY & Finger Lakes" }
+    ]
+  },
+  "chambers": [
+    {
+      "key": "senate",
+      "name": "NY Senate",
+      "shortName": "Senate",
+      "memberTitle": "Senator",
+      "memberLongTitle": "State Senator",
+      "lookupUrl": "https://www.nysenate.gov/find-my-senator",
+      "officeUrl": "https://www.nysenate.gov/district/{district}",
+      "source": { "openStatesChamber": "upper", "censusLayer": "sldu" }
+    },
+    {
+      "key": "assembly",
+      "name": "NY Assembly",
+      "shortName": "Assembly",
+      "memberTitle": "Assemblymember",
+      "lookupUrl": "https://nyassembly.gov/mem/search/",
+      "officeUrl": "https://nyassembly.gov/mem/?ad={district:0>3}",
+      "source": { "openStatesChamber": "lower", "censusLayer": "sldl" }
+    }
+  ],
+  "source": {
+    "openStatesSlug": "ny",
+    "censusFips": "36"
+  }
+}

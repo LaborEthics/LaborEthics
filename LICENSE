@@ -1,0 +1,53 @@
+# Licensing & Affiliation Notice
+
+This repository uses two permissive licenses so anyone can fork the software, adapt the policy language, and run independent campaigns without asking permission.
+
+---
+
+## 1. Software, Templates, Scripts & Security Rules — MIT License
+
+Copyright (c) 2026 Labor Ethics contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 2. Policy Proposals, Letters & Research Dossiers — CC0 1.0 Public Domain Dedication
+
+To the extent possible under law, the contributors have waived all copyright and
+related or neighboring rights to the campaign copy, legislative proposals,
+constituent letter templates, and research notes in this repository under the
+Creative Commons CC0 1.0 Universal Public Domain Dedication
+(https://creativecommons.org/publicdomain/zero/1.0/).
+
+Job seekers, unions, nonprofits, and legislative staffers may copy, adapt, and
+paste the policy text freely without attribution requirements. (Third-party
+Terms of Service quotes remain the property of their respective companies and
+are cited for commentary and policy analysis.)
+
+---
+
+## 3. Name & Domain Boundary
+
+The open licenses above cover the code and policy text, not endorsement or
+affiliation. The **Labor Ethics** name and **`laborethics.org`** domain belong
+solely to the hosted New York project. Independent forks—for other US states or
+other countries—are self-hosted, community-maintained, untested by the New York
+organizers, and must use their own domain, cloud project (if using Firebase),
+contact email, and branding.

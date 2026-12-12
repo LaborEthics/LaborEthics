@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human Review First NY — Labor Ethics</title>
+  <meta name="description" content="Sign the New York petition to stop companies from forcing job applicants to record AI or one-way video interviews just to apply.">
+  <!-- The region this page serves. The file holds the region's name, postal codes, chambers and offices.
+       Its postal pattern must match the pattern on #zip-code below and the region's line in
+       isValidPostalCode() in firestore.rules. -->
+  <meta name="region-pack" content="../../regions/us-ny.json">
+  <!-- Where this page's signatures and screenshots are filed (firebase mode). The region must be the code of the
+       pack above, and firestore.rules and storage.rules must list both values or nothing is saved. -->
+  <meta name="region" content="US-NY">
+  <meta name="campaign" content="video-gates">
+  <!-- Intake mode: "firebase" collects signatures and optional screenshots in your Firebase project;
+       "static" hides the database form so the site runs with zero backend, zero PII, and direct ZIP-to-lawmaker email. -->
+  <meta name="intake-mode" content="firebase">
+  <!-- Optional (static mode only): set an https:// link to an external petition (e.g. Action Network or Coworker.org).
+  <meta name="external-petition-url" content="https://example.org/petition">
+  -->
+  <link rel="preload" href="../../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#petition">Skip to the NY Petition</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <a class="masthead-brand-link" href="../../" aria-label="Labor Ethics home">
+          <span class="seal-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
+              <rect x="3" y="3" width="18" height="18"/>
+              <path d="M7 8h10M7 12h10M7 16h6"/>
+            </svg>
+          </span>
+          <span class="masthead-title">LABOR ETHICS</span>
+        </a>
+        <span class="masthead-sep" aria-hidden="true">/</span>
+        <span class="masthead-sub">HUMAN REVIEW FIRST · NY</span>
+      </div>
+      <nav class="masthead-nav" aria-label="Page sections">
+        <a href="#platforms">Who Does This</a>
+        <a href="#albany-contacts">Email Lawmakers</a>
+        <a class="masthead-cta" id="masthead-cta" href="#petition">Sign Petition</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="poster-hero" aria-labelledby="hero-heading">
+      <div class="poster-sheet">
+        <div class="hero-split">
+          <div class="hero-argument">
+            <h1 id="hero-heading" tabindex="-1">Stop Companies From Demanding Video Interviews Just to Apply.</h1>
+
+            <p class="hero-lead">
+              Job hunting already means filling out dozens or hundreds of applications on your own time—late at night, on the couch, or even in the bathtub. Yet some hiring platforms block the <strong>Submit</strong> button until you record a 20-to-40-minute AI video interview on the spot, and many large employers automatically send one-way video interview links shortly after you apply—before a human has reviewed your resume.
+            </p>
+
+            <p class="hero-sub">
+              Employers cite AI resume spam as the reason, then shift early screening onto unpaid job seekers—requiring applicants to perform on camera before anyone on the hiring team has shortlisted them. We are asking New York lawmakers to pass a straightforward standard in the January 2027 session:
+            </p>
+
+            <ol class="proposal-list" aria-label="Three-part Human Review First NY proposal">
+              <li>
+                <strong>Let people apply first (with a narrow performance exception).</strong>
+                <span>No video or audio interview required just to submit a job or 1099 contractor application—except for roles where on-camera or vocal performance is the core job itself (such as actors, broadcasters, voiceover artists, or on-camera creators). Ordinary remote work, Zoom meetings, or general “communication skills” would not qualify.</span>
+              </li>
+              <li>
+                <strong>Require human review before video interviews.</strong>
+                <span>Prohibit automated mass video-interview requests after submission; limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role.</span>
+              </li>
+              <li>
+                <strong>Stop training AI on job interviews.</strong>
+                <span>Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.</span>
+              </li>
+            </ol>
+
+            <p class="loophole-note">
+              <strong>Why current NY law doesn't solve this:</strong> NYC Local Law 144 applies only when software scores or ranks candidates for a job tied to New York City. It requires a bias audit within the past year and advance notice to candidates who live in the city. It does not stop employers from requiring a video interview upfront or make them offer an alternative, it never mentions independent contractors, and it does not reach jobs with no New York City tie.
+            </p>
+          </div>
+
+          <aside class="petition-panel" id="petition" aria-labelledby="petition-heading">
+            <div class="petition-header" id="petition-header-firebase">
+              <div class="petition-header-top">
+                <h2 id="petition-heading">Sign the NY Petition</h2>
+                <span class="petition-time">~20 sec · No account</span>
+              </div>
+              <p class="petition-sub">
+                Tell New York lawmakers to ban mandatory pre-application video interviews. Your name and email are never published. Albany staffers get totals, redacted screenshots, and notes with names removed. <a href="#privacy">Privacy details</a>
+              </p>
+            </div>
+
+            <form id="petition-form" method="POST" action="#petition" novalidate>
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="website-hp">Leave this field blank</label>
+                <input type="text" id="website-hp" name="websiteHp" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <label for="zip-code">New York ZIP code <span class="req-mark" aria-hidden="true">*</span></label>
+                <span id="zip-hint" class="hint">5 digits (like 10001 or 14202)</span>
+                <input
+                  type="text"
+                  id="zip-code"
+                  name="zipCode"
+                  required
+                  maxlength="5"
+                  pattern="^(06390|1[0-4][0-9]{3})$"
+                  inputmode="numeric"
+                  autocomplete="postal-code"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  aria-describedby="zip-hint"
+                  data-error="zip-error"
+                >
+                <div id="zip-error" class="error-msg">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Error"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11.2v.6"/></svg>
+                  <span>Enter a 5-digit New York ZIP code (like 10001 or 14202).</span>
+                </div>
+                <p id="zip-status" class="zip-status" data-state="idle" aria-live="polite" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="signer-name">Your name <span class="req-mark" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="signer-name"
+                  name="signerName"
+                  required
+                  minlength="2"
+                  maxlength="120"
+                  autocomplete="name"
+                  enterkeyhint="next"
+                  data-error="name-error"
+                >
+                <div id="name-error" class="error-msg">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Error"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11.2v.6"/></svg>
+                  <span>Enter your name (at least 2 characters) to sign the NY constituent petition.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="signer-email">Email (optional)</label>
+                <span id="email-hint" class="hint">Format: you@example.com — for NY bill updates only, never sold or published</span>
+                <input
+                  type="email"
+                  id="signer-email"
+                  name="signerEmail"
+                  maxlength="160"
+                  autocomplete="email"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  aria-describedby="email-hint"
+                  data-error="email-error"
+                >
+                <div id="email-error" class="error-msg">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Error"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11.2v.6"/></svg>
+                  <span>Enter a valid email address like you@example.com, or leave it blank.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="company">Company that required a video (optional)</label>
+                <select id="company" name="company">
+                  <option value="">Optional — select a company</option>
+                  <option value="mercor">Mercor</option>
+                  <option value="alignerr">Alignerr / Labelbox</option>
+                  <option value="outlier_scale">Outlier / Scale AI</option>
+                  <option value="micro1">Micro1</option>
+                  <option value="hirevue_corporate">One-way video interview link (HireVue, Spark Hire, VidCruiter, etc.)</option>
+                  <option value="other">Other company</option>
+                </select>
+              </div>
+
+              <div class="field" id="company-other-wrap" hidden>
+                <label for="company-other">Which company? (optional)</label>
+                <input
+                  type="text"
+                  id="company-other"
+                  name="companyOther"
+                  maxlength="120"
+                  enterkeyhint="next"
+                >
+              </div>
+
+              <div class="screenshot-callout">
+                <div class="field">
+                  <label for="screenshot">Add a screenshot (optional, but really helpful)</label>
+                  <p class="callout-why">
+                    We won't require an upload—we're not trying to waste your time either. Still, real New York screenshots of pre-application video gates or automated video-interview emails give Albany lawmakers concrete proof alongside signatures.
+                  </p>
+                  <span id="screenshot-hint" class="hint">PNG, JPG, or WebP up to 8 MB. Crop out personal emails or open tabs.</span>
+                  <input
+                    type="file"
+                    id="screenshot"
+                    name="screenshot"
+                    accept="image/png,image/jpeg,image/webp"
+                    aria-describedby="screenshot-hint"
+                    data-error="screenshot-error"
+                  >
+                  <div id="screenshot-error" class="error-msg">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Error"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11.2v.6"/></svg>
+                    <span id="screenshot-error-text">Choose a PNG, JPG, or WebP image under 8 MB.</span>
+                  </div>
+                  <div id="screenshot-preview" class="screenshot-preview" hidden>
+                    <div id="screenshot-thumb-slot" class="screenshot-thumb-slot"></div>
+                    <div class="screenshot-meta">
+                      <strong id="screenshot-name"></strong>
+                      <span id="screenshot-size"></span>
+                    </div>
+                    <button type="button" id="screenshot-clear" class="btn-secondary-sm">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="note">Anything else you want NY lawmakers to know? (optional)</label>
+                <textarea
+                  id="note"
+                  name="note"
+                  rows="2"
+                  maxlength="2000"
+                ></textarea>
+              </div>
+
+              <button type="submit" id="submit-petition-btn" class="btn-primary">
+                <span>Sign the NY Petition</span>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
+              </button>
+
+              <p class="submit-error" id="submit-error" role="alert" hidden></p>
+
+              <p class="storage-mode-note" id="storage-mode-note"></p>
+            </form>
+
+            <div id="submission-receipt" class="submission-receipt" role="status" aria-live="polite" hidden>
+              <div class="receipt-head">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15"/><path d="M6 10.2l2.6 2.6L14.2 7"/></svg>
+                <h3 id="receipt-heading" tabindex="-1">You're on the NY Petition</h3>
+              </div>
+              <p id="receipt-summary"></p>
+              <div class="receipt-actions">
+                <a href="#albany-contacts" class="btn-secondary-sm">Email Your NY Lawmaker</a>
+                <button type="button" id="file-another-btn" class="btn-secondary-sm">Add Another Screenshot</button>
+              </div>
+            </div>
+
+            <!-- Shown automatically when <meta name="intake-mode" content="static"> is set (zero database / zero PII mode). -->
+            <div id="static-action-panel" class="static-action-panel" hidden>
+              <div class="petition-header">
+                <div class="petition-header-top">
+                  <h2 id="static-action-heading">Email Your NY Lawmakers</h2>
+                  <span class="petition-time">~60 sec · No database</span>
+                </div>
+                <p class="petition-sub">
+                  Nothing you type here is stored or sent to a server. Enter your New York ZIP code to look up your lawmakers and fill in a ready-to-send email in your own mail app.
+                </p>
+              </div>
+
+              <form id="static-action-form" class="static-action-form" novalidate>
+                <div class="field">
+                  <label for="static-zip-code">New York ZIP code</label>
+                  <span id="static-zip-hint" class="hint">5 digits (like 10001 or 14202) — matched in your browser</span>
+                  <input
+                    type="text"
+                    id="static-zip-code"
+                    name="staticZipCode"
+                    maxlength="5"
+                    pattern="^(06390|1[0-4][0-9]{3})$"
+                    inputmode="numeric"
+                    autocomplete="postal-code"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="next"
+                    aria-describedby="static-zip-hint"
+                  >
+                  <p id="static-zip-status" class="zip-status" data-state="idle" aria-live="polite" hidden></p>
+                </div>
+
+                <div class="field">
+                  <label for="static-signer-name">Your name (optional, for the email signature)</label>
+                  <input
+                    type="text"
+                    id="static-signer-name"
+                    name="staticSignerName"
+                    maxlength="120"
+                    autocomplete="name"
+                    enterkeyhint="done"
+                  >
+                </div>
+
+                <button type="submit" id="static-jump-btn" class="btn-primary">
+                  <span>Find My Lawmakers &amp; Email</span>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
+                </button>
+              </form>
+
+              <div id="external-petition-wrap" class="external-petition-wrap" hidden>
+                <p>Prefer to add your name to a hosted petition as well?</p>
+                <a id="external-petition-link" class="btn-secondary-sm" href="#" target="_blank" rel="noopener noreferrer">Sign External Petition</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="ledger-section" id="platforms" aria-labelledby="platforms-heading">
+      <div class="section-container">
+        <div class="section-header-split">
+          <h2 id="platforms-heading">Who Does This &amp; What Their Fine Print Says</h2>
+          <p>Pre-application AI interviews and automated one-way video screens are already common across remote contractor platforms and high-volume corporate hiring. Policies on how recordings are retained or used vary widely:</p>
+        </div>
+
+        <div class="table-scroll" role="region" aria-labelledby="platforms-heading" tabindex="0">
+          <table class="statutory-table">
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col">What They Require</th>
+                <th scope="col">What Their Fine Print Says</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <strong>Mercor</strong>
+                  <span class="table-sub">1099 AI &amp; expert marketplace</span>
+                </th>
+                <td data-label="What They Require">A ~20-minute AI-conducted video interview based on your résumé and the job description as an initial screening step for many roles.</td>
+                <td data-label="What Their Fine Print Says">Mercor's help pages say interview data will not be used to train AI models, apart from its own internal recommendation models. Separately, Section 3.1 of its Terms of Service grants an <em>“irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free”</em> license over “User Content” (content <em>“in any form or medium”</em> received from you through the service) for purposes that include <em>“training models.”</em> The terms do not single out interview recordings.</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <strong>Alignerr</strong>
+                  <span class="table-sub">Powered by Labelbox · 1099 AI training</span>
+                </th>
+                <td data-label="What They Require">A camera-on AI video interview (“Zara”) for some jobs; Alignerr's help center says the interview is marked “Failed” if the camera is not enabled.</td>
+                <td data-label="What Their Fine Print Says">Published Terms of Use include an <em>“unlimited, irrevocable… sublicenseable through multiple tiers, perpetual right”</em> to use interview video, audio, and likeness <em>“to train or improve artificial intelligence technology”</em> with no compensation or guarantee of work.</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <strong>Micro1</strong>
+                  <span class="table-sub">Talent platform · its AI interviewer is also named “Zara”</span>
+                </th>
+                <td data-label="What They Require">A 20–40 minute proctored AI video interview during initial vetting; technical assessments also record your screen.</td>
+                <td data-label="What Their Fine Print Says">The Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to train Micro1's own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <strong>Outlier (Scale AI)</strong>
+                  <span class="table-sub">1099 AI training &amp; annotation platform</span>
+                </th>
+                <td data-label="What They Require">Onboarding of 30 to 90 minutes with skill screenings and identity verification before paid project work begins. Its Aether projects add a roughly 20-minute online interview with camera, microphone, and screen sharing.</td>
+                <td data-label="What Their Fine Print Says">Outlier's FAQ for its Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <strong>One-Way Video Platforms</strong>
+                  <span class="table-sub">HireVue, Spark Hire, VidCruiter — used by large employers</span>
+                </th>
+                <td data-label="What They Require">Automated 15–30 minute one-way recorded video responses frequently sent shortly after applying for high-volume or early-career roles, before a live conversation with a recruiter.</td>
+                <td data-label="What Their Fine Print Says">Data practices vary by employer and vendor; the core issue is shifting initial interview effort onto large pools of unshortlisted applicants before human resume review.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">Sources, read December 11, 2026: Mercor <a href="https://www.mercor.com/terms-of-service/" target="_blank" rel="noopener noreferrer">Terms of Service § 3.1</a> (updated Aug. 26, 2026) and help pages on <a href="https://talent.docs.mercor.com/support/ai-interview" target="_blank" rel="noopener noreferrer">AI interviews</a> and <a href="https://talent.docs.mercor.com/policies/data-ai-usage" target="_blank" rel="noopener noreferrer">data use</a>; Alignerr <a href="https://www.alignerr.com/privacy" target="_blank" rel="noopener noreferrer">Terms of Use, “Interview; Release”</a> (effective Sept. 11, 2025), <a href="https://www.alignerr.com/en/process" target="_blank" rel="noopener noreferrer">process page</a> and <a href="https://intercom.help/alignerr/en/articles/10288644-alignerr-interview-faqs" target="_blank" rel="noopener noreferrer">interview FAQs</a>; Micro1 <a href="https://www.micro1.ai/legal/privacy-notice-candidates" target="_blank" rel="noopener noreferrer">Candidate Privacy Policy</a> (updated July 21, 2026), <a href="https://talent.micro1.ai/delete-account" target="_blank" rel="noopener noreferrer">opt-out page</a> and <a href="https://www.micro1.ai/research/zara-an-llm-based-candidate-interview-feedback-system" target="_blank" rel="noopener noreferrer">Zara research note</a>; Outlier <a href="https://outlier.ai/aether-faq" target="_blank" rel="noopener noreferrer">Aether Onboarding FAQs</a> and <a href="https://outlier.ai/faq" target="_blank" rel="noopener noreferrer">general FAQ</a>; HireVue <a href="https://www.hirevue.com/candidates/faq" target="_blank" rel="noopener noreferrer">candidate FAQ</a>.</p>
+        <p class="table-footnote">Note: Summaries reflect publicly available terms and candidate documentation as of December 2026. Hiring workflows and legal terms vary by role and are subject to change; if any company updates its policy, we will update this table.</p>
+      </div>
+    </section>
+
+    <section class="contacts-section" id="albany-contacts" aria-labelledby="contacts-heading">
+      <div class="section-container">
+        <div class="contacts-layout">
+          <div class="contacts-directory">
+            <p class="contacts-signed-note" id="contacts-signed-note" tabindex="-1" hidden></p>
+            <h2 id="contacts-heading" tabindex="-1">Email Your NY Lawmakers (Jan 2027 Session)</h2>
+            <p>New York's legislative session opens in January 2027. Enter your NY ZIP code to pull up your own State Senator and Assemblymember, alongside the Albany committees that handle tech and labor policy.</p>
+
+            <div class="local-reps-box" id="local-reps-box">
+              <div class="rep-lookup-bar">
+                <label for="rep-zip-lookup">Your NY Lawmakers by ZIP</label>
+                <input
+                  type="text"
+                  id="rep-zip-lookup"
+                  class="rep-lookup-input"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="postal-code"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="NY ZIP (e.g. 14202)"
+                  aria-describedby="rep-lookup-hint"
+                >
+              </div>
+              <p id="rep-lookup-hint" class="local-reps-hint">Synced with the box above—no address saved.</p>
+              <ul class="rep-list local-reps-list" id="local-reps-list" aria-live="polite">
+                <li class="local-reps-empty">
+                  <span>Enter any 5-digit New York ZIP code to display your State Senator and Assemblymember here.</span>
+                </li>
+              </ul>
+              <p class="local-reps-note" id="local-reps-note" hidden></p>
+            </div>
+
+            <!-- Statewide offices. Each committee is listed as an office with its official page; the chair's
+                 name, email and phones are optional and go in only while someone is confirmed in the role.
+                 A mailto link marked data-fallback-recipient receives the email when no district office
+                 has an address on file (app.js reads this list), and the same addresses must be in the
+                 href of #mailto-btn below, which is what works before the script loads. -->
+            <h3 class="chairs-subheading">Key Albany Committees (Statewide)</h3>
+            <ul class="rep-list" id="statewide-offices">
+              <li>
+                <div class="rep-head">
+                  <strong>NYS Senate Internet &amp; Technology Committee</strong>
+                  <span>Chair: Sen. Kristen Gonzalez</span>
+                </div>
+                <div class="rep-links">
+                  <a href="mailto:gonzalez@nysenate.gov" data-fallback-recipient>gonzalez@nysenate.gov</a>
+                  <span>NYC: 718-765-6674 · Albany: 518-455-3250</span>
+                  <a href="https://www.nysenate.gov/committees/internet-and-technology" target="_blank" rel="noopener noreferrer" aria-label="Official committee page: NYS Senate Internet &amp; Technology Committee">Official committee page</a>
+                </div>
+              </li>
+              <li>
+                <div class="rep-head">
+                  <strong>NYS Senate Labor Committee</strong>
+                  <span>2027 chair not yet named</span>
+                </div>
+                <div class="rep-links">
+                  <a href="https://www.nysenate.gov/committees/labor" target="_blank" rel="noopener noreferrer" aria-label="Official committee page: NYS Senate Labor Committee">Official committee page</a>
+                </div>
+              </li>
+              <li>
+                <div class="rep-head">
+                  <strong>Exact Street-Level District Lookup</strong>
+                  <span>Verify your exact block if your ZIP crosses district lines</span>
+                </div>
+                <div class="rep-links">
+                  <a href="https://www.nysenate.gov/find-my-senator" target="_blank" rel="noopener noreferrer">nysenate.gov/find-my-senator</a>
+                  <a href="https://nyassembly.gov/mem/search/" target="_blank" rel="noopener noreferrer">nyassembly.gov/mem/search</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="letter-box">
+            <h3>Ready-to-Edit Email to Your Lawmaker</h3>
+            <p>Edit this note right here (your NY ZIP, matched lawmakers, and name fill in automatically), then open it in your email app or copy the text.</p>
+            <label for="constituent-template" class="visually-hidden">Editable email to your New York lawmaker</label>
+            <textarea id="constituent-template" class="template-box" rows="20">Subject: Constituent request (Jan 2027): Restrict mandatory pre-application video interviews
+
+Hi [Senator / Assemblymember]'s team,
+
+I live in [Neighborhood/City, NY ZIP] and I'm writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.
+
+Some remote hiring platforms (such as Mercor and Alignerr) require applicants to complete a 20-to-40-minute AI video interview before human review or even before submitting an application, and large employers frequently send automated one-way video interview links to broad pools of applicants before a recruiter reviews their resume. This shifts heavy unpaid screening work onto job seekers who already submit dozens or hundreds of applications—and in some cases the fine print goes further. Alignerr's Terms of Use claim a perpetual, sublicensable right to use interview recordings to train AI; Section 3 of Mercor's Terms of Service grants a similar license over user content generally. NYC Local Law 144 requires bias audits and notice when software scores candidates for New York City jobs, but it does not restrict upfront video interviews, never mentions independent contractors, and does not reach jobs with no New York City tie.
+
+New York should pass a straightforward "Human Review First" rule covering both W-2 employers and 1099 platforms recruiting NY residents:
+1. Let people apply first—no video or audio interview required to submit an application, with a narrow exception only for roles where on-camera or vocal performance is the core work itself (such as acting, broadcasting, voiceover, or on-camera creator roles—not ordinary remote work or Zoom meetings).
+2. Require individualized human review before requesting recorded or AI video interviews, limited to shortlisted candidates for an active open role.
+3. Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.
+
+Could I schedule 15 minutes with your Legislative Director to share examples from New York job seekers?
+
+Thanks,
+[Your Name]
+[Your NY Street Address &amp; ZIP Code]</textarea>
+            <div class="template-actions">
+              <a id="mailto-btn" class="btn-primary mailto-action" href="mailto:gonzalez@nysenate.gov">
+                <span>Open in Email App</span>
+              </a>
+              <button type="button" id="copy-template-btn" class="btn-secondary-sm">
+                <span>Copy Email Text</span>
+              </button>
+              <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy notice. Wording approved December 11, 2026; it makes promises (who sees data, the
+         December 31, 2027 deletion date, 30-day removal), so change the text only with the organizer's approval. -->
+    <section class="privacy-section" id="privacy" aria-labelledby="privacy-heading">
+      <div class="section-container">
+        <h2 id="privacy-heading">Your Privacy</h2>
+        <dl class="privacy-ledger" id="privacy-ledger-firebase">
+          <div class="privacy-row">
+            <dt>What we collect</dt>
+            <dd>When you sign: your name, your NY ZIP code, and the date and time. If you choose to add them: your email, the company involved, a note, and a screenshot. This site has no accounts, no advertising and no analytics trackers. Google hosts it and, like any web host, receives your IP address when you load the page. The letter to your lawmakers opens in your own email app. We never see it.</dd>
+          </div>
+          <div class="privacy-row">
+            <dt>Who sees it</dt>
+            <dd>Only the campaign's organizers can read what you submit. Your name, email and original screenshot are not shown on this site and are not given to lawmakers' offices. Those offices get counts of signers by district and company, screenshots with personal details blacked out, and notes with names and contact details removed. We do not sell your information or give it to anyone else unless a court orders us to.</dd>
+          </div>
+          <div class="privacy-row">
+            <dt>Your email</dt>
+            <dd>We use it only to send you updates on this bill. Reply “stop” to any update and we will take you off the list.</dd>
+          </div>
+          <div class="privacy-row">
+            <dt>How long we keep it</dt>
+            <dd>We delete names, emails, notes and original screenshots by December 31, 2027. Totals with no names attached are kept. Redacted copies already given to lawmakers' offices cannot be recalled.</dd>
+          </div>
+          <div class="privacy-row">
+            <dt>See or remove your entry</dt>
+            <dd>Email <a href="mailto:privacy@laborethics.org">privacy@laborethics.org</a> with the name and ZIP you signed with, and your confirmation number if you have it. We will delete your signature, note and screenshot within 30 days and reply to confirm.</dd>
+          </div>
+        </dl>
+        <p class="static-privacy-note" id="static-privacy-note" hidden>
+          This page is running in static mode. No database is connected, and nothing you type is stored or sent to a server—the ZIP lookup runs in your browser, and the letter opens in your own email app.
+        </p>
+        <p class="table-footnote">Last updated December 2026.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-container footer-inner">
+      <div>
+        <strong>Human Review First NY · Labor Ethics</strong>
+        <p>Organized by New York job seekers. Independent grassroots campaign—not affiliated with any government agency.</p>
+      </div>
+      <div class="footer-tools">
+        <button type="button" id="export-local-btn" class="btn-footer-link" hidden>Export Locally Staged Packet (JSON)</button>
+        <a href="../../">Labor Ethics Home</a>
+        <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">Fork on GitHub</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#petition" id="footer-top-link">Back to Petition</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../../app.js"></script>
+</body>
+</html>

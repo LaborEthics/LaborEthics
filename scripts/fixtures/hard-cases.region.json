@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-11",
+  "region": { "code": "ZZ-TST", "country": "ZZ", "name": "Testland", "longName": "the State of Testland", "abbr": "TL" },
+  "postal": {
+    "name": "ZIP",
+    "pattern": "^9[0-9]{4}$",
+    "unlistedReason": "It may be a PO Box, which district maps leave out.",
+    "localities": [
+      { "prefixes": ["9000"], "name": "Test City, TL" }
+    ]
+  },
+  "chambers": [
+    {
+      "key": "senate",
+      "name": "TL Senate",
+      "shortName": "Senate",
+      "memberTitle": "Senator",
+      "memberLongTitle": "State Senator",
+      "offices": {
+        "A": {
+          "officeUrl": "https://senate.example/district/a",
+          "holders": [{ "name": "Gale Ortiz", "party": "I", "email": "ortiz@senate.example" }]
+        },
+        "B": {
+          "officeUrl": "https://senate.example/district/b",
+          "holders": [{ "name": "Hollis Park", "party": "D", "email": "park@senate.example" }]
+        }
+      }
+    },
+    {
+      "key": "house",
+      "name": "TL House",
+      "shortName": "House",
+      "memberTitle": "Delegate",
+      "lookupUrl": "https://house.example/find-my-delegate",
+      "notice": "House district lines were redrawn in 2025. Confirm your district with the official lookup.",
+      "offices": {
+        "7A": {
+          "seats": 3,
+          "holders": [
+            { "name": "Ana Brandt", "party": "D", "email": "brandt@house.example", "districtPhone": "555-0101" },
+            { "name": "Bo Castell", "party": "R", "profileUrl": "https://house.example/members/1042" },
+            { "name": "Cy Devlin", "email": "devlin@house.example", "contactFormUrl": "https://house.example/contact/devlin" }
+          ]
+        },
+        "7B": {
+          "seats": 2,
+          "officeUrl": "https://house.example/districts/7b",
+          "holders": [{ "name": "Dee Emery", "party": "R", "email": "emery@house.example" }]
+        },
+        "Addison-1": {
+          "name": "Addison-1",
+          "holders": [{ "name": "Eli Foss", "party": "D", "email": "foss@house.example", "profileUrl": "https://house.example/people/2026/foss" }]
+        },
+        "12": {
+          "email": "h12@house.example",
+          "officeUrl": "https://house.example/districts/12"
+        },
+        "13": {
+          "officeUrl": "https://house.example/districts/13",
+          "contactFormUrl": "https://house.example/districts/13/contact",
+          "holders": [{ "name": "Fen Garza", "party": "R" }]
+        },
+        "14": {}
+      }
+    }
+  ],
+  "postalCodes": {
+    "90001": { "senate": ["A"], "house": ["7A"] },
+    "90002": { "senate": ["A", "B"], "house": ["7B", "Addison-1"] },
+    "90003": { "senate": ["A"], "house": ["12"] },
+    "90004": { "house": ["13"] },
+    "90005": { "senate": [], "house": ["14"] }
+  }
+}

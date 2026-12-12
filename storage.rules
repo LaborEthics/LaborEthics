@@ -1,0 +1,51 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Regions this project stores screenshots for, as ISO 3166-2 codes.
+    // Keep in step with isValidRegion() in firestore.rules.
+    function isAcceptedRegion(region) {
+      return region in ['US-NY'];
+    }
+
+    // Campaigns this project stores screenshots for.
+    // Keep in step with isValidCampaign() in firestore.rules.
+    function isAcceptedCampaign(campaign) {
+      return campaign in ['video-gates'];
+    }
+
+    // Ensures the file extension and uploaded Content-Type match each other and the safe raster allowlist
+    // (blocking SVG/HTML script uploads and extension-spoofed MIME mismatches).
+    function isMatchingSafeImage(fileName, contentType) {
+      return (fileName.matches('^[A-Za-z0-9_-]{8,64}\\.png$') && contentType == 'image/png')
+          || (fileName.matches('^[A-Za-z0-9_-]{8,64}\\.(jpg|jpeg)$') && contentType == 'image/jpeg')
+          || (fileName.matches('^[A-Za-z0-9_-]{8,64}\\.webp$') && contentType == 'image/webp');
+    }
+
+    // Every screenshot is filed under the region and campaign of the page it came from,
+    // for example evidence/US-NY/video-gates/10001_<token>.png. Nothing is accepted anywhere else.
+    match /evidence/{region}/{campaign}/{fileName} {
+      // Write-only public upload for screenshot evidence (PNG, JPEG, WebP up to 8 MB).
+      // "create" covers every write of file contents, including a re-upload to a path that
+      // already holds a file, so resource == null is what stops a screenshot being replaced.
+      allow create: if resource == null
+                    && isAcceptedRegion(region)
+                    && isAcceptedCampaign(campaign)
+                    && request.resource != null
+                    && request.resource.size > 0
+                    && request.resource.size <= 8 * 1024 * 1024
+                    && request.resource.contentType is string
+                    && isMatchingSafeImage(fileName, request.resource.contentType);
+
+      // Only verified organizers with custom admin token (or Firebase Console) may view or purge uploaded screenshots
+      allow read, delete: if request.auth != null
+                          && ('admin' in request.auth.token)
+                          && request.auth.token.admin == true;
+      // "update" only covers metadata changes on an existing file; see the create rule for overwrites.
+      allow update: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

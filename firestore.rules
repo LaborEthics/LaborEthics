@@ -1,0 +1,238 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — one "submissions" collection shared by every region and campaign
+// ===============================================================
+//
+// This security rules file enforces the following data structure:
+//
+// Collection: submissions
+// Document ID: {submissionId} (auto-generated Firestore ID)
+// Access Pattern:
+//   - Create: Public write-only petition & story intake (no account friction),
+//     subject to strict schema, region, campaign, postal code, enum, length, path,
+//     and server-time checks.
+//   - Read (get, list): Restricted strictly to authenticated organizers with
+//     custom claim `request.auth.token.admin == true` to protect signer PII.
+//   - Update: Denied completely (`if false`) so submitted records are immutable.
+//   - Delete: Restricted strictly to authenticated admins (`admin == true`)
+//     for spam/unredacted-PII remediation; denied to all public/client users.
+//
+// Fields:
+//   - region: string (required, ISO 3166-2 code of the region the signer's page serves;
+//     one of the regions listed in isValidRegion(), today only 'US-NY') - immutable.
+//     Sent from <meta name="region"> on the campaign page.
+//   - campaign: string (required, one of the campaigns listed in isValidCampaign(), today
+//     only 'video-gates') - immutable. Sent from <meta name="campaign"> on the campaign page.
+//   - zipCode: string (required, the signer's postal code; must match the pattern for the
+//     document's region in isValidPostalCode(): US-NY is ^(06390|1[0-4][0-9]{3})$) - immutable
+//   - signerName: string (required, <= 120 chars and >= 2 trimmed chars) - immutable, PII
+//   - signerEmail: string (optional, 0..160 chars; empty or matches
+//     ^[^@\s]+@[^@\s]+\.[^@\s]+$) - immutable, PII
+//   - company: string (optional, enum: '' | 'mercor' | 'alignerr' | 'outlier_scale' |
+//     'micro1' | 'hirevue_corporate' | 'other') - immutable. Must match the options of
+//     the #company select in public/ny/human-review-first/index.html.
+//   - companyOther: string (optional, 0..120 chars; may only be non-empty when company is
+//     'other' or 'hirevue_corporate') - immutable
+//   - note: string (optional, 0..2000 chars) - immutable
+//   - screenshotPath: string (optional, 0..260 chars; empty, or
+//     evidence/{region}/{campaign}/{file} where region and campaign equal this document's
+//     own and file matches ^[A-Za-z0-9_-]{8,64}\.(png|jpg|jpeg|webp)$) - immutable.
+//     storage.rules accepts uploads at the same paths only.
+//   - followUpOf: string (optional, the 20-char document ID of the same signer's first
+//     submission, set when they add another screenshot). A document with this field is
+//     extra evidence, NOT another signature: count signatures where it is absent. - immutable
+//   - createdAt: timestamp (required, must equal request.time) - immutable
+//
+// Adding a region: add its code to isValidRegion() and one line with its postal pattern to
+// isValidPostalCode(), add the code to isAcceptedRegion() in storage.rules, and add cases to
+// both rules tests. Adding a campaign: add it to isValidCampaign() here and to
+// isAcceptedCampaign() in storage.rules. node scripts/test_region_pack.mjs fails when a
+// campaign page declares a region, campaign or postal pattern these files do not accept.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && ('admin' in request.auth.token)
+        && request.auth.token.admin == true;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function validTrimmedStringLength(data, field, minTrimmedLen, maxLen) {
+      return data[field] is string
+        && data[field].size() <= maxLen
+        && data[field].trim().size() >= minTrimmedLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() >= minLen
+            && data[field].size() <= maxLen);
+    }
+
+    // Regions this project stores signatures for, as ISO 3166-2 codes.
+    // Keep in step with isAcceptedRegion() in storage.rules.
+    function isValidRegion(region) {
+      return region is string
+        && region in ['US-NY'];
+    }
+
+    // Campaigns this project stores signatures for.
+    // Keep in step with isAcceptedCampaign() in storage.rules.
+    function isValidCampaign(campaign) {
+      return campaign is string
+        && campaign in ['video-gates'];
+    }
+
+    // One line per region. Each pattern must be identical to postal.pattern in that region's
+    // pack (public/regions/) and to the pattern on #zip-code in every page that serves it.
+    function isValidPostalCode(region, code) {
+      return code is string
+        && code.size() <= 16
+        && (
+          (region == 'US-NY' && code.matches('^(06390|1[0-4][0-9]{3})$'))
+        );
+    }
+
+    function isValidOptionalEmail(data, field, maxLen) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() <= maxLen
+            && (data[field].size() == 0
+                || data[field].matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')));
+    }
+
+    function isValidOptionalCompany(data, field, allowedCompanies) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() <= 32
+            && data[field] in allowedCompanies);
+    }
+
+    function isValidOptionalCompanyOther(data, maxLen) {
+      return !('companyOther' in data)
+        || (data.companyOther is string
+            && data.companyOther.size() <= maxLen
+            && (data.companyOther.size() == 0
+                || ('company' in data
+                    && data.company in ['other', 'hirevue_corporate'])));
+    }
+
+    // A screenshot is filed at evidence/{region}/{campaign}/{file}, and a signature may only
+    // point into its own region's and campaign's folder. Call after region and campaign are checked.
+    function isOwnScreenshotPath(path, region, campaign) {
+      let parts = path.split('/');
+      return parts.size() == 4
+        && parts[0] == 'evidence'
+        && parts[1] == region
+        && parts[2] == campaign
+        && parts[3].matches('^[A-Za-z0-9_-]{8,64}\\.(png|jpg|jpeg|webp)$');
+    }
+
+    function isValidOptionalScreenshotPath(data, field) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() <= 260
+            && (data[field].size() == 0
+                || isOwnScreenshotPath(data[field], data.region, data.campaign)));
+    }
+
+    function isValidOptionalFollowUp(data, field) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].matches('^[A-Za-z0-9]{20}$'));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidSubmission(data) {
+      let allowedFields = [
+        'region',
+        'campaign',
+        'zipCode',
+        'signerName',
+        'signerEmail',
+        'company',
+        'companyOther',
+        'note',
+        'screenshotPath',
+        'followUpOf',
+        'createdAt'
+      ];
+      let requiredFields = [
+        'region',
+        'campaign',
+        'zipCode',
+        'signerName',
+        'createdAt'
+      ];
+      let allowedCompanies = [
+        '',
+        'mercor',
+        'alignerr',
+        'outlier_scale',
+        'micro1',
+        'hirevue_corporate',
+        'other'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields)
+        && hasRequiredFields(requiredFields)
+        && isValidRegion(data.region)
+        && isValidCampaign(data.campaign)
+        && isValidPostalCode(data.region, data.zipCode)
+        && validTrimmedStringLength(data, 'signerName', 2, 120)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time
+        && isValidOptionalEmail(data, 'signerEmail', 160)
+        && isValidOptionalCompany(data, 'company', allowedCompanies)
+        && isValidOptionalCompanyOther(data, 120)
+        && isValidOptionalString(data, 'note', 0, 2000)
+        && isValidOptionalScreenshotPath(data, 'screenshotPath')
+        && isValidOptionalFollowUp(data, 'followUpOf');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /submissions/{submissionId} {
+      // Public write-only petition signature & story intake (no signup friction)
+      allow create: if isValidSubmission(request.resource.data);
+
+      // Protect signer PII & stories: admin organizers only
+      allow read: if isAdmin();
+
+      // Submissions are immutable once recorded; only verified admins may purge spam/PII
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Default deny all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

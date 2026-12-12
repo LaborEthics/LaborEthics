@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "slug": "human-review-first",
+  "title": "Human Review First",
+  "headline": "Stop Companies From Demanding Video Interviews Just to Apply.",
+  "summary": "A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.",
+  "license": "CC0-1.0",
+  "lastVerified": "2026-12-11",
+  "recommendedMode": "static",
+  "topics": [
+    "laborethics-campaign",
+    "hiring",
+    "ai-interviews",
+    "labor-rights"
+  ],
+  "proposals": [
+    {
+      "title": "Let people apply first (with a narrow performance exception).",
+      "body": "No video or audio interview required just to submit a job or independent contractor application—except for roles where on-camera or vocal performance is the core job itself (such as actors, broadcasters, voiceover artists, or on-camera creators). Ordinary remote work, video meetings, or general \"communication skills\" would not qualify."
+    },
+    {
+      "title": "Require human review before video interviews.",
+      "body": "Prohibit automated mass video-interview requests after submission; limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role."
+    },
+    {
+      "title": "Stop training AI on job interviews.",
+      "body": "Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept."
+    }
+  ],
+  "evidence": [
+    {
+      "entity": "Mercor",
+      "subtitle": "1099 AI & expert marketplace",
+      "requirement": "A ~20-minute AI-conducted video interview based on your resume and the job description as an initial screening step for many roles.",
+      "finePrint": "Mercor's help pages say interview data will not be used to train AI models, apart from its own internal recommendation models. Separately, Section 3.1 of its Terms of Service grants an \"irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free\" license over \"User Content\" (content \"in any form or medium\" received from you through the service) for purposes that include \"training models.\" The terms do not single out interview recordings.",
+      "sources": [
+        {
+          "label": "Mercor Terms of Service § 3.1 (updated Aug. 26, 2026)",
+          "url": "https://www.mercor.com/terms-of-service/",
+          "readDate": "2026-12-11"
+        },
+        {
+          "label": "Mercor Help — AI Interviews",
+          "url": "https://talent.docs.mercor.com/support/ai-interview",
+          "readDate": "2026-12-11"
+        },
+        {
+          "label": "Mercor Help — Data & AI Usage",
+          "url": "https://talent.docs.mercor.com/policies/data-ai-usage",
+          "readDate": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entity": "Alignerr",
+      "subtitle": "Powered by Labelbox · 1099 AI training",
+      "requirement": "A camera-on AI video interview (\"Zara\") for some jobs; Alignerr's help center says the interview is marked \"Failed\" if the camera is not enabled.",
+      "finePrint": "Published Terms of Use include an \"unlimited, irrevocable... sublicenseable through multiple tiers, perpetual right\" to use interview video, audio, and likeness \"to train or improve artificial intelligence technology\" with no compensation or guarantee of work.",
+      "sources": [
+        {
+          "label": "Alignerr Terms of Use, \"Interview; Release\" (effective Sept. 11, 2025)",
+          "url": "https://www.alignerr.com/privacy",
+          "readDate": "2026-12-11"
+        },
+        {
+          "label": "Alignerr Process Page",
+          "url": "https://www.alignerr.com/en/process",
+          "readDate": "2026-12-11"
+        },
+        {
+          "label": "Alignerr Interview FAQs",
+          "url": "https://intercom.help/alignerr/en/articles/10288644-alignerr-interview-faqs",
+          "readDate": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entity": "Micro1",
+      "subtitle": "Talent platform · its AI interviewer is also named \"Zara\"",
+      "requirement": "A 20–40 minute proctored AI video interview during initial vetting; technical assessments also record your screen.",
+      "finePrint": "The Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to train Micro1's own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.",
+      "sources": [
+        {
+          "label": "Micro1 Candidate Privacy Policy (updated July 21, 2026)",
+          "url": "https://www.micro1.ai/legal/privacy-notice-candidates",
+          "readDate": "2026-12-11"
+        },
+        {
+          "label": "Micro1 Account / Opt-Out Page",
+          "url": "https://talent.micro1.ai/delete-account",
+          "readDate": "2026-12-11"
+        },
+        {
+          "label": "Micro1 Zara Research Note",
+          "url": "https://www.micro1.ai/research/zara-an-llm-based-candidate-interview-feedback-system",
+          "readDate": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entity": "Outlier (Scale AI)",
+      "subtitle": "1099 AI training & annotation platform",
+      "requirement": "Onboarding of 30 to 90 minutes with skill screenings and identity verification before paid project work begins. Its Aether projects add a roughly 20-minute online interview with camera, microphone, and screen sharing.",
+      "finePrint": "Outlier's FAQ for its Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.",
+      "sources": [
+        {
+          "label": "Outlier Aether Onboarding FAQs",
+          "url": "https://outlier.ai/aether-faq",
+          "readDate": "2026-12-11"
+        },
+        {
+          "label": "Outlier General FAQ",
+          "url": "https://outlier.ai/faq",
+          "readDate": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entity": "One-Way Video Platforms",
+      "subtitle": "HireVue, Spark Hire, VidCruiter — used by large employers",
+      "requirement": "Automated 15–30 minute one-way recorded video responses frequently sent shortly after applying for high-volume or early-career roles, before a live conversation with a recruiter.",
+      "finePrint": "Data practices vary by employer and vendor; the core issue is shifting initial interview effort onto large pools of unshortlisted applicants before human resume review.",
+      "sources": [
+        {
+          "label": "HireVue Candidate FAQ",
+          "url": "https://www.hirevue.com/candidates/faq",
+          "readDate": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "letter": {
+    "subject": "Constituent request: Restrict mandatory pre-application video interviews",
+    "body": "Hi [Lawmaker]'s team,\n\nI live in [Locality, Postal Code] and I'm writing to ask your office to support legislation curbing mandatory pre-application and mass-triggered video interviews.\n\nSome remote hiring platforms (such as Mercor and Alignerr) require applicants to complete a 20-to-40-minute AI video interview before human review or even before submitting an application, and large employers frequently send automated one-way video interview links to broad pools of applicants before a recruiter reviews their resume. This shifts heavy unpaid screening work onto job seekers—and in some cases the fine print claims perpetual AI-training rights over interview recordings.\n\n[Region] should pass a straightforward \"Human Review First\" standard covering both employees and independent contractors:\n1. Let people apply first—no video or audio interview required to submit an application, with a narrow exception only for roles where on-camera or vocal performance is the core work itself.\n2. Require individualized human review before requesting recorded or AI video interviews, limited to shortlisted candidates for an active open role.\n3. Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.\n\nCould I schedule 15 minutes with your staff to share examples from local job seekers?\n\nThanks,\n[Your Name]\n[Your Address & Postal Code]"
+  },
+  "companyOptions": [
+    { "value": "mercor", "label": "Mercor" },
+    { "value": "alignerr", "label": "Alignerr / Labelbox" },
+    { "value": "outlier_scale", "label": "Outlier / Scale AI" },
+    { "value": "micro1", "label": "Micro1" },
+    { "value": "hirevue_corporate", "label": "One-way video interview link (HireVue, Spark Hire, VidCruiter, etc.)" },
+    { "value": "other", "label": "Other company" }
+  ]
+}
