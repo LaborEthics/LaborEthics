@@ -11,6 +11,7 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
+from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS_DIR = ROOT / "public" / "fonts"
@@ -20,8 +21,11 @@ OUT_DIR = ROOT / "docs" / "assets"
 class FontFace:
     """Loads a WOFF2 font and extracts glyph outlines and GPOS pair kerning."""
 
-    def __init__(self, filename: str) -> None:
-        self.tt = TTFont(FONTS_DIR / filename)
+    def __init__(self, filename: str, wght: int | None = None) -> None:
+        tt = TTFont(FONTS_DIR / filename)
+        if "fvar" in tt and wght is not None:
+            tt = instantiateVariableFont(tt, {"wght": wght})
+        self.tt = tt
         self.upm = self.tt["head"].unitsPerEm
         self.cmap = self.tt.getBestCmap()
         self.hmtx = self.tt["hmtx"].metrics
@@ -145,10 +149,45 @@ def load_fonts() -> dict[str, FontFace]:
     return {
         "display_800": FontFace("barlow-condensed-1.woff2"),
         "display_700": FontFace("barlow-condensed-0.woff2"),
-        "body_600": FontFace("public-sans-normal-1.woff2"),
-        "body_400": FontFace("public-sans-normal-0.woff2"),
-        "mono_700": FontFace("jetbrains-mono-1.woff2"),
+        "body_700": FontFace("public-sans-normal-2.woff2", wght=700),
+        "body_600": FontFace("public-sans-normal-1.woff2", wght=600),
+        "body_400": FontFace("public-sans-normal-0.woff2", wght=400),
+        "mono_700": FontFace("jetbrains-mono-1.woff2", wght=700),
     }
+
+
+def fit_text_path(
+    font: FontFace,
+    text: str,
+    x: float,
+    baseline_y: float,
+    font_size: float,
+    fill: str,
+    max_right: float,
+    letter_spacing: float = 0.0,
+    align: str = "left",
+    pad: float = 16.0,
+) -> str:
+    for ch in text:
+        assert font.glyph_name(ch) != ".notdef", f"Missing glyph for {ch!r} in {text!r}"
+    width_px = font.measure_units(text, letter_spacing, font_size) * (font_size / font.upm)
+    if align == "left":
+        assert x + width_px <= max_right - pad, (
+            f"Text {text!r} ({width_px:.1f}px at x={x}) exceeds {max_right - pad:.1f}px"
+        )
+    elif align == "right":
+        assert x - width_px >= max_right + pad, (
+            f"Right-aligned text {text!r} ({width_px:.1f}px at x={x}) crosses {max_right + pad:.1f}px"
+        )
+    return font.text_path(
+        text,
+        x=x,
+        baseline_y=baseline_y,
+        font_size=font_size,
+        fill=fill,
+        letter_spacing=letter_spacing,
+        align=align,
+    )
 
 
 def build_banner(fonts: dict[str, FontFace]) -> str:
@@ -174,58 +213,75 @@ def build_banner(fonts: dict[str, FontFace]) -> str:
 
 def build_architecture(fonts: dict[str, FontFace]) -> str:
     d8 = fonts["display_800"]
+    b7 = fonts["body_700"]
     b6 = fonts["body_600"]
-    b4 = fonts["body_400"]
     m7 = fonts["mono_700"]
 
     parts = [
-        d8.text_path("THREE-LAYER ARCHITECTURE", 24, 33, 24, "#FFFFFF", letter_spacing=0.8),
+        fit_text_path(d8, "THREE-LAYER ARCHITECTURE", 24, 41, 32, "#FFFFFF", 896, letter_spacing=0.8),
         # Card 1
-        d8.text_path("01 · PLATFORM [MIT]", 40, 86, 19, "#FFFFFF", letter_spacing=0.6),
-        b6.text_path("Website & Lookup Engine", 40, 120, 17, "#11161F"),
-        b4.text_path("Accessible UI, lookup & optional backend", 40, 144, 14, "#364152"),
-        m7.text_path("public/ · firebase/", 40, 167, 12.5, "#184A66"),
+        fit_text_path(d8, "01 · PLATFORM [MIT]", 40, 104, 24, "#FFFFFF", 290, letter_spacing=0.6),
+        fit_text_path(b7, "Site & Lookup Engine", 40, 148, 18, "#11161F", 290),
+        fit_text_path(b6, "UI, lookup & optional", 40, 176, 15.5, "#1E2736", 290),
+        fit_text_path(b6, "write-only backend", 40, 198, 15.5, "#1E2736", 290),
+        fit_text_path(m7, "public/ · firebase/", 40, 242, 13.5, "#11161F", 290, pad=12.0),
         # Card 2
-        d8.text_path("02 · REGION PACK [MIT]", 446, 86, 19, "#FFFFFF", letter_spacing=0.6),
-        b6.text_path("State or City Directory", 446, 120, 17, "#11161F"),
-        b4.text_path("District rules, labels & portal links", 446, 144, 14, "#364152"),
-        m7.text_path("regions/us-ny.config.json", 446, 167, 12.5, "#184A66"),
+        fit_text_path(d8, "02 · REGION PACK [MIT]", 333, 104, 24, "#FFFFFF", 583, letter_spacing=0.6),
+        fit_text_path(b7, "District Directory", 333, 148, 18, "#11161F", 583),
+        fit_text_path(b6, "Lawmakers, postal rules", 333, 176, 15.5, "#1E2736", 583),
+        fit_text_path(b6, "& official portals", 333, 198, 15.5, "#1E2736", 583),
+        fit_text_path(m7, "regions/us-ny.config.json", 333, 242, 13.5, "#11161F", 583, pad=12.0),
         # Card 3
-        d8.text_path("03 · CAMPAIGN BRIEF [CC0]", 852, 86, 19, "#FFFFFF", letter_spacing=0.6),
-        b6.text_path("Issue & Action Copy", 852, 120, 17, "#11161F"),
-        b4.text_path("Public-domain demands & citations", 852, 144, 14, "#364152"),
-        m7.text_path("campaigns/<slug>/campaign.json", 852, 167, 12.5, "#184A66"),
+        fit_text_path(d8, "03 · CAMPAIGN [CC0]", 626, 104, 24, "#11161F", 876, letter_spacing=0.6),
+        fit_text_path(b7, "Issue & Action Copy", 626, 148, 18, "#11161F", 876),
+        fit_text_path(b6, "Demands, evidence &", 626, 176, 15.5, "#1E2736", 876),
+        fit_text_path(b6, "templates (CC0 1.0)", 626, 198, 15.5, "#1E2736", 876),
+        fit_text_path(m7, "campaigns/<slug>/", 626, 242, 13.5, "#11161F", 876, pad=12.0),
         # Bottom Result Bar
-        d8.text_path("INDEPENDENT CAMPAIGN SITE", 42, 228, 22, "#11161F", letter_spacing=0.6),
-        b6.text_path("Static HTML or your own Firebase project", 1158, 226, 15.5, "#1E2736", align="right"),
+        fit_text_path(d8, "INDEPENDENT CAMPAIGN SITE", 42, 314, 28, "#11161F", 560, letter_spacing=0.6),
+        fit_text_path(b7, "Static HTML or your own Firebase", 858, 310, 16.5, "#11161F", 460, align="right"),
     ]
     text_blocks = "\n  ".join(parts)
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 264" width="1200" height="264" role="img" aria-label="Three-layer system architecture: Platform, Region Pack, and Campaign Brief combine into an independent campaign site.">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 356" width="900" height="356" role="img" aria-label="Three-layer system architecture: Platform, Region Pack, and Campaign combine into an independent campaign site.">
   <title>Three-Layer Architecture</title>
-  <rect x="2" y="2" width="1196" height="260" fill="#EDF2F7" stroke="#11161F" stroke-width="4"/>
-  <rect x="2" y="2" width="1196" height="44" fill="#11161F"/>
+  <rect x="2" y="2" width="896" height="352" fill="#EDF2F7" stroke="#11161F" stroke-width="4"/>
+  <rect x="2" y="2" width="896" height="56" fill="#11161F"/>
 
-  <rect x="24" y="64" width="340" height="116" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
-  <rect x="24" y="64" width="340" height="32" fill="#11161F"/>
+  <!-- Card 1: Platform -->
+  <rect x="24" y="74" width="266" height="180" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="24" y="74" width="266" height="44" fill="#11161F"/>
+  <rect x="25" y="220" width="264" height="33" fill="#EDF2F7"/>
+  <line x1="24" y1="220" x2="290" y2="220" stroke="#11161F" stroke-width="1.5"/>
 
-  <line x1="368" y1="122" x2="414" y2="122" stroke="#184A66" stroke-width="3"/>
-  <polygon points="414,115 427,122 414,129" fill="#184A66"/>
+  <!-- Arrow 1 -> 2 -->
+  <line x1="292" y1="164" x2="305" y2="164" stroke="#184A66" stroke-width="4"/>
+  <polygon points="303,157 316,164 303,171" fill="#184A66"/>
 
-  <rect x="430" y="64" width="340" height="116" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
-  <rect x="430" y="64" width="340" height="32" fill="#184A66"/>
+  <!-- Card 2: Region Pack -->
+  <rect x="317" y="74" width="266" height="180" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="317" y="74" width="266" height="44" fill="#184A66"/>
+  <rect x="318" y="220" width="264" height="33" fill="#EDF2F7"/>
+  <line x1="317" y1="220" x2="583" y2="220" stroke="#11161F" stroke-width="1.5"/>
 
-  <line x1="774" y1="122" x2="820" y2="122" stroke="#184A66" stroke-width="3"/>
-  <polygon points="820,115 833,122 820,129" fill="#184A66"/>
+  <!-- Arrow 2 -> 3 -->
+  <line x1="585" y1="164" x2="598" y2="164" stroke="#184A66" stroke-width="4"/>
+  <polygon points="596,157 609,164 596,171" fill="#184A66"/>
 
-  <rect x="836" y="64" width="340" height="116" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
-  <rect x="836" y="64" width="340" height="32" fill="#146C3B"/>
+  <!-- Card 3: Campaign Brief -->
+  <rect x="610" y="74" width="266" height="180" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="610" y="74" width="266" height="44" fill="#F4C430"/>
+  <line x1="610" y1="118" x2="876" y2="118" stroke="#11161F" stroke-width="2"/>
+  <rect x="611" y="220" width="264" height="33" fill="#EDF2F7"/>
+  <line x1="610" y1="220" x2="876" y2="220" stroke="#11161F" stroke-width="1.5"/>
 
-  <line x1="194" y1="180" x2="194" y2="200" stroke="#11161F" stroke-width="2"/>
-  <line x1="600" y1="180" x2="600" y2="200" stroke="#11161F" stroke-width="2"/>
-  <line x1="1006" y1="180" x2="1006" y2="200" stroke="#11161F" stroke-width="2"/>
+  <!-- Connectors to Result Bar -->
+  <line x1="157" y1="254" x2="157" y2="276" stroke="#11161F" stroke-width="3"/>
+  <line x1="450" y1="254" x2="450" y2="276" stroke="#11161F" stroke-width="3"/>
+  <line x1="743" y1="254" x2="743" y2="276" stroke="#11161F" stroke-width="3"/>
 
-  <rect x="24" y="200" width="1152" height="42" fill="#F4C430" stroke="#11161F" stroke-width="2"/>
+  <!-- Output Result Bar -->
+  <rect x="24" y="276" width="852" height="56" fill="#F4C430" stroke="#11161F" stroke-width="2"/>
   {text_blocks}
 </svg>
 '''
@@ -234,39 +290,46 @@ def build_architecture(fonts: dict[str, FontFace]) -> str:
 def build_deploy_modes(fonts: dict[str, FontFace]) -> str:
     d8 = fonts["display_800"]
     b6 = fonts["body_600"]
-    b4 = fonts["body_400"]
+    m7 = fonts["mono_700"]
 
     parts = [
-        d8.text_path("DEPLOYMENT MODES", 24, 33, 24, "#FFFFFF", letter_spacing=0.8),
+        fit_text_path(d8, "DEPLOYMENT MODES", 24, 41, 32, "#FFFFFF", 896, letter_spacing=0.8),
         # Left Card: Static
-        d8.text_path("STATIC · NO DATABASE", 42, 87, 21, "#FFFFFF", letter_spacing=0.6),
-        b6.text_path("Best for:", 42, 128, 15, "#11161F"),
-        b4.text_path("Organizations avoiding custody of personal data", 122, 128, 15, "#364152"),
-        b6.text_path("Hosting:", 42, 160, 15, "#11161F"),
-        b4.text_path("GitHub Pages, Netlify, Cloudflare Pages, or S3", 122, 160, 15, "#364152"),
-        b6.text_path("Data:", 42, 192, 15, "#11161F"),
-        b4.text_path("Zero supporter records stored", 122, 192, 15, "#364152"),
+        fit_text_path(d8, "STATIC · NO DATABASE", 44, 107, 25, "#11161F", 438, letter_spacing=0.6),
+        fit_text_path(m7, "BEST FOR", 44, 147, 12.5, "#184A66", 438, letter_spacing=0.8),
+        fit_text_path(b6, "Groups avoiding personal data", 44, 172, 17, "#11161F", 438),
+        fit_text_path(m7, "HOSTING", 44, 213, 12.5, "#184A66", 438, letter_spacing=0.8),
+        fit_text_path(b6, "GitHub Pages, Netlify, Cloudflare", 44, 238, 17, "#11161F", 438),
+        fit_text_path(m7, "DATA STORED", 44, 279, 12.5, "#184A66", 438, letter_spacing=0.8),
+        fit_text_path(b6, "None — zero supporter records", 44, 304, 17, "#11161F", 438),
         # Right Card: Firebase
-        d8.text_path("FIREBASE · OPTIONAL BACKEND", 630, 87, 21, "#FFFFFF", letter_spacing=0.6),
-        b6.text_path("Best for:", 630, 128, 15, "#11161F"),
-        b4.text_path("Coalitions collecting signed petitions", 710, 128, 15, "#364152"),
-        b6.text_path("Hosting:", 630, 160, 15, "#11161F"),
-        b4.text_path("Your own Firebase Hosting, Firestore & Storage", 710, 160, 15, "#364152"),
-        b6.text_path("Data:", 630, 192, 15, "#11161F"),
-        b4.text_path("Locked-down Firestore & Storage rules included", 710, 192, 15, "#364152"),
+        fit_text_path(d8, "FIREBASE · OPTIONAL BACKEND", 482, 107, 25, "#FFFFFF", 876, letter_spacing=0.6),
+        fit_text_path(m7, "BEST FOR", 482, 147, 12.5, "#184A66", 876, letter_spacing=0.8),
+        fit_text_path(b6, "Coalitions collecting petitions", 482, 172, 17, "#11161F", 876),
+        fit_text_path(m7, "HOSTING", 482, 213, 12.5, "#184A66", 876, letter_spacing=0.8),
+        fit_text_path(b6, "Your own Firebase project", 482, 238, 17, "#11161F", 876),
+        fit_text_path(m7, "DATA STORED", 482, 279, 12.5, "#184A66", 876, letter_spacing=0.8),
+        fit_text_path(b6, "Write-only Firestore & Storage rules", 482, 304, 17, "#11161F", 876),
     ]
     text_blocks = "\n  ".join(parts)
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 236" width="1200" height="236" role="img" aria-label="Deployment Modes: Static No-Database vs Optional Firebase Backend">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 344" width="900" height="344" role="img" aria-label="Deployment Modes: Static No-Database vs Optional Firebase Backend">
   <title>Deployment Modes</title>
-  <rect x="2" y="2" width="1196" height="232" fill="#EDF2F7" stroke="#11161F" stroke-width="4"/>
-  <rect x="2" y="2" width="1196" height="44" fill="#11161F"/>
+  <rect x="2" y="2" width="896" height="340" fill="#EDF2F7" stroke="#11161F" stroke-width="4"/>
+  <rect x="2" y="2" width="896" height="56" fill="#11161F"/>
 
-  <rect x="24" y="62" width="564" height="150" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
-  <rect x="24" y="62" width="564" height="36" fill="#146C3B"/>
+  <!-- Left Card: Static -->
+  <rect x="24" y="74" width="414" height="246" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="24" y="74" width="414" height="48" fill="#F4C430"/>
+  <line x1="24" y1="122" x2="438" y2="122" stroke="#11161F" stroke-width="2"/>
+  <line x1="44" y1="188" x2="418" y2="188" stroke="#DCE4EE" stroke-width="1.5"/>
+  <line x1="44" y1="254" x2="418" y2="254" stroke="#DCE4EE" stroke-width="1.5"/>
 
-  <rect x="612" y="62" width="564" height="150" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
-  <rect x="612" y="62" width="564" height="36" fill="#184A66"/>
+  <!-- Right Card: Firebase -->
+  <rect x="462" y="74" width="414" height="246" fill="#FFFFFF" stroke="#11161F" stroke-width="2"/>
+  <rect x="462" y="74" width="414" height="48" fill="#184A66"/>
+  <line x1="482" y1="188" x2="856" y2="188" stroke="#DCE4EE" stroke-width="1.5"/>
+  <line x1="482" y1="254" x2="856" y2="254" stroke="#DCE4EE" stroke-width="1.5"/>
   {text_blocks}
 </svg>
 '''

@@ -22,7 +22,7 @@ Campaign HTML pages declare `<meta name="region-pack">`, `<meta name="region">`,
 
 ---
 
-## 2. Quick Local Preview (30 Seconds)
+## 2. Local Preview
 
 No build step or package manager install is required to preview the platform:
 
@@ -113,7 +113,7 @@ Labor Ethics has no central registry server or lock-in directory:
 | [docs/OVERVIEW.md](./OVERVIEW.md) | Plain-English guide for workers, advocates, and organizers |
 | [docs/DEVELOPERS.md](./DEVELOPERS.md) | This file — architecture, local run, deployment, and tests |
 | [docs/FORKING.md](./FORKING.md) | Five-question customization workflow for human or AI-assisted forks |
-| [docs/ROADMAP.md](./ROADMAP.md) | Forking quickstart and Work-in-Progress tracker |
+| [docs/ROADMAP.md](./ROADMAP.md) | Forking steps and roadmap (work in progress) |
 | [docs/AI_GUIDE.md](./AI_GUIDE.md) | Comprehensive technical blueprint for AI coding assistants |
 | [docs/PRODUCT.md](./PRODUCT.md) | Voice, ethics, and non-negotiable supporter privacy rules |
 | [docs/DESIGN.md](./DESIGN.md) | Inverted Labor Compliance Placard visual design system (`#F4C430` / `#184A66` / `#11161F`) |

@@ -46,7 +46,7 @@ New York was verified first—complete with NYS Senate and NYS Assembly lookup g
 
 ## 4. What Anyone Can Do Right Now
 
-- **Read or share the New York campaign:** Inspect [public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html) or preview the site locally in 30 seconds (see [Developers](./DEVELOPERS.md)).
+- **Read or share the New York campaign:** Inspect [public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html) or preview the site locally (see [Developers](./DEVELOPERS.md)).
 - **Borrow the plain-language campaign copy:** All campaign briefs under `campaigns/` are dedicated to the public domain (`CC0 1.0`). Adapt the issue text, emails, and talking points for your state or union without asking permission.
 - **Launch a campaign with AI help:** Point an AI coding assistant at [AGENTS.md](../AGENTS.md) and [FORKING.md](./FORKING.md) to adapt the lookup directory and copy to your jurisdiction.
 - **Help research another state:** See [docs/research/README.md](./research/README.md) to help verify legislator lookup directories and state rules outside New York.

@@ -2,7 +2,7 @@
 
 # Forking, Easy Setup & Roadmap (Work in Progress)
 
-> **Status:** The core New York platform, visual design system, and data schemas work end-to-end today. Turnkey fork tooling for new jurisdictions is **actively in progress** and documented openly here so contributors and AI assistants know what already runs vs. what still takes manual setup.
+> **Status:** The core New York platform, visual design system, and data schemas work end-to-end today. Automated fork setup for new jurisdictions is **actively in progress** and documented openly here so contributors and AI assistants know what already runs vs. what still takes manual setup.
 
 ---
 
@@ -27,9 +27,9 @@ The items below are **not yet built or verified** and represent where fork tooli
 
 ---
 
-## 3. Forking Today in 4 Steps
+## 3. Forking Manually Today
 
-Until the turnkey CLI initializer lands, you can launch an independent site today in four steps:
+Until a CLI setup script exists, you can configure a fork manually:
 
 1. **Pick a deployment mode:** Start with the no-database static mode (`intake-mode="static"`, default for forks) unless your organization is ready to own and administer a Firebase project with petition submissions.
 2. **Author your Region Pack and Campaign Brief:** Copy [regions/us-ny.config.json](../regions/us-ny.config.json) and [campaigns/human-review-first/campaign.json](../campaigns/human-review-first/campaign.json) into new files for your jurisdiction and issue, following [campaigns/README.md](../campaigns/README.md).

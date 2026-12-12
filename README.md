@@ -23,9 +23,9 @@ Ships with a verified New York reference campaign (**Human Review First**, `/ny/
 
 ---
 
-## 30-Second Local Preview & Tests
+## Local Preview & Tests
 
-Run the site locally with Python (zero build step required):
+Run the site locally with Python (no build step):
 
 ```bash
 python3 -m http.server 5050 --bind 127.0.0.1 -d public
