@@ -2,7 +2,7 @@ import {
   checkPack, createRegion, holdersOf, officeContactForm, officeEmails, safeHttpsUrl, seatCount, seatName
 } from './region.js';
 import {
-  PROVIDERS, buildProviderUrl, composeDraft, defaultPicks, formatRecipientsForCopy, getProvider,
+  PROVIDERS, buildProviderUrl, composeDraft, formatRecipientsForCopy, getProvider,
   resolveRecipientPlan, updateGreetingLine
 } from './email-composer.js';
 import { checkBoundsPack, locateDistricts } from './district-locate.js';
@@ -481,15 +481,17 @@ function buildChamberGroup({ chamber, items, pickedId, code }) {
 
     const legend = document.createElement('legend');
     legend.className = 'rep-chamber-legend';
-    legend.textContent = `${chamber.name} — Your ${chamber.memberTitle}`;
+    legend.textContent = `${chamber.name} — Choose your ${chamber.memberTitle}`;
     fieldset.append(legend);
 
     const helper = document.createElement('p');
     helper.className = 'rep-chamber-lookup';
-    helper.append(`ZIP ${code} is split between ${items.length} districts. We picked the one covering most of it—change it if your block is in another. `);
+    helper.append(`ZIP ${code} is split between ${items.length} districts. Choose yours below`);
     if (lookupUrl) {
-      helper.append(buildOutsideLink(lookupUrl, `Check on the official ${chamber.name} site`));
+      helper.append(', or ');
+      helper.append(buildOutsideLink(lookupUrl, `check on the official ${chamber.name} site`));
     }
+    helper.append('.');
     fieldset.append(helper);
 
     const radioGroup = document.createElement('div');
@@ -785,7 +787,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const state = {
     code: '',
     picks: {},
-    autoPicked: new Set(),
     includeCommitteeCc: false,
     committeeOnly: false,
     presetId: 'short',
@@ -893,6 +894,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state.submittedSnapshot) return state.submittedSnapshot.signerEmail;
     return emailInput?.value.trim() || '';
   };
+
+  /* The signer's own words for the draft: one sentence about the company (template from the campaign page's
+     data-letter-line, on the chosen option or on #company, with {{company}}), then their note. */
+  const personalFromPetition = () => {
+    const option = companySelect?.selectedOptions?.[0];
+    let companyLine = '';
+    if (option?.value) {
+      const name = option.value === 'other' ? companyOtherInput?.value.trim() || '' : option.textContent.trim();
+      const template = option.dataset.letterLine || companySelect.dataset.letterLine || '';
+      if (template && (name || !template.includes('{{company}}'))) companyLine = template.replaceAll('{{company}}', name);
+    }
+    return [companyLine, noteInput?.value.trim() || ''].filter(Boolean).join(' ');
+  };
+
+  // Only after signing, so the draft never changes while someone is still filling in the petition.
+  const activePersonal = () => (isStaticMode ? '' : state.submittedSnapshot?.personal || '');
 
   const localityForCode = (code) => (region?.accepts(code) ? region.localityFor(code) || '' : '');
 
@@ -1046,6 +1063,30 @@ document.addEventListener('DOMContentLoaded', () => {
           continue;
         }
 
+        if (entry.status === 'choose') {
+          const li = document.createElement('li');
+          li.className = 'recipient-status-item recipient-status-item--choose';
+          const row = document.createElement('div');
+          row.className = 'recipient-status-row';
+          const detail = document.createElement('div');
+          detail.className = 'recipient-detail';
+          const title = document.createElement('strong');
+          title.textContent = entry.chamber.name;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-link-inline';
+          btn.textContent = `Select your ${entry.chamber.memberTitle}`;
+          btn.addEventListener('click', () => focusChamberChoice(entry.chamber.key));
+          detail.append(title, btn);
+          const badge = document.createElement('span');
+          badge.className = 'recipient-state recipient-state--choose';
+          badge.textContent = entry.statusLabel;
+          row.append(detail, badge);
+          li.append(row);
+          items.push(li);
+          continue;
+        }
+
         const li = document.createElement('li');
         li.className = `recipient-status-item recipient-status-item--${entry.status}`;
 
@@ -1059,20 +1100,7 @@ document.addEventListener('DOMContentLoaded', () => {
         head.append(title, badge);
         li.append(head);
 
-        if (entry.status === 'choose') {
-          const actions = document.createElement('div');
-          actions.className = 'recipient-inline-actions';
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn-link-inline';
-          btn.textContent = `Choose your ${entry.chamber.memberTitle} (${entry.items.length} districts in ${plan.code})`;
-          btn.addEventListener('click', () => focusChamberChoice(entry.chamber.key));
-          actions.append(btn);
-          if (entry.lookupUrl) {
-            actions.append(buildOutsideLink(entry.lookupUrl, `Check on the official ${entry.chamber.name} site`));
-          }
-          li.append(actions);
-        } else if (entry.status === 'contact-form') {
+        if (entry.status === 'contact-form') {
           const note = document.createElement('p');
           note.className = 'recipient-inline-note';
           note.textContent = `${entry.officeLabel} takes messages through an official web form and is not included in the email draft.`;
@@ -1319,7 +1347,8 @@ document.addEventListener('DOMContentLoaded', () => {
       regionLongName: region?.longName || '',
       postalName: region?.postalName || 'ZIP',
       code: state.code,
-      signerName: activeSignerName()
+      signerName: activeSignerName(),
+      personal: activePersonal()
     });
 
     if (forceRebuild) {
@@ -1386,17 +1415,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (codeChanged) {
       state.code = code;
       state.picks = {};
-      state.autoPicked = new Set();
       state.committeeOnly = false;
       clearFeedback();
       setLocateStatus('');
-    }
-
-    // Split ZIPs start on the district covering most of the code, so the draft is ready to open at once.
-    if (region && code.length === POSTAL_CODE_DIGITS) {
-      const { picks, autoPicked } = defaultPicks(region, code, state.picks);
-      state.picks = picks;
-      for (const key of autoPicked) state.autoPicked.add(key);
     }
 
     if (code.length < POSTAL_CODE_DIGITS) {
@@ -1776,7 +1797,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const officeItem = chamberGroup?.items.find((item) => item.id === districtId);
         if (!chamberGroup || !officeItem) continue;
         state.picks[chamberKey] = districtId;
-        state.autoPicked.delete(chamberKey);
         const radio = localRepsList?.querySelector(
           `input[type="radio"][name="rep-pick-${CSS.escape(chamberKey)}"][value="${CSS.escape(districtId)}"]`
         );
@@ -1828,7 +1848,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!radio.matches?.('input[type="radio"][name^="rep-pick-"]')) return;
     const chamberKey = radio.name.slice('rep-pick-'.length);
     state.picks[chamberKey] = radio.value;
-    state.autoPicked.delete(chamberKey);
     clearFeedback();
     recomputeAndRender({ reason: 'pick' });
     const pickedChamber = state.lastPlan?.chambers.find((c) => c.chamber.key === chamberKey);
@@ -2006,7 +2025,9 @@ document.addEventListener('DOMContentLoaded', () => {
         receiptSummary.textContent = `Saved locally for ${payload.signerName} (${where}) — Entry #${count}${screenshotFile ? ` with ${screenshotFile.name} attached` : ''}. Review your recipients and open a draft below when you're ready to email your ${lawmakers}.`;
       }
       firstSubmissionId ??= submissionId;
-      state.submittedSnapshot = { signerName, signerEmail, zipCode, id: submissionId };
+      // A follow-up screenshot with no note keeps the words from the first signature.
+      const personal = personalFromPetition() || state.submittedSnapshot?.personal || '';
+      state.submittedSnapshot = { signerName, signerEmail, zipCode, id: submissionId, personal };
 
       if (state.code !== zipCode) applyZipAcrossPage(zipCode, 'submit');
       else recomputeAndRender({ reason: 'submit' });

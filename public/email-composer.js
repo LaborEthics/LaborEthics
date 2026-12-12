@@ -90,22 +90,6 @@ function dedupeRecipientEntries(entries) {
   return out;
 }
 
-/* Default choice for every chamber whose postal code spans several offices: the first office listed,
-   which scripts/build_us_region.py ranks by the share of the code's land it covers. Returns
-   { picks, autoPicked } where autoPicked lists the chamber keys that were guessed, not chosen. */
-export function defaultPicks(region, code, existing = {}) {
-  const picks = { ...existing };
-  const autoPicked = [];
-  const matched = region?.accepts(code) ? region.officesFor(code) : null;
-  for (const { chamber, items } of matched || []) {
-    if (items.length > 1 && !items.some((item) => item.id === picks[chamber.key])) {
-      picks[chamber.key] = items[0].id;
-      autoPicked.push(chamber.key);
-    }
-  }
-  return { picks, autoPicked };
-}
-
 function chosenOffice(items, pickedId) {
   if (!items || !items.length) return null;
   return (items.length === 1 ? items[0] : items.find((item) => item.id === pickedId)) || null;
@@ -426,7 +410,8 @@ export function buildLocationParts({ locality = '', regionLongName = '', postalN
        openerWithoutLocation: string,
        middle: string,
        signoff: string              // e.g. 'Thanks'
-     } */
+     }
+   `personal` is the signer's own words (from the petition form), placed between the opener and the ask. */
 export function composeDraft({
   preset,
   plan,
@@ -434,7 +419,8 @@ export function composeDraft({
   regionLongName = '',
   postalName = 'ZIP',
   code = '',
-  signerName = ''
+  signerName = '',
+  personal = ''
 }) {
   const subject = String(preset?.subject || '').trim();
   const greeting = String(plan?.greeting || 'Hello,').trim();
@@ -459,7 +445,13 @@ export function composeDraft({
     ? `${signoff},\n${signatureLines.join('\n')}`
     : `${signoff}.`;
 
-  const sections = [greeting, opener.trim(), String(preset?.middle || '').trim(), closing].filter(Boolean);
+  const sections = [
+    greeting,
+    opener.trim(),
+    String(personal || '').trim(),
+    String(preset?.middle || '').trim(),
+    closing
+  ].filter(Boolean);
   return {
     subject,
     body: sections.join('\n\n')

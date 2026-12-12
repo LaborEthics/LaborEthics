@@ -7,7 +7,8 @@
      1. Recipient readiness across unambiguous, single-split, dual-split, vacant/no-email,
         contact-form-only, multi-holder, unlisted, invalid, and pack-failure states.
      2. Draft composition: zero unresolved brackets, graceful omission for empty static name /
-        unknown locality / no ZIP, committee-only greeting, and greeting-only edit updates.
+        unknown locality / no ZIP, the signer's own words placed between opener and ask,
+        committee-only greeting, and greeting-only edit updates.
      3. Provider URL builders (Email app, Gmail, Outlook.com, Microsoft 365, Yahoo) +
         domain hint rules + Windows mailto length threshold.
      4. Shipped HTML presets in public/ny/human-review-first/index.html: settled legal copy,
@@ -36,7 +37,6 @@ const {
   SAFE_MAILTO_LENGTH,
   buildProviderUrl,
   composeDraft,
-  defaultPicks,
   detectProviderHint,
   formatRecipientsForCopy,
   resolveRecipientPlan,
@@ -250,30 +250,6 @@ test('hard-cases fixture: multi-member, vacant seat email, contact-form-only, em
   assert.deepEqual(failedCommittee.toEmails, ['gonzalez@nysenate.gov']);
 });
 
-test('defaultPicks preselects the largest-share district on split ZIPs and keeps valid existing choices', () => {
-  const split = defaultPicks(nyRegion, '10001');
-  assert.deepEqual(split.picks, { senate: '47' });
-  assert.deepEqual(split.autoPicked, ['senate']);
-  const plan = resolveRecipientPlan({ region: nyRegion, code: '10001', picks: split.picks, committees: nyCommittees });
-  assert.equal(plan.mode, 'district');
-  assert.equal(plan.hasUnresolvedSplit, false);
-  assert.deepEqual(plan.toEmails, ['bottcher@nysenate.gov', 'simonet@nyassembly.gov']);
-
-  const dual = defaultPicks(nyRegion, '11238');
-  assert.deepEqual(dual.autoPicked, ['senate', 'assembly']);
-  const dualPlan = resolveRecipientPlan({ region: nyRegion, code: '11238', picks: dual.picks, committees: nyCommittees });
-  assert.equal(dualPlan.mode, 'district');
-  assert.equal(dualPlan.toEmails.length, 2);
-
-  const kept = defaultPicks(nyRegion, '10001', { senate: '28' });
-  assert.deepEqual(kept.picks, { senate: '28' });
-  assert.deepEqual(kept.autoPicked, []);
-
-  assert.deepEqual(defaultPicks(nyRegion, '10006').autoPicked, []);
-  assert.deepEqual(defaultPicks(nyRegion, '80001').picks, {});
-  assert.deepEqual(defaultPicks(null, '10001').picks, {});
-});
-
 /* 2. Draft composition & edit preservation */
 const samplePreset = {
   id: 'short',
@@ -342,6 +318,31 @@ test('composeDraft omits empty static name, unknown locality, and missing ZIP cl
   assert.ok(bare.body.startsWith('Hello,\n\nI am a resident writing to ask for support.'));
   assert.ok(bare.body.endsWith('Thanks.'));
   assert.equal(/[\[\]{}]/.test(bare.body), false);
+});
+
+test('composeDraft puts the signer\'s own words between the opener and the ask, and drops them when blank', () => {
+  const plan = resolveRecipientPlan({ region: nyRegion, code: '10006', committees: nyCommittees });
+  const base = {
+    preset: samplePreset,
+    plan,
+    locality: 'Manhattan, NY',
+    regionLongName: 'New York State',
+    postalName: 'ZIP',
+    code: '10006',
+    signerName: 'Jane Doe'
+  };
+  const personal = 'I ran into a required video interview myself when I applied with Mercor. It took 40 minutes.';
+
+  const withWords = composeDraft({ ...base, personal });
+  assert.ok(withWords.body.includes(
+    `I live in Manhattan, NY (10006) and I am writing to ask for support.\n\n${personal}\n\nCore legislative ask goes here.`
+  ));
+  assert.ok(withWords.body.endsWith('Thanks,\nJane Doe\nManhattan, NY 10006'));
+
+  const plain = composeDraft(base);
+  assert.equal(composeDraft({ ...base, personal: '' }).body, plain.body);
+  assert.equal(composeDraft({ ...base, personal: '   \n ' }).body, plain.body);
+  assert.equal(plain.body.includes('Mercor'), false);
 });
 
 test('updateGreetingLine replaces only the first non-empty line and preserves all user edits', () => {
@@ -453,6 +454,16 @@ test('public/ny/human-review-first/index.html defines valid short and detailed l
   assert.equal(/15 minutes/i.test(presets.short.middle), false, 'Short preset must omit 15-minute briefing request');
   // Detailed preset preserves the briefing offer
   assert.equal(/15 minutes/i.test(presets.detailed.middle), true, 'Detailed preset should keep 15-minute briefing request');
+});
+
+test('NY company list carries the email sentence for named companies and the one-way-link option', () => {
+  const select = nyHtml.match(/<select id="company"[^>]*>/)?.[0] || '';
+  const defaultLine = select.match(/data-letter-line="([^"]*)"/)?.[1] || '';
+  assert.ok(defaultLine.includes('{{company}}'), '#company needs a data-letter-line with {{company}}');
+  const linkOption = nyHtml.match(/<option value="hirevue_corporate"[^>]*>/)?.[0] || '';
+  const linkLine = linkOption.match(/data-letter-line="([^"]*)"/)?.[1] || '';
+  assert.ok(linkLine, 'The one-way video link option needs its own data-letter-line (its label is not a company name)');
+  assert.equal(linkLine.includes('{{company}}'), false);
 });
 
 test('shipped NY short preset stays under Windows SAFE_MAILTO_LENGTH on both worst-case fixtures (with CC)', () => {
