@@ -1,11 +1,15 @@
 import {
-  checkPack, createRegion, emailedHolders, greetingFor, holdersOf, officeContactForm, officeEmails, safeHttpsUrl,
-  seatCount, seatName
+  checkPack, createRegion, holdersOf, officeContactForm, officeEmails, safeHttpsUrl, seatCount, seatName
 } from './region.js';
+import {
+  PROVIDERS, buildProviderUrl, composeDraft, defaultPicks, formatRecipientsForCopy, getProvider,
+  resolveRecipientPlan, updateGreetingLine
+} from './email-composer.js';
 
 /* This file holds no facts about a place. Everything the page knows about its region (name, postal
    codes, chambers, offices, who holds them) comes from the region pack named in
-   <meta name="region-pack"> in index.html. Wording that is campaign copy stays in index.html.
+   <meta name="region-pack"> in index.html. Campaign copy, letter presets, and statewide committees
+   stay in index.html.
 
    Every saved signature and screenshot is filed under the page's region and campaign, which the page
    declares in <meta name="region"> and <meta name="campaign">. firestore.rules and storage.rules
@@ -23,14 +27,10 @@ const MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 // Postal codes are handled as five digits, which is true of every US region. Other shapes are not supported yet.
 const POSTAL_CODE_DIGITS = 5;
-// Region-wide offices are listed in #statewide-offices in index.html. A mailto link there marked
-// data-fallback-recipient gets the email when no matched district office has an address on file.
+// Region-wide committees live in #statewide-offices in index.html. A mailto link marked
+// data-fallback-recipient supplies optional committee CC and the explicit committee-only alternative.
 const FALLBACK_RECIPIENT_SELECTOR = '#statewide-offices a[data-fallback-recipient][href^="mailto:"]';
-// Used only when the letter in index.html has no "Subject:" line of its own.
 const FALLBACK_EMAIL_SUBJECT = 'Constituent request';
-// Windows hands mailto: links to desktop mail apps through a call that drops URLs much past 2,000 characters.
-const SAFE_MAILTO_LENGTH = 1900;
-const PASTE_PLACEHOLDER = '[Paste the email here. The full text was copied to your clipboard.]';
 // The shapes of a region code (ISO 3166-2, such as US-NY) and a campaign name (such as video-gates).
 const REGION_CODE_REGEX = /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/;
 const CAMPAIGN_REGEX = /^[a-z][a-z0-9-]{0,31}$/;
@@ -90,6 +90,16 @@ function isLocalDevHost() {
 
 function isWindows() {
   return /^win/i.test(navigator.userAgentData?.platform || navigator.platform || '');
+}
+
+function isCoarsePointer() {
+  return window.matchMedia?.('(pointer: coarse)').matches ?? false;
+}
+
+function copyShortcutLabel() {
+  return /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || '')
+    ? 'Cmd+C'
+    : 'Ctrl+C';
 }
 
 /* Modern Web Guidance: Sync aria-invalid & dynamic aria-describedby with :user-invalid */
@@ -255,7 +265,6 @@ async function resolveFirebaseBackend() {
         if (json?.projectId) config = json;
       }
     } catch (err) {
-      // A dev server has no init.json. Anywhere else a failed fetch is an outage, not a cue to stage locally.
       if (!allowLocalStaging) throw err;
     }
   }
@@ -320,8 +329,6 @@ async function resolveFirebaseBackend() {
 
 let backendAttempt = null;
 
-/* Resolves to a backend, or to { mode: 'unavailable' } when the page cannot store signatures right now.
-   A failed attempt is not kept, so the next submit tries again. */
 function getBackend() {
   if (!backendAttempt) {
     const attempt = resolveFirebaseBackend().catch((err) => {
@@ -349,7 +356,6 @@ function saveLocalStagedEntry(entry) {
   return entries.length;
 }
 
-// crypto.randomUUID is missing on plain-http LAN previews, which are not secure contexts.
 function newLocalEntryId() {
   return crypto.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
 }
@@ -361,14 +367,19 @@ function buildMailLink(email) {
   return link;
 }
 
-// A link that opens in a new tab. `subject` completes the accessible name, since a row can hold several such links.
 function buildOutsideLink(url, text, subject) {
   const link = document.createElement('a');
   link.href = url;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.textContent = text;
-  link.setAttribute('aria-label', `${text}: ${subject}`);
+  const sr = document.createElement('span');
+  sr.className = 'visually-hidden';
+  sr.textContent = ' (opens in a new tab)';
+  link.append(sr);
+  if (subject) {
+    link.setAttribute('aria-label', `${text}: ${subject} (opens in a new tab)`);
+  }
   return link;
 }
 
@@ -388,7 +399,6 @@ function buildRepHead(title, note) {
   return head;
 }
 
-// One person's own contact details: email, phones, and their member page or contact form where the pack has them.
 function buildHolderLinks(holder) {
   const links = document.createElement('div');
   links.className = 'rep-links';
@@ -410,12 +420,9 @@ function buildHolderLinks(holder) {
   return links;
 }
 
-/* One row per office, meaning a seat or district. The office is always listed. The people who hold it,
-   their emails and their phones appear only when the pack has them: none for a vacant seat, several
-   for a multi-member district. `pick` is set when the postal code spans several offices in this
-   chamber: the signer chooses the one that represents their address, and only that office is emailed. */
-function buildOfficeItem({ chamber, id, office, pick }) {
-  const li = document.createElement('li');
+function buildOfficeDetails({ chamber, id, office }) {
+  const wrap = document.createElement('div');
+  wrap.className = 'rep-office-details';
   const holders = holdersOf(office);
   const only = holders.length === 1 ? holders[0] : null;
   const seat = seatName(office, id);
@@ -425,10 +432,9 @@ function buildOfficeItem({ chamber, id, office, pick }) {
 
   const badge = document.createElement('span');
   badge.className = 'rep-badge';
-  badge.textContent = `${chamber.name} · ${seat}${only?.party ? ` (${only.party})` : ''}`;
-  li.append(badge);
+  badge.textContent = `${seat}${only?.party ? ` (${only.party})` : ''}`;
+  wrap.append(badge);
 
-  // Each block is a heading line plus the links under it.
   const blocks = holders.map((holder) => ({
     head: buildRepHead(only || !holder.party ? holder.name : `${holder.name} (${holder.party})`),
     links: buildHolderLinks(holder)
@@ -440,45 +446,117 @@ function buildOfficeItem({ chamber, id, office, pick }) {
     const what = seats === 1 ? 'this seat' : `${unnamed} of this district's ${seats} seats`;
     const them = unnamed === 1 ? 'it' : 'them';
     const next = officeUrl
-      ? `Its official page shows who holds ${them} and how to reach the office.`
-      : `Use the street lookup links below to find who holds ${them}.`;
+      ? `Check its official page for current contact details for ${them}.`
+      : `Use the official lookup site to check who holds ${them}.`;
     const links = document.createElement('div');
     links.className = 'rep-links';
-    blocks.push({ head: buildRepHead(holders.length ? '' : officeName, `We have no name on file for ${what}. ${next}`), links });
+    blocks.push({ head: buildRepHead(holders.length ? '' : officeName, `No name on file for ${what}. ${next}`), links });
   }
 
-  // Details of the seat itself go last: they stay true when the people change.
   const seatLinks = blocks[blocks.length - 1].links;
   if (office?.email) seatLinks.append(buildMailLink(office.email));
   if (officeUrl) seatLinks.append(buildOutsideLink(officeUrl, 'Official district page', officeName));
   const formUrl = safeHttpsUrl(office?.contactFormUrl);
   if (formUrl) seatLinks.append(buildOutsideLink(formUrl, 'Official contact form', officeName));
   if (!officeUrl && lookupUrl && !holders.some((holder) => safeHttpsUrl(holder.profileUrl))) {
-    seatLinks.append(buildOutsideLink(lookupUrl, 'Official street lookup', chamber.name));
+    seatLinks.append(buildOutsideLink(lookupUrl, `Check on the official ${chamber.name} site`));
   }
 
   for (const { head, links } of blocks) {
-    li.append(head);
-    if (links.childNodes.length) li.append(links);
+    wrap.append(head);
+    if (links.childNodes.length) wrap.append(links);
   }
 
-  if (pick) {
-    const label = document.createElement('label');
-    label.className = 'rep-pick';
-    const radio = document.createElement('input');
-    radio.type = 'radio';
-    radio.name = `rep-pick-${chamber.key}`;
-    radio.value = id;
-    radio.checked = pick.selected;
-    const text = document.createElement('span');
-    text.textContent = only
-      ? `${only.name} is my ${chamber.memberTitle.toLowerCase()}`
-      : `${seat} is my ${chamber.shortName} district`;
-    label.append(radio, text);
-    li.append(label);
+  return { wrap, only, seat };
+}
+
+function buildChamberGroup({ chamber, items, pickedId, code }) {
+  const lookupUrl = safeHttpsUrl(chamber.lookupUrl);
+
+  if (items.length > 1) {
+    const fieldset = document.createElement('fieldset');
+    fieldset.className = 'rep-chamber-group rep-chamber-fieldset';
+    fieldset.id = `chamber-group-${chamber.key}`;
+
+    const legend = document.createElement('legend');
+    legend.className = 'rep-chamber-legend';
+    legend.textContent = `${chamber.name} — Your ${chamber.memberTitle}`;
+    fieldset.append(legend);
+
+    const helper = document.createElement('p');
+    helper.className = 'rep-chamber-lookup';
+    helper.append(`ZIP ${code} is split between ${items.length} districts. We picked the one covering most of it—change it if your block is in another. `);
+    if (lookupUrl) {
+      helper.append(buildOutsideLink(lookupUrl, `Check on the official ${chamber.name} site`));
+    }
+    fieldset.append(helper);
+
+    const radioGroup = document.createElement('div');
+    radioGroup.className = 'rep-radio-group';
+
+    for (const { id, office } of items) {
+      const option = document.createElement('div');
+      option.className = 'rep-option-card';
+
+      const { wrap, only, seat } = buildOfficeDetails({ chamber, id, office });
+      const radioId = `rep-opt-${chamber.key}-${id.replace(/[^a-z0-9_-]/gi, '_')}`;
+
+      const row = document.createElement('div');
+      row.className = 'rep-pick-row';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.id = radioId;
+      radio.name = `rep-pick-${chamber.key}`;
+      radio.value = id;
+      radio.checked = pickedId === id;
+
+      const label = document.createElement('label');
+      label.className = 'rep-pick';
+      label.htmlFor = radioId;
+      const hasEmail = officeEmails(office).length > 0;
+      const formUrl = officeContactForm(office);
+      if (only) {
+        label.textContent = hasEmail
+          ? `${only.name} is my ${chamber.memberTitle.toLowerCase()}`
+          : formUrl
+            ? `${only.name} is my ${chamber.memberTitle.toLowerCase()} (uses contact form)`
+            : `${only.name} is my ${chamber.memberTitle.toLowerCase()} (no email on file)`;
+      } else {
+        label.textContent = `${seat} is my ${chamber.shortName} district`;
+      }
+
+      row.append(radio, label);
+      option.append(row, wrap);
+      radioGroup.append(option);
+    }
+
+    fieldset.append(radioGroup);
+    return fieldset;
   }
 
-  return li;
+  const card = document.createElement('div');
+  card.className = 'rep-chamber-group rep-chamber-single';
+  card.id = `chamber-group-${chamber.key}`;
+
+  const heading = document.createElement('div');
+  heading.className = 'rep-chamber-head';
+  const title = document.createElement('strong');
+  title.textContent = chamber.name;
+  heading.append(title);
+  card.append(heading);
+
+  if (items.length === 1) {
+    const { wrap } = buildOfficeDetails({ chamber, id: items[0].id, office: items[0].office });
+    card.append(wrap);
+  } else {
+    const empty = document.createElement('p');
+    empty.className = 'local-reps-empty';
+    empty.textContent = `No ${chamber.name} office matched for this postal code.`;
+    card.append(empty);
+  }
+
+  return card;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -506,6 +584,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const receiptBox = document.getElementById('submission-receipt');
   const receiptHeading = document.getElementById('receipt-heading');
   const receiptSummary = document.getElementById('receipt-summary');
+  const receiptEmailCta = document.getElementById('receipt-email-cta');
   const fileAnotherBtn = document.getElementById('file-another-btn');
 
   const staticActionPanel = document.getElementById('static-action-panel');
@@ -525,12 +604,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactsHeading = document.getElementById('contacts-heading');
   const signedNote = document.getElementById('contacts-signed-note');
   const repZipLookup = document.getElementById('rep-zip-lookup');
+  const repsStatusLive = document.getElementById('reps-status-live');
   const localRepsList = document.getElementById('local-reps-list');
   const localRepsNote = document.getElementById('local-reps-note');
-  const mailtoBtn = document.getElementById('mailto-btn');
-  const copyTemplateBtn = document.getElementById('copy-template-btn');
+
+  const composerHeading = document.getElementById('composer-heading');
+  const recipientStatusList = document.getElementById('recipient-status-list');
+  const recipientsCopyFallback = document.getElementById('recipients-copy-fallback');
+  const recipientAltBar = document.getElementById('recipient-alt-bar');
+  const contactFormPanel = document.getElementById('contact-form-panel');
+  const emailSubjectInput = document.getElementById('email-subject');
+  const editKeptNotice = document.getElementById('edit-kept-notice');
+  const editKeptText = document.getElementById('edit-kept-text');
+  const updateGreetingBtn = document.getElementById('update-greeting-btn');
+  const rebuildLetterBtn = document.getElementById('rebuild-letter-btn');
+  const toggleEditBtn = document.getElementById('toggle-edit-btn');
+  const resetLetterBtn = document.getElementById('reset-letter-btn');
+  const messagePreview = document.getElementById('message-preview');
   const constituentTemplate = document.getElementById('constituent-template');
+  const windowsLengthNote = document.getElementById('windows-length-note');
+  const openDraftBtn = document.getElementById('open-draft-btn');
+  const openDraftLabel = document.getElementById('open-draft-label');
+  const copyTemplateBtn = document.getElementById('copy-template-btn');
   const copyFeedback = document.getElementById('copy-feedback');
+  const backToDraftBtn = document.getElementById('back-to-draft-btn');
+  const serviceDisclosure = document.getElementById('service-disclosure');
+  const serviceCurrentLabel = document.getElementById('service-current-label');
+  const providerChoices = document.getElementById('provider-choices');
+  const providerHintNote = document.getElementById('provider-hint-note');
+  const presetCurrentLabel = document.getElementById('preset-current-label');
+  const presetChoices = document.getElementById('preset-choices');
+  const ccOptionBlock = document.getElementById('cc-option-block');
+  const ccCommitteeToggle = document.getElementById('cc-committee-toggle');
+  const ccCommitteeLabel = document.getElementById('cc-committee-label');
+  const ccCommitteeHint = document.getElementById('cc-committee-hint');
+  const copyRecipientsBtn = document.getElementById('copy-recipients-btn');
+  const copySubjectBtn = document.getElementById('copy-subject-btn');
+  const copyBodyBtn = document.getElementById('copy-body-btn');
+  const replaceDraftDialog = document.getElementById('replace-draft-dialog');
   const exportLocalBtn = document.getElementById('export-local-btn');
 
   const declaredMode = (document.querySelector('meta[name="intake-mode"]')?.content || '').trim().toLowerCase();
@@ -551,6 +662,9 @@ document.addEventListener('DOMContentLoaded', () => {
       mastheadCta.textContent = 'Email Lawmakers';
       mastheadCta.setAttribute('href', '#albany-contacts');
     }
+    document.querySelectorAll('[data-hide-in-static]').forEach((el) => {
+      el.hidden = true;
+    });
     if (skipLink) {
       skipLink.textContent = 'Skip to Lawmaker Lookup';
       skipLink.setAttribute('href', '#petition');
@@ -568,219 +682,709 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const { syncAria } = form && !isStaticMode ? setupAccessibleValidation(form) : { syncAria: () => {} };
   let activeObjectUrl = null;
-  let userEditedTemplate = false;
-  // The page's region, once its pack has loaded. Null while loading, and for good if the load fails.
   let region = null;
   let regionLoadFailed = false;
-  let mailtoNeedsPaste = false;
-  // Set after the first saved signature, so "Add Another Screenshot" is stored as a follow-up, not a second signer.
   let firstSubmissionId = null;
 
-  // The letter exactly as written in index.html. Every auto-fill starts from it, so nothing stale carries over.
-  const baseTemplate = constituentTemplate.defaultValue;
-  // The prompt shown before a postal code is entered, exactly as written in index.html.
-  const emptyRepsMessage = localRepsList.querySelector('.local-reps-empty')?.textContent.trim()
+  const emptyRepsMessage = localRepsList?.querySelector('.local-reps-empty')?.textContent.trim()
     || 'Enter your postal code to display your lawmakers here.';
-  /* Who the lawmaker email is currently addressed to. `groups` holds the people it reaches in the chosen
-     offices, chamber by chamber, for the greeting. `recipients` holds the addresses it is sent to. */
-  const letterTarget = { code: '', groups: [], recipients: [] };
-  // The office the signer chose in each chamber, by chamber key, when their postal code spans several.
-  const repPick = { code: '', picks: {} };
 
-  /* Lawmaker email: letter text, recipients and mailto link */
-  // Read once: the region-wide list is static markup.
-  const fallbackRecipients = [...document.querySelectorAll(FALLBACK_RECIPIENT_SELECTOR)]
-    .map((link) => link.getAttribute('href').slice('mailto:'.length).split('?')[0].trim())
-    .filter((email) => EMAIL_REGEX.test(email));
+  const fallbackCommittees = [...document.querySelectorAll(FALLBACK_RECIPIENT_SELECTOR)]
+    .map((link) => {
+      const email = link.getAttribute('href').slice('mailto:'.length).split('?')[0].trim();
+      const row = link.closest('li');
+      const name = (link.dataset.committeeName || row?.querySelector('.rep-head strong')?.textContent || '').trim();
+      const chair = (row?.querySelector('.rep-head span')?.textContent || '').trim();
+      const greeting = (link.dataset.committeeGreeting || '').trim();
+      const purpose = (link.dataset.committeePurpose || '').trim();
+      return { email, name, chair, greeting, purpose };
+    })
+    .filter((entry) => EMAIL_REGEX.test(entry.email));
 
-  const splitLetterText = (raw, fallbackSubject) => {
-    const lines = raw.split(/\r?\n/);
-    if (lines[0]?.startsWith('Subject:')) {
-      return {
-        subject: lines[0].slice('Subject:'.length).trim(),
-        body: lines.slice(1).join('\n').replace(/^\n+/, '')
-      };
-    }
-    return { subject: fallbackSubject, body: raw };
-  };
-
-  // If the signer deletes the subject line, the email keeps the subject the letter was written with.
-  const baseSubject = splitLetterText(baseTemplate, FALLBACK_EMAIL_SUBJECT).subject;
-  const splitLetter = () => splitLetterText(constituentTemplate.value, baseSubject);
-
-  const buildMailto = (subject, body) => {
-    const recipients = [...new Set(letterTarget.recipients.length ? letterTarget.recipients : fallbackRecipients)];
-    return `mailto:${recipients.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const updateMailtoHref = () => {
-    const { subject, body } = splitLetter();
-    let href = buildMailto(subject, body);
-    mailtoNeedsPaste = href.length > SAFE_MAILTO_LENGTH && isWindows();
-    if (mailtoNeedsPaste) {
-      // Too long to survive the hand-off on Windows: open a short draft and put the letter on the clipboard.
-      const greeting = (body.split('\n').find((line) => line.trim()) || '').slice(0, 200);
-      href = buildMailto(subject, `${greeting}\n\n${PASTE_PLACEHOLDER}`);
-    }
-    mailtoBtn.href = href;
-  };
-
-  // Where a code is, in plain words: its locality if the pack names one, otherwise the region. Empty if unknown.
-  const placeFor = (code) => (region?.accepts(code) ? region.localityFor(code) || region.longName : '');
-
-  const syncLetter = () => {
-    if (!userEditedTemplate) {
-      const { code, groups } = letterTarget;
-      let text = baseTemplate;
-
-      const place = placeFor(code);
-      if (place) {
-        text = text.replace(/I live in \[[^\]]+\]/, () => `I live in ${place} (${code})`);
+  function readLetterPresets() {
+    const raw = document.getElementById('letter-presets')?.textContent;
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed?.short && parsed?.detailed) return parsed;
+      } catch (err) {
+        console.error('Could not parse #letter-presets:', err);
       }
-
-      const greeting = greetingFor(groups);
-      if (greeting) {
-        text = text.replace(/^Hi .*$/m, () => greeting);
-      }
-
-      const activeNameInput = isStaticMode ? staticNameInput : nameInput;
-      const name = activeNameInput?.value.trim() || '';
-      if (name.length >= 2) {
-        text = text.replace(/\n\[Your Name\]\n/, () => `\n${name}\n`);
-      }
-
-      constituentTemplate.value = text;
     }
-    updateMailtoHref();
+    return {
+      short: {
+        id: 'short',
+        label: 'Short request',
+        subject: emailSubjectInput?.defaultValue || FALLBACK_EMAIL_SUBJECT,
+        openerWithLocation: '',
+        openerWithoutLocation: '',
+        middle: constituentTemplate?.defaultValue || '',
+        signoff: 'Thanks'
+      }
+    };
+  }
+
+  const presets = readLetterPresets();
+
+  /* One canonical state model for recipients, CC, preset, provider, and independent subject/body dirty flags. */
+  const state = {
+    code: '',
+    picks: {},
+    autoPicked: new Set(),
+    includeCommitteeCc: false,
+    committeeOnly: false,
+    presetId: 'short',
+    providerId: 'mailto',
+    providerChosenByUser: false,
+    providerHintedFromEmail: false,
+    subject: emailSubjectInput?.value || presets.short.subject || FALLBACK_EMAIL_SUBJECT,
+    body: constituentTemplate?.value || '',
+    subjectDirty: false,
+    bodyDirty: false,
+    editMode: false,
+    submittedSnapshot: null,
+    lastPlan: null,
+    lastBuiltUrl: null,
+    lastRecipientSignature: '',
+    dirtyNoticeReason: '',
+    pendingPresetId: null
   };
 
-  const setLetterTarget = (code, groups = [], recipients = []) => {
-    letterTarget.code = code;
-    letterTarget.groups = groups;
-    letterTarget.recipients = recipients;
-    syncLetter();
+  /* Progressive enhancement: bounded readable preview with explicit "Edit message" toggle */
+  const setEditMode = (editing, { focusEditor = false } = {}) => {
+    state.editMode = Boolean(editing);
+    if (!messagePreview || !constituentTemplate || !toggleEditBtn) return;
+    toggleEditBtn.hidden = false;
+    toggleEditBtn.setAttribute('aria-expanded', String(state.editMode));
+    toggleEditBtn.textContent = state.editMode ? 'Preview message' : 'Edit message';
+    messagePreview.hidden = state.editMode;
+    constituentTemplate.hidden = !state.editMode;
+    if (state.editMode && focusEditor) {
+      constituentTemplate.focus();
+    }
   };
 
-  let copyFeedbackTimer;
-  const showCopyFeedback = (message, clearAfterMs = 3500) => {
-    clearTimeout(copyFeedbackTimer);
-    copyFeedback.textContent = message;
-    if (clearAfterMs) {
-      copyFeedbackTimer = setTimeout(() => {
+  const renderMessagePreview = (text) => {
+    if (!messagePreview) return;
+    const paragraphs = String(text || '').split(/\n{2,}/).filter((block) => block.trim() !== '');
+    const nodes = paragraphs.map((block) => {
+      const p = document.createElement('p');
+      const lines = block.split('\n');
+      lines.forEach((line, idx) => {
+        if (idx > 0) p.append(document.createElement('br'));
+        p.append(document.createTextNode(line));
+      });
+      return p;
+    });
+    messagePreview.replaceChildren(...nodes);
+  };
+
+  let feedbackTimer;
+  const showFeedback = (message, { persist = false, showBackLink = false, tone = 'info' } = {}) => {
+    if (!copyFeedback) return;
+    clearTimeout(feedbackTimer);
+    copyFeedback.dataset.tone = tone;
+    copyFeedback.textContent = '';
+    requestAnimationFrame(() => {
+      copyFeedback.textContent = message;
+    });
+    if (backToDraftBtn) backToDraftBtn.hidden = !showBackLink;
+    if (!persist && message) {
+      feedbackTimer = setTimeout(() => {
         copyFeedback.textContent = '';
-      }, clearAfterMs);
+        copyFeedback.dataset.tone = 'info';
+        if (backToDraftBtn) backToDraftBtn.hidden = true;
+      }, 6000);
     }
   };
 
-  /* Offices matched to the postal code */
-  // One office per chamber: the code's only office there, or the one the signer picked.
-  const chosenOffice = (items, pickedId) =>
-    (items.length === 1 ? items[0] : items.find((item) => item.id === pickedId)) || null;
-
-  // "State Senator and Assemblymember": the people a resident is looking for, one title per chamber.
-  const lawmakerTitles = (field) =>
-    region.chambers.map((chamber) => chamber[field] || chamber.memberTitle).join(' and ');
-
-  const showRepsMessage = (message) => {
-    const li = document.createElement('li');
-    li.className = 'local-reps-empty';
-    const span = document.createElement('span');
-    span.textContent = message;
-    li.append(span);
-    localRepsList.replaceChildren(li);
+  const clearFeedback = () => {
+    if (!copyFeedback) return;
+    clearTimeout(feedbackTimer);
+    copyFeedback.textContent = '';
+    copyFeedback.dataset.tone = 'info';
+    if (backToDraftBtn) backToDraftBtn.hidden = true;
   };
+
+  const announceRepsStatus = (message) => {
+    if (!repsStatusLive) return;
+    repsStatusLive.textContent = '';
+    requestAnimationFrame(() => {
+      repsStatusLive.textContent = message;
+    });
+  };
+
+  const scrollAndFocus = (el, block = 'center') => {
+    if (!el) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block });
+    el.focus({ preventScroll: true });
+  };
+
+  const focusChamberChoice = (chamberKey) => {
+    const group = document.getElementById(`chamber-group-${chamberKey}`);
+    const target = group?.querySelector('input[type="radio"]') || group;
+    scrollAndFocus(target);
+  };
+
+  const activeSignerName = () => {
+    if (isStaticMode) return staticNameInput?.value.trim() || '';
+    if (state.submittedSnapshot) return state.submittedSnapshot.signerName;
+    return nameInput?.value.trim() || '';
+  };
+
+  const activeSignerEmail = () => {
+    if (isStaticMode) return '';
+    if (state.submittedSnapshot) return state.submittedSnapshot.signerEmail;
+    return emailInput?.value.trim() || '';
+  };
+
+  const localityForCode = (code) => (region?.accepts(code) ? region.localityFor(code) || '' : '');
+
+  const lawmakerTitles = (field) =>
+    region ? region.chambers.map((chamber) => chamber[field] || chamber.memberTitle).join(' and ') : 'lawmakers';
 
   const setRepsNote = (message) => {
+    if (!localRepsNote) return;
     localRepsNote.hidden = !message;
     localRepsNote.textContent = message;
   };
 
-  // Addresses the letter to whoever holds the chosen offices, and says so when an office cannot be emailed.
-  const targetChosenOffices = (code) => {
-    const matched = region?.officesFor(code);
-    if (!matched) return;
-
-    const notes = [];
-    const split = matched.filter(({ items }) => items.length > 1).map(({ chamber }) => chamber);
-    if (split.length) {
-      const districts = split.map((chamber) => chamber.shortName).join(' and ');
-      const members = split.map((chamber) => chamber.memberTitle.toLowerCase()).join(' and ');
-      notes.push(`${region.postalName} ${code} spans more than one ${districts} district. Choose your ${members} above so the email goes only to the offices that represent you. The street lookup links below confirm which ones cover your exact block.`);
-    }
-
-    const groups = [];
-    const recipients = [];
-    for (const { chamber, items } of matched) {
-      const chosen = chosenOffice(items, repPick.picks[chamber.key]);
-      if (chosen) {
-        // The greeting names only people the email reaches, never someone it will not be sent to.
-        groups.push({ chamber, holders: emailedHolders(chosen.office) });
-        const emails = officeEmails(chosen.office);
-        recipients.push(...emails);
-        if (!emails.length) {
-          let where = 'the street lookup links below';
-          if (officeContactForm(chosen.office)) where = 'its contact form above';
-          else if (safeHttpsUrl(chosen.office?.officeUrl)) where = 'its official district page above';
-          notes.push(`We have no email on file for ${chamber.name} ${seatName(chosen.office, chosen.id)}, so this email will not go to that office. Use ${where} to reach it.`);
-        }
-      }
-      // Anything the pack says residents should know about this chamber, such as district lines redrawn since the data was built.
-      if (items.length && chamber.notice) notes.push(chamber.notice);
-    }
-
-    setRepsNote(notes.join(' '));
-    setLetterTarget(code, groups, recipients);
+  const showRepsEmpty = (message) => {
+    if (!localRepsList) return;
+    const p = document.createElement('p');
+    p.className = 'local-reps-empty';
+    p.textContent = message;
+    localRepsList.replaceChildren(p);
   };
 
-  const renderLocalReps = (rawCode) => {
+  /* Build provider radio options inside "Change email service" disclosure once */
+  const renderProviderOptions = () => {
+    if (!providerChoices) return;
+    const frag = document.createDocumentFragment();
+    for (const provider of PROVIDERS) {
+      const row = document.createElement('div');
+      row.className = 'choice-row';
+      const id = `provider-opt-${provider.id}`;
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.id = id;
+      radio.name = 'email-provider';
+      radio.value = provider.id;
+      radio.checked = state.providerId === provider.id;
+
+      const label = document.createElement('label');
+      label.className = 'choice-label';
+      label.htmlFor = id;
+      const strong = document.createElement('strong');
+      strong.textContent = provider.label;
+      const desc = document.createElement('span');
+      desc.textContent = provider.description;
+      label.append(strong, desc);
+
+      row.append(radio, label);
+      frag.append(row);
+    }
+    providerChoices.replaceChildren(frag);
+  };
+
+  const syncProviderControls = () => {
+    const provider = getProvider(state.providerId);
+    if (serviceCurrentLabel) serviceCurrentLabel.textContent = provider.label;
+    providerChoices?.querySelectorAll('input[name="email-provider"]').forEach((radio) => {
+      radio.checked = radio.value === provider.id;
+    });
+    if (providerHintNote) {
+      if (state.providerHintedFromEmail && !state.providerChosenByUser) {
+        providerHintNote.hidden = false;
+        providerHintNote.textContent = `Suggested from the email address you entered (${provider.label}). Switch anytime.`;
+      } else {
+        providerHintNote.hidden = true;
+        providerHintNote.textContent = '';
+      }
+    }
+  };
+
+  /* Render recipient readiness rows ("Who receives this?") */
+  const renderRecipientPanel = (plan) => {
+    if (!recipientStatusList) return;
+    const items = [];
+
+    if (plan.mode === 'committee-only') {
+      const li = document.createElement('li');
+      li.className = 'recipient-status-item recipient-status-item--alt';
+      const head = document.createElement('div');
+      head.className = 'recipient-status-head';
+      const label = document.createElement('strong');
+      label.textContent = 'Alternative recipient (not your district office)';
+      const stateTag = document.createElement('span');
+      stateTag.className = 'recipient-state recipient-state--alt';
+      stateTag.textContent = 'Committee staff';
+      head.append(label, stateTag);
+      li.append(head);
+
+      for (const entry of plan.to) {
+        const detail = document.createElement('div');
+        detail.className = 'recipient-detail';
+        const who = document.createElement('span');
+        who.textContent = entry.label;
+        const addr = document.createElement('code');
+        addr.className = 'recipient-email';
+        addr.textContent = entry.email;
+        detail.append(who, addr);
+        li.append(detail);
+      }
+      items.push(li);
+    } else if (!plan.chambers.length || !plan.code || plan.code.length < POSTAL_CODE_DIGITS) {
+      const li = document.createElement('li');
+      li.className = 'recipient-status-item';
+      const span = document.createElement('span');
+      span.className = 'recipient-status-empty';
+      span.textContent = plan.regionLoadFailed
+        ? 'The lawmaker directory could not be loaded. Use the official street lookup links or email the committee instead.'
+        : 'Enter your 5-digit New York ZIP code to match your State Senator and Assemblymember.';
+      li.append(span);
+      items.push(li);
+    } else if (!plan.regionAccepted || !plan.regionListed) {
+      const li = document.createElement('li');
+      li.className = 'recipient-status-item';
+      const head = document.createElement('div');
+      head.className = 'recipient-status-head';
+      const label = document.createElement('strong');
+      label.textContent = `${region?.postalName || 'ZIP'} ${plan.code}`;
+      const stateTag = document.createElement('span');
+      stateTag.className = 'recipient-state recipient-state--muted';
+      stateTag.textContent = 'No office matched';
+      head.append(label, stateTag);
+      const detail = document.createElement('p');
+      detail.className = 'recipient-inline-note';
+      detail.textContent = !plan.regionAccepted
+        ? `Outside ${region?.longName || 'this region'}. Enter a valid in-region postal code to match your lawmakers.`
+        : `${plan.notices[0] || 'Not in our district directory.'} Use the official street lookup links below to find your lawmakers.`;
+      li.append(head, detail);
+      items.push(li);
+    } else {
+      for (const entry of plan.chambers) {
+        if (entry.status === 'included') {
+          const matchedEntries = plan.to.filter((t) => t.chamberKey === entry.chamber.key);
+          for (const rec of matchedEntries) {
+            const li = document.createElement('li');
+            li.className = 'recipient-status-item recipient-status-item--included';
+            const row = document.createElement('div');
+            row.className = 'recipient-status-row';
+            const detail = document.createElement('div');
+            detail.className = 'recipient-detail';
+            const who = document.createElement('strong');
+            who.textContent = rec.label;
+            const addr = document.createElement('code');
+            addr.className = 'recipient-email';
+            addr.textContent = rec.email;
+            detail.append(who, addr);
+            const badge = document.createElement('span');
+            badge.className = 'recipient-state recipient-state--included';
+            badge.textContent = entry.statusLabel;
+            row.append(detail, badge);
+            li.append(row);
+            items.push(li);
+          }
+          continue;
+        }
+
+        const li = document.createElement('li');
+        li.className = `recipient-status-item recipient-status-item--${entry.status}`;
+
+        const head = document.createElement('div');
+        head.className = 'recipient-status-head';
+        const title = document.createElement('strong');
+        title.textContent = entry.chamber.name;
+        const badge = document.createElement('span');
+        badge.className = `recipient-state recipient-state--${entry.status}`;
+        badge.textContent = entry.statusLabel;
+        head.append(title, badge);
+        li.append(head);
+
+        if (entry.status === 'choose') {
+          const actions = document.createElement('div');
+          actions.className = 'recipient-inline-actions';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-link-inline';
+          btn.textContent = `Choose your ${entry.chamber.memberTitle} (${entry.items.length} districts in ${plan.code})`;
+          btn.addEventListener('click', () => focusChamberChoice(entry.chamber.key));
+          actions.append(btn);
+          if (entry.lookupUrl) {
+            actions.append(buildOutsideLink(entry.lookupUrl, `Check on the official ${entry.chamber.name} site`));
+          }
+          li.append(actions);
+        } else if (entry.status === 'contact-form') {
+          const note = document.createElement('p');
+          note.className = 'recipient-inline-note';
+          note.textContent = `${entry.officeLabel} takes messages through an official web form and is not included in the email draft.`;
+          li.append(note);
+        } else if (entry.status === 'no-email') {
+          const note = document.createElement('p');
+          note.className = 'recipient-inline-note';
+          note.textContent = `${entry.officeLabel} has no email on file, so this email will not reach it.`;
+          li.append(note);
+          if (entry.officeUrl) {
+            const actions = document.createElement('div');
+            actions.className = 'recipient-inline-actions';
+            actions.append(buildOutsideLink(entry.officeUrl, 'Official district page', entry.officeLabel));
+            li.append(actions);
+          }
+        } else {
+          const note = document.createElement('p');
+          note.className = 'recipient-inline-note';
+          note.textContent = 'No district matched for this chamber.';
+          li.append(note);
+        }
+
+        items.push(li);
+      }
+
+      for (const rec of plan.cc) {
+        const li = document.createElement('li');
+        li.className = 'recipient-status-item recipient-status-item--cc';
+        const row = document.createElement('div');
+        row.className = 'recipient-status-row';
+        const detail = document.createElement('div');
+        detail.className = 'recipient-detail';
+        const who = document.createElement('strong');
+        who.textContent = rec.label;
+        const addr = document.createElement('code');
+        addr.className = 'recipient-email';
+        addr.textContent = rec.email;
+        detail.append(who, addr);
+        const badge = document.createElement('span');
+        badge.className = 'recipient-state recipient-state--cc';
+        badge.textContent = 'CC';
+        row.append(detail, badge);
+        li.append(row);
+        items.push(li);
+      }
+    }
+
+    recipientStatusList.replaceChildren(...items);
+
+    /* Explicit alternative bar ("Email the committee instead" vs "Switch back to district lawmakers") */
+    if (recipientAltBar) {
+      recipientAltBar.replaceChildren();
+      if (plan.mode === 'committee-only') {
+        recipientAltBar.hidden = false;
+        const p = document.createElement('p');
+        p.textContent = 'This draft goes to committee staff, not your district office.';
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'btn-secondary-sm';
+        backBtn.textContent = 'Switch back to district lawmakers';
+        backBtn.addEventListener('click', () => {
+          state.committeeOnly = false;
+          clearFeedback();
+          recomputeAndRender({ reason: 'recipient-mode' });
+          if (state.lastPlan?.firstUnresolvedChamberKey) {
+            focusChamberChoice(state.lastPlan.firstUnresolvedChamberKey);
+          }
+        });
+        recipientAltBar.append(p, backBtn);
+      } else if (plan.mode === 'unresolved' && plan.committeeFallback.available) {
+        recipientAltBar.hidden = false;
+        const p = document.createElement('p');
+        p.textContent = plan.hasUnresolvedSplit
+          ? 'Pick at least one district lawmaker above to address your representatives, or send to the committee instead.'
+          : 'No district email is ready yet. You can email committee staff instead (not your district office).';
+        const altBtn = document.createElement('button');
+        altBtn.type = 'button';
+        altBtn.className = 'btn-secondary-sm';
+        altBtn.textContent = 'Email the committee instead';
+        altBtn.addEventListener('click', () => {
+          state.committeeOnly = true;
+          clearFeedback();
+          recomputeAndRender({ reason: 'recipient-mode' });
+        });
+        recipientAltBar.append(p, altBtn);
+      } else {
+        recipientAltBar.hidden = true;
+      }
+    }
+
+    /* Separate contact-form fallback path (never implied to be inside the email compose action) */
+    if (contactFormPanel) {
+      const formOffices = plan.contactFormOffices.filter((office) => office.contactFormUrl);
+      if (formOffices.length && plan.mode !== 'committee-only') {
+        contactFormPanel.hidden = false;
+        contactFormPanel.replaceChildren();
+
+        const title = document.createElement('strong');
+        title.textContent = 'Separate step: official contact form';
+        const desc = document.createElement('p');
+        desc.textContent = 'Email drafts cannot submit through a web form. Open the form below, then copy your subject and message to paste in.';
+        contactFormPanel.append(title, desc);
+
+        const actions = document.createElement('div');
+        actions.className = 'contact-form-actions';
+        for (const office of formOffices) {
+          const link = buildOutsideLink(office.contactFormUrl, `Open ${office.officeLabel} contact form`);
+          link.className = 'btn-secondary-sm';
+          actions.append(link);
+        }
+        const copySubj = document.createElement('button');
+        copySubj.type = 'button';
+        copySubj.className = 'btn-secondary-sm';
+        copySubj.textContent = 'Copy subject';
+        copySubj.addEventListener('click', () => copyField('subject'));
+        const copyMsg = document.createElement('button');
+        copyMsg.type = 'button';
+        copyMsg.className = 'btn-secondary-sm';
+        copyMsg.textContent = 'Copy message';
+        copyMsg.addEventListener('click', () => copyField('body'));
+        actions.append(copySubj, copyMsg);
+        contactFormPanel.append(actions);
+      } else {
+        contactFormPanel.hidden = true;
+        contactFormPanel.replaceChildren();
+      }
+    }
+
+    /* Committee CC option inside "Letter options & copy fields" */
+    if (ccOptionBlock && ccCommitteeToggle && ccCommitteeLabel && ccCommitteeHint) {
+      if (plan.committeeFallback.available && plan.mode === 'district') {
+        ccOptionBlock.hidden = false;
+        const primaryCommittee = fallbackCommittees[0];
+        const names = plan.committeeFallback.names.join(' & ');
+        const emails = plan.committeeFallback.emails.join(', ');
+        ccCommitteeLabel.textContent = `Also CC ${names} (${emails})`;
+        if (plan.ccAlreadyIncluded) {
+          ccCommitteeToggle.checked = false;
+          ccCommitteeToggle.disabled = true;
+          ccCommitteeHint.textContent = 'Already included in your district recipients above (not duplicated).';
+        } else {
+          ccCommitteeToggle.disabled = false;
+          ccCommitteeToggle.checked = state.includeCommitteeCc;
+          ccCommitteeHint.textContent = primaryCommittee?.purpose
+            || 'Adds committee staff as a CC copy in addition to your district lawmakers.';
+        }
+      } else {
+        ccOptionBlock.hidden = true;
+      }
+    }
+  };
+
+  /* Render Open Draft button & pre-click Windows length notice */
+  const renderComposeAction = (plan) => {
+    if (!openDraftBtn || !openDraftLabel) return;
+    const provider = getProvider(state.providerId);
+    const built = buildProviderUrl(provider.id, {
+      to: plan.toEmails,
+      cc: plan.ccEmails,
+      subject: state.subject,
+      body: state.body,
+      isWindows: isWindows()
+    });
+    state.lastBuiltUrl = built;
+
+    if (plan.mode === 'unresolved') {
+      openDraftBtn.setAttribute('aria-disabled', 'true');
+      openDraftBtn.href = '#local-reps-box';
+      openDraftBtn.removeAttribute('target');
+      openDraftBtn.removeAttribute('rel');
+      openDraftLabel.textContent = `Open draft in ${provider.label}`;
+      if (windowsLengthNote) {
+        windowsLengthNote.hidden = true;
+        windowsLengthNote.textContent = '';
+      }
+      return;
+    }
+
+    openDraftBtn.removeAttribute('aria-disabled');
+    openDraftBtn.href = built.url;
+    if (built.opensNewTab) {
+      openDraftBtn.target = '_blank';
+      openDraftBtn.rel = 'noopener noreferrer';
+      openDraftLabel.textContent = `Open draft in ${provider.label}`;
+      const sr = document.createElement('span');
+      sr.className = 'visually-hidden';
+      sr.textContent = ' (opens in a new tab)';
+      openDraftLabel.append(sr);
+    } else {
+      openDraftBtn.removeAttribute('target');
+      openDraftBtn.removeAttribute('rel');
+      openDraftLabel.textContent = `Open draft in ${provider.label}`;
+    }
+
+    if (windowsLengthNote) {
+      if (built.truncatedOnWindows) {
+        windowsLengthNote.hidden = false;
+        windowsLengthNote.textContent = 'This draft is longer than Windows desktop mail links reliably carry. Opening Email app copies the full message to your clipboard so you can paste it in—or pick Gmail, Outlook, or Yahoo under Change email service.';
+      } else {
+        windowsLengthNote.hidden = true;
+        windowsLengthNote.textContent = '';
+      }
+    }
+  };
+
+  /* Master canonical recompute & render (never clobbers dirty user edits) */
+  const recomputeAndRender = ({ reason = '', forceRebuild = false } = {}) => {
+    const plan = resolveRecipientPlan({
+      region,
+      code: state.code,
+      picks: state.picks,
+      committees: fallbackCommittees,
+      includeCommitteeCc: state.includeCommitteeCc,
+      committeeOnly: state.committeeOnly,
+      regionLoadFailed
+    });
+
+    if (reason === 'pick' && plan.hasDistrictRecipients && state.committeeOnly) {
+      state.committeeOnly = false;
+      return recomputeAndRender({ reason: 'pick-switch' });
+    }
+
+    const recipientSignature = JSON.stringify({
+      mode: plan.mode,
+      to: plan.toEmails,
+      cc: plan.ccEmails,
+      greeting: plan.greeting
+    });
+    const recipientsChanged = Boolean(state.lastRecipientSignature) && state.lastRecipientSignature !== recipientSignature;
+    state.lastRecipientSignature = recipientSignature;
+    state.lastPlan = plan;
+
+    // The device's default email app stays the default until the visitor picks another service.
+    if (!state.providerChosenByUser) {
+      state.providerId = 'mailto';
+      state.providerHintedFromEmail = false;
+    }
+
+    const activePreset = presets[state.presetId] || presets.short;
+    const generated = composeDraft({
+      preset: activePreset,
+      plan,
+      locality: localityForCode(state.code),
+      regionLongName: region?.longName || '',
+      postalName: region?.postalName || 'ZIP',
+      code: state.code,
+      signerName: activeSignerName()
+    });
+
+    if (forceRebuild) {
+      state.subject = generated.subject;
+      state.body = generated.body;
+      state.subjectDirty = false;
+      state.bodyDirty = false;
+      state.dirtyNoticeReason = '';
+    } else {
+      if (!state.subjectDirty) state.subject = generated.subject;
+      if (!state.bodyDirty) {
+        state.body = generated.body;
+        state.dirtyNoticeReason = '';
+      } else if (recipientsChanged && reason !== 'init') {
+        state.dirtyNoticeReason = 'recipients';
+      } else if (reason === 'details') {
+        state.dirtyNoticeReason = 'details';
+      }
+    }
+
+    if (emailSubjectInput && emailSubjectInput.value !== state.subject) {
+      emailSubjectInput.value = state.subject;
+    }
+    if (constituentTemplate && constituentTemplate.value !== state.body) {
+      constituentTemplate.value = state.body;
+    }
+    renderMessagePreview(state.body);
+
+    if (resetLetterBtn) {
+      resetLetterBtn.hidden = !(state.subjectDirty || state.bodyDirty);
+    }
+
+    if (editKeptNotice && editKeptText) {
+      const showNotice = Boolean(state.bodyDirty && state.dirtyNoticeReason);
+      editKeptNotice.hidden = !showNotice;
+      if (showNotice) {
+        editKeptText.textContent = state.dirtyNoticeReason === 'recipients'
+          ? 'Recipients changed. Your edited message was kept.'
+          : 'Your details changed. Your edited message was kept.';
+      }
+    }
+
+    if (presetCurrentLabel) {
+      presetCurrentLabel.textContent = activePreset.label || (state.presetId === 'detailed' ? 'Detailed policy + meeting request' : 'Short request');
+    }
+    presetChoices?.querySelectorAll('input[name="letter-preset"]').forEach((radio) => {
+      radio.checked = radio.value === state.presetId;
+    });
+
+    if (recipientsCopyFallback) {
+      recipientsCopyFallback.hidden = true;
+    }
+
+    setRepsNote(plan.notices.join(' '));
+    renderRecipientPanel(plan);
+    syncProviderControls();
+    renderComposeAction(plan);
+  };
+
+  /* Render left-column directory only when postal code changes or pack finishes loading (preserves radio focus!) */
+  const renderLocalRepsDirectory = (rawCode, { announce = false } = {}) => {
     const code = (rawCode || '').trim();
-    if (repPick.code !== code) {
-      repPick.code = code;
-      repPick.picks = {};
+    const codeChanged = state.code !== code;
+    if (codeChanged) {
+      state.code = code;
+      state.picks = {};
+      state.autoPicked = new Set();
+      state.committeeOnly = false;
+      clearFeedback();
+    }
+
+    // Split ZIPs start on the district covering most of the code, so the draft is ready to open at once.
+    if (region && code.length === POSTAL_CODE_DIGITS) {
+      const { picks, autoPicked } = defaultPicks(region, code, state.picks);
+      state.picks = picks;
+      for (const key of autoPicked) state.autoPicked.add(key);
     }
 
     if (code.length < POSTAL_CODE_DIGITS) {
-      setRepsNote('');
-      showRepsMessage(emptyRepsMessage);
-      setLetterTarget('');
+      showRepsEmpty(emptyRepsMessage);
+      recomputeAndRender({ reason: codeChanged ? 'zip' : 'init' });
       return;
     }
 
     if (!region) {
-      setRepsNote('');
-      showRepsMessage(regionLoadFailed
-        ? "We couldn't load the lawmaker directory. Use the street lookup links below to find your lawmakers."
+      showRepsEmpty(regionLoadFailed
+        ? 'We could not load the lawmaker directory. Use the official street lookup links or email the committee instead.'
         : 'Loading the lawmaker directory…');
-      setLetterTarget(code);
+      recomputeAndRender({ reason: 'init' });
       return;
     }
 
     if (!region.accepts(code)) {
-      setRepsNote('');
-      showRepsMessage(`${region.postalName} ${code} is outside ${region.longName}. Enter a ${POSTAL_CODE_DIGITS}-digit ${region.abbr} ${region.postalName} code to display your ${lawmakerTitles('memberLongTitle')}.`);
-      setLetterTarget('');
+      showRepsEmpty(`${region.postalName} ${code} is outside ${region.longName}. Enter a ${POSTAL_CODE_DIGITS}-digit ${region.abbr} ${region.postalName} code to display your ${lawmakerTitles('memberLongTitle')}.`);
+      recomputeAndRender({ reason: 'zip' });
+      if (announce) announceRepsStatus(`${region.postalName} ${code} is outside ${region.longName}.`);
       return;
     }
 
     const matched = region.officesFor(code);
     if (!matched) {
       const locality = region.localityFor(code);
-      setRepsNote(`${region.unlistedReason ? `${region.unlistedReason} ` : ''}Use the street lookup links below to find your exact ${lawmakerTitles('memberTitle')}.`);
-      showRepsMessage(`${region.postalName} ${code}${locality ? ` (${locality})` : ''} is not in our district directory.`);
-      setLetterTarget(code);
+      showRepsEmpty(`${region.postalName} ${code}${locality ? ` (${locality})` : ''} is not in our district directory. Use the official street lookup links below to find your ${lawmakerTitles('memberTitle')}.`);
+      recomputeAndRender({ reason: 'zip' });
+      if (announce) announceRepsStatus(`${region.postalName} ${code} is not in our district directory.`);
       return;
     }
 
-    localRepsList.replaceChildren(
-      ...matched.flatMap(({ chamber, items }) => items.map(({ id, office }) => buildOfficeItem({
-        chamber,
-        id,
-        office,
-        pick: items.length > 1 ? { selected: repPick.picks[chamber.key] === id } : null
-      })))
+    const groups = matched.map(({ chamber, items }) =>
+      buildChamberGroup({ chamber, items, pickedId: state.picks[chamber.key], code })
     );
+    localRepsList.replaceChildren(...groups);
+    recomputeAndRender({ reason: codeChanged ? 'zip' : 'init' });
 
-    targetChosenOffices(code);
+    if (announce && state.lastPlan) {
+      const summary = state.lastPlan.chambers
+        .map((c) => `${c.chamber.shortName}: ${c.statusLabel}`)
+        .join('; ');
+      announceRepsStatus(`${region.postalName} ${code} matched. ${summary}.`);
+    }
   };
 
   const renderZipStatus = (el, cleaned, staticCopy) => {
@@ -799,7 +1403,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `${region.postalName} ${cleaned} is outside ${region.longName} — enter a ${region.abbr} ${region.postalName} to look up lawmakers.`
         : `${region.postalName} ${cleaned} is outside ${region.longName} — enter a ${region.abbr} ${region.postalName} to sign.`;
     } else if (!region.isListed(cleaned)) {
-      // In the region's range of codes, which is all the form can check: not proof the code exists.
       el.dataset.state = 'unlisted';
       el.textContent = `${cleaned} is in the ${region.name} range${locality ? ` (${locality})` : ''} but not in our district directory.`;
     } else {
@@ -823,8 +1426,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderZipStatus(zipStatus, cleaned, false);
     renderZipStatus(staticZipStatus, cleaned, true);
+    renderLocalRepsDirectory(cleaned, { announce: source !== 'init' && cleaned.length === POSTAL_CODE_DIGITS });
+  };
 
-    renderLocalReps(cleaned);
+  /* Copy helpers with honest clipboard-denial fallback (never claims success when blocked) */
+  const copyField = async (which) => {
+    const plan = state.lastPlan;
+    const shortcut = copyShortcutLabel();
+
+    if (which === 'recipients') {
+      const text = formatRecipientsForCopy({ to: plan?.toEmails || [], cc: plan?.ccEmails || [] });
+      if (!text) {
+        showFeedback('No recipient email addresses are selected yet.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback('Copied recipient email addresses.');
+      } catch {
+        if (recipientsCopyFallback) {
+          recipientsCopyFallback.value = text;
+          recipientsCopyFallback.hidden = false;
+          recipientsCopyFallback.focus();
+          recipientsCopyFallback.select();
+        }
+        showFeedback(`Clipboard access was blocked. Press ${shortcut} to copy the highlighted recipient addresses.`, { persist: true, tone: 'warning' });
+      }
+      return;
+    }
+
+    if (which === 'subject') {
+      const text = state.subject;
+      try {
+        await navigator.clipboard.writeText(text);
+        showFeedback('Copied email subject.');
+      } catch {
+        emailSubjectInput?.focus();
+        emailSubjectInput?.select();
+        showFeedback(`Clipboard access was blocked. Press ${shortcut} to copy the highlighted subject.`, { persist: true, tone: 'warning' });
+      }
+      return;
+    }
+
+    // body
+    try {
+      await navigator.clipboard.writeText(state.body);
+      showFeedback('Copied email message.');
+    } catch {
+      setEditMode(true, { focusEditor: true });
+      constituentTemplate?.select();
+      showFeedback(`Clipboard access was blocked. Press ${shortcut} to copy the highlighted message.`, { persist: true, tone: 'warning' });
+    }
   };
 
   const updateExportButtonVisibility = () => {
@@ -848,41 +1500,211 @@ document.addEventListener('DOMContentLoaded', () => {
     submitError.textContent = '';
   };
 
-  /* Every listener is attached before anything waits on the network, so the form never falls back
-     to a native POST while the lawmaker directory or the Firebase SDK is still loading. */
-  constituentTemplate.addEventListener('input', () => {
-    userEditedTemplate = true;
-    updateMailtoHref();
+  /* Wire composer editing events (independent subject/body dirty flags) */
+  emailSubjectInput?.addEventListener('input', () => {
+    state.subject = emailSubjectInput.value;
+    state.subjectDirty = true;
+    if (resetLetterBtn) resetLetterBtn.hidden = false;
+    if (state.lastPlan) renderComposeAction(state.lastPlan);
   });
 
-  /* Sync ZIP inputs bidirectionally */
+  constituentTemplate?.addEventListener('input', () => {
+    state.body = constituentTemplate.value;
+    state.bodyDirty = true;
+    renderMessagePreview(state.body);
+    if (resetLetterBtn) resetLetterBtn.hidden = false;
+    if (state.lastPlan) renderComposeAction(state.lastPlan);
+  });
+
+  toggleEditBtn?.addEventListener('click', () => {
+    setEditMode(!state.editMode, { focusEditor: !state.editMode });
+  });
+
+  updateGreetingBtn?.addEventListener('click', () => {
+    if (!state.lastPlan) return;
+    state.body = updateGreetingLine(state.body, state.lastPlan.greeting);
+    state.dirtyNoticeReason = '';
+    if (constituentTemplate) constituentTemplate.value = state.body;
+    renderMessagePreview(state.body);
+    if (editKeptNotice) editKeptNotice.hidden = true;
+    renderComposeAction(state.lastPlan);
+    showFeedback('Greeting updated; your edited message was kept.');
+  });
+
+  rebuildLetterBtn?.addEventListener('click', () => {
+    recomputeAndRender({ reason: 'rebuild', forceRebuild: true });
+    showFeedback('Letter rebuilt with current recipients and details.');
+  });
+
+  resetLetterBtn?.addEventListener('click', () => {
+    recomputeAndRender({ reason: 'reset', forceRebuild: true });
+    showFeedback('Letter reset to default.');
+  });
+
+  /* Preset switching with dirty-edit confirmation modal (<dialog>) */
+  presetChoices?.addEventListener('change', (e) => {
+    const radio = e.target;
+    if (!radio.matches?.('input[name="letter-preset"]')) return;
+    const requestedId = radio.value;
+    if (!presets[requestedId] || requestedId === state.presetId) return;
+
+    if (state.subjectDirty || state.bodyDirty) {
+      // Revert visual radio until confirmed in dialog
+      presetChoices.querySelectorAll('input[name="letter-preset"]').forEach((item) => {
+        item.checked = item.value === state.presetId;
+      });
+      state.pendingPresetId = requestedId;
+      if (replaceDraftDialog?.showModal) {
+        replaceDraftDialog.showModal();
+      } else if (window.confirm('Replace your edits with this letter?')) {
+        state.presetId = requestedId;
+        state.pendingPresetId = null;
+        recomputeAndRender({ reason: 'preset', forceRebuild: true });
+        showFeedback(`Switched to ${presets[requestedId].label}.`);
+      }
+      return;
+    }
+
+    state.presetId = requestedId;
+    recomputeAndRender({ reason: 'preset', forceRebuild: true });
+    showFeedback(`Switched to ${presets[requestedId].label}.`);
+  });
+
+  replaceDraftDialog?.addEventListener('close', () => {
+    const decision = replaceDraftDialog.returnValue;
+    replaceDraftDialog.returnValue = '';
+    const nextId = state.pendingPresetId;
+    state.pendingPresetId = null;
+    if (decision === 'replace' && nextId && presets[nextId]) {
+      state.presetId = nextId;
+      recomputeAndRender({ reason: 'preset', forceRebuild: true });
+      showFeedback(`Switched to ${presets[nextId].label}.`);
+    }
+  });
+
+  /* Provider choice & Committee CC toggle */
+  providerChoices?.addEventListener('change', (e) => {
+    const radio = e.target;
+    if (!radio.matches?.('input[name="email-provider"]')) return;
+    state.providerId = radio.value;
+    state.providerChosenByUser = true;
+    state.providerHintedFromEmail = false;
+    syncProviderControls();
+    if (state.lastPlan) renderComposeAction(state.lastPlan);
+    if (serviceDisclosure) serviceDisclosure.open = false;
+    showFeedback(`Email service set to ${getProvider(state.providerId).label}.`);
+  });
+
+  ccCommitteeToggle?.addEventListener('change', () => {
+    state.includeCommitteeCc = ccCommitteeToggle.checked;
+    recomputeAndRender({ reason: 'cc' });
+  });
+
+  /* Open draft click: intercept unresolved state; report truthful draft-opened status (never "sent") */
+  openDraftBtn?.addEventListener('click', async (e) => {
+    const plan = state.lastPlan;
+    if (!plan || plan.mode === 'unresolved') {
+      e.preventDefault();
+      if (plan?.hasUnresolvedSplit && plan.firstUnresolvedChamberKey) {
+        focusChamberChoice(plan.firstUnresolvedChamberKey);
+        showFeedback('Choose a lawmaker for your district first, or select "Email the committee instead."', { persist: true, tone: 'warning' });
+      } else if (!state.code || state.code.length < POSTAL_CODE_DIGITS) {
+        scrollAndFocus(repZipLookup);
+        showFeedback('Enter a 5-digit New York ZIP code first, or select "Email the committee instead."', { persist: true, tone: 'warning' });
+      } else if (plan?.contactFormOffices?.some((o) => o.contactFormUrl)) {
+        scrollAndFocus(contactFormPanel?.querySelector('a') || contactFormPanel);
+        showFeedback('Your matched office uses a web contact form. Open the form and copy your subject and message.', { persist: true, tone: 'warning' });
+      } else {
+        scrollAndFocus(recipientAltBar?.querySelector('button') || repZipLookup);
+        showFeedback('No district email address is ready yet. Use the official lookup links or select "Email the committee instead."', { persist: true, tone: 'warning' });
+      }
+      return;
+    }
+
+    const built = state.lastBuiltUrl;
+    const provider = getProvider(state.providerId);
+
+    if (built?.truncatedOnWindows) {
+      try {
+        await navigator.clipboard.writeText(state.body);
+        showFeedback('Full message copied. Paste it into the draft that opens in your email app, then review and send it there.', { persist: true, showBackLink: true });
+      } catch {
+        setEditMode(true, { focusEditor: true });
+        constituentTemplate?.select();
+        showFeedback(`Your email app is opening, but clipboard copy was blocked. Press ${copyShortcutLabel()} to copy the highlighted message, then paste it into the draft.`, { persist: true, showBackLink: true, tone: 'warning' });
+      }
+      return;
+    }
+
+    if (built?.opensNewTab) {
+      showFeedback(`Draft opened in ${provider.label}. Review and send it there.`, { persist: true, showBackLink: true });
+    } else {
+      showFeedback('Draft handed off to your email app. Review and send it there.', { persist: true, showBackLink: true });
+    }
+  });
+
+  backToDraftBtn?.addEventListener('click', () => {
+    scrollAndFocus(composerHeading, 'start');
+  });
+
+  copyTemplateBtn?.addEventListener('click', () => copyField('body'));
+  copyRecipientsBtn?.addEventListener('click', () => copyField('recipients'));
+  copySubjectBtn?.addEventListener('click', () => copyField('subject'));
+  copyBodyBtn?.addEventListener('click', () => copyField('body'));
+
+  /* Sync ZIP, name, and email inputs live (non-destructive if user already edited letter) */
   zipInput?.addEventListener('input', () => applyZipAcrossPage(zipInput.value, 'petition'));
   staticZipInput?.addEventListener('input', () => applyZipAcrossPage(staticZipInput.value, 'static'));
   repZipLookup?.addEventListener('input', () => applyZipAcrossPage(repZipLookup.value, 'lookup'));
 
-  nameInput?.addEventListener('input', () => nameInput.setCustomValidity(''));
-  nameInput?.addEventListener('blur', syncLetter);
-  staticNameInput?.addEventListener('input', syncLetter);
-  emailInput?.addEventListener('input', () => emailInput.setCustomValidity(''));
+  nameInput?.addEventListener('input', () => {
+    nameInput.setCustomValidity('');
+    recomputeAndRender({ reason: 'details' });
+  });
+  staticNameInput?.addEventListener('input', () => {
+    recomputeAndRender({ reason: 'details' });
+  });
+  emailInput?.addEventListener('input', () => {
+    emailInput.setCustomValidity('');
+    recomputeAndRender({ reason: 'details' });
+  });
 
+  /* Split-ZIP district radio choice (updates state without destroying radio DOM or focus) */
+  localRepsList?.addEventListener('change', (e) => {
+    const radio = e.target;
+    if (!radio.matches?.('input[type="radio"][name^="rep-pick-"]')) return;
+    const chamberKey = radio.name.slice('rep-pick-'.length);
+    state.picks[chamberKey] = radio.value;
+    state.autoPicked.delete(chamberKey);
+    clearFeedback();
+    recomputeAndRender({ reason: 'pick' });
+    const pickedChamber = state.lastPlan?.chambers.find((c) => c.chamber.key === chamberKey);
+    if (pickedChamber) {
+      announceRepsStatus(`${pickedChamber.chamber.name} set to ${pickedChamber.officeLabel}: ${pickedChamber.statusLabel}.`);
+    }
+  });
+
+  /* Static-mode explicit jump button (user-activated, never timed) */
   staticActionForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const zip = staticZipInput?.value.trim() || '';
     if (zip) applyZipAcrossPage(zip, 'static');
-    else syncLetter();
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    contactsSection?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start'
-    });
-    contactsHeading?.focus({ preventScroll: true });
+    else recomputeAndRender({ reason: 'details' });
+    const firstRadio = state.lastPlan?.firstUnresolvedChamberKey
+      ? document.getElementById(`chamber-group-${state.lastPlan.firstUnresolvedChamberKey}`)?.querySelector('input[type="radio"]')
+      : null;
+    if (firstRadio) scrollAndFocus(firstRadio, 'center');
+    else scrollAndFocus(contactsSection || contactsHeading, 'start');
+    if (!firstRadio) contactsHeading?.focus({ preventScroll: true });
   });
 
-  localRepsList.addEventListener('change', (e) => {
-    const radio = e.target;
-    if (!radio.matches?.('input[type="radio"][name^="rep-pick-"]')) return;
-    repPick.picks[radio.name.slice('rep-pick-'.length)] = radio.value;
-    targetChosenOffices(repPick.code);
+  /* Receipt explicit next-step CTA (user-activated, replaces timed 650ms jump) */
+  receiptEmailCta?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    contactsSection?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+    const target = signedNote && !signedNote.hidden ? signedNote : contactsHeading;
+    target?.focus({ preventScroll: true });
   });
 
   /* Conditional optional company name */
@@ -950,7 +1772,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   screenshotClear?.addEventListener('click', clearScreenshot);
 
-  /* Petition Submission + Smooth Auto-Scroll to Pre-Filled Lawmaker Email */
+  /* Petition Submission -> Honest receipt (no timed auto-scroll) */
   if (form && !isStaticMode) form.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearSubmitError();
@@ -958,7 +1780,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const hp = document.getElementById('website-hp');
     if (hp && hp.value) return;
 
-    // The rules check the trimmed name and a stricter email pattern than type="email" does.
     const signerName = nameInput.value.trim();
     const signerEmail = emailInput.value.trim();
     nameInput.setCustomValidity(signerName.length < 2 ? 'Enter your name.' : '');
@@ -970,7 +1791,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // The field's pattern has already checked the code. This catches a page whose pattern and pack disagree.
     const zipCode = zipInput.value.trim();
     if (region && !region.accepts(zipCode)) {
       zipInput.focus();
@@ -983,11 +1803,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const screenshotFile = screenshotInput.files?.[0] || null;
+    const locality = localityForCode(zipCode) || (region?.accepts(zipCode) ? region.longName : '');
     const payload = {
       zipCode,
       region: INTAKE_TAGS?.region || '',
       campaign: INTAKE_TAGS?.campaign || '',
-      locality: placeFor(zipCode),
+      locality,
       signerName,
       signerEmail,
       company: companySelect.value,
@@ -1015,8 +1836,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const result = await backend.submit(payload, screenshotFile);
         submissionId = result.id;
         const code = result.id.slice(0, 8).toUpperCase();
-        confirmation = `Signed. Confirmation #${code}.`;
-        receiptSummary.textContent = `Signed by ${payload.signerName} (${where}) — Confirmation #${code}${screenshotFile ? ' with your screenshot attached' : ''}. Scrolling down to your ${lawmakers}…`;
+        confirmation = `Signed (Confirmation #${code}).`;
+        receiptSummary.textContent = `Signed by ${payload.signerName} (${where}) — Confirmation #${code}${screenshotFile ? ' with your screenshot attached' : ''}. Review your recipients and open a draft below when you're ready to email your ${lawmakers}.`;
       } else {
         submissionId = newLocalEntryId();
         const count = saveLocalStagedEntry({
@@ -1029,29 +1850,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         updateExportButtonVisibility();
         confirmation = `Saved locally as entry #${count}.`;
-        receiptSummary.textContent = `Saved locally for ${payload.signerName} (${where}) — Entry #${count}${screenshotFile ? ` with ${screenshotFile.name} attached` : ''}. Scrolling down to your ${lawmakers}…`;
+        receiptSummary.textContent = `Saved locally for ${payload.signerName} (${where}) — Entry #${count}${screenshotFile ? ` with ${screenshotFile.name} attached` : ''}. Review your recipients and open a draft below when you're ready to email your ${lawmakers}.`;
       }
       firstSubmissionId ??= submissionId;
+      state.submittedSnapshot = { signerName, signerEmail, zipCode, id: submissionId };
 
-      if (letterTarget.code !== zipCode) applyZipAcrossPage(zipCode, 'submit');
-      else syncLetter();
+      if (state.code !== zipCode) applyZipAcrossPage(zipCode, 'submit');
+      else recomputeAndRender({ reason: 'submit' });
 
       form.hidden = true;
       receiptBox.hidden = false;
       receiptHeading.focus({ preventScroll: true });
 
-      // The confirmation travels with the scroll, so it is still on screen and read out after focus moves.
-      signedNote.textContent = `${confirmation} One more step: email your ${lawmakers}.`;
+      signedNote.textContent = `${confirmation} Email not sent yet — confirm your recipients and open your draft below.`;
       signedNote.hidden = false;
-
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => {
-        contactsSection.scrollIntoView({
-          behavior: prefersReducedMotion ? 'auto' : 'smooth',
-          block: 'start'
-        });
-        signedNote.focus({ preventScroll: true });
-      }, 650);
     } catch (err) {
       console.error('Signature not saved:', err);
       showSubmitError('Your signature was not saved. Check your connection and try again.');
@@ -1077,29 +1889,6 @@ document.addEventListener('DOMContentLoaded', () => {
     companySelect.focus();
   });
 
-  /* Open in Email App */
-  mailtoBtn.addEventListener('click', async () => {
-    if (!mailtoNeedsPaste) return;
-    try {
-      await navigator.clipboard.writeText(splitLetter().body);
-      showCopyFeedback('Email text copied. Paste it into the message that opens.', 12000);
-    } catch {
-      constituentTemplate.select();
-      showCopyFeedback('Press Ctrl+C to copy the email, then paste it into the message that opens.', 0);
-    }
-  });
-
-  /* Copy Constituent Email */
-  copyTemplateBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(constituentTemplate.value);
-      showCopyFeedback('Copied to clipboard.');
-    } catch {
-      constituentTemplate.select();
-      showCopyFeedback('Press Cmd+C or Ctrl+C to copy.', 0);
-    }
-  });
-
   /* Organizer Local Export */
   exportLocalBtn?.addEventListener('click', () => {
     const entries = getLocalStagedEntries();
@@ -1113,17 +1902,21 @@ document.addEventListener('DOMContentLoaded', () => {
     URL.revokeObjectURL(url);
   });
 
-  /* Initial state, then network loads. Neither one blocks the form. */
+  /* Initial render, then async region pack & backend checks */
+  renderProviderOptions();
+  setEditMode(false);
   updateExportButtonVisibility();
+
   const restoredZip = (isStaticMode ? staticZipInput?.value : zipInput?.value)?.trim() || repZipLookup?.value.trim() || '';
   if (restoredZip.length === POSTAL_CODE_DIGITS) applyZipAcrossPage(restoredZip, 'init');
-  else syncLetter();
+  else recomputeAndRender({ reason: 'init', forceRebuild: true });
 
   loadRegion().then((loaded) => {
     region = loaded;
     regionLoadFailed = !loaded;
     const zip = (isStaticMode ? staticZipInput?.value : zipInput?.value)?.trim() || repZipLookup?.value.trim() || '';
     if (zip.length === POSTAL_CODE_DIGITS) applyZipAcrossPage(zip, 'init');
+    else recomputeAndRender({ reason: 'init' });
   });
 
   if (!isStaticMode && storageModeNote) {
