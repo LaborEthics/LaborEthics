@@ -21,7 +21,14 @@
   <!-- Optional (static mode only): set an https:// link to an external petition (e.g. Action Network or Coworker.org).
   <meta name="external-petition-url" content="https://example.org/petition">
   -->
+  <meta name="theme-color" content="#11161F">
+  <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon-48x48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../../favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../../favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
   <link rel="preload" href="../../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../fonts.css">
@@ -130,6 +137,7 @@
 
               <div class="field">
                 <label for="signer-name">Your name <span class="req-mark" aria-hidden="true">*</span></label>
+                <span id="name-hint" class="hint">Not shown on this site or shared with employers</span>
                 <input
                   type="text"
                   id="signer-name"
@@ -139,6 +147,7 @@
                   maxlength="120"
                   autocomplete="name"
                   enterkeyhint="next"
+                  aria-describedby="name-hint"
                   data-error="name-error"
                 >
                 <div id="name-error" class="error-msg">
@@ -149,7 +158,7 @@
 
               <div class="field">
                 <label for="signer-email">Email (optional)</label>
-                <span id="email-hint" class="hint">Format: you@example.com — for NY bill updates only, never sold or published</span>
+                <span id="email-hint" class="hint">Use a personal address, not a work one — for NY bill updates only, never sold or published</span>
                 <input
                   type="email"
                   id="signer-email"
@@ -171,13 +180,14 @@
 
               <div class="field">
                 <label for="company">Company that required a video (optional)</label>
-                <select id="company" name="company">
+                <!-- data-letter-line: the sentence added to the lawmaker email after signing ({{company}} = option text, or the "Which company?" answer). An option's own data-letter-line overrides it. -->
+                <select id="company" name="company" data-letter-line="I ran into a required video interview myself when I applied with {{company}}.">
                   <option value="">Optional — select a company</option>
                   <option value="mercor">Mercor</option>
                   <option value="alignerr">Alignerr / Labelbox</option>
                   <option value="outlier_scale">Outlier / Scale AI</option>
                   <option value="micro1">Micro1</option>
-                  <option value="hirevue_corporate">One-way video interview link (HireVue, Spark Hire, VidCruiter, etc.)</option>
+                  <option value="hirevue_corporate" data-letter-line="I was sent a one-way video interview link myself when I applied for a job.">One-way video interview link (HireVue, Spark Hire, VidCruiter, etc.)</option>
                   <option value="other">Other company</option>
                 </select>
               </div>
@@ -199,7 +209,7 @@
                   <p class="callout-why">
                     We won't require an upload—we're not trying to waste your time either. Still, real New York screenshots of pre-application video gates or automated video-interview emails give Albany lawmakers concrete proof alongside signatures.
                   </p>
-                  <span id="screenshot-hint" class="hint">PNG, JPG, or WebP up to 8 MB. Crop out personal emails or open tabs.</span>
+                  <span id="screenshot-hint" class="hint">PNG, JPG, or WebP up to 8 MB. Crop out your name, email, applicant IDs and open tabs.</span>
                   <input
                     type="file"
                     id="screenshot"
@@ -397,31 +407,28 @@
           <div class="local-reps-box" id="local-reps-box">
             <div class="rep-lookup-bar">
               <label for="rep-zip-lookup">Your NY Lawmakers by ZIP</label>
-              <input
-                type="text"
-                id="rep-zip-lookup"
-                class="rep-lookup-input"
-                maxlength="5"
-                inputmode="numeric"
-                autocomplete="postal-code"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                placeholder="NY ZIP (e.g. 14202)"
-                aria-describedby="rep-lookup-hint"
-              >
-            </div>
-            <p id="rep-lookup-hint" class="local-reps-hint">Synced with the petition above—matched in your browser.</p>
-            <div class="split-locate-bar" id="split-locate-bar" hidden>
-              <div class="split-locate-row">
-                <button type="button" id="locate-district-btn" class="btn-link-inline locate-btn">
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2"/></svg>
-                  <span>Use my location</span>
-                </button>
-                <span class="split-locate-hint">Optional—checks in your browser if you're at home.</span>
+              <div class="rep-lookup-field">
+                <input
+                  type="text"
+                  id="rep-zip-lookup"
+                  class="rep-lookup-input"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="postal-code"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="ZIP code"
+                >
+                <div class="split-locate-wrap" id="split-locate-bar" hidden>
+                  <button type="button" id="locate-district-btn" class="btn-link-inline locate-btn">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2"/></svg>
+                    <span>Use my location</span>
+                  </button>
+                </div>
               </div>
-              <p id="locate-status" class="locate-status" role="status" aria-live="polite" hidden></p>
             </div>
+            <p id="locate-status" class="locate-status" role="status" aria-live="polite" hidden></p>
             <p id="reps-status-live" class="visually-hidden" aria-live="polite"></p>
             <div class="local-reps-body" id="local-reps-list">
               <p class="local-reps-empty">Enter any 5-digit New York ZIP code to display your State Senator and Assemblymember here.</p>
