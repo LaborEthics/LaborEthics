@@ -1,0 +1,31 @@
+# Default repository ownership: maintainers review shared engine, security rules,
+# chapter registry, hosting config, and docs.
+* contact@laborethics.org
+
+# Core platform engine, styles, registry, and hub
+/public/*.js contact@laborethics.org
+/public/*.css contact@laborethics.org
+/public/index.html contact@laborethics.org
+/public/platform/ contact@laborethics.org
+/public/chapters.json contact@laborethics.org
+/public/firebase-config.js contact@laborethics.org
+
+# Security rules, hosting config, build scripts, tests, and CI
+/firebase/ contact@laborethics.org
+/firebase.json contact@laborethics.org
+/scripts/ contact@laborethics.org
+/tests/ contact@laborethics.org
+/.github/ contact@laborethics.org
+/LICENSE contact@laborethics.org
+/AGENTS.md contact@laborethics.org
+/SECURITY.md contact@laborethics.org
+
+# New York official chapter
+/public/ny/ contact@laborethics.org
+/regions/us-ny.config.json contact@laborethics.org
+/public/regions/us-ny.* contact@laborethics.org
+
+# Future US state chapters (add one block per onboarded chapter in docs/CHAPTERS.md Phase 3):
+# /public/ca/ @ca-organizer-1 @ca-organizer-2
+# /regions/us-ca.config.json @ca-organizer-1 @ca-organizer-2
+# /public/regions/us-ca.* @ca-organizer-1 @ca-organizer-2

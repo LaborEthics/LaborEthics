@@ -48,8 +48,8 @@ The result: two near-identical campaigns with no link between them, no shared im
 | D5 | Countries outside the US fork the repo onto their own domain and brand, exactly as [FORKING.md](./FORKING.md) describes. | **Decided** | Unchanged. |
 | D6 | Out-of-state ZIP routing (former "Option C") on every chapter page and on the hub. | **Decided** | Built in Phase 1. |
 | D7 | National ZIP lookup (former "Option D") **routes only to verified chapters**; it never emails lawmakers from unverified state data. | **Decided** | See §7. |
-| D8 | Content-control model for chapters: **single shared repository with pull-request review** (Model 1) vs. pure DNS delegation (Model 2). | **Open — Model 1 recommended** | See §5. Phase 1 does not depend on this choice. |
-| D9 | Hosting model for chapters: central hosting deployed from the shared repo vs. chapter-owned hosting behind a `CNAME`. | **Open — central hosting recommended** | See §6. |
+| D8 | Content-control model for chapters: **single shared repository with pull-request review** (Model 1) vs. pure DNS delegation (Model 2). | **Decided — Model 1** | Shared upstream repository with PR review and `.github/CODEOWNERS` (§5). |
+| D9 | Hosting model for chapters: central hosting deployed from the shared repo (H1) + federated per-chapter Firebase project custody via `<meta name="firebase-config">`. | **Decided — H1 + federated custody** | Static hosting from shared repo; any chapter petition writes only to its own Firebase project (§6). |
 | D10 | Timing: two phases (visitor-facing changes before the January 2027 session; subdomain move after launch). | **Decided (recommended default)** | Moving NY's URL a few weeks before session risks breaking links already shared. |
 
 ---
@@ -97,7 +97,7 @@ Phase 2 path note: chapter pages use `../../` relative asset paths. A browser re
 
 ---
 
-## 5. Content Control: Who Approves What Appears Under `laborethics.org` (D8 — Open)
+## 5. Content Control: Who Approves What Appears Under `laborethics.org` (D8 — Model 1)
 
 When a stranger's page appears at `ca.laborethics.org`, visitors, reporters, and legislative staff will treat it as Labor Ethics speaking. Whatever model we pick has to answer: **can the maintainer see and stop a bad change before it goes live?**
 
@@ -119,15 +119,15 @@ When a stranger's page appears at `ca.laborethics.org`, visitors, reporters, and
 
 ---
 
-## 6. Hosting & DNS (D9 — Open)
+## 6. Hosting & DNS (D9 — Central Static Hosting + Federated Firebase Custody)
 
-### 6.1 Option H1 — Central hosting deployed from the shared repo (recommended with Model 1)
+### 6.1 Option H1 — Central hosting deployed from the shared repo (adopted with Model 1)
 
 - One Firebase project owned by the maintainer, with **multiple Hosting sites**: `laborethics-hub` (apex domain), `laborethics-ny`, later `laborethics-ca`, and so on. Firebase Hosting supports many sites per project, each with its own custom domain.
-- `firebase.json` becomes a `hosting` array using deploy **targets** (`firebase target:apply hosting ny laborethics-ny`). Each chapter site serves the same `public/` directory with a rewrite such as `/human-review-first/**` → `/ca/human-review-first/index.html`.
-- A GitHub Actions workflow deploys every site on merge to `main`.
+- `scripts/build_hosting_config.mjs` deterministically generates `firebase.json` from `public/chapters.json`. While NY lives at `/ny/human-review-first/`, it emits a single-site config; once any chapter URL switches to `https://<st>.laborethics.org/...`, it emits a `hosting` targets array (`hub`, `ny`, `ca`, …) with rewrites (`/human-review-first/**` → `/<st>/human-review-first/index.html`), permanent `301` redirects from old paths, and identical strict CSP headers on every target.
+- A GitHub Actions workflow (`.github/workflows/verify.yml`) checks all 7 test suites and `node scripts/build_hosting_config.mjs --check` on every pull request and push to `main`.
 - **Static hosting is effectively free** at this scale, and chapters never need a hosting account.
-- Chapter petitions (if a chapter chooses `intake-mode="firebase"`) write to **the chapter's own Firebase project**, not the maintainer's. This requires a Phase 2 engine change: today every page reads the single `public/firebase-config.js`; it must become per-page (for example a `<meta name="firebase-config">` path or a per-chapter config file).
+- Chapter petitions (if a chapter chooses `intake-mode="firebase"`) write to **the chapter's own Firebase project**, not the maintainer's. Each chapter page declares `<meta name="firebase-config" content="./firebase-config.js">` (a same-origin `.js`/`.mjs` module resolved by `resolveFirebaseConfigSpec()` in `public/chapters.js`), which explicitly disables fallback to `/__/firebase/init.json` on shared Hosting.
 
 ### 6.2 Option H2 — Chapter-owned hosting behind a `CNAME`
 
@@ -203,15 +203,15 @@ Field rules (enforced by `checkChapterRegistry()` in `public/chapters.js` and `t
 
 ---
 
-## 8. Chapter Agreement (Outline — Open, needs plain-language drafting)
+## 8. Chapter Agreement
 
-A short written agreement, not a contract-heavy document. It should cover:
+The plain-language chapter agreement lives in **[docs/CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md)**. It covers:
 
 1. **Scope:** the chapter may use "Labor Ethics · \<State\> Chapter" and `<st>.laborethics.org` only for campaigns listed in `chapters.json`.
 2. **Honesty rules:** follow [PRODUCT.md](./PRODUCT.md)'s confirmed-absence rules—no invented signer counts, endorsements, bill numbers, or testimonials; every claim carries a dated primary source.
 3. **Verification:** state lawmaker data and legal analysis must be hand-verified before launch and re-verified at least every 180 days (the same freshness window the campaign-pack validator flags).
-4. **Data custody:** chapters start in `intake-mode="static"`. A chapter that collects signatures does so in **its own** Firebase project, names itself as data controller in its privacy notice, publishes a working contact address, and deletes raw personal data after the campaign.
-5. **Design and code:** use the shared engine and placard design system; propose engine changes upstream.
+4. **Data custody:** chapters start in `intake-mode="static"`. A chapter that collects signatures does so in **its own** Firebase project via `<meta name="firebase-config">`, names itself as data controller in its privacy notice, publishes a working contact address, and deletes raw personal data after the campaign.
+5. **Design and code:** use the shared engine and placard design system; propose engine changes upstream under `.github/CODEOWNERS`.
 6. **Contact:** at least two named organizer contacts known to the maintainer (they need not appear publicly).
 7. **Exit:** either side can end the affiliation; the chapter gives notice before shutting down hosting; the maintainer removes the DNS record and the `chapters.json` entry.
 
@@ -229,16 +229,25 @@ A short written agreement, not a contract-heavy document. It should cover:
 - [x] NY campaign page: out-of-state ZIP codes name the likely state and link to the hub.
 - [x] Update [LICENSE](../LICENSE), [AGENTS.md](../AGENTS.md), [FORKING.md](./FORKING.md), [AI_GUIDE.md](./AI_GUIDE.md), [ROADMAP.md](./ROADMAP.md), and [OVERVIEW.md](./OVERVIEW.md) for the three-tier model.
 
-### Phase 2 — Subdomains (after the NY launch)
+### Phase 2 — Subdomains (repo tooling ready; cloud & DNS cutover after the NY launch)
 
-- [ ] Decide D8 (content control) and D9 (hosting).
-- [ ] Draft the chapter agreement (§8) in plain language.
-- [ ] Add a second Firebase Hosting site for `ny.laborethics.org`; switch `firebase.json` to a `hosting` array with targets.
-- [ ] Add rewrite `/human-review-first/**` → `/ny/human-review-first/index.html` on the NY site.
-- [ ] Add a 301 redirect on the apex site from `/ny/human-review-first/**` to `https://ny.laborethics.org/human-review-first/`.
-- [ ] Update `chapters.json` NY campaign URL to `https://ny.laborethics.org/human-review-first/`.
-- [ ] Per-page Firebase config so chapters can write to their own projects.
-- [ ] `CODEOWNERS`, CI workflow running `node tests/run_all.mjs` on every PR, and deploy-on-merge.
+Repo-side engineering completed:
+
+- [x] Decide D8 (Model 1: shared repo + PR review) and D9 (Option H1: central static hosting + federated per-chapter Firebase project custody).
+- [x] Draft the plain-language chapter agreement in [docs/CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md).
+- [x] Add `<meta name="firebase-config">` isolation (`resolveFirebaseConfigSpec()` in `public/chapters.js`, disabling `/__/firebase/init.json` fallback when set) and `[data-hub-link]` subdomain nav upgrades (`resolveHubLinkHref()`).
+- [x] Build deterministic multi-site `firebase.json` generator (`scripts/build_hosting_config.mjs`) handling `hub` 301 redirects, chapter `/human-review-first/**` rewrites, `/platform` & `/style-guide` 301s, and strict CSP parity across all targets.
+- [x] Add `.github/CODEOWNERS` and read-only PR verification workflow (`.github/workflows/verify.yml`).
+
+Post-January-2027 cloud & DNS cutover (external maintainer actions):
+
+- [ ] Provision second Firebase Hosting site and apply targets:
+  ```bash
+  npx -y firebase-tools@latest hosting:sites:create laborethics-ny --project <YOUR_PROJECT_ID>
+  npx -y firebase-tools@latest target:apply hosting hub <HUB_SITE_ID> --project <YOUR_PROJECT_ID>
+  npx -y firebase-tools@latest target:apply hosting ny laborethics-ny --project <YOUR_PROJECT_ID>
+  ```
+- [ ] Flip NY's URL in `public/chapters.json` to `https://ny.laborethics.org/human-review-first/` and `<meta name="hub-url" content="https://laborethics.org/">` in `public/ny/human-review-first/index.html`, regenerate `firebase.json` (`node scripts/build_hosting_config.mjs --write`), attach `ny.laborethics.org` custom domain DNS, and deploy both targets.
 - [ ] Verify `laborethics.org` in GitHub organization Pages settings (takeover protection).
 
 ### Phase 3 — First outside chapter (when a real organizer appears)

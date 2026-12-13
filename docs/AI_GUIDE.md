@@ -108,6 +108,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── DEVELOPERS.md                         # Audience 2: Architecture, local run, deploy modes, tests & discovery
 │   ├── FORKING.md                            # 5-question, 5-surface fork checklist
 │   ├── CHAPTERS.md                           # Hub + US state chapter architecture & phased plan
+│   ├── CHAPTER_AGREEMENT.md                  # Plain-language affiliate chapter agreement & onboarding checklist
 │   ├── AI_GUIDE.md                           # This file — verbose technical blueprint for AI assistants
 │   ├── PRODUCT.md                            # Product truth, users, voice, evidence, confirmed absences
 │   ├── DESIGN.md                             # Visual design system spec & tokens
@@ -120,9 +121,15 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │       ├── architecture.svg                  # Three-layer architecture diagram embedded in README.md
 │       └── deploy-modes.svg                  # Static vs. Firebase deployment comparison embedded in docs/DEVELOPERS.md
 │
-├── scripts/                                  # Offline Python/Node build, claim & asset helpers
+├── .github/
+│   ├── CODEOWNERS                            # Shared engine & per-chapter ownership rules
+│   └── workflows/
+│       └── verify.yml                        # Read-only PR CI: tests/run_all.mjs + build_hosting_config.mjs --check
+│
+├── scripts/                                  # Offline Python/Node build, hosting, claim & asset helpers
 │   ├── build_us_region.py                    # Builds public/regions/<code>.json from OpenStates + 2024 US Census
 │   ├── build_us_bounds.py                    # Builds public/regions/<code>.bounds.json from 2024 Census TIGER
+│   ├── build_hosting_config.mjs              # Generates/verifies single-site or multi-site firebase.json from public/chapters.json
 │   ├── set_admin_claim.mjs                   # Zero-dependency Firebase Auth `admin: true` claim CLI
 │   ├── build_docs_svgs.py                    # Renders docs/assets/*.svg using outlined WOFF2 brand fonts
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
@@ -178,13 +185,14 @@ Every campaign HTML page (modeled on [`../public/ny/human-review-first/index.htm
 | `region` | **Required in `firebase` mode** | ISO 3166-2 code matching `pack.region.code`, e.g. `US-NY` | Checked against `pack.region.code` (refuses pack on mismatch), validated against `REGION_CODE_REGEX = /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/`, and checked against `firestore.rules` & `storage.rules` by `test_region_pack.mjs`. |
 | `campaign` | **Required in `firebase` mode** | Slug matching `/^[a-z][a-z0-9-]{0,31}$/`, e.g. `video-gates` | Sent on every Firestore document and Storage path; must be allowlisted in `firestore.rules` and `storage.rules`. |
 | `external-petition-url` | Optional (`static` mode only) | `https://...` URL | If present and `safeHttpsUrl()` passes, reveals `#external-petition-wrap` inside `#static-action-panel` linking to an external petition (Action Network, Coworker.org, etc.). |
-| `hub-url` | Optional (defaults to `https://laborethics.org/`) | Same-site relative path (Phase 1 NY: `../../`) or an `https://` URL on `laborethics.org` / `*.laborethics.org` | When a visitor types a ZIP code outside the page's region, `renderZipStatus()` names the likely state (via `placeForPostalCode()` in `public/chapters.js`) and links to `<hub>?zip=<zip>#find-your-state`. Any other origin is ignored. Independent forks should point this at their own hub or remove it. |
+| `hub-url` | Optional (defaults to `https://laborethics.org/`) | Same-site relative path (Phase 1 NY: `../../`) or an `https://` URL on `laborethics.org` / `*.laborethics.org` | When a visitor types a ZIP code outside the page's region, `renderZipStatus()` names the likely state (via `placeForPostalCode()` in `public/chapters.js`) and links to `<hub>?zip=<zip>#find-your-state`; also upgrades `a[data-hub-link]` links via `resolveHubLinkHref()`. Any other origin is ignored. Independent forks should point this at their own hub or remove it. |
+| `firebase-config` | Optional (`firebase` mode only) | Same-origin `.js` or `.mjs` path without query or hash, e.g. `./firebase-config.js` | Resolved by `resolveFirebaseConfigSpec()` in `public/chapters.js`. When set, disables `/__/firebase/init.json` fallback so affiliated chapters hosted centrally write only to their own Firebase project. Must resolve inside `public/` and export `FIREBASE_CONFIG` (`tests/test_region_pack.mjs`). |
 
 ### How `public/app.js` Works
 
 1. **Mode branching (`static` vs. `firebase`):**
    - In **`static` mode**, `app.js` never calls `getBackend()`, never imports `firebase-config.js`, never fetches `/__/firebase/init.json`, and never loads `gstatic.com` Firebase SDKs. It hides `#petition-header-firebase`, `#petition-form`, `.privacy-ledger`, and reveals `#static-action-panel` + `.static-privacy-note`.
-   - In **`firebase` mode**, `resolveFirebaseBackend()` checks `./firebase-config.js` first; if empty on HTTP(S), it fetches `/__/firebase/init.json` (provided automatically by Firebase Hosting). If neither yields a `projectId`:
+   - In **`firebase` mode**, `resolveFirebaseBackend()` resolves `<meta name="firebase-config">` (via `resolveFirebaseConfigSpec()` in `public/chapters.js`) or defaults to `./firebase-config.js`; only when `<meta name="firebase-config">` is absent and `FIREBASE_CONFIG.projectId` is empty on HTTP(S) does it fetch `/__/firebase/init.json` (provided automatically by Firebase Hosting). If neither yields a `projectId`:
      - On local dev hosts (`isLocalDevHost()` — `file:`, `localhost`, `127.0.0.1`, `[::1]`, `.localhost`, `.test`, or private RFC1918 LAN IPs), it falls back to `{ mode: 'local' }` storing entries in `localStorage` (`LOCAL_STORAGE_KEY`) with a JSON export button so developers can preview without cloud credentials.
      - On any public host, it throws so missing config surfaces as a real submission error (`{ mode: 'unavailable' }`) rather than silently faking a saved signature.
    - If `USE_FIREBASE_EMULATORS = true` in `public/firebase-config.js`, `app.js` connects to Firestore on `127.0.0.1:8080` and Storage on `127.0.0.1:9199`.
@@ -431,7 +439,10 @@ Run these commands from the repo root after any edit:
 # 1. All 7 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet, district evidence)
 node tests/run_all.mjs
 
-# 2. Confirm no placeholder markers remain in public HTML
+# 2. Confirm firebase.json matches public/chapters.json
+node scripts/build_hosting_config.mjs --check
+
+# 3. Confirm no placeholder markers remain in public HTML
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 

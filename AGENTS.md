@@ -7,7 +7,7 @@ This file is automatically read by AI coding assistants (Codex, Claude Code, Cur
 1. **[docs/PRODUCT.md](./docs/PRODUCT.md)** — Product truth, target users, voice rules, primary evidence, and **confirmed absences** (never invent counts, endorsements, or bill numbers).
 2. **[docs/DESIGN.md](./docs/DESIGN.md)** & **[public/style-guide/index.html](./public/style-guide/index.html)** — *"The Inverted Labor Compliance Placard"* visual tokens, `0px` sharp geometry, and CSS rules.
 3. **[docs/FORKING.md](./docs/FORKING.md)** — 5 setup questions and 5 adaptation surfaces when helping someone fork for another state, country, or campaign.
-4. **[docs/CHAPTERS.md](./docs/CHAPTERS.md)** — Hub + US state chapter model (`<state>.laborethics.org`), the three deployment tiers, `public/chapters.json`, and the phased plan (Phase 2+ items are **not built yet**).
+4. **[docs/CHAPTERS.md](./docs/CHAPTERS.md)** — Hub + US state chapter model (`<state>.laborethics.org`), the three deployment tiers, `public/chapters.json`, [docs/CHAPTER_AGREEMENT.md](./docs/CHAPTER_AGREEMENT.md), and the phased plan (live cloud/DNS cutover and Phase 3 onboarding are **not live yet**).
 5. **[docs/AI_GUIDE.md](./docs/AI_GUIDE.md)** — Full technical blueprint: schemas, `<meta>` tags, runtime engine, security rules, and WIP gaps.
 
 ## 2. Repository Structure
@@ -38,6 +38,7 @@ This file is automatically read by AI coding assistants (Codex, Claude Code, Cur
 
 ```bash
 node tests/run_all.mjs
+node scripts/build_hosting_config.mjs --check
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 

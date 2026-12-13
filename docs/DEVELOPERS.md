@@ -52,7 +52,7 @@ If your organization does not need to collect or store petition signatures:
 
 If your coalition needs validated petition submissions and optional screenshots under its own stewardship:
 
-1. Create a Firebase project you control (and update [public/firebase-config.js](../public/firebase-config.js) if hosting outside Firebase Hosting).
+1. Create a Firebase project you control (and update [public/firebase-config.js](../public/firebase-config.js) if hosting outside Firebase Hosting, or point `<meta name="firebase-config">` at a chapter-specific config file when sharing static hosting).
 2. Review [firebase.json](../firebase.json), [firebase/firestore.rules](../firebase/firestore.rules), [firebase/firestore.indexes.json](../firebase/firestore.indexes.json), and [firebase/storage.rules](../firebase/storage.rules).
 3. Run the emulator test suites below, then deploy with Firebase CLI:
 
@@ -98,6 +98,7 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 ### Region, Icon, Admin & SVG Helpers (`scripts/`)
 
 - Build or refresh US region pack and boundary artifacts: [scripts/build_us_region.py](../scripts/build_us_region.py) and [scripts/build_us_bounds.py](../scripts/build_us_bounds.py).
+- Generate or verify single-site / multi-site `firebase.json` from `public/chapters.json`: [scripts/build_hosting_config.mjs](../scripts/build_hosting_config.mjs).
 - Grant or inspect Firebase Auth `admin: true` organizer claims: [scripts/set_admin_claim.mjs](../scripts/set_admin_claim.mjs).
 - Export raster icon assets: [scripts/export_icons.py](../scripts/export_icons.py).
 - Rebuild outlined brand SVGs for repository docs: [scripts/build_docs_svgs.py](../scripts/build_docs_svgs.py).
@@ -184,6 +185,7 @@ Labor Ethics has no central registry server or lock-in directory:
 | [docs/DEVELOPERS.md](./DEVELOPERS.md) | This file — architecture, local run, deployment, tests, and district evidence summaries |
 | [docs/FORKING.md](./FORKING.md) | Five-question customization workflow for human or AI-assisted forks |
 | [docs/CHAPTERS.md](./CHAPTERS.md) | Hub + US state chapter architecture (`<state>.laborethics.org`) and phased plan |
+| [docs/CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md) | Plain-language affiliate chapter agreement and onboarding checklist |
 | [docs/ROADMAP.md](./ROADMAP.md) | Post-launch roadmap and feature status (work in progress) |
 | [docs/AI_GUIDE.md](./AI_GUIDE.md) | Comprehensive technical blueprint for AI coding assistants |
 | [docs/PRODUCT.md](./PRODUCT.md) | Voice, ethics, and non-negotiable supporter privacy rules |
