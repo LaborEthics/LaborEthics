@@ -139,7 +139,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 8 Node unit/schema suites
+│   ├── run_all.mjs                           # One-command runner for all 9 Node unit/schema suites
 │   ├── test_design_system.mjs                # Node 18+ tests: token parity, contrast, CSS/HTML purity, a11y, components.json
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern sync
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
@@ -148,6 +148,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── test_chapters.mjs                     # Node 18+ tests: ZIP-prefix routing, chapter registry safety, hub link sync
 │   ├── test_submission_packet.mjs            # Node 18+ tests: district packet rollups, PII scrubbing, 30-day erasure
 │   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, postal code→district join (NY + non-US), counts, CSV/HTML, CLI
+│   ├── test_repo_hygiene.mjs                 # Node 18+ tests: no signer data, credentials, private notes or local paths tracked; fixtures synthetic
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
 │   └── fixtures/
@@ -168,7 +169,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │       ├── fetch-firestore.mjs               # CLI: live Firestore (admin token or gcloud) → .local/exports/*.json
 │       └── district-evidence.css             # Placard print stylesheet copied next to each summary
 │
-└── .local/                                   # Gitignored local scratchpad, handoffs & competitive notes (NEVER commit)
+└── .local/                                   # Gitignored private working files: notes, handoffs, exports, briefings (NEVER commit; AGENTS.md section 3)
 ```
 
 ---
@@ -399,7 +400,7 @@ See [`DESIGN.md`](./DESIGN.md), [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`../p
    - Set `<meta name="region-pack">`, `<meta name="intake-mode">`, `<meta name="region">`, `<meta name="campaign">`, and matching `pattern="..."` on `#zip-code` / `#static-zip-code`.
    - Replace NY copy, local law loopholes, `#statewide-offices`, `#constituent-template`, privacy notice, and organizer attribution.
 5. **If `firebase` mode:** Update `firebase/firestore.rules` (`isValidRegion`, `isValidCampaign`, `isValidPostalCode`, and `company` enum if changed), `firebase/storage.rules` (`isAcceptedRegion`, `isAcceptedCampaign`), `tests/test_firestore_rules.mjs`, `tests/test_storage_rules.mjs`, and `public/firebase-config.js` (if not deploying on Firebase Hosting). If `static` mode, you may delete `firebase.json`, `firebase/`, and `public/firebase-config.js`.
-6. **Scrub NY branding** across `public/index.html`, `public/platform/index.html`, and the campaign HTML (`laborethics.org`, `Labor Ethics`, `@laborethics.org`, and any `.launch-placeholder` elements). For an independent fork, also replace `public/chapters.json` with your own registry (or delete `chapters.json`, `chapters.js`, `hub.js`, and the `<meta name="hub-url">` tag). **Exception:** an affiliated Labor Ethics chapter keeps the brand; follow [`CHAPTERS.md`](./CHAPTERS.md) instead of this step.
+6. **Scrub NY branding** across `public/index.html`, `public/platform/index.html`, and the campaign HTML (`laborethics.org`, `Labor Ethics`, `@laborethics.org`, and any `.launch-placeholder` elements). The brand also lives outside the pages: `public/hub.js` (visitor-facing sentences), `public/chapters.js` (`ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN`), `scripts/build_hosting_config.mjs` (chapter host names), `tools/*.html` (titles, placeholder and privacy addresses), `SECURITY.md`, and `.github/CODEOWNERS` (every rule names the upstream reviewer). Use the whole-repository `grep` from the `FORKING.md` checklist, and change `ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN` in `public/chapters.js`, or out-of-region visitors are still linked to `laborethics.org`. For an independent fork, also replace `public/chapters.json` with your own registry (or delete `chapters.json`, `chapters.js`, `hub.js`, and the `<meta name="hub-url">` tag). **Exception:** an affiliated Labor Ethics chapter keeps the brand; follow [`CHAPTERS.md`](./CHAPTERS.md) instead of this step.
 7. **Run all verification checks** (Section 9) before handing back.
 
 ### Playbook B: Author a New Portable Campaign Pack
@@ -423,7 +424,7 @@ See [`DESIGN.md`](./DESIGN.md), [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`../p
 
 ## 8. Known Gaps & Engineering Work Still to Revisit (WIP)
 
-Do not tell a user these exist yet—they are open engineering items tracked across the repo:
+None of these is built. Do not describe any of them to a user as available. They are open engineering items tracked across the repo:
 
 1. **Guided Fork / Brand-Scrub Automation:** Currently forking requires manual edits across the 5 surfaces in `docs/FORKING.md`. A CLI scaffold/scrub script is planned.
 2. **US State Builder Edge Cases ([`./research/README.md`](./research/README.md)):**
@@ -433,7 +434,7 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
    - OpenStates-vs-Census district naming mismatches (MA, VT, NH House, DC, ID House).
    - States that redrew legislative districts after the 2024 Census ZCTA files (AL Senate, MI Senate, MS, ND, WA).
    - Form-only chambers where OpenStates still lists stale/unmonitored emails (CA, NJ, SC, TX, WA).
-3. **Non-US Research & Alphanumeric Postcodes:** `docs/research/WORLD_CHAMBERS.md` has not been received yet, and `public/app.js` still hardcodes 5-digit numeric postal cleaning (`POSTAL_CODE_DIGITS = 5`).
+3. **Non-US Research & Alphanumeric Postcodes:** `docs/research/WORLD_CHAMBERS.md` has not been researched yet, and `public/app.js` still hardcodes 5-digit numeric postal cleaning (`POSTAL_CODE_DIGITS = 5`).
 4. **Additional Starter Campaign Packs:** [`../campaigns/ghost-jobs/`](../campaigns/ghost-jobs/README.md) holds scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
 5. **Hosted Documentation Hub:** Expanding repo docs into a browsable GitHub Pages docs site alongside `/style-guide/`.
 6. **Screenshot Packets & Redaction:** `tools/district-evidence/` counts screenshots per district but does not download, redact, or attach the images. Organizers still pull them from Firebase Storage by hand.
@@ -448,7 +449,7 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 Run these commands from the repo root after any edit:
 
 ```bash
-# 1. All 8 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet, district evidence, design system)
+# 1. All 9 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet, district evidence, design system, repo hygiene)
 node tests/run_all.mjs
 
 # 2. Confirm CSS, docs/DESIGN.md, and /style-guide/ match public/style-guide/tokens.json
@@ -464,7 +465,7 @@ grep -rn "launch-placeholder" public/ --include="*.html"
 If editing an **independent fork**, also verify NY branding is scrubbed:
 
 ```bash
-grep -rn "laborethics\.org" public/ --include="*.html"
+grep -rniE "labor ?ethics" . --exclude-dir=.git --exclude-dir=.local --exclude-dir=node_modules
 ```
 
 If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 20+, JDK 21+, and Firebase CLI):

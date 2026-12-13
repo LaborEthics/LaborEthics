@@ -15,7 +15,8 @@ const SUITES = [
   'test_chapters.mjs',
   'test_submission_packet.mjs',
   'test_district_evidence.mjs',
-  'test_design_system.mjs'
+  'test_design_system.mjs',
+  'test_repo_hygiene.mjs'
 ];
 
 let failed = 0;

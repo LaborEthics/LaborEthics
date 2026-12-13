@@ -55,10 +55,11 @@ Modern AI tools auto-load **[AGENTS.md](./AGENTS.md)** from the repository root.
 - **`public/`** — Deployable static web root (visitor hub `index.html`, organizer page `/platform/`, `/ny/human-review-first/`, `/style-guide/`, `chapters.json` registry, JS modules, CSS, fonts)
 - **`campaigns/`** — Portable Campaign Packs & research dossiers (`human-review-first/`, plus draft `ghost-jobs/`)
 - **`regions/`** — Jurisdiction builder configs (`us-ny.config.json`)
-- **`firebase/`** — Optional write-only `firestore.rules`, `firestore.indexes.json`, and `storage.rules`
+- **`firebase/`** — Optional write-only `firestore.rules`, `firestore.indexes.json`, and `storage.rules`, plus `storage.cors.json` for the local organizer desk
 - **`docs/`** — Documentation, visual design & product specs, and 50-state legislative directory research (`docs/research/`)
 - **`scripts/`** & **`tests/`** — Offline Python pack/asset builders and zero-dependency Node/emulator test suites
 - **`tools/`** — Local-only organizer tools (`browse-campaigns.html`, `manage-submissions.html`, and `district-evidence/`; never deployed publicly)
+- **`.local/`** — Not in the repository: each contributor's own notes, exports and deployment details, ignored by git ([AGENTS.md](./AGENTS.md) section 3 has the filing rules)
 
 ---
 

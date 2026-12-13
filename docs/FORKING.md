@@ -37,7 +37,7 @@ The codebase intentionally avoids frameworks and bundlers. Everything specific t
 | **2** | **Campaign Pack & Page Copy** | `campaigns/<slug>/campaign.json` + your campaign `index.html` (modeled on `public/ny/human-review-first/index.html`) | Update `<title>`, headline, local-law loophole summary, company/evidence table (with live, dated `https://` sources), statewide committee offices (`#statewide-offices`), editable letter (`#constituent-template`), and organizer attribution. |
 | **3** | **Backend Mode** | `<meta name="intake-mode">` in campaign `index.html` | Set `content="static"` (zero Firebase, zero PII) or `content="firebase"` (petition + screenshot intake). In static mode, you may delete `firebase.json`, `firebase/`, and `public/firebase-config.js`. |
 | **4** | **Postal Pattern Sync** | `postal.pattern` in region pack, `pattern="..."` on `#zip-code` / `#static-zip-code`, and (Firebase mode only) `isValidPostalCode()` in `firebase/firestore.rules` | **All three must match identically.** Note: `public/app.js` currently cleans postal input to 5 digits (`POSTAL_CODE_DIGITS = 5`) for US ZIPs; for alphanumeric postcodes (UK, Canada, etc.), update `POSTAL_CODE_DIGITS` and `applyZipAcrossPage()` cleaning regex in `public/app.js`. |
-| **5** | **Branding & Deployment** | `public/index.html`, `public/platform/index.html`, campaign `index.html`, `public/chapters.json`, `public/firebase-config.js` (Firebase mode only) | Scrub all `laborethics.org` / `NY` references. Replace `privacy@` and `contact@` emails with your own. Replace `public/chapters.json` with your own registry (or remove the hub lookup and `<meta name="hub-url">`). Deploy `public/` to GitHub Pages, Cloudflare Pages, Netlify, or Firebase Hosting. |
+| **5** | **Branding & Deployment** | `public/index.html`, `public/platform/index.html`, campaign `index.html`, `public/chapters.json`, `public/firebase-config.js` (Firebase mode only) | Scrub all `laborethics.org` / `NY` references. Replace `privacy@` and `contact@` emails with your own. Replace `public/chapters.json` with your own registry, and change `ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN` in `public/chapters.js` to your own domain. Removing `<meta name="hub-url">` alone is not enough: without it, out-of-region visitors are linked to `laborethics.org`. Deploy `public/` to GitHub Pages, Cloudflare Pages, Netlify, or Firebase Hosting. |
 
 ---
 
@@ -75,10 +75,17 @@ Run these checks before publishing your fork:
   ```bash
   node tests/run_all.mjs
   ```
-- [ ] **No leftover `laborethics.org`, `launch-placeholder` or NY deletion-date strings** (Firebase mode: set your own deletion date in the privacy section):
+- [ ] **No leftover brand, `launch-placeholder` or NY deletion-date strings anywhere in the repository**, not only in the HTML (Firebase mode: set your own deletion date in the privacy section):
   ```bash
-  grep -rn "laborethics\.org\|launch-placeholder\|December 31, 2027" public/ --include="*.html"
+  grep -rniE "labor ?ethics|launch-placeholder|December 31, 2027" . --exclude-dir=.git --exclude-dir=.local --exclude-dir=node_modules
   ```
+  Read every hit. The ones outside the pages are easy to miss: `public/hub.js` (visitor-facing sentences), `public/chapters.js` (`ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN`), `scripts/build_hosting_config.mjs` (chapter host names), `tools/*.html` (titles, placeholder and privacy addresses), `SECURITY.md`, and `.github/CODEOWNERS` (every rule names the upstream reviewer). Only the attribution and name-use terms in [LICENSE](../LICENSE) and the upstream links in the docs you keep may stay.
+- [ ] **Out-of-region visitors are sent to your own hub, not to `laborethics.org`.** `public/chapters.js` only trusts a hub on the page's own site or on `laborethics.org`, and falls back to `https://laborethics.org/` when `<meta name="hub-url">` is missing or points anywhere else. Either keep `hub-url` as a path on your own site, or change `ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN` in `public/chapters.js` to your domain (your own `chapters.json` needs the same change to pass `checkChapterRegistry()`). Then type a postal code from another region on your campaign page and check where the link goes.
+- [ ] **Nothing private is tracked:**
+  ```bash
+  node tests/test_repo_hygiene.mjs
+  ```
+  Keep your notes, exports and deployment details in `.local/`, as laid out in [AGENTS.md](../AGENTS.md) section 3.
 - [ ] **Local preview tested on desktop and mobile (`360px`):**
   ```bash
   python3 -m http.server 5050 --bind 127.0.0.1 -d public

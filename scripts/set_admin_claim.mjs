@@ -20,7 +20,7 @@ import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
-const HELP_TEXT = `Labor Ethics — Firebase Organizer Admin Claim Helper (zero dependencies)
+const HELP_TEXT = `Firebase Organizer Admin Claim Helper (zero dependencies)
 
 Usage:
   node scripts/set_admin_claim.mjs --email <address> --admin <true|false> <credentials>

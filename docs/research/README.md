@@ -11,7 +11,7 @@ A **region** is any first-level division of a country: a US state, a Canadian pr
 | **New York** | **Verified and built.** | Official pages opened by us on December 11, 2026. Region pack built from live sources. Every one of its 1,826 ZIPs tested in the page. |
 | Other 49 US states, DC | **Preliminary.** | One external AI research session on December 11, 2026. Not independently checked. |
 | US territories | **Preliminary.** | Same session, covered briefly. |
-| Other countries | **Not received yet.** | Part B of the request has not come back. |
+| Other countries | **Not researched yet.** | No non-US structural research has been done. |
 
 Treat every fact outside the New York row as a lead. Before a region is built, open its official pages again and confirm what these notes say.
 
@@ -28,7 +28,7 @@ Two spot checks happened as a side effect of testing the builder (see below). Oh
 | File | What it is |
 |---|---|
 | [`US_CHAMBERS.md`](./US_CHAMBERS.md) | Preliminary survey of 98 US state/DC chambers and 8 territory chambers: assumption scorecard, per-chamber contact patterns, hard cases, unknowns, and sources. |
-| `WORLD_CHAMBERS.md` | Non-US structural sample. Not received yet. |
+| `WORLD_CHAMBERS.md` | Non-US structural sample. Not researched yet. |
 
 ## What the US findings say, in short
 
@@ -75,7 +75,7 @@ Known from the findings, deliberately not built:
 - **District names that differ between OpenStates and the Census files:** Massachusetts, Vermont, New Hampshire House, DC, Idaho House. The builder warns and no ZIP leads to those offices.
 - **States that redrew districts after the 2024 Census files:** Alabama Senate, Michigan Senate, Mississippi, North Dakota, Washington. A `notice` can warn residents, but the ZIP table would still be stale.
 - **Form-only chambers where OpenStates still lists an email:** California, New Jersey, South Carolina, Texas, Washington. Whether those addresses are read is unknown.
-- **Postal codes that are not five digits,** and anything else about other countries. Waiting on Part B.
+- **Postal codes that are not five digits,** and anything else about other countries. Not researched yet.
 
 ## Adding a region
 
