@@ -7,8 +7,8 @@
    See docs/CHAPTERS.md for the model these tests protect. */
 
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,7 +21,9 @@ const {
   chapterForRegion,
   hubLookupUrl,
   isAllowedChapterUrl,
-  placeForPostalCode
+  placeForPostalCode,
+  resolveFirebaseConfigSpec,
+  resolveHubLinkHref
 } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 let passed = 0;
@@ -183,6 +185,107 @@ test('hub page has the find-your-state lookup and no "Start a Campaign" call to 
   assert.ok(html.includes('src="./hub.js"'), 'missing hub.js');
   assert.ok(!/Start a Campaign/i.test(html), 'homepage still says "Start a Campaign"');
   assert.ok(existsSync(join(ROOT, 'public', 'platform', 'index.html')), 'missing public/platform/index.html');
+});
+
+/* 5. Per-page Firebase config isolation & hub link upgrades */
+test('resolveFirebaseConfigSpec uses default with init.json fallback only when omitted or blank', () => {
+  const base = 'https://ca.laborethics.org/human-review-first/';
+  const def = 'https://ca.laborethics.org/firebase-config.js';
+  for (const empty of [undefined, null, '', '   ']) {
+    const res = resolveFirebaseConfigSpec(empty, base, def);
+    assert.deepEqual(res, {
+      explicit: false,
+      moduleUrl: def,
+      allowHostingInitFallback: true,
+      error: null
+    });
+  }
+});
+
+test('resolveFirebaseConfigSpec accepts same-origin .js/.mjs and disables init.json fallback', () => {
+  const base = 'https://ca.laborethics.org/ca/human-review-first/';
+  const def = 'https://ca.laborethics.org/firebase-config.js';
+
+  const sibling = resolveFirebaseConfigSpec('./firebase-config.js', base, def);
+  assert.deepEqual(sibling, {
+    explicit: true,
+    moduleUrl: 'https://ca.laborethics.org/ca/human-review-first/firebase-config.js',
+    allowHostingInitFallback: false,
+    error: null
+  });
+
+  const parent = resolveFirebaseConfigSpec('../../configs/ca.mjs', base, def);
+  assert.deepEqual(parent, {
+    explicit: true,
+    moduleUrl: 'https://ca.laborethics.org/configs/ca.mjs',
+    allowHostingInitFallback: false,
+    error: null
+  });
+});
+
+test('resolveFirebaseConfigSpec refuses cross-origin, protocol-relative, query, hash, and non-JS paths', () => {
+  const base = 'https://ca.laborethics.org/human-review-first/';
+  const def = 'https://ca.laborethics.org/firebase-config.js';
+  for (const bad of [
+    'https://evil.com/cfg.js',
+    '//evil.com/cfg.js',
+    './cfg.js?x=1',
+    './cfg.js#frag',
+    './cfg.json',
+    'javascript:alert(1)'
+  ]) {
+    const res = resolveFirebaseConfigSpec(bad, base, def);
+    assert.equal(res.explicit, true, bad);
+    assert.equal(res.moduleUrl, null, bad);
+    assert.equal(res.allowHostingInitFallback, false, bad);
+    assert.ok(res.error, bad);
+  }
+});
+
+test('resolveHubLinkHref resolves Phase 1 relative and Phase 2 cross-subdomain hub links safely', () => {
+  const phase1Base = 'http://127.0.0.1:5050/ny/human-review-first/';
+  assert.equal(resolveHubLinkHref('../../', '', phase1Base), 'http://127.0.0.1:5050/');
+  assert.equal(resolveHubLinkHref('../../', 'platform/', phase1Base), 'http://127.0.0.1:5050/platform/');
+
+  const phase2Base = 'https://ny.laborethics.org/human-review-first/';
+  assert.equal(resolveHubLinkHref('https://laborethics.org/', '', phase2Base), 'https://laborethics.org/');
+  assert.equal(resolveHubLinkHref('https://laborethics.org', 'platform/', phase2Base), 'https://laborethics.org/platform/');
+
+  assert.equal(resolveHubLinkHref('https://evil.com/', '', phase2Base), 'https://laborethics.org/');
+  assert.equal(resolveHubLinkHref('https://laborethics.org/', '../evil', phase2Base), 'https://laborethics.org/');
+  assert.equal(resolveHubLinkHref('https://laborethics.org/', 'https://evil.com', phase2Base), 'https://laborethics.org/');
+});
+
+/* 6. Public HTML CSP & placeholder guardrails */
+function findHtmlFiles(dir) {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...findHtmlFiles(full));
+    else if (entry.name.endsWith('.html')) found.push(full);
+  }
+  return found.sort();
+}
+
+test('all HTML files under public/ have no placeholders, inline styles, or inline executable scripts', () => {
+  const publicDir = join(ROOT, 'public');
+  const htmlFiles = findHtmlFiles(publicDir);
+  assert.ok(htmlFiles.length > 0);
+  for (const file of htmlFiles) {
+    const rel = relative(ROOT, file);
+    const raw = readFileSync(file, 'utf8');
+    assert.ok(!/launch-placeholder/i.test(raw), `${rel} contains launch-placeholder`);
+
+    const stripped = raw.replace(/<!--[\s\S]*?-->/g, '');
+    assert.ok(!/\sstyle\s*=/i.test(stripped), `${rel} contains inline style="..." attribute`);
+
+    for (const match of stripped.matchAll(/<script\b([^>]*)>/gi)) {
+      const attrs = match[1] || '';
+      const isJson = /\btype\s*=\s*["']application\/json["']/i.test(attrs);
+      const isModuleSrc = /\btype\s*=\s*["']module["']/i.test(attrs) && /\bsrc\s*=\s*["'][^"']+["']/i.test(attrs);
+      assert.ok(isJson || isModuleSrc, `${rel} has an inline or non-module <script${attrs}> tag`);
+    }
+  }
 });
 
 if (failures.length) {

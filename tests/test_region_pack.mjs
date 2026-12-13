@@ -396,6 +396,23 @@ for (const { fullPath, relPath, html } of campaignPages) {
       assert.equal(rulesPostalPattern(firestoreRules, declaredRegion), pattern,
         `postal pattern for ${declaredRegion} in firestore.rules, for ${relPath}`);
     }
+
+    const activeHtml = html.replace(/<!--[\s\S]*?-->/g, '');
+    const firebaseConfigMeta = activeHtml.match(/<meta\s+name="firebase-config"\s+content="([^"]+)"/)?.[1];
+    if (firebaseConfigMeta !== undefined) {
+      assert.ok(!/^[a-z][a-z0-9+.-]*:/i.test(firebaseConfigMeta) && !firebaseConfigMeta.startsWith('//'),
+        `${relPath}: <meta name="firebase-config"> must be a relative or root-relative path inside public/`);
+      assert.match(firebaseConfigMeta, /\.(?:m?js)$/,
+        `${relPath}: <meta name="firebase-config"> must point to a .js or .mjs file`);
+      const cfgFile = firebaseConfigMeta.startsWith('/')
+        ? join(publicDir, firebaseConfigMeta.slice(1))
+        : resolve(dirname(fullPath), firebaseConfigMeta);
+      assert.ok(cfgFile.startsWith(publicDir + '/') || cfgFile === publicDir,
+        `${relPath}: <meta name="firebase-config"> escapes public/`);
+      assert.ok(existsSync(cfgFile), `${firebaseConfigMeta} (resolved from ${relPath}) does not exist under public/`);
+      assert.ok(/\bFIREBASE_CONFIG\b/.test(readFileSync(cfgFile, 'utf8')),
+        `${firebaseConfigMeta} must export FIREBASE_CONFIG`);
+    }
   });
 }
 

@@ -193,3 +193,62 @@ export function hubLookupUrl(hub, zip) {
   url.hash = 'find-your-state';
   return url.href;
 }
+
+const DEFAULT_HUB_ORIGIN = 'https://laborethics.org/';
+const FIREBASE_CONFIG_ERROR =
+  'Invalid <meta name="firebase-config">: must be a same-origin .js or .mjs path without query or hash.';
+
+/* Resolves an optional <meta name="firebase-config"> module path for federated Firebase custody.
+   When explicit is true, allowHostingInitFallback is ALWAYS false so a chapter page never silently
+   falls back to /__/firebase/init.json on a centrally hosted multi-site project. */
+export function resolveFirebaseConfigSpec(metaContent, baseUri, defaultModuleUrl) {
+  const raw = typeof metaContent === 'string' ? metaContent.trim() : '';
+  if (!raw) {
+    return { explicit: false, moduleUrl: defaultModuleUrl, allowHostingInitFallback: true, error: null };
+  }
+  if (raw.startsWith('//')) {
+    return { explicit: true, moduleUrl: null, allowHostingInitFallback: false, error: FIREBASE_CONFIG_ERROR };
+  }
+  let base;
+  let url;
+  try {
+    base = new URL(baseUri);
+    url = new URL(raw, base);
+  } catch {
+    return { explicit: true, moduleUrl: null, allowHostingInitFallback: false, error: FIREBASE_CONFIG_ERROR };
+  }
+  const sameOrigin = base.protocol === 'file:'
+    ? url.protocol === 'file:'
+    : (base.protocol === 'http:' || base.protocol === 'https:') && url.origin === base.origin;
+  if (!sameOrigin || url.search || url.hash || !/\.(?:m?js)$/.test(url.pathname)) {
+    return { explicit: true, moduleUrl: null, allowHostingInitFallback: false, error: FIREBASE_CONFIG_ERROR };
+  }
+  return { explicit: true, moduleUrl: url.href, allowHostingInitFallback: false, error: null };
+}
+
+/* Resolves <meta name="hub-url"> plus an optional clean relative subpath (such as "platform/")
+   against baseUri, falling back to https://laborethics.org/ when missing or untrusted. */
+export function resolveHubLinkHref(hubMetaContent, subpath, baseUri) {
+  const rawHub = typeof hubMetaContent === 'string' ? hubMetaContent.trim() : '';
+  let base = null;
+  let hubUrl = null;
+  try {
+    base = new URL(baseUri);
+    if (rawHub) hubUrl = new URL(rawHub, base);
+  } catch {
+    hubUrl = null;
+  }
+  const sameOrigin = Boolean(
+    hubUrl && base && (base.protocol === 'file:' ? hubUrl.protocol === 'file:' : hubUrl.origin === base.origin)
+  );
+  if (!hubUrl || (!sameOrigin && !isAllowedChapterUrl(hubUrl.href))) {
+    hubUrl = new URL(DEFAULT_HUB_ORIGIN);
+  }
+  hubUrl.search = '';
+  hubUrl.hash = '';
+  if (!hubUrl.pathname.endsWith('/')) hubUrl.pathname += '/';
+
+  const rel = typeof subpath === 'string' ? subpath.trim() : '';
+  const safeRel = rel && !rel.startsWith('/') && !rel.includes(':') && !rel.includes('..') ? rel : '';
+  return safeRel ? new URL(safeRel, hubUrl).href : hubUrl.href;
+}

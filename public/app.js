@@ -6,7 +6,7 @@ import {
   resolveRecipientPlan, updateGreetingLine
 } from './email-composer.js';
 import { checkBoundsPack, locateDistricts } from './district-locate.js';
-import { isAllowedChapterUrl, placeForPostalCode } from './chapters.js';
+import { placeForPostalCode, resolveFirebaseConfigSpec, resolveHubLinkHref } from './chapters.js';
 
 /* This file holds no facts about a place. Everything the page knows about its region (name, postal
    codes, chambers, offices, who holds them) comes from the region pack named in
@@ -52,16 +52,9 @@ const INTAKE_TAGS = readIntakeTags();
    (docs/CHAPTERS.md). <meta name="hub-url"> may be a relative path while the campaign shares the hub's
    origin (Phase 1: "../../") or an https://laborethics.org URL once it moves to a subdomain (Phase 2).
    Anything that is neither on this site nor on laborethics.org is ignored. */
-const DEFAULT_HUB_URL = 'https://laborethics.org/';
 function hubLookupHref(zip) {
-  let url;
-  try {
-    url = new URL((document.querySelector('meta[name="hub-url"]')?.content || '').trim() || DEFAULT_HUB_URL, document.baseURI);
-  } catch {
-    url = new URL(DEFAULT_HUB_URL);
-  }
-  if (url.origin !== location.origin && !isAllowedChapterUrl(url.href)) url = new URL(DEFAULT_HUB_URL);
-  url.search = '';
+  const rawHubMeta = (document.querySelector('meta[name="hub-url"]')?.content || '').trim();
+  const url = new URL(resolveHubLinkHref(rawHubMeta, '', document.baseURI));
   url.searchParams.set('zip', zip);
   url.hash = 'find-your-state';
   return url.href;
@@ -270,15 +263,27 @@ async function resolveFirebaseBackend() {
   let config = null;
   let useEmulators = false;
 
+  const spec = resolveFirebaseConfigSpec(
+    document.querySelector('meta[name="firebase-config"]')?.content,
+    document.baseURI,
+    new URL('./firebase-config.js', import.meta.url).href
+  );
+  if (spec.error) {
+    throw new Error(spec.error);
+  }
+
   try {
-    const mod = await import('./firebase-config.js');
+    const mod = await import(spec.moduleUrl);
     if (mod.FIREBASE_CONFIG?.projectId) config = mod.FIREBASE_CONFIG;
     useEmulators = Boolean(mod.USE_FIREBASE_EMULATORS);
   } catch {
-    // firebase-config.js is optional on Firebase Hosting, which serves /__/firebase/init.json.
+    if (spec.explicit && !allowLocalStaging) {
+      throw new Error('Configured <meta name="firebase-config"> module could not be loaded.');
+    }
+    // Default firebase-config.js is optional on Firebase Hosting, which serves /__/firebase/init.json.
   }
 
-  if (!config && location.protocol.startsWith('http')) {
+  if (!config && spec.allowHostingInitFallback && location.protocol.startsWith('http')) {
     try {
       const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
       if (res.ok) {
@@ -583,6 +588,13 @@ function buildChamberGroup({ chamber, items, pickedId, code }) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const rawHubMeta = (document.querySelector('meta[name="hub-url"]')?.content || '').trim();
+  if (rawHubMeta) {
+    document.querySelectorAll('a[data-hub-link]').forEach((a) => {
+      a.href = resolveHubLinkHref(rawHubMeta, a.getAttribute('data-hub-link') || '', document.baseURI);
+    });
+  }
+
   const petitionPanel = document.getElementById('petition');
   const petitionHeaderFirebase = document.getElementById('petition-header-firebase');
   const form = document.getElementById('petition-form');

@@ -21,6 +21,11 @@
   <!-- Intake mode: "firebase" collects signatures and optional screenshots in your Firebase project;
        "static" hides the database form so the site runs with zero backend, zero PII, and direct ZIP-to-lawmaker email. -->
   <meta name="intake-mode" content="firebase">
+  <!-- Optional (federated chapters in firebase mode): set a same-origin .js/.mjs config file
+       (such as ./firebase-config.js) so submissions go exclusively to your chapter's own Firebase project,
+       disabling fallback to /__/firebase/init.json on shared hosting.
+  <meta name="firebase-config" content="./firebase-config.js">
+  -->
   <!-- Optional (static mode only): set an https:// link to an external petition (e.g. Action Network or Coworker.org).
   <meta name="external-petition-url" content="https://example.org/petition">
   -->
@@ -43,7 +48,7 @@
   <header class="masthead masthead--campaign">
     <div class="masthead-inner">
       <div class="masthead-brand">
-        <a class="masthead-brand-link" href="../../" aria-label="Labor Ethics home">
+        <a class="masthead-brand-link" href="../../" data-hub-link="" aria-label="Labor Ethics home">
           <span class="seal-mark" aria-hidden="true">
             <img src="../../logo.svg" width="25" height="25" alt="" decoding="async">
           </span>
@@ -711,7 +716,7 @@ Thanks.</textarea>
     <div class="section-container footer-inner">
       <div class="footer-brand">
         <div class="footer-brand-head">
-          <a class="masthead-brand-link" href="../../" aria-label="Labor Ethics home">
+          <a class="masthead-brand-link" href="../../" data-hub-link="" aria-label="Labor Ethics home">
             <span class="seal-mark" aria-hidden="true">
               <img src="../../logo.svg" width="25" height="25" alt="" decoding="async">
             </span>
@@ -735,8 +740,8 @@ Thanks.</textarea>
         <div class="footer-col">
           <h2 class="footer-col-title">Built on Labor Ethics</h2>
           <ul class="footer-links">
-            <li><a href="../../">All Campaigns</a></li>
-            <li><a href="../../platform/">For Organizers</a></li>
+            <li><a href="../../" data-hub-link="">All Campaigns</a></li>
+            <li><a href="../../platform/" data-hub-link="platform/">For Organizers</a></li>
             <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">Open Source (GitHub)</a></li>
           </ul>
         </div>
