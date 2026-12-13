@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizer Briefing, Redaction &amp; Privacy Desk — Labor Ethics Local Tool</title>
+  <meta name="theme-color" content="#11161F">
+  <link rel="icon" href="../public/favicon.ico" sizes="32x32">
+  <link rel="icon" href="../public/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../public/favicon-48x48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../public/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../public/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
+  <link rel="preload" href="../public/fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../public/fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../public/fonts.css">
+  <link rel="stylesheet" href="../public/styles.css">
+  <link rel="stylesheet" href="./manage-submissions.css">
+</head>
+<body>
+  <a class="skip-link" href="#tool-heading">Skip to organizer desk</a>
+
+  <header class="masthead masthead--platform">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+          <span class="seal-mark" aria-hidden="true">
+            <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+          </span>
+          <span class="masthead-title">LABOR ETHICS</span>
+        </a>
+        <span class="masthead-sep" aria-hidden="true">/</span>
+        <span class="masthead-sub">ORGANIZER BRIEFING &amp; PRIVACY DESK</span>
+      </div>
+      <nav class="masthead-nav" aria-label="Organizer sections">
+        <a href="#source-heading">Source</a>
+        <a href="#packet-heading">Briefing Packet</a>
+        <a href="#redact-heading">Redactor</a>
+        <a class="masthead-cta" href="#erasure-heading">Privacy Erasure</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="poster-hero tool-hero" aria-labelledby="tool-heading">
+      <div class="poster-sheet">
+        <div class="tool-banner">
+          <h1 id="tool-heading" tabindex="-1">Organizer Briefing, Redaction &amp; Privacy Desk (Local Only)</h1>
+          <p>
+            <strong>Never deploy <code class="inline-code">tools/</code> to <code class="inline-code">public/</code>.</strong> This local-only workspace reads region packs and constituent submissions to aggregate PII-free district briefings, black-bar redact uploaded screenshots into stripped PNGs, and fulfill 30-day deletion requests under <code class="inline-code">admin: true</code> Firebase rules.
+          </p>
+          <div id="file-protocol-warning" class="protocol-warning">
+            <strong>Open over a local HTTP server from the repository root:</strong> ES modules and Firebase Auth require <code class="inline-code">http://127.0.0.1</code> rather than <code class="inline-code">file://</code>. Run <code class="inline-code">python3 -m http.server 5055 --bind 127.0.0.1</code> from the repo root and open <code class="inline-code">http://127.0.0.1:5055/tools/manage-submissions.html</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk-workspace" aria-label="Organizer workspace">
+      <div class="section-container desk-stack">
+
+        <!-- Panel 1: Region Pack & Submission Source -->
+        <section class="panel" aria-labelledby="source-heading">
+          <h2 id="source-heading">1. Load Region Pack &amp; Submission Source</h2>
+          <p class="panel-lead">
+            All geography, postal matching, and chamber/office labels come dynamically from the selected region pack (<code class="inline-code">public/regions/&lt;code&gt;.json</code>).
+          </p>
+
+          <div class="desk-grid-two">
+            <div class="tool-form-stack">
+              <h3>A. Region &amp; Campaign Context</h3>
+              <div class="controls-row">
+                <div class="field">
+                  <label for="region-path-input">Region pack path (same origin)</label>
+                  <input type="text" id="region-path-input" value="../public/regions/us-ny.json">
+                </div>
+                <div class="field">
+                  <label for="campaign-path-input">Campaign pack path (optional labels)</label>
+                  <input type="text" id="campaign-path-input" value="../campaigns/human-review-first/campaign.json">
+                </div>
+              </div>
+
+              <div class="controls-row">
+                <div class="field">
+                  <label for="region-file-input">Or load region JSON file locally</label>
+                  <input type="file" id="region-file-input" accept=".json,application/json">
+                </div>
+                <div class="field">
+                  <label for="campaign-slug-input">Firebase campaign slug filter</label>
+                  <input type="text" id="campaign-slug-input" value="video-gates" placeholder="e.g. video-gates">
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" id="load-context-btn" class="btn-primary">Load Region &amp; Campaign</button>
+              </div>
+              <p id="context-status" class="status-line" role="status" aria-live="polite">Loading default region and campaign context…</p>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>B. Submission Source</h3>
+              <div class="source-tabs" role="tablist" aria-label="Submission source mode">
+                <button type="button" id="tab-offline" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-offline">Offline JSON Import</button>
+                <button type="button" id="tab-firebase" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-firebase">Live Firebase (admin: true)</button>
+              </div>
+
+              <div id="panel-offline" role="tabpanel" aria-labelledby="tab-offline" class="tool-form-stack">
+                <div class="field">
+                  <label for="submissions-file-input">Load exported JSON packet (e.g. from local dev staging)</label>
+                  <input type="file" id="submissions-file-input" accept=".json,application/json">
+                </div>
+                <p id="offline-status" class="status-line" role="status" aria-live="polite">No offline JSON loaded yet.</p>
+              </div>
+
+              <div id="panel-firebase" role="tabpanel" aria-labelledby="tab-firebase" class="tool-form-stack" hidden>
+                <div class="field">
+                  <label for="firebase-config-input">Firebase Web Config JSON (auto-loaded from <code class="inline-code">public/firebase-config.js</code> if set; stored in sessionStorage only)</label>
+                  <textarea id="firebase-config-input" class="mono-textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"..."}'></textarea>
+                </div>
+
+                <label class="check-row">
+                  <input type="checkbox" id="use-emulators-checkbox">
+                  <span>Use local Firebase Emulators (Auth 9099, Firestore 8080, Storage 9199)</span>
+                </label>
+
+                <div class="btn-row">
+                  <button type="button" id="connect-firebase-btn" class="btn-secondary-sm">Connect Firebase Config</button>
+                  <button type="button" id="clear-config-btn" class="btn-secondary-sm">Clear Session Config</button>
+                </div>
+
+                <div class="controls-row">
+                  <div class="field">
+                    <label for="auth-email-input">Organizer email</label>
+                    <input type="email" id="auth-email-input" autocomplete="username" placeholder="organizer@laborethics.org">
+                  </div>
+                  <div class="field">
+                    <label for="auth-password-input">Password</label>
+                    <input type="password" id="auth-password-input" autocomplete="current-password">
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" id="signin-email-btn" class="btn-primary">Sign In (Email)</button>
+                  <button type="button" id="signin-google-btn" class="btn-secondary">Sign In with Google</button>
+                  <button type="button" id="signout-btn" class="btn-secondary-sm" hidden>Sign Out</button>
+                </div>
+
+                <div id="auth-status-box" class="notice-box" role="status" aria-live="polite">
+                  <span>Not connected to Firebase.</span>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" id="fetch-firebase-btn" class="btn-primary" disabled>Fetch Submissions from Firestore</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 2: District & Company Rollup + PII-Free Packet Export -->
+        <section class="panel" aria-labelledby="packet-heading">
+          <h2 id="packet-heading">2. District &amp; Company Rollup + PII-Free Briefing Packet</h2>
+          <p class="panel-lead">
+            Unique signatures exclude <code class="inline-code">followUpOf</code> extra-screenshot documents. Split postal codes are tracked separately so district counts stay strictly verifiable.
+          </p>
+
+          <div class="kpi-grid" aria-label="Submission summary counters">
+            <div class="kpi-card">
+              <span class="kpi-label">Unique Signatures</span>
+              <span id="kpi-signatures" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Follow-Up Uploads</span>
+              <span id="kpi-followups" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Screenshots</span>
+              <span id="kpi-screenshots" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Constituent Notes</span>
+              <span id="kpi-notes" class="kpi-value">0</span>
+            </div>
+          </div>
+
+          <div class="desk-grid-two">
+            <div class="tool-form-stack">
+              <h3>Company / Platform Breakdown</h3>
+              <div class="table-scroll">
+                <table class="desk-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Company / Platform</th>
+                      <th scope="col" class="num">Signatures</th>
+                      <th scope="col" class="num">Follow-Ups</th>
+                      <th scope="col" class="num">Screenshots</th>
+                    </tr>
+                  </thead>
+                  <tbody id="company-table-body">
+                    <tr><td colspan="4">Load submissions to view company totals.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>Per-Chamber District Breakdown</h3>
+              <div class="field">
+                <label for="chamber-view-select">Chamber</label>
+                <select id="chamber-view-select">
+                  <option value="">Load a region pack first</option>
+                </select>
+              </div>
+              <div class="table-scroll">
+                <table class="desk-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">District / Seat</th>
+                      <th scope="col">Holder(s)</th>
+                      <th scope="col" class="num">Confirmed</th>
+                      <th scope="col" class="num">Split Postal</th>
+                      <th scope="col" class="num">Screenshots</th>
+                    </tr>
+                  </thead>
+                  <tbody id="district-table-body">
+                    <tr><td colspan="5">Load submissions to view district totals.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p id="district-overflow-note" class="status-line"></p>
+            </div>
+          </div>
+
+          <div class="tool-form-stack">
+            <h3>Export PII-Free Briefing Packet</h3>
+            <div class="controls-row controls-row--three">
+              <div class="field">
+                <label for="export-chamber-select">Filter chamber</label>
+                <select id="export-chamber-select">
+                  <option value="">All chambers</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="export-office-select">Filter district / office</label>
+                <select id="export-office-select">
+                  <option value="">All offices with activity</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="check-row">
+                  <input type="checkbox" id="include-notes-checkbox">
+                  <span>Include auto-scrubbed notes (review manually before sharing)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="markdown-preview">Legislative Briefing Packet (Markdown — zero names, emails, IDs, or file paths)</label>
+              <textarea id="markdown-preview" class="mono-textarea packet-preview" readonly></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="copy-markdown-btn" class="btn-primary">Copy Markdown Packet</button>
+              <button type="button" id="download-csv-btn" class="btn-secondary">Download District Counts CSV</button>
+              <span id="export-status" class="status-line" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 3: Client-Side Canvas Screenshot Redactor -->
+        <section class="panel" aria-labelledby="redact-heading">
+          <h2 id="redact-heading">3. Client-Side Screenshot Redactor</h2>
+          <p class="panel-lead">
+            Drag across the canvas to cover names, email addresses, candidate IDs, URLs, or watermarks with solid ink-black bars. Exporting to PNG flattens redactions permanently and strips EXIF metadata.
+          </p>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="screenshot-select">Submission screenshot (Firebase Storage)</label>
+              <select id="screenshot-select">
+                <option value="">No screenshots in loaded submissions</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="local-image-input">Or load a local screenshot file offline</label>
+              <input type="file" id="local-image-input" accept="image/png,image/jpeg,image/webp">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="load-storage-image-btn" class="btn-secondary" disabled>Load from Firebase Storage</button>
+            <button type="button" id="undo-redaction-btn" class="btn-secondary-sm" disabled>Undo Last Box</button>
+            <button type="button" id="clear-redactions-btn" class="btn-secondary-sm" disabled>Clear Boxes</button>
+            <button type="button" id="download-redacted-btn" class="btn-primary" disabled>Download Redacted PNG</button>
+            <span id="redact-status" class="status-line" role="status" aria-live="polite">Load an image from Storage or disk to begin redacting.</span>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="redaction-canvas" class="redaction-canvas" width="640" height="240" aria-label="Screenshot redaction canvas"></canvas>
+          </div>
+        </section>
+
+        <!-- Panel 4: 30-Day Privacy Erasure -->
+        <section class="panel" aria-labelledby="erasure-heading">
+          <h2 id="erasure-heading">4. 30-Day Privacy Erasure (<code class="inline-code">privacy@laborethics.org</code> Fulfillment)</h2>
+          <p class="panel-lead">
+            Search loaded records by Confirmation # (8-char code or full document ID) or by Signer Name + Postal Code. Automatically includes any linked <code class="inline-code">followUpOf</code> records and Storage screenshots.
+          </p>
+
+          <div class="controls-row controls-row--three">
+            <div class="field">
+              <label for="erase-code-input">Confirmation # or Document ID</label>
+              <input type="text" id="erase-code-input" placeholder="e.g. #X9KP2LMN">
+            </div>
+            <div class="field">
+              <label for="erase-name-input">Signer name</label>
+              <input type="text" id="erase-name-input" placeholder="Full name">
+            </div>
+            <div class="field">
+              <label for="erase-postal-input">Postal code</label>
+              <input type="text" id="erase-postal-input" placeholder="e.g. 11238">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="erase-search-btn" class="btn-secondary">Find Matching Records</button>
+            <button type="button" id="erase-delete-btn" class="btn-danger" disabled>Delete Matched Submission(s) &amp; Screenshot(s)</button>
+            <span id="erase-status" class="status-line" role="status" aria-live="polite">Enter a confirmation code or name + postal code to search.</span>
+          </div>
+
+          <ul id="erasure-results" class="erasure-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <dialog id="confirm-erasure-dialog" class="confirm-dialog" aria-labelledby="erasure-dialog-title">
+      <h1 id="erasure-dialog-title">Permanently delete matched records?</h1>
+      <p id="erasure-dialog-summary">This will delete the selected Firestore document(s) and Storage screenshot(s). This action cannot be undone.</p>
+      <form method="dialog" class="confirm-dialog-actions">
+        <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="delete" class="btn-danger">Confirm Permanent Deletion</button>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+            <span class="seal-mark" aria-hidden="true">
+              <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+            </span>
+            <span class="masthead-title">LABOR ETHICS</span>
+          </a>
+          <span class="masthead-sep" aria-hidden="true">/</span>
+          <span class="masthead-sub">LOCAL ORGANIZER TOOL</span>
+        </div>
+        <p>Local-only briefing, redaction, and privacy erasure desk. Never deploy <code class="inline-code">tools/</code> to a public host.</p>
+      </div>
+      <nav class="footer-groups" aria-label="Footer">
+        <div class="footer-col">
+          <h2 class="footer-col-title">Local Tools</h2>
+          <ul class="footer-links">
+            <li><a href="./browse-campaigns.html">Campaign Browser</a></li>
+            <li><a href="../public/index.html">Public Hub Preview</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-col-title">Docs</h2>
+          <ul class="footer-links">
+            <li><a href="../docs/DEVELOPERS.md">Developers Guide</a></li>
+            <li><a href="../SECURITY.md">Security Policy</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="./manage-submissions.mjs"></script>
+</body>
+</html>
