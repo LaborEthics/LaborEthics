@@ -47,7 +47,16 @@ are cited for commentary and policy analysis.)
 
 The open licenses above cover the code and policy text, not endorsement or
 affiliation. The **Labor Ethics** name and **`laborethics.org`** domain belong
-solely to the official hosted project. Independent forks—for any state,
-province, or country—are self-hosted, community-maintained, untested by the
-Labor Ethics maintainers, and must use their own domain, cloud project (if using
-Firebase), contact email, and branding.
+solely to the official hosted project.
+
+Only two kinds of deployment may use the Labor Ethics name:
+
+- **Official:** `laborethics.org` and the campaigns it runs directly.
+- **Affiliated US state chapters:** deployments on a `<state>.laborethics.org`
+  subdomain that are listed in `public/chapters.json` and operate under a written
+  chapter agreement with the Labor Ethics maintainers (see `docs/CHAPTERS.md`).
+
+All other forks—for any state, province, or country—are independent: they are
+self-hosted, community-maintained, untested by the Labor Ethics maintainers, and
+must use their own domain, cloud project (if using Firebase), contact email, and
+branding.

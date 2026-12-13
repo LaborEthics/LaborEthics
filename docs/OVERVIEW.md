@@ -1,4 +1,4 @@
-[Home](../README.md) · **Overview** · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · [Roadmap (WIP)](./ROADMAP.md) · [AI Guide](./AI_GUIDE.md)
+[Home](../README.md) · **Overview** · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · [Chapters](./CHAPTERS.md) · [Roadmap (WIP)](./ROADMAP.md) · [AI Guide](./AI_GUIDE.md)
 
 # Labor Ethics Platform — Overview for Everyone
 
@@ -32,13 +32,25 @@ You do **not** have to collect anyone's personal data to use this software. Choo
 
 ---
 
+## 2a. Three Ways to Take Part
+
+| Tier | Where | Who it's for |
+| :--- | :--- | :--- |
+| **Official** | `laborethics.org` + the New York campaign | Run by the Labor Ethics maintainers |
+| **US State Chapter** | `<state>.laborethics.org` | US organizers who want to run their state as part of Labor Ethics, under a short chapter agreement, without buying a domain |
+| **Independent Fork** | Your own domain and brand | Anyone, anywhere, including every campaign outside the US |
+
+The `laborethics.org` home page has a "find your state" ZIP lookup that sends visitors to their state's chapter when one exists. See **[CHAPTERS.md](./CHAPTERS.md)** for the full plan.
+
+---
+
 ## 3. Live Reference Campaign: New York "Human Review First"
 
 The repository ships with one live, state-specific reference campaign in New York (`/ny/human-review-first/`). Its plain-English policy ask has three parts:
 
-1. **Bar Pre-Application Video Gatekeeping:** Employers cannot require pre-application one-way video interviews or AI-scored video screens before an applicant can submit a full application and receive human review.
-2. **Require Notice & a Human Alternative:** Later-stage automated video or AI screening must be disclosed up front, and applicants must have a real way to request human evaluation without penalty.
-3. **Require Basic Audit Records:** Employers using automated screening tools must keep minimal records on how screening criteria affect applicants, without turning hiring records into invasive surveillance.
+1. **Let People Apply First (Narrow Performance Exception):** Employers and 1099 platforms cannot require a video or audio interview just to submit an application—except for roles where on-camera or vocal performance is the core job itself.
+2. **Require Human Review Before Video Interviews:** Prohibit automated mass video-interview requests after submission; require individualized human review first and limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role.
+3. **Stop Training AI on Job Interviews:** Void fine-print clauses claiming AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.
 
 New York was verified first—complete with NYS Senate and NYS Assembly lookup guidance—while remaining states and local campaigns are tracked in [docs/research/README.md](./research/README.md) and [ROADMAP.md](./ROADMAP.md).
 
@@ -57,7 +69,7 @@ New York was verified first—complete with NYS Senate and NYS Assembly lookup g
 
 - **Software License (`MIT`):** Website code, styles, build tests, and region lookup packs are free to reuse, modify, and self-host with attribution. See [LICENSE](../LICENSE).
 - **Campaign Copy (`CC0 1.0`):** Issue briefs and constituent templates in `campaigns/` are public domain.
-- **Independence:** Do not use the `laborethics.org` domain name or imply official endorsement by the upstream maintainers on independent forks. Keep contact and coordination on GitHub rather than listing founder email addresses on forked campaign pages.
+- **Independence:** Independent forks must not use the `laborethics.org` domain name or imply official endorsement by the upstream maintainers. Affiliated US state chapters listed in `public/chapters.json` are the only exception (see [CHAPTERS.md](./CHAPTERS.md)). Keep contact and coordination on GitHub rather than listing founder email addresses on forked campaign pages.
 
 ---
 

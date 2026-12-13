@@ -6,6 +6,7 @@ import {
   resolveRecipientPlan, updateGreetingLine
 } from './email-composer.js';
 import { checkBoundsPack, locateDistricts } from './district-locate.js';
+import { isAllowedChapterUrl, placeForPostalCode } from './chapters.js';
 
 /* This file holds no facts about a place. Everything the page knows about its region (name, postal
    codes, chambers, offices, who holds them) comes from the region pack named in
@@ -46,6 +47,25 @@ function readIntakeTags() {
   return REGION_CODE_REGEX.test(region) && CAMPAIGN_REGEX.test(campaign) ? { region, campaign } : null;
 }
 const INTAKE_TAGS = readIntakeTags();
+
+/* Where to send visitors who type a ZIP code from another state: the hub's "find your state" lookup
+   (docs/CHAPTERS.md). <meta name="hub-url"> may be a relative path while the campaign shares the hub's
+   origin (Phase 1: "../../") or an https://laborethics.org URL once it moves to a subdomain (Phase 2).
+   Anything that is neither on this site nor on laborethics.org is ignored. */
+const DEFAULT_HUB_URL = 'https://laborethics.org/';
+function hubLookupHref(zip) {
+  let url;
+  try {
+    url = new URL((document.querySelector('meta[name="hub-url"]')?.content || '').trim() || DEFAULT_HUB_URL, document.baseURI);
+  } catch {
+    url = new URL(DEFAULT_HUB_URL);
+  }
+  if (url.origin !== location.origin && !isAllowedChapterUrl(url.href)) url = new URL(DEFAULT_HUB_URL);
+  url.search = '';
+  url.searchParams.set('zip', zip);
+  url.hash = 'find-your-state';
+  return url.href;
+}
 
 /* The region pack. Only a file on this site is loaded, and a pack that fails its checks is refused,
    so nothing is shown from data the page would misread. Resolves to null when there is no usable pack. */
@@ -1481,9 +1501,22 @@ document.addEventListener('DOMContentLoaded', () => {
     el.hidden = false;
     if (!region.accepts(cleaned)) {
       el.dataset.state = 'out-of-state';
-      el.textContent = staticCopy
-        ? `${region.postalName} ${cleaned} is outside ${region.longName} — enter a ${region.abbr} ${region.postalName} to look up lawmakers.`
-        : `${region.postalName} ${cleaned} is outside ${region.longName} — enter a ${region.abbr} ${region.postalName} to sign.`;
+      const place = placeForPostalCode(cleaned);
+      const pageRegion = INTAKE_TAGS?.region || region.code;
+      if (place?.kind === 'military') {
+        el.textContent = `${region.postalName} ${cleaned} is a ${place.name} ${region.postalName}. Use the ${region.abbr} ${region.postalName} where you are registered to vote.`;
+      } else if (place && place.region !== pageRegion) {
+        // Another state: say so plainly and point to the hub, which knows which states have a chapter.
+        el.replaceChildren(`${region.postalName} ${cleaned} looks like it is for ${place.name}, outside ${region.longName}. This page can only reach ${region.abbr} lawmakers. `);
+        const link = document.createElement('a');
+        link.href = hubLookupHref(cleaned);
+        link.textContent = `Find the campaign for ${place.name}`;
+        el.append(link);
+      } else {
+        el.textContent = staticCopy
+          ? `${region.postalName} ${cleaned} is outside ${region.longName} — enter a ${region.abbr} ${region.postalName} to look up lawmakers.`
+          : `${region.postalName} ${cleaned} is outside ${region.longName} — enter a ${region.abbr} ${region.postalName} to sign.`;
+      }
     } else if (!region.isListed(cleaned)) {
       el.dataset.state = 'unlisted';
       el.textContent = `${cleaned} is in the ${region.name} range${locality ? ` (${locality})` : ''} but not in our district directory.`;

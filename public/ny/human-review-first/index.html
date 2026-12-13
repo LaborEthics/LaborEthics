@@ -15,6 +15,9 @@
        pack above, and firestore.rules and storage.rules must list both values or nothing is saved. -->
   <meta name="region" content="US-NY">
   <meta name="campaign" content="video-gates">
+  <!-- Where out-of-state visitors are sent to find their own state's campaign (docs/CHAPTERS.md).
+       Phase 1: relative path to the hub on this same site. Phase 2 (ny.laborethics.org): https://laborethics.org/ -->
+  <meta name="hub-url" content="../../">
   <!-- Intake mode: "firebase" collects signatures and optional screenshots in your Firebase project;
        "static" hides the database form so the site runs with zero backend, zero PII, and direct ZIP-to-lawmaker email. -->
   <meta name="intake-mode" content="firebase">
@@ -733,7 +736,7 @@ Thanks.</textarea>
           <h2 class="footer-col-title">Built on Labor Ethics</h2>
           <ul class="footer-links">
             <li><a href="../../">All Campaigns</a></li>
-            <li><a href="../../#start-your-own">Start a Campaign</a></li>
+            <li><a href="../../platform/">For Organizers</a></li>
             <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">Open Source (GitHub)</a></li>
           </ul>
         </div>

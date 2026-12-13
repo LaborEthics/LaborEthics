@@ -1,4 +1,4 @@
-[Home](../README.md) · [Overview](./OVERVIEW.md) · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · [Roadmap (WIP)](./ROADMAP.md) · **AI Guide**
+[Home](../README.md) · [Overview](./OVERVIEW.md) · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · [Chapters](./CHAPTERS.md) · [Roadmap (WIP)](./ROADMAP.md) · **AI Guide**
 
 # AI Engineering & Forking Guide (`docs/AI_GUIDE.md`)
 
@@ -33,8 +33,13 @@ This repository is intentionally split into three loosely coupled layers so orga
 
 ### Hard Trust & Affiliation Boundary
 
-- `laborethics.org` hosts and vouches **only** for the official campaigns linked from [`../public/index.html`](../public/index.html).
-- Independent forks for other states, provinces, or countries are **self-hosted and self-verified**. When helping someone fork this repo, you **must scrub** `Labor Ethics`, `laborethics.org`, `github.com/laborethics`, `privacy@laborethics.org`, and `contact@laborethics.org` from their fork and replace them with their own domain, repository URL, and contact email (see [`../LICENSE`](../LICENSE)).
+There are three deployment tiers (full detail in [`CHAPTERS.md`](./CHAPTERS.md)):
+
+- **Official:** `laborethics.org` (visitor hub, `public/index.html`) and the New York campaign. Hosted and vouched for by the maintainers.
+- **Affiliated US state chapter:** `<state>.laborethics.org`, listed in [`../public/chapters.json`](../public/chapters.json) and operating under a written chapter agreement. May use the Labor Ethics name. **Do not scrub the brand from a listed chapter**, and never add a chapter to `chapters.json` without the maintainer's explicit instruction.
+- **Independent fork:** everything else, including every non-US deployment. Self-hosted and self-verified. When helping someone fork this repo independently, you **must scrub** `Labor Ethics`, `laborethics.org`, `github.com/laborethics`, `privacy@laborethics.org`, and `contact@laborethics.org` and replace them with their own domain, repository URL, and contact email (see [`../LICENSE`](../LICENSE)).
+
+As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign still lives at `laborethics.org/ny/human-review-first/`, no outside chapter exists, and `ny.laborethics.org` is not live yet.
 
 ### Honesty & Primary-Source Rules
 
@@ -56,7 +61,12 @@ This repository is intentionally split into three loosely coupled layers so orga
 ├── firebase.json                             # Firebase Hosting (`public/`), security headers, `firebase/` rules paths
 │
 ├── public/                                   # Deployable web root (served directly as static files; NO bundler)
-│   ├── index.html                            # Foundation homepage (laborethics.org/)
+│   ├── index.html                            # Visitor hub (laborethics.org/): campaigns + "find your state" ZIP lookup
+│   ├── hub.js                                # Hub-only ESM: ZIP -> state -> chapter routing (no network beyond ./chapters.json)
+│   ├── chapters.js                           # Pure ESM: ZIP-prefix state table, checkChapterRegistry(), URL allow-list
+│   ├── chapters.json                         # Registry of verified state chapters and their campaign URLs (docs/CHAPTERS.md)
+│   ├── platform/
+│   │   └── index.html                        # Organizer page (/platform/): building blocks, three tiers, forking
 │   ├── styles.css                            # Shared stylesheet & all CSS custom properties
 │   ├── fonts.css                             # @font-face rules for self-hosted WOFF2 fonts
 │   ├── fonts/                                # barlow-condensed-{0,1}, public-sans-{0,normal-0..2}, jetbrains-mono-{0,1}
@@ -97,10 +107,11 @@ This repository is intentionally split into three loosely coupled layers so orga
 │   ├── OVERVIEW.md                           # Audience 1: Plain-English guide for workers & organizers
 │   ├── DEVELOPERS.md                         # Audience 2: Architecture, local run, deploy modes, tests & discovery
 │   ├── FORKING.md                            # 5-question, 5-surface fork checklist
+│   ├── CHAPTERS.md                           # Hub + US state chapter architecture & phased plan
 │   ├── AI_GUIDE.md                           # This file — verbose technical blueprint for AI assistants
 │   ├── PRODUCT.md                            # Product truth, users, voice, evidence, confirmed absences
 │   ├── DESIGN.md                             # Visual design system spec & tokens
-│   ├── ROADMAP.md                            # Forking & easy setup status tracker (WIP)
+│   ├── ROADMAP.md                            # Post-launch roadmap & status tracker (WIP)
 │   ├── research/
 │   │   ├── README.md                         # Verification ledger: NY verified; 49 states & DC preliminary
 │   │   └── US_CHAMBERS.md                    # Unverified preliminary findings for 98 US chambers + 8 territory chambers
@@ -109,25 +120,32 @@ This repository is intentionally split into three loosely coupled layers so orga
 │       ├── architecture.svg                  # Three-layer architecture diagram embedded in README.md
 │       └── deploy-modes.svg                  # Static vs. Firebase deployment comparison embedded in docs/DEVELOPERS.md
 │
-├── scripts/                                  # Offline Python build & asset generators
+├── scripts/                                  # Offline Python/Node build, claim & asset helpers
 │   ├── build_us_region.py                    # Builds public/regions/<code>.json from OpenStates + 2024 US Census
 │   ├── build_us_bounds.py                    # Builds public/regions/<code>.bounds.json from 2024 Census TIGER
+│   ├── set_admin_claim.mjs                   # Zero-dependency Firebase Auth `admin: true` claim CLI
 │   ├── build_docs_svgs.py                    # Renders docs/assets/*.svg using outlined WOFF2 brand fonts
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all Node unit/schema suites
+│   ├── run_all.mjs                           # One-command runner for all 6 Node unit/schema suites
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern sync
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
 │   ├── test_district_locate.mjs              # Node 18+ tests: point-in-polygon, border accuracy, ZIP mismatch guards
 │   ├── test_email_composer.mjs               # Node 18+ tests: recipient readiness, presets, provider URLs, length caps
+│   ├── test_chapters.mjs                     # Node 18+ tests: ZIP-prefix routing, chapter registry safety, hub link sync
+│   ├── test_submission_packet.mjs            # Node 18+ tests: district packet rollups, PII scrubbing, 30-day erasure
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
 │   └── fixtures/
 │       └── hard-cases.region.json            # Synthetic multi-member/lettered/form-only test region pack
 │
 ├── tools/
-│   └── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
+│   ├── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
+│   ├── manage-submissions.html               # Local-only organizer desk: district packets, canvas redactor & 30-day erasure (NEVER deploy)
+│   ├── manage-submissions.css                # Scoped styles for manage-submissions.html
+│   ├── manage-submissions.mjs                # Browser ES module controller for manage-submissions.html
+│   └── submission-packet.mjs                 # Pure ESM packet rollup, PII scrubber & erasure helper
 │
 └── .local/                                   # Gitignored local scratchpad, handoffs & competitive notes (NEVER commit)
 ```
@@ -151,6 +169,7 @@ Every campaign HTML page (modeled on [`../public/ny/human-review-first/index.htm
 | `region` | **Required in `firebase` mode** | ISO 3166-2 code matching `pack.region.code`, e.g. `US-NY` | Checked against `pack.region.code` (refuses pack on mismatch), validated against `REGION_CODE_REGEX = /^[A-Z]{2}(-[A-Z0-9]{1,3})?$/`, and checked against `firestore.rules` & `storage.rules` by `test_region_pack.mjs`. |
 | `campaign` | **Required in `firebase` mode** | Slug matching `/^[a-z][a-z0-9-]{0,31}$/`, e.g. `video-gates` | Sent on every Firestore document and Storage path; must be allowlisted in `firestore.rules` and `storage.rules`. |
 | `external-petition-url` | Optional (`static` mode only) | `https://...` URL | If present and `safeHttpsUrl()` passes, reveals `#external-petition-wrap` inside `#static-action-panel` linking to an external petition (Action Network, Coworker.org, etc.). |
+| `hub-url` | Optional (defaults to `https://laborethics.org/`) | Same-site relative path (Phase 1 NY: `../../`) or an `https://` URL on `laborethics.org` / `*.laborethics.org` | When a visitor types a ZIP code outside the page's region, `renderZipStatus()` names the likely state (via `placeForPostalCode()` in `public/chapters.js`) and links to `<hub>?zip=<zip>#find-your-state`. Any other origin is ignored. Independent forks should point this at their own hub or remove it. |
 
 ### How `public/app.js` Works
 
@@ -338,7 +357,7 @@ See [`DESIGN.md`](./DESIGN.md) and [`../public/style-guide/index.html`](../publi
    - Set `<meta name="region-pack">`, `<meta name="intake-mode">`, `<meta name="region">`, `<meta name="campaign">`, and matching `pattern="..."` on `#zip-code` / `#static-zip-code`.
    - Replace NY copy, local law loopholes, `#statewide-offices`, `#constituent-template`, privacy notice, and organizer attribution.
 5. **If `firebase` mode:** Update `firebase/firestore.rules` (`isValidRegion`, `isValidCampaign`, `isValidPostalCode`, and `company` enum if changed), `firebase/storage.rules` (`isAcceptedRegion`, `isAcceptedCampaign`), `tests/test_firestore_rules.mjs`, `tests/test_storage_rules.mjs`, and `public/firebase-config.js` (if not deploying on Firebase Hosting). If `static` mode, you may delete `firebase.json`, `firebase/`, and `public/firebase-config.js`.
-6. **Scrub NY branding** across `public/index.html` and the campaign HTML (`laborethics.org`, `Labor Ethics`, `@laborethics.org`, and any `.launch-placeholder` elements).
+6. **Scrub NY branding** across `public/index.html`, `public/platform/index.html`, and the campaign HTML (`laborethics.org`, `Labor Ethics`, `@laborethics.org`, and any `.launch-placeholder` elements). For an independent fork, also replace `public/chapters.json` with your own registry (or delete `chapters.json`, `chapters.js`, `hub.js`, and the `<meta name="hub-url">` tag). **Exception:** an affiliated Labor Ethics chapter keeps the brand; follow [`CHAPTERS.md`](./CHAPTERS.md) instead of this step.
 7. **Run all verification checks** (Section 9) before handing back.
 
 ### Playbook B: Author a New Portable Campaign Pack
@@ -383,7 +402,7 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 Run these commands from the repo root after any edit:
 
 ```bash
-# 1. All pure-Node verification suites (region, campaign, district locate, email composer)
+# 1. All 6 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet)
 node tests/run_all.mjs
 
 # 2. Confirm no placeholder markers remain in public HTML

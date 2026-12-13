@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "hub": "https://laborethics.org/",
+  "chapters": [
+    {
+      "region": "US-NY",
+      "name": "New York",
+      "status": "active",
+      "operator": "official",
+      "campaigns": [
+        {
+          "campaign": "video-gates",
+          "title": "Human Review First · NY",
+          "url": "/ny/human-review-first/"
+        }
+      ]
+    }
+  ]
+}

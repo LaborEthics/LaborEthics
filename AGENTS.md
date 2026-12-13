@@ -7,11 +7,12 @@ This file is automatically read by AI coding assistants (Codex, Claude Code, Cur
 1. **[docs/PRODUCT.md](./docs/PRODUCT.md)** — Product truth, target users, voice rules, primary evidence, and **confirmed absences** (never invent counts, endorsements, or bill numbers).
 2. **[docs/DESIGN.md](./docs/DESIGN.md)** & **[public/style-guide/index.html](./public/style-guide/index.html)** — *"The Inverted Labor Compliance Placard"* visual tokens, `0px` sharp geometry, and CSS rules.
 3. **[docs/FORKING.md](./docs/FORKING.md)** — 5 setup questions and 5 adaptation surfaces when helping someone fork for another state, country, or campaign.
-4. **[docs/AI_GUIDE.md](./docs/AI_GUIDE.md)** — Full technical blueprint: schemas, `<meta>` tags, runtime engine, security rules, and WIP gaps.
+4. **[docs/CHAPTERS.md](./docs/CHAPTERS.md)** — Hub + US state chapter model (`<state>.laborethics.org`), the three deployment tiers, `public/chapters.json`, and the phased plan (Phase 2+ items are **not built yet**).
+5. **[docs/AI_GUIDE.md](./docs/AI_GUIDE.md)** — Full technical blueprint: schemas, `<meta>` tags, runtime engine, security rules, and WIP gaps.
 
 ## 2. Repository Structure
 
-- `public/` — Deployable static web root (zero bundler, vanilla HTML/CSS/ES modules, self-hosted WOFF2 fonts).
+- `public/` — Deployable static web root (zero bundler, vanilla HTML/CSS/ES modules, self-hosted WOFF2 fonts). `index.html` is the visitor hub, `platform/` is the organizer/open-source page, `chapters.json` + `chapters.js` + `hub.js` power state routing.
 - `campaigns/<slug>/` — One folder per campaign: portable `campaign.json` (`CC0 1.0`) + `RESEARCH.md` dossier (draft campaigns omit `campaign.json` until ready).
 - `regions/` — Source configs (`us-ny.config.json`) used by `scripts/build_us_region.py` and `scripts/build_us_bounds.py` to build `public/regions/*`.
 - `firebase/` — Optional write-only `firestore.rules`, `firestore.indexes.json`, and `storage.rules` (referenced by root `firebase.json`).
@@ -29,7 +30,9 @@ This file is automatically read by AI coding assistants (Codex, Claude Code, Cur
 - **Data-only Campaign Packs:** `campaigns/<slug>/campaign.json` must contain plain text and dated `https://` primary-source URLs only—zero HTML tags or `javascript:` links.
 - **Write-only Firebase intake:** Never open public `read`, `update`, or `delete` access in `firebase/firestore.rules` or `firebase/storage.rules`.
 - **Placard visual rules:** `0px` corners everywhere; safety yellow (`#F4C430`), civic blue (`#184A66`), ink black (`#11161F`), white (`#FFFFFF`), and cool slate (`#EDF2F7`)—no warm cream/beige, no stacked eyebrows above headings, and preserve `SAFE_MAILTO_LENGTH = 1900` in `public/email-composer.js`.
-- **Brand boundary on forks:** Scrub `Labor Ethics`, `laborethics.org`, and `@laborethics.org` when adapting an independent fork (see [LICENSE](./LICENSE)).
+- **Brand boundary on forks:** Only the official site and affiliated US state chapters listed in `public/chapters.json` (with a chapter agreement, see [docs/CHAPTERS.md](./docs/CHAPTERS.md)) may use the Labor Ethics name. Scrub `Labor Ethics`, `laborethics.org`, and `@laborethics.org` when adapting an independent fork (see [LICENSE](./LICENSE)). Never add a chapter to `chapters.json` on your own initiative; that requires the maintainer.
+- **Chapter registry safety:** `public/chapters.json` may only point to root-relative paths or `https://` URLs on `laborethics.org` / `*.laborethics.org` (enforced by `checkChapterRegistry()`), and every active campaign in it must also be linked from `public/index.html` without JavaScript.
+- **No unverified lawmaker data:** The hub routes visitors only to verified chapters. Never compose lawmaker emails for states whose region data is still preliminary in `docs/research/`.
 
 ## 4. Required Verification Before Finishing
 

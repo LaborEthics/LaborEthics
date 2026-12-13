@@ -41,7 +41,8 @@ Unlike generic online petitions (such as Change.org) that collect unverified glo
 
 ## Brand Commitments
 
-- **Umbrella Foundation & Domain:** Labor Ethics (`laborethics.org`) — open-source foundation hosting 1–2 New York campaigns alongside a fork-ready template (`static` or `firebase` mode).
+- **Umbrella Foundation & Domain:** Labor Ethics (`laborethics.org`) — visitor-first hub that routes people to their state's campaign, with the open-source platform pitch kept on `/platform/`. Labor Ethics runs New York; other US states may join as affiliated chapters on `<state>.laborethics.org` (see `docs/CHAPTERS.md`; no outside chapter exists yet). Non-US groups fork independently (`static` or `firebase` mode).
+- **Not a petition host:** Visitors cannot post their own campaigns. Every campaign is researched and run by Labor Ethics or a listed chapter, and the hub says so.
 - **First NY Campaign Title & Path:** Human Review First NY (`/ny/human-review-first`)
 - **Organizer attribution:** Anonymous collective credit — *"Organized by New York job seekers"* (no personal organizer name or personal ZIP published on the public page).
 - **Voice:** Succinct, plainspoken, sharp, human prose. Direct and grounded in real job-seeker experience—never corporate HR speak, bloated policy jargon, or generic startup marketing hype.

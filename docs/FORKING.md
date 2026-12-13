@@ -23,6 +23,8 @@ Before editing code, confirm these five details:
 4. **External petition link (optional in Static mode):** If you want signatures without running Firebase, do you have an `https://` Action Network, Coworker.org, or similar petition URL to add via `<meta name="external-petition-url">`?
 5. **Your brand, domain, and contact email:** Independent forks **must replace** `Labor Ethics`, `laborethics.org`, `github.com/laborethics`, and `privacy@laborethics.org` / `contact@laborethics.org` with their own domain, repo URL, and contact details.
 
+> **US organizer who wants to run your state *as part of* Labor Ethics?** You don't need to fork or buy a domain. Read **[CHAPTERS.md](./CHAPTERS.md)**: affiliated US state chapters run on `<state>.laborethics.org` under a short chapter agreement, keep the Labor Ethics name, and build from this shared repository. This guide is for **independent** forks (any country, own brand).
+
 ---
 
 ## Step 2: The 5 Adaptation Surfaces
@@ -35,7 +37,7 @@ The codebase intentionally avoids frameworks and bundlers. Everything specific t
 | **2** | **Campaign Pack & Page Copy** | `campaigns/<slug>/campaign.json` + your campaign `index.html` (modeled on `public/ny/human-review-first/index.html`) | Update `<title>`, headline, local-law loophole summary, company/evidence table (with live, dated `https://` sources), statewide committee offices (`#statewide-offices`), editable letter (`#constituent-template`), and organizer attribution. |
 | **3** | **Backend Mode** | `<meta name="intake-mode">` in campaign `index.html` | Set `content="static"` (zero Firebase, zero PII) or `content="firebase"` (petition + screenshot intake). In static mode, you may delete `firebase.json`, `firebase/`, and `public/firebase-config.js`. |
 | **4** | **Postal Pattern Sync** | `postal.pattern` in region pack, `pattern="..."` on `#zip-code` / `#static-zip-code`, and (Firebase mode only) `isValidPostalCode()` in `firebase/firestore.rules` | **All three must match identically.** Note: `public/app.js` currently cleans postal input to 5 digits (`POSTAL_CODE_DIGITS = 5`) for US ZIPs; for alphanumeric postcodes (UK, Canada, etc.), update `POSTAL_CODE_DIGITS` and `applyZipAcrossPage()` cleaning regex in `public/app.js`. |
-| **5** | **Branding & Deployment** | `public/index.html`, campaign `index.html`, `public/firebase-config.js` (Firebase mode only) | Scrub all `laborethics.org` / `NY` references. Replace `privacy@` and `contact@` emails with your own. Deploy `public/` to GitHub Pages, Cloudflare Pages, Netlify, or Firebase Hosting. |
+| **5** | **Branding & Deployment** | `public/index.html`, `public/platform/index.html`, campaign `index.html`, `public/chapters.json`, `public/firebase-config.js` (Firebase mode only) | Scrub all `laborethics.org` / `NY` references. Replace `privacy@` and `contact@` emails with your own. Replace `public/chapters.json` with your own registry (or remove the hub lookup and `<meta name="hub-url">`). Deploy `public/` to GitHub Pages, Cloudflare Pages, Netlify, or Firebase Hosting. |
 
 ---
 

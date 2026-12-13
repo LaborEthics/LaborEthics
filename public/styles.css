@@ -1078,6 +1078,79 @@ input[type="file"]::file-selector-button:hover {
   margin-block-start: var(--space-lg);
 }
 
+/* Platform page: Official / Chapter / Independent fork tiers. Collapses with .modes-grid at 1080px. */
+.modes-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fork-lead--after {
+  margin-block: var(--space-lg) 0;
+}
+
+/* --------------------------------------------------------------------------
+   Hub: Find Your State (public/index.html + public/hub.js)
+   -------------------------------------------------------------------------- */
+.state-finder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.state-finder-row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: stretch;
+}
+
+.state-finder-row input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.state-finder-row .btn-primary {
+  flex: 0 0 auto;
+}
+
+.state-result {
+  border: var(--border-control-w) solid var(--civic-blue);
+  background-color: var(--civic-blue-wash);
+  padding: 0.95rem var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--ink-black);
+}
+
+.state-result[data-state="none"],
+.state-result[data-state="invalid"] {
+  border-color: var(--ink-black);
+  background-color: var(--paper-ledger);
+}
+
+.state-result strong {
+  font-size: var(--text-body);
+}
+
+.state-result p {
+  margin: 0;
+}
+
+.state-result a {
+  font-weight: 700;
+}
+
+.hub-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.zip-status a {
+  color: var(--civic-blue);
+  font-family: var(--font-body);
+}
+
 .mode-card {
   background-color: var(--paper-white);
   border: var(--border-heavy) solid var(--ink-black);
@@ -1175,6 +1248,7 @@ input[type="file"]::file-selector-button:hover {
   margin-block-end: 1.6rem;
 }
 
+.section-header-split h1,
 .section-header-split h2,
 .contacts-intro h2,
 .privacy-section h2 {

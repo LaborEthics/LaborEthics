@@ -1,4 +1,4 @@
-[Home](../README.md) · [Overview](./OVERVIEW.md) · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · **Roadmap (WIP)** · [AI Guide](./AI_GUIDE.md)
+[Home](../README.md) · [Overview](./OVERVIEW.md) · [Developers](./DEVELOPERS.md) · [Forking](./FORKING.md) · [Chapters](./CHAPTERS.md) · **Roadmap (WIP)** · [AI Guide](./AI_GUIDE.md)
 
 # Forking, Easy Setup & Roadmap (Work in Progress)
 
@@ -9,21 +9,23 @@
 ## 1. What Works Today
 
 - **Platform UI & Design System:** Accessible placard UI, clean platform vs. campaign headers and footers, high-contrast tokens, zero dark patterns, and live style guide at `public/style-guide/`.
-- **Three-Layer Data Separation:** Platform code (`public/`), jurisdiction directories (`regions/`), and public-domain campaign briefs (`campaigns/`) are cleanly separated and covered by automated Node tests (`node tests/run_all.mjs`).
+- **Three-Layer Data Separation:** Platform code (`public/`), jurisdiction directories (`regions/`), and public-domain campaign briefs (`campaigns/`) are cleanly separated and covered by all 6 automated Node test suites (`node tests/run_all.mjs`).
 - **Dual Deployment Modes:** Run with zero backend on any static host (`intake-mode="static"`), or deploy with write-only Firestore and Storage security rules (`firebase/`) on your own Firebase project (`intake-mode="firebase"`).
 - **Verified New York Launch Path:** Complete `us-ny` region and boundary packs ([regions/us-ny.config.json](../regions/us-ny.config.json) → [public/regions/us-ny.json](../public/regions/us-ny.json) & [public/regions/us-ny.bounds.json](../public/regions/us-ny.bounds.json)) and `human-review-first` campaign brief ([campaigns/human-review-first/campaign.json](../campaigns/human-review-first/campaign.json)).
+- **Local Organizer Briefing, Redaction & Privacy Tooling:** Zero-dependency admin claim helper ([scripts/set_admin_claim.mjs](../scripts/set_admin_claim.mjs)), pure-ESM district packet & erasure engine ([tools/submission-packet.mjs](../tools/submission-packet.mjs)), and local organizer desk ([tools/manage-submissions.html](../tools/manage-submissions.html)) for PII-free legislative briefing packets, client-side `<canvas>` screenshot redaction, and 30-day deletion fulfillment.
+- **Visitor Hub & State Routing:** `laborethics.org` is a visitor-first hub with a "find your state" ZIP lookup driven by [public/chapters.json](../public/chapters.json); organizer content lives at `/platform/`; campaign pages point out-of-state visitors to the hub. See [CHAPTERS.md](./CHAPTERS.md).
 
 ---
 
-## 2. Known Gaps & Planned Improvements (Work in Progress)
+## 2. Planned Improvements (Post-January 2027 Launch Roadmap)
 
-The items below are **not yet built or verified** and represent where fork tooling and research are headed next:
+The items below are **not yet built or verified** and represent the post-launch engineering roadmap, kept distinct from the lean New York MVP:
 
-1. **One-Command Fork Initializer (Planned):** Replacing manual edits across `<meta name="region-pack">`, `<meta name="region">`, `<meta name="campaign">`, `<meta name="intake-mode">`, `firebase.json`, and campaign routes with a guided setup script.
-2. **State Verification Beyond New York (In Research):** Per [docs/research/README.md](./research/README.md), 49 U.S. states and D.C. currently have only preliminary lookup notes and have not been hand-verified end-to-end the way New York has.
-3. **National / Multi-Jurisdiction Lookups (Not Yet Built):** Verified federal, municipal, and international representative lookup builders are not yet shipped alongside state legislative lookups.
-4. **Future Campaign Scopes (Scoping):** Early scoping for a potential second New York effort on ghost jobs and indefinite/reposted listings lives in [campaigns/ghost-jobs/README.md](../campaigns/ghost-jobs/README.md).
-5. **Visual Asset Generation for Campaign Cards (Planned):** Consistent social preview and OpenGraph image templates matched to each fork's jurisdiction and campaign brief.
+1. **State Chapters Phase 2 (`<state>.laborethics.org`):** Subdomain hosting targets, per-page Firebase config so chapters control their own petition data (federated custody), read-only GitHub Actions PR test CI (`node tests/run_all.mjs`), `CODEOWNERS`, and plain-language chapter agreement. Full plan and open decisions: [CHAPTERS.md](./CHAPTERS.md).
+2. **Second NY Campaign Scoping ([campaigns/ghost-jobs/](../campaigns/ghost-jobs/README.md)):** Monitoring executive action on NY `S8877` / `A6292A` before finalizing a `campaign.json` pack on repost masking and unfilled listings.
+3. **Git-Native Proposal & Scoping Packs + Human-Curated Signals:** Extending [public/campaign.js](../public/campaign.js) with an offline, region-generic `proposal.json` validator for AI-assisted contributors, paired with human-curated community discussion (`r/laborethics`) and optional passive research signals (such as scheduled Terms-of-Service & legislative loophole watchers behind per-country adapters—keeping public pages 100% static, curated, and zero-login).
+4. **Optional Hosted Chapter Organizer View:** Evaluating graduating the local [tools/manage-submissions.html](../tools/manage-submissions.html) packet/redaction desk to an invite-only federated organizer route once outside state chapters adopt Firebase intake (never a live web CMS).
+5. **State Verification, Alphanumeric Postcodes & Guided Fork Tooling:** Hand-verifying additional US states ([docs/research/README.md](./research/README.md)), generalizing 5-digit postal cleaning in [public/app.js](../public/app.js) for non-US alphanumeric postcodes, adding a guided fork/brand-scrub CLI initializer, and consistent OpenGraph campaign card assets.
 
 ---
 

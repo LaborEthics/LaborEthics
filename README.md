@@ -14,6 +14,7 @@ Ships with a verified New York reference campaign (**Human Review First**, `/ny/
 | **Developers & Technical Leads** | **[docs/DEVELOPERS.md](./docs/DEVELOPERS.md)** | Architecture, static vs. Firebase deployment, test commands, and decentralized discovery |
 | **AI Coding Assistants** | **[AGENTS.md](./AGENTS.md)** + **[docs/FORKING.md](./docs/FORKING.md)** | Auto-loaded AI contract, [docs/AI_GUIDE.md](./docs/AI_GUIDE.md) blueprint, and 5-question fork workflow |
 | **Forking & Roadmap** | **[docs/ROADMAP.md](./docs/ROADMAP.md)** | What works today, unverified jurisdictions, and easy-setup work in progress |
+| **US State Chapter Organizers** | **[docs/CHAPTERS.md](./docs/CHAPTERS.md)** | Run your state as part of Labor Ethics on `<state>.laborethics.org`: tiers, registry, DNS, and phased plan |
 
 ---
 
@@ -51,13 +52,13 @@ Modern AI tools auto-load **[AGENTS.md](./AGENTS.md)** from the repository root.
 
 ## Repository Layout
 
-- **`public/`** — Deployable static web root (`index.html`, `/ny/human-review-first/`, `/style-guide/`, JS modules, CSS, fonts)
+- **`public/`** — Deployable static web root (visitor hub `index.html`, organizer page `/platform/`, `/ny/human-review-first/`, `/style-guide/`, `chapters.json` registry, JS modules, CSS, fonts)
 - **`campaigns/`** — Portable Campaign Packs & research dossiers (`human-review-first/`, plus draft `ghost-jobs/`)
 - **`regions/`** — Jurisdiction builder configs (`us-ny.config.json`)
 - **`firebase/`** — Optional write-only `firestore.rules`, `firestore.indexes.json`, and `storage.rules`
 - **`docs/`** — Documentation, visual design & product specs, and 50-state legislative directory research (`docs/research/`)
 - **`scripts/`** & **`tests/`** — Offline Python pack/asset builders and zero-dependency Node/emulator test suites
-- **`tools/`** — Local-only organizer tools (`browse-campaigns.html`, never deployed publicly)
+- **`tools/`** — Local-only organizer tools (`browse-campaigns.html` and `manage-submissions.html`, never deployed publicly)
 
 ---
 

@@ -1,0 +1,116 @@
+/* laborethics.org "Find your state" lookup.
+
+   Reads a ZIP code from the #hub-zip field or from ?zip= (which campaign pages link to when a
+   visitor types an out-of-state ZIP code), guesses the state from the first three digits, and
+   points the visitor to that state's Labor Ethics chapter if one is listed in ./chapters.json.
+
+   The ZIP code never leaves the browser. Nothing is stored. All text is set with textContent.
+   See docs/CHAPTERS.md. */
+
+import { checkChapterRegistry, chapterForRegion, isAllowedChapterUrl, placeForPostalCode } from './chapters.js';
+
+const form = document.getElementById('state-finder');
+const input = document.getElementById('hub-zip');
+const result = document.getElementById('state-result');
+
+let registryPromise = null;
+const loadRegistry = () => {
+  registryPromise ??= fetch('./chapters.json', { cache: 'no-cache' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => (data && checkChapterRegistry(data).length === 0 ? data : null))
+    .catch(() => null);
+  return registryPromise;
+};
+
+/* Root-relative registry paths are made relative to this page so local previews work too. */
+const hrefFor = (url) => (url.startsWith('/') ? `.${url}` : url);
+
+const el = (tag, text, attrs = {}) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
+
+const show = (state, nodes) => {
+  result.dataset.state = state;
+  result.replaceChildren(...nodes);
+  result.hidden = false;
+};
+
+const NEAR_LINE_NOTE = 'ZIP codes are matched by their first three digits, so a few near state lines can be off.';
+
+async function lookup(raw) {
+  const zip = String(raw ?? '').replace(/\D/g, '').slice(0, 5);
+  if (zip.length !== 5) {
+    show('invalid', [el('p', 'Enter a 5-digit US ZIP code.')]);
+    return;
+  }
+
+  const place = placeForPostalCode(zip);
+  if (!place) {
+    const p = el('p', `We couldn't match ${zip} to a US state. Outside the US? `);
+    p.append(el('a', 'Organizers anywhere can copy the platform', { href: './platform/#fork' }), '.');
+    show('none', [p]);
+    return;
+  }
+
+  if (place.kind === 'military') {
+    show('none', [el('p', `${zip} is a ${place.name} ZIP code. Use the ZIP code where you are registered to vote.`)]);
+    return;
+  }
+
+  const registry = await loadRegistry();
+  const chapter = registry ? chapterForRegion(registry, place.region) : null;
+  const campaigns = (chapter?.campaigns || []).filter((c) => isAllowedChapterUrl(c.url));
+
+  if (campaigns.length) {
+    const nodes = [el('strong', `${place.name} · ZIP ${zip}`)];
+    if (chapter.operator === 'chapter') nodes.push(el('p', `Run by the Labor Ethics ${chapter.name} chapter.`));
+    for (const c of campaigns) {
+      const p = el('p');
+      p.append(el('a', `Open ${c.title}`, { href: hrefFor(c.url) }));
+      nodes.push(p);
+    }
+    show('found', nodes);
+    return;
+  }
+
+  const nodes = [
+    el('strong', `No chapter yet for ${place.name} · ZIP ${zip}`),
+    el('p', 'Labor Ethics campaigns run state by state, and there is no campaign here yet. You can still read the New York campaign to see what it asks for.'),
+    el('p', NEAR_LINE_NOTE)
+  ];
+  if (!registry) nodes.push(el('p', 'We could not load the chapter list just now. The campaigns above are always current.'));
+  const p = el('p');
+  p.append(el('a', 'Help start a chapter in your state', { href: './platform/#chapters' }));
+  nodes.push(p);
+  show('none', nodes);
+}
+
+if (form && input && result) {
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const zip = input.value.replace(/\D/g, '').slice(0, 5);
+    input.value = zip;
+    const url = new URL(location.href);
+    if (zip.length === 5) url.searchParams.set('zip', zip);
+    else url.searchParams.delete('zip');
+    url.hash = 'find-your-state';
+    history.replaceState(null, '', url);
+    lookup(zip);
+  });
+
+  input.addEventListener('input', () => {
+    const cleaned = input.value.replace(/\D/g, '').slice(0, 5);
+    if (cleaned !== input.value) input.value = cleaned;
+  });
+
+  const fromQuery = new URLSearchParams(location.search).get('zip');
+  if (fromQuery) {
+    const zip = fromQuery.replace(/\D/g, '').slice(0, 5);
+    input.value = zip;
+    lookup(zip);
+    document.getElementById('find-your-state')?.scrollIntoView({ block: 'center' });
+  }
+}

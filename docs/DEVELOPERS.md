@@ -1,4 +1,4 @@
-[Home](../README.md) · [Overview](./OVERVIEW.md) · **Developers** · [Forking](./FORKING.md) · [Roadmap (WIP)](./ROADMAP.md) · [AI Guide](./AI_GUIDE.md)
+[Home](../README.md) · [Overview](./OVERVIEW.md) · **Developers** · [Forking](./FORKING.md) · [Chapters](./CHAPTERS.md) · [Roadmap (WIP)](./ROADMAP.md) · [AI Guide](./AI_GUIDE.md)
 
 # Developers & Technical Organizers
 
@@ -32,7 +32,8 @@ python3 -m http.server 5050 --bind 127.0.0.1 -d public
 
 Then open in your browser:
 
-- **Platform landing page:** `http://127.0.0.1:5050/` ([public/index.html](../public/index.html))
+- **Visitor hub:** `http://127.0.0.1:5050/` ([public/index.html](../public/index.html)) — try `http://127.0.0.1:5050/?zip=90210#find-your-state`
+- **Organizer / open-source page:** `http://127.0.0.1:5050/platform/` ([public/platform/index.html](../public/platform/index.html))
 - **Reference New York campaign:** `http://127.0.0.1:5050/ny/human-review-first/` ([public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html))
 - **Live visual style guide:** `http://127.0.0.1:5050/style-guide/` ([public/style-guide/index.html](../public/style-guide/index.html))
 
@@ -59,19 +60,27 @@ If your coalition needs validated petition submissions and optional screenshots 
 npx -y firebase-tools@latest deploy --only hosting,firestore:rules,firestore:indexes,storage --non-interactive --project <YOUR_PROJECT_ID>
 ```
 
+4. Grant your organizer Firebase Auth account the `admin: true` custom claim required to read submissions, redact screenshots, and fulfill 30-day deletion requests:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json node scripts/set_admin_claim.mjs --email organizer@example.org --admin true
+```
+
+5. Run a local HTTP server from the repo root (`python3 -m http.server 5055 --bind 127.0.0.1`) and open `http://127.0.0.1:5055/tools/manage-submissions.html` to export PII-free district briefing packets, redact screenshots client-side, and delete records on request.
+
 ---
 
 ## 4. Verification & Test Suite
 
 ### Node Unit & Schema Tests (No Emulator Needed)
 
-Run all four suites in one command from the repository root:
+Run all six suites in one command from the repository root:
 
 ```bash
 node tests/run_all.mjs
 ```
 
-*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`.)*
+*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_submission_packet.mjs`.)*
 
 Also verify no unresolved fork placeholders were left inside `public/`:
 
@@ -86,9 +95,10 @@ npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-
 npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
 ```
 
-### Region, Icon & SVG Helpers (`scripts/`)
+### Region, Icon, Admin & SVG Helpers (`scripts/`)
 
 - Build or refresh US region pack and boundary artifacts: [scripts/build_us_region.py](../scripts/build_us_region.py) and [scripts/build_us_bounds.py](../scripts/build_us_bounds.py).
+- Grant or inspect Firebase Auth `admin: true` organizer claims: [scripts/set_admin_claim.mjs](../scripts/set_admin_claim.mjs).
 - Export raster icon assets: [scripts/export_icons.py](../scripts/export_icons.py).
 - Rebuild outlined brand SVGs for repository docs: [scripts/build_docs_svgs.py](../scripts/build_docs_svgs.py).
 
@@ -99,7 +109,7 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 Labor Ethics has no central registry server or lock-in directory:
 
 - Add GitHub repository topic **`laborethics-campaign`** or **`laborethics-site`** so organizers can discover peer instances cleanly.
-- Inspect community campaign packs locally using [tools/browse-campaigns.html](../tools/browse-campaigns.html) (never deploy `tools/` to a public web root).
+- Inspect community campaign packs locally using [tools/browse-campaigns.html](../tools/browse-campaigns.html), and manage briefing packets, screenshot redaction, and 30-day deletions locally using [tools/manage-submissions.html](../tools/manage-submissions.html) (never deploy `tools/` to a public web root).
 
 ---
 
@@ -113,7 +123,8 @@ Labor Ethics has no central registry server or lock-in directory:
 | [docs/OVERVIEW.md](./OVERVIEW.md) | Plain-English guide for workers, advocates, and organizers |
 | [docs/DEVELOPERS.md](./DEVELOPERS.md) | This file — architecture, local run, deployment, and tests |
 | [docs/FORKING.md](./FORKING.md) | Five-question customization workflow for human or AI-assisted forks |
-| [docs/ROADMAP.md](./ROADMAP.md) | Forking steps and roadmap (work in progress) |
+| [docs/CHAPTERS.md](./CHAPTERS.md) | Hub + US state chapter architecture (`<state>.laborethics.org`) and phased plan |
+| [docs/ROADMAP.md](./ROADMAP.md) | Post-launch roadmap and feature status (work in progress) |
 | [docs/AI_GUIDE.md](./AI_GUIDE.md) | Comprehensive technical blueprint for AI coding assistants |
 | [docs/PRODUCT.md](./PRODUCT.md) | Voice, ethics, and non-negotiable supporter privacy rules |
 | [docs/DESIGN.md](./DESIGN.md) | Inverted Labor Compliance Placard visual design system (`#F4C430` / `#184A66` / `#11161F`) |
