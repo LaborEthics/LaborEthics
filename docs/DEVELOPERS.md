@@ -83,13 +83,15 @@ gcloud storage buckets update gs://<YOUR_BUCKET> --cors-file=firebase/storage.co
 
 ### Node Unit & Schema Tests (No Emulator Needed)
 
-Run all seven suites in one command from the repository root:
+Run all eight suites in one command from the repository root:
 
 ```bash
 node tests/run_all.mjs
 ```
 
-*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_submission_packet.mjs`, `test_district_evidence.mjs`.)*
+*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_submission_packet.mjs`, `test_district_evidence.mjs`, `test_repo_hygiene.mjs`.)*
+
+The last one, `test_repo_hygiene.mjs`, fails if signer data, credentials, working notes, or a path from your own computer is tracked by git or about to be added. Run it before every push. The filing rule it protects is in [AGENTS.md](../AGENTS.md), section 3.
 
 Also verify no unresolved fork placeholders were left inside `public/`:
 
@@ -194,6 +196,7 @@ Labor Ethics has no central registry server or lock-in directory:
 | [SECURITY.md](../SECURITY.md) | Supporter privacy architecture and responsible vulnerability disclosure |
 | [docs/OVERVIEW.md](./OVERVIEW.md) | Plain-English guide for workers, advocates, and organizers |
 | [docs/DEVELOPERS.md](./DEVELOPERS.md) | This file — architecture, local run, deployment, tests, and district evidence summaries |
+| [docs/FIREBASE_SETUP.md](./FIREBASE_SETUP.md) | Step-by-step Firebase project setup, retention duties, and emulator rehearsal (Firebase mode only) |
 | [docs/FORKING.md](./FORKING.md) | Five-question customization workflow for human or AI-assisted forks |
 | [docs/CHAPTERS.md](./CHAPTERS.md) | Hub + US state chapter architecture (`<state>.laborethics.org`) and phased plan |
 | [docs/CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md) | Plain-language affiliate chapter agreement and onboarding checklist |

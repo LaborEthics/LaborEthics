@@ -16,11 +16,15 @@ Thumbs.db
 **/*HANDOFF*.md
 **/*handoff*.md
 
-# Signer data: admin exports and district evidence briefings (tools/district-evidence/). Never commit.
+# Signer data: everything the campaign page and the organizer tools can save to disk. Never commit.
+# The patterns carry no brand name, so they still match after a fork renames the project.
+# tests/test_repo_hygiene.mjs holds the same list.
 firestore-submissions-*.json
-laborethics-*-petition-*.json
+*-petition-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*.json
 district-evidence-*.html
 district-evidence-*.csv
+*-district-counts*.csv
+*-redacted*.png
 
 # Secrets, environment variables & credentials
 .env
@@ -28,6 +32,7 @@ district-evidence-*.csv
 !.env.example
 *serviceAccount*.json
 *service-account*.json
+*-firebase-adminsdk-*.json
 *credentials*.json
 *.pem
 *.key

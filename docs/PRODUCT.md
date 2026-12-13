@@ -21,7 +21,7 @@ Full-stack web application backed by Firebase (Firebase Hosting, Cloud Firestore
 
 ## Positioning
 
-Unlike generic online petitions (such as Change.org) that collect unverified global clicks Albany offices ignore, **Human Review First NY** builds a district-verified New York constituent evidence packet—pairing real New York ZIP codes with primary-source screenshots of blocked Submit buttons and exact Terms of Service clauses—around a pragmatic, passable Labor Law standard ("Human Review First").
+Unlike generic online petitions that collect unverified global clicks Albany offices ignore, **Human Review First NY** builds a district-verified New York constituent evidence packet—pairing real New York ZIP codes with primary-source screenshots of blocked Submit buttons and exact Terms of Service clauses—around a pragmatic, passable Labor Law standard ("Human Review First").
 
 ## Operating Context
 

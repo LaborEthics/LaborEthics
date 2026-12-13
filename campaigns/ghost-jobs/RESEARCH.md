@@ -7,7 +7,9 @@
 
 ## 1. Empirical Benchmarks: Scale of Ghost Jobs vs. Legitimate Time-to-Fill
 
-| Source | Verified Finding | Policy Takeaway |
+> **Unverified.** The figures in this table have not been checked against their primary sources, and no row carries a dated `https://` link yet. Do not quote any of them in a campaign pack, a page, or a briefing until that row has one.
+
+| Source | Reported Finding (not yet verified) | Policy Takeaway |
 |---|---|---|
 | **Greenhouse ATS Platform Data** | **18%–22%** of job postings on Greenhouse in any given quarter are classified as "ghost jobs" (never filled or actively pursued). Roughly **56%–70%** of surveyed candidates report encountering suspected ghost listings. | Nearly 1 in 5 listings inside a mainstream corporate ATS is inactive or speculative. |
 | **Revelio Labs Macro Study** *(cited by WSJ & Bloomberg)* | The U.S. hires-to-job-postings ratio dropped from **0.75 hires per open posting in 2018** to **below 0.50**. | Fewer than half of online job postings result in an actual hire. |

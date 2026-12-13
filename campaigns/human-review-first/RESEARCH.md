@@ -7,20 +7,20 @@
 
 Job hunting today already means filling out hundreds of applications on your own time—late at night, on the couch, in sweatpants, or literally in the bathtub. Lately, companies have started blocking the "Submit" button itself unless you stop, get camera-ready, and record a 20-to-40-minute video interview on the spot.
 
-Employers blame AI resume spam for this, which gets the ethics completely backward. Companies don't get to complain about AI and then shift the cost of early screening onto an exhausted, unemployed workforce. As anyone who designs and builds software knows, forcing a 30-minute webcam bot in front of the Submit button isn't a technical necessity—it's a dark pattern. When a platform makes applicants record a video interview just to apply, and then uses AI again to grade those videos, the employer has little **skin in the game**: applicants perform on camera before anyone on the hiring team has shortlisted them, and the unpaid hours land on job seekers.
+Employers blame AI resume spam for this, which gets the ethics completely backward. Companies don't get to complain about AI and then shift the cost of early screening onto an exhausted, unemployed workforce. Forcing a 30-minute webcam bot in front of the Submit button isn't a technical necessity—it's a dark pattern. When a platform makes applicants record a video interview just to apply, and then uses AI again to grade those videos, the employer has little **skin in the game**: applicants perform on camera before anyone on the hiring team has shortlisted them, and the unpaid hours land on job seekers.
 
 ---
 
 ## Smoking Gun: What Their Terms of Service Actually Claim
 
-Your hunch about unpaid data harvesting isn't a conspiracy theory—it is written directly into their legal fine print. While **time theft** is our main Labor Law issue, this ToS language is rocket fuel for lawmakers and the NY Attorney General:
+The data-rights claims below are written directly into the companies' own legal fine print. While **time theft** is our main Labor Law issue, this ToS language gives lawmakers and the NY Attorney General exact text to act on:
 
 - **Alignerr (powered by Labelbox) — Full Sublicensable AI-Training Grab:**
   Alignerr's legal terms force interview applicants to grant an *"unlimited, irrevocable, worldwide, royalty-free, **sublicenseable through multiple tiers**, perpetual right to use, reuse, modify, display, publish and disseminate the Interview and your name, audio, photographic, video, and other likeness of you"* for any purpose. A later sentence in the same "Interview; Release" section (effective Sept. 11, 2025) adds the right to use the interview *"**to train or improve artificial intelligence technology** or any of the Services"*—explicitly for zero pay and with zero guarantee of work. "Sublicenseable through multiple tiers" means Alignerr can legally license your face, voice, and spoken expertise out to third-party AI customers forever. *(These are two separate sentences of the terms; always quote them as two quotes, never joined by an ellipsis.)*
 - **Mercor — Public Reassurance vs. Section 3 Fine Print:**
   Mercor's help pages say interview data is not sold and will not be used to train AI models, apart from its own internal recommendation models. Meanwhile, Section 3.1 ("User Content") of Mercor's actual Terms of Service (updated Aug. 26, 2026) makes users grant an *"irrevocable, perpetual, transferable, **sublicensable (through multiple tiers)**, fully paid, royalty-free, and worldwide right and license"* to use, modify, and make derivative works of their User Content for purposes that include *"training models."* User Content is defined as content *"in any form or medium"* received from you through the service; the terms do not single out interview recordings.
-- **Micro1 (its AI interviewer is also named "Zara") — Opt-Out Only After Backlash:**
-  After candidates caught Micro1 training on rejected applicants' interviews, Micro1 updated its Candidate Privacy Policy. The current version (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to **train Micro1's own models**, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only. *(Labelbox also brands "Zara" as its own; nothing ties Micro1's interviewer to Alignerr's.)*
+- **Micro1 (its AI interviewer is also named "Zara") — Trains Its Own Models; Opt-Out Covers Future Training Only:**
+  Micro1's Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to **train Micro1's own models**, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only. *(Labelbox also brands "Zara" as its own; nothing ties Micro1's interviewer to Alignerr's.)*
 - **Outlier (Scale AI):**
   Outlier's onboarding takes 30 to 90 minutes with skill screenings and identity verification before paid project work begins, and its Aether projects add a roughly 20-minute online interview with camera, microphone, and screen sharing. The FAQ for those Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.
 
@@ -73,7 +73,7 @@ Albany's new two-year legislative session opens **January 2027**—staffers are 
 
 ## Petition vs. Evidence Packet
 
-Skip Change.org—Albany offices ignore unverified online clicks. Instead, collect **NY ZIP codes**, **screenshots of blocked Submit buttons**, and **constituent stories** from verified New York applicants. Walking into a 15-minute briefing with 30–50 verified NY examples by legislative district beats 10,000 unverified global signatures.
+Skip generic click petitions—Albany offices ignore unverified online clicks. Instead, collect **NY ZIP codes**, **screenshots of blocked Submit buttons**, and **constituent stories** from verified New York applicants. Walking into a 15-minute briefing with 30–50 verified NY examples by legislative district beats 10,000 unverified global signatures.
 
 ---
 
