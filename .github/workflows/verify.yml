@@ -25,3 +25,6 @@ jobs:
 
       - name: Check firebase.json matches public/chapters.json
         run: node scripts/build_hosting_config.mjs --check
+
+      - name: Check design tokens match public/style-guide/tokens.json
+        run: node scripts/sync_design_tokens.mjs --check

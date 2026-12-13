@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "designSystem": "Labor Ethics — The Inverted Labor Compliance Placard",
+  "tokensFile": "public/style-guide/tokens.json",
+  "stylesheet": "public/styles.css",
+  "contributionRules": [
+    "Chapters under public/<st>/ compose approved classes from public/styles.css only and never add chapter-local .css files.",
+    "All colors, fonts, spacing, borders, and shadows must reference tokens in public/style-guide/tokens.json (zero raw hex/rgb/hsl values and 0px border-radius everywhere).",
+    "Every new shared component requires CSS rules in public/styles.css, an entry in public/style-guide/components.json, and a live id=\"specimen-<id>\" block in public/style-guide/index.html using unmistakably labeled specimen data.",
+    "All markup and canonical html snippets must be strictly CSP-safe (zero inline style=\"...\", zero <script> code, zero javascript: URLs) and accessible (no skipped headings, labeled inputs, data-label on .statutory-table cells).",
+    "Changes to shared tokens, styles, or /style-guide/ require passing node tests/run_all.mjs, node scripts/sync_design_tokens.mjs --check, and maintainer review under .github/CODEOWNERS."
+  ],
+  "components": [
+    {
+      "id": "buttons",
+      "name": "Buttons & Inline Actions",
+      "category": "actions",
+      "status": "stable",
+      "cssSection": "Unified Button Primitives",
+      "classes": [
+        ".btn-primary",
+        ".btn-secondary",
+        ".btn-secondary-sm",
+        ".btn-link-inline"
+      ],
+      "specimenId": "specimen-buttons",
+      "summary": "Sharp-cornered civic action buttons in condensed display uppercase (.btn-primary) and high-contrast ink-bordered secondary tiers (.btn-secondary, .btn-secondary-sm, .btn-link-inline).",
+      "whenToUse": "Use .btn-primary for the primary petition submit, campaign entry, or email-launch action. Use .btn-secondary for peer alternatives, .btn-secondary-sm for utility copy/remove actions, and .btn-link-inline for text-inline triggers.",
+      "whenNotToUse": "Never style action buttons as rounded pills, gradient fills, or soft-shadowed floating buttons; use standard <a> links inside body prose instead of button classes.",
+      "accessibility": "Maintain >= 38px/48px/50px minimum hit targets (48px/52px on coarse pointers), clear 3px focus-visible rings, and aria-disabled=\"true\" rather than removing keyboard focusability when an action is temporarily unavailable.",
+      "variants": [
+        ".btn-primary (50px civic-blue primary CTA, supports :disabled and [aria-disabled=\"true\"])",
+        ".btn-secondary (50px white/ink secondary action, hover fills safety yellow)",
+        ".btn-secondary-sm (38px compact action for copy-field and remove controls)",
+        ".btn-link-inline (borderless underlined inline button trigger)"
+      ],
+      "html": "<div class=\"campaign-actions\">\n  <button type=\"button\" class=\"btn-primary\"><span>Primary Action</span></button>\n  <button type=\"button\" class=\"btn-secondary\">Secondary Action</button>\n  <button type=\"button\" class=\"btn-secondary-sm\">Compact Action</button>\n  <button type=\"button\" class=\"btn-link-inline\">Inline Action</button>\n</div>"
+    },
+    {
+      "id": "status-indicators",
+      "name": "Status Indicators & Metadata",
+      "category": "data",
+      "status": "stable",
+      "cssSection": "Status Indicators & Borderless Metadata (zero pastel tag boxes)",
+      "classes": [
+        ".campaign-status",
+        ".campaign-status--alert",
+        ".meta-label",
+        ".rep-badge"
+      ],
+      "specimenId": "specimen-status-indicators",
+      "summary": "Borderless, typography-driven status indicators and metadata labels using square 8px status indicators rather than pastel pill badges.",
+      "whenToUse": "Use .campaign-status for active session status, .campaign-status--alert for stale-brief warnings (>180 days), .meta-label for compact timing/license notes, and .rep-badge above matched lawmaker headings.",
+      "whenNotToUse": "Never wrap status labels in rounded pastel boxes, light tinted pills, or decorative emoji badges.",
+      "accessibility": "Always convey state in plain text alongside the colored square pseudo-element so status never relies on color alone.",
+      "variants": [
+        ".campaign-status (green 8px square indicator + uppercase label)",
+        ".campaign-status--alert (alert-red 8px square indicator + alert text)",
+        ".meta-label (muted tabular metadata caption)",
+        ".rep-badge (uppercase civic-blue chamber/district label)"
+      ],
+      "html": "<div class=\"campaign-card-head\">\n  <span class=\"campaign-status\">Specimen · Active Session</span>\n  <span class=\"campaign-status campaign-status--alert\">Specimen · Review &gt;180d</span>\n  <span class=\"meta-label\">CC0 1.0 · Specimen</span>\n  <span class=\"rep-badge\">Specimen Chamber · District 00</span>\n</div>"
+    },
+    {
+      "id": "masthead",
+      "name": "Masthead",
+      "category": "chrome",
+      "status": "stable",
+      "cssSection": "Masthead",
+      "classes": [
+        ".masthead",
+        ".masthead--platform",
+        ".masthead-inner",
+        ".masthead-brand",
+        ".masthead-nav",
+        ".masthead-cta"
+      ],
+      "specimenId": "specimen-masthead",
+      "summary": "Sticky ink-black top bar pairing the cap-height aligned LE seal mark and condensed wordmark with concise section navigation and a high-contrast primary CTA.",
+      "whenToUse": "Include exactly one <header class=\"masthead\"> per page: use .masthead--platform for the hub, organizer docs, style guide, and local tools, and .masthead--campaign for state campaign pages.",
+      "whenNotToUse": "Do not overload .masthead-nav with dropdown menus, search bars, or more than 4–5 concise top-level links.",
+      "accessibility": "Wrap navigation in <nav aria-label=\"...\">, provide descriptive aria-label on the home link, mark decorative slash separators and SVG icons aria-hidden=\"true\", and preserve yellow :focus-visible rings.",
+      "variants": [
+        ".masthead--platform (white-outlined .masthead-cta + optional .masthead-role descriptor)",
+        ".masthead--campaign (solid safety-yellow .masthead-cta + BRAND / CAMPAIGN breadcrumb)"
+      ],
+      "html": "<header class=\"masthead masthead--platform\">\n  <div class=\"masthead-inner\">\n    <div class=\"masthead-brand\">\n      <a class=\"masthead-brand-link\" href=\"../\" aria-label=\"Labor Ethics home\">\n        <span class=\"seal-mark\" aria-hidden=\"true\">\n          <img src=\"../logo.svg\" width=\"25\" height=\"25\" alt=\"\" decoding=\"async\">\n        </span>\n        <span class=\"masthead-title\">LABOR ETHICS</span>\n      </a>\n      <span class=\"masthead-role\">Worker Rights</span>\n    </div>\n    <nav class=\"masthead-nav\" aria-label=\"Primary\">\n      <a href=\"#section-one\">Section One</a>\n      <a class=\"masthead-cta\" href=\"#action\">Take Action</a>\n    </nav>\n  </div>\n</header>"
+    },
+    {
+      "id": "site-footer",
+      "name": "Site Footer",
+      "category": "chrome",
+      "status": "stable",
+      "cssSection": "Site Footer (.site-footer)",
+      "classes": [
+        ".site-footer",
+        ".footer-inner",
+        ".footer-brand",
+        ".footer-brand-head",
+        ".footer-headline",
+        ".footer-note",
+        ".footer-groups"
+      ],
+      "specimenId": "specimen-site-footer",
+      "summary": "Static 2-column ink-black footer with explicit lockup, primary white headline, muted note, and two yellow-link navigation columns.",
+      "whenToUse": "Place at the bottom of every public page and local tool using the appropriate page variant modifier (--hub, --platform, --campaign, or --tool).",
+      "whenNotToUse": "Do not add multi-row mega-footers, newsletter signup forms, or third-party social tracking widgets.",
+      "accessibility": "Wrap .footer-groups in <nav aria-label=\"Footer\">, use heading level <h2> for .footer-col-title on full pages, and keep yellow link contrast against #11161F.",
+      "variants": [
+        ".site-footer--hub (root hub footer)",
+        ".site-footer--platform (organizer platform footer)",
+        ".site-footer--campaign (state campaign footer with optional local-export button)",
+        ".site-footer--tool (docs, style guide, and local organizer tools)"
+      ],
+      "html": "<footer class=\"site-footer site-footer--tool\">\n  <div class=\"section-container footer-inner\">\n    <div class=\"footer-brand\">\n      <div class=\"footer-brand-head\">\n        <a class=\"masthead-brand-link\" href=\"../\" aria-label=\"Labor Ethics home\">\n          <span class=\"seal-mark\" aria-hidden=\"true\">\n            <img src=\"../logo.svg\" width=\"25\" height=\"25\" alt=\"\" decoding=\"async\">\n          </span>\n          <span class=\"masthead-title\">LABOR ETHICS</span>\n        </a>\n        <span class=\"masthead-sep\" aria-hidden=\"true\">/</span>\n        <span class=\"masthead-sub\">SPECIMEN TOOL</span>\n      </div>\n      <p class=\"footer-headline\">Specimen primary statement in white.</p>\n      <p class=\"footer-note\">Specimen secondary note in muted slate-on-dark.</p>\n    </div>\n    <nav class=\"footer-groups\" aria-label=\"Footer\">\n      <div class=\"footer-col\">\n        <h2 class=\"footer-col-title\">Column One</h2>\n        <ul class=\"footer-links\">\n          <li><a href=\"#one\">First Link</a></li>\n        </ul>\n      </div>\n      <div class=\"footer-col\">\n        <h2 class=\"footer-col-title\">Column Two</h2>\n        <ul class=\"footer-links\">\n          <li><a href=\"#two\">Second Link</a></li>\n        </ul>\n      </div>\n    </nav>\n  </div>\n</footer>"
+    },
+    {
+      "id": "poster-hero",
+      "name": "Poster Hero & Petition Split",
+      "category": "layout",
+      "status": "stable",
+      "cssSection": "Poster Hero & Petition Split",
+      "classes": [
+        ".poster-hero",
+        ".poster-sheet",
+        ".hero-split",
+        ".hero-argument",
+        ".proposal-list",
+        ".loophole-note",
+        ".petition-panel"
+      ],
+      "specimenId": "specimen-poster-hero",
+      "summary": "Safety-yellow compliance placard frame splitting the left-hand numbered policy argument (.proposal-list + .loophole-note) from the right-hand elevated action sheet (.petition-panel).",
+      "whenToUse": "Use as the opening hero band on the visitor hub and state campaign pages to pair the case for reform directly beside the immediate action form.",
+      "whenNotToUse": "Do not place stacked uppercase eyebrows above the hero <h1>, and never apply --shadow-sheet to cards outside .petition-panel.",
+      "accessibility": "Keep a single <h1> inside .hero-argument (outside specimens), label <ol class=\"proposal-list\"> with aria-label, and ensure <aside class=\"petition-panel\"> has aria-labelledby pointing to its <h2>.",
+      "variants": [
+        "7fr / 5fr split on desktop (> 1080px)",
+        "Single-column stacked sheet <= 1080px"
+      ],
+      "html": "<section class=\"poster-hero\" aria-labelledby=\"hero-heading\">\n  <div class=\"poster-sheet\">\n    <div class=\"hero-split\">\n      <div class=\"hero-argument\">\n        <h1 id=\"hero-heading\">Specimen Campaign Headline.</h1>\n        <p class=\"hero-lead\">Specimen lead paragraph explaining the workplace issue in plain language.</p>\n        <ol class=\"proposal-list\" aria-label=\"Specimen policy proposals\">\n          <li><strong>First standard.</strong> <span>Plain description of the proposed rule.</span></li>\n          <li><strong>Second standard.</strong> <span>Plain description of enforcement and scope.</span></li>\n        </ol>\n        <p class=\"loophole-note\"><strong>Specimen context note:</strong> Shaded yellow callout explaining why existing law leaves a gap.</p>\n      </div>\n      <aside class=\"petition-panel\" aria-labelledby=\"panel-heading\">\n        <div class=\"petition-header\">\n          <div class=\"petition-header-top\">\n            <h2 id=\"panel-heading\">Take Action</h2>\n            <span class=\"meta-label\">~20 sec · Specimen</span>\n          </div>\n          <p class=\"petition-sub\">Clear privacy summary before any input fields.</p>\n        </div>\n      </aside>\n    </div>\n  </div>\n</section>"
+    },
+    {
+      "id": "form-field",
+      "name": "Form Field & Deferred Validation",
+      "category": "forms",
+      "status": "stable",
+      "cssSection": "Forms, Inputs & Deferred Validation",
+      "classes": [
+        ".field",
+        ".req-mark",
+        ".hint",
+        ".zip-status",
+        ".error-msg",
+        ".submit-error"
+      ],
+      "specimenId": "specimen-form-field",
+      "summary": "Vertical label-hint-input-feedback stack supporting live ZIP status states (in-state, unlisted, out-of-state) and deferred :user-invalid / .user-invalid-fallback error messages.",
+      "whenToUse": "Use for every text, email, ZIP, select, file, and textarea control across campaign forms and static lookup panels.",
+      "whenNotToUse": "Never rely on placeholder text as a substitute for <label> or .hint, and never display validation errors before the user interacts or submits.",
+      "accessibility": "Pair every input with a programmatic <label for=\"...\">, connect .hint via aria-describedby, use aria-live=\"polite\" on .zip-status, and keep 48px+ control height.",
+      "variants": [
+        "Default idle state",
+        ".zip-status[data-state=\"in-state\"] (valid-green verification)",
+        ".zip-status[data-state=\"out-of-state\"] (alert-red out-of-region notice)",
+        ":user-invalid / .user-invalid-fallback + .error-msg + .submit-error"
+      ],
+      "html": "<div class=\"field\">\n  <label for=\"specimen-zip\">State ZIP code <span class=\"req-mark\" aria-hidden=\"true\">*</span></label>\n  <span id=\"specimen-zip-hint\" class=\"hint\">5 digits (specimen example: 00000)</span>\n  <input type=\"text\" id=\"specimen-zip\" name=\"zipCode\" required maxlength=\"5\" inputmode=\"numeric\" aria-describedby=\"specimen-zip-hint\">\n  <div class=\"error-msg\">\n    <span>Enter a valid 5-digit ZIP code.</span>\n  </div>\n  <p class=\"zip-status\" data-state=\"in-state\" aria-live=\"polite\">Specimen City, ST — verified range</p>\n</div>"
+    },
+    {
+      "id": "screenshot-callout",
+      "name": "Screenshot Callout",
+      "category": "forms",
+      "status": "stable",
+      "cssSection": "Forms, Inputs & Deferred Validation",
+      "classes": [
+        ".screenshot-callout",
+        ".callout-why"
+      ],
+      "specimenId": "specimen-screenshot-callout",
+      "summary": "Civic-blue wash enclosure highlighting optional evidence uploads and reminding contributors to crop out personal identifiers.",
+      "whenToUse": "Wrap optional file upload fields inside Firebase-mode petition forms where concrete redacted screenshots strengthen lawmaker briefings.",
+      "whenNotToUse": "Never use inside static-mode forms (where no server exists to receive files) or for mandatory form sections.",
+      "accessibility": "Ensure the enclosed file <input> keeps a visible <label>, aria-describedby hint on redaction and file limits, and >= 4.5:1 contrast inside --civic-blue-wash.",
+      "variants": [
+        "Default optional evidence container"
+      ],
+      "html": "<div class=\"screenshot-callout\">\n  <div class=\"field\">\n    <label for=\"specimen-file\">Add a screenshot (optional)</label>\n    <p class=\"callout-why\">Specimen note explaining why optional redacted evidence helps organizers.</p>\n    <span id=\"specimen-file-hint\" class=\"hint\">PNG, JPG, or WebP up to 8 MB. Crop out personal details.</span>\n    <input type=\"file\" id=\"specimen-file\" accept=\"image/png,image/jpeg,image/webp\" aria-describedby=\"specimen-file-hint\">\n  </div>\n</div>"
+    },
+    {
+      "id": "submission-receipt",
+      "name": "Submission Receipt",
+      "category": "forms",
+      "status": "stable",
+      "cssSection": "Forms, Inputs & Deferred Validation",
+      "classes": [
+        ".submission-receipt",
+        ".receipt-head",
+        ".receipt-actions"
+      ],
+      "specimenId": "specimen-submission-receipt",
+      "summary": "Post-submit valid-green confirmation panel acknowledging the saved signature and directing the visitor to the email-lawmakers step.",
+      "whenToUse": "Reveal after a successful petition submission to clearly separate signature storage from the optional next step of emailing lawmakers.",
+      "whenNotToUse": "Never display before form completion or fabricate public signer counters inside the receipt.",
+      "accessibility": "Use role=\"status\" aria-live=\"polite\" on .submission-receipt and move focus to the receipt heading (tabindex=\"-1\") upon reveal.",
+      "variants": [
+        "Firebase submission receipt with primary email CTA and secondary add-another button"
+      ],
+      "html": "<div class=\"submission-receipt\" role=\"status\" aria-live=\"polite\">\n  <div class=\"receipt-head\">\n    <svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><rect x=\"2.5\" y=\"2.5\" width=\"15\" height=\"15\"/><path d=\"M6 10.2l2.6 2.6L14.2 7\"/></svg>\n    <h3 tabindex=\"-1\">Specimen Receipt Confirmation</h3>\n  </div>\n  <p class=\"receipt-status-flag\"><strong>Signature saved; email not sent yet.</strong></p>\n  <div class=\"receipt-actions\">\n    <a href=\"#contacts\" class=\"btn-primary\"><span>Email Your Lawmakers</span></a>\n    <button type=\"button\" class=\"btn-secondary-sm\">Add Another Screenshot</button>\n  </div>\n</div>"
+    },
+    {
+      "id": "statutory-table",
+      "name": "Responsive Statutory Table",
+      "category": "data",
+      "status": "stable",
+      "cssSection": "Lower Ledger Sections & Responsive Data Table",
+      "classes": [
+        ".table-scroll",
+        ".statutory-table",
+        ".table-sub"
+      ],
+      "specimenId": "specimen-statutory-table",
+      "summary": "Ink-bordered evidence ledger table that automatically converts each row into a stacked 2px card below 680px using td[data-label] pseudo-headings.",
+      "whenToUse": "Use for multi-column comparative evidence, company policies, or statutory gap tables with primary-source citations beneath.",
+      "whenNotToUse": "Never omit data-label attributes on <td> cells, and never populate rows with unverified claims lacking dated https:// sources.",
+      "accessibility": "Wrap in <div class=\"table-scroll\" role=\"region\" aria-labelledby=\"...\" tabindex=\"0\">, use scope=\"col\" and scope=\"row\" headers, and set non-empty data-label=\"...\" on every <td>.",
+      "variants": [
+        "Desktop multi-column ledger (> 680px)",
+        "Mobile stacked ledger cards (<= 680px, driven by data-label)"
+      ],
+      "html": "<div class=\"table-scroll\" role=\"region\" aria-label=\"Specimen evidence table\" tabindex=\"0\">\n  <table class=\"statutory-table\">\n    <thead>\n      <tr>\n        <th scope=\"col\">Example Entity</th>\n        <th scope=\"col\">Requirement</th>\n        <th scope=\"col\">Source Rule</th>\n      </tr>\n    </thead>\n    <tbody>\n      <tr>\n        <th scope=\"row\">Sample Platform A <span class=\"table-sub\">Specimen row</span></th>\n        <td data-label=\"Requirement\">Specimen summary of a documented practice.</td>\n        <td data-label=\"Source Rule\">Requires a dated https:// primary source in campaign.json.</td>\n      </tr>\n    </tbody>\n  </table>\n</div>"
+    },
+    {
+      "id": "campaign-card",
+      "name": "Campaign Card",
+      "category": "layout",
+      "status": "stable",
+      "cssSection": "Foundation Hub Components (laborethics.org/)",
+      "classes": [
+        ".campaign-list",
+        ".campaign-card",
+        ".campaign-card-head",
+        ".campaign-actions"
+      ],
+      "specimenId": "specimen-campaign-card",
+      "summary": "Structured hub listing item pairing a condensed campaign title and .campaign-status indicator with a brief summary and full-width primary action link.",
+      "whenToUse": "Use inside <ul class=\"campaign-list\"> on the root hub to list verified active campaigns.",
+      "whenNotToUse": "Never add chapters or campaigns dynamically from unverified sources; active entries must match public/chapters.json and remain linked without JS.",
+      "accessibility": "Render as <li> inside <ul> with <h3> card heading and clear destination text in the .btn-primary link.",
+      "variants": [
+        "Active chapter card inside .campaign-list"
+      ],
+      "html": "<ul class=\"campaign-list\">\n  <li class=\"campaign-card\">\n    <div class=\"campaign-card-head\">\n      <h3>Specimen Campaign · ST</h3>\n      <span class=\"campaign-status\">Specimen · Active Session</span>\n    </div>\n    <p>Illustrative campaign card summary showing the shared hub layout.</p>\n    <div class=\"campaign-actions\">\n      <a class=\"btn-primary\" href=\"#campaign\"><span>Open Specimen Campaign</span></a>\n    </div>\n  </li>\n</ul>"
+    },
+    {
+      "id": "mode-card",
+      "name": "Mode & Tier Card",
+      "category": "layout",
+      "status": "stable",
+      "cssSection": "Hub: Find Your State (public/index.html + public/hub.js)",
+      "classes": [
+        ".modes-grid",
+        ".mode-card",
+        ".mode-card-head",
+        ".mode-facts"
+      ],
+      "specimenId": "specimen-mode-card",
+      "summary": "Comparison card with a ruled header (.mode-card-head), borderless .meta-label, concise prose, and bulleted .mode-facts list.",
+      "whenToUse": "Use on organizer and documentation pages inside .modes-grid (2-up) or .modes-grid--three (3-up) to compare architectural modes or chapter tiers.",
+      "whenNotToUse": "Avoid turning every page section into equal-height card grids when a simple ledger list or table is clearer.",
+      "accessibility": "Use semantic <article class=\"mode-card\"> with <h3> inside .mode-card-head and standard <ul> for .mode-facts.",
+      "variants": [
+        ".modes-grid (2-column grid)",
+        ".modes-grid.modes-grid--three (3-column tier grid)"
+      ],
+      "html": "<div class=\"modes-grid\">\n  <article class=\"mode-card\">\n    <div class=\"mode-card-head\">\n      <h3>Specimen Mode</h3>\n      <span class=\"meta-label\">Static Default</span>\n    </div>\n    <p>Illustrative mode card summarizing deployment trade-offs.</p>\n    <ul class=\"mode-facts\">\n      <li><strong>Zero database:</strong> No personal data stored on a server.</li>\n      <li><strong>In-browser lookup:</strong> Postal matching runs client-side.</li>\n    </ul>\n  </article>\n</div>"
+    },
+    {
+      "id": "confirm-dialog",
+      "name": "Confirmation Modal Dialog",
+      "category": "overlays",
+      "status": "stable",
+      "cssSection": "Contacts & Constituent Email Section",
+      "classes": [
+        ".confirm-dialog",
+        ".confirm-dialog-actions"
+      ],
+      "specimenId": "specimen-confirm-dialog",
+      "summary": "Native <dialog> modal with a 3px ink border, dark backdrop scrim, overscroll containment, and explicit keep/replace form actions.",
+      "whenToUse": "Use exclusively for destructive or overwrite confirmations (such as replacing user edits in the lawmaker email composer) that require explicit focus protection.",
+      "whenNotToUse": "Never use modal dialogs for routine navigation, announcements, or non-destructive previews.",
+      "accessibility": "Open via .showModal() (or Invoker Command show-modal), label with aria-labelledby pointing to the dialog title, place autofocus on the safe default action, and support Esc to cancel.",
+      "variants": [
+        "Native modal <dialog class=\"confirm-dialog\"> with <form method=\"dialog\">"
+      ],
+      "html": "<dialog id=\"specimen-confirm-dialog-el\" class=\"confirm-dialog\" aria-labelledby=\"specimen-dialog-title\">\n  <h1 id=\"specimen-dialog-title\">Specimen: Replace your edits?</h1>\n  <p>Switching letter versions will replace the changes you made to your draft.</p>\n  <form method=\"dialog\" class=\"confirm-dialog-actions\">\n    <button type=\"submit\" value=\"keep\" class=\"btn-secondary\" autofocus>Keep my edits</button>\n    <button type=\"submit\" value=\"replace\" class=\"btn-primary\">Replace letter</button>\n  </form>\n</dialog>"
+    },
+    {
+      "id": "bill-tracker",
+      "name": "Legislative Bill Tracker",
+      "category": "civic",
+      "status": "stable",
+      "cssSection": "Reusable Civic Campaign Components",
+      "classes": [
+        ".bill-tracker",
+        ".bill-tracker-head",
+        ".bill-id",
+        ".bill-steps",
+        ".bill-step",
+        ".bill-tracker-meta"
+      ],
+      "specimenId": "specimen-bill-tracker",
+      "summary": "Container-queried legislative milestone tracker displaying a bill identifier, current status indicator, ordered step rail (done / current / upcoming), and verification date.",
+      "whenToUse": "Use on verified state campaign pages only when an actual bill has been introduced and verified with official legislative URLs.",
+      "whenNotToUse": "Never fabricate bill numbers or status steps for pre-introduction campaigns; follow docs/PRODUCT.md confirmed-absences rules.",
+      "accessibility": "Represent steps as an ordered list (<ol class=\"bill-steps\">) with explicit text state and tabular numerals; stacks automatically below 560px container width.",
+      "variants": [
+        ".bill-step[data-state=\"done\"] (valid-green wash + top rule)",
+        ".bill-step[data-state=\"current\"] (safety-yellow highlight + black top rule)",
+        ".bill-step[data-state=\"upcoming\"] (cool-slate muted upcoming step)"
+      ],
+      "html": "<article class=\"bill-tracker\" aria-label=\"Specimen bill tracker\">\n  <div class=\"bill-tracker-head\">\n    <h3>Specimen Bill Title</h3>\n    <div class=\"bill-tracker-badges\">\n      <span class=\"bill-id\">SPECIMEN · S0000 / A0000</span>\n      <span class=\"campaign-status\">Specimen · Committee</span>\n    </div>\n  </div>\n  <p class=\"bill-tracker-summary\">Illustrative specimen only — not a live bill.</p>\n  <ol class=\"bill-steps\">\n    <li class=\"bill-step\" data-state=\"done\"><span class=\"bill-step-num\">01 · DONE</span><span class=\"bill-step-label\">Introduced</span></li>\n    <li class=\"bill-step\" data-state=\"current\"><span class=\"bill-step-num\">02 · CURRENT</span><span class=\"bill-step-label\">Committee</span></li>\n    <li class=\"bill-step\" data-state=\"upcoming\"><span class=\"bill-step-num\">03 · NEXT</span><span class=\"bill-step-label\">Floor Vote</span></li>\n    <li class=\"bill-step\" data-state=\"upcoming\"><span class=\"bill-step-num\">04 · FINAL</span><span class=\"bill-step-label\">Enacted</span></li>\n  </ol>\n  <div class=\"bill-tracker-meta\">\n    <span>Specimen status: Committee review</span>\n    <span>Illustrative only</span>\n  </div>\n</article>"
+    },
+    {
+      "id": "hearing-notice",
+      "name": "Committee Hearing Notice",
+      "category": "civic",
+      "status": "stable",
+      "cssSection": "Reusable Civic Campaign Components",
+      "classes": [
+        ".hearing-notice",
+        ".hearing-notice-head",
+        ".hearing-date",
+        ".hearing-meta",
+        ".hearing-actions"
+      ],
+      "specimenId": "specimen-hearing-notice",
+      "summary": "Yellow-header compliance placard notice for legislative committee hearings, pairing date/time, structured <dl class=\"hearing-meta\"> details, and full-width mobile actions.",
+      "whenToUse": "Use when a state legislature schedules an official committee hearing or public testimony window for a campaign issue.",
+      "whenNotToUse": "Do not publish speculative dates or unconfirmed room details.",
+      "accessibility": "Use a semantic <dl class=\"hearing-meta\"> for key-value schedule metadata and clear link text for external testimony instructions; stacks below 520px container width.",
+      "variants": [
+        "Standard committee hearing placard with primary action + secondary official notice link"
+      ],
+      "html": "<article class=\"hearing-notice\" aria-label=\"Specimen hearing notice\">\n  <div class=\"hearing-notice-head\">\n    <h3>Specimen Committee Hearing</h3>\n    <span class=\"hearing-date\">SPECIMEN DATE · 10:00 AM</span>\n  </div>\n  <div class=\"hearing-notice-body\">\n    <p>Illustrative specimen only — not a scheduled hearing.</p>\n    <dl class=\"hearing-meta\">\n      <div><dt>Location</dt><dd>Specimen Room 000</dd></div>\n      <div><dt>Written Testimony</dt><dd>Specimen deadline</dd></div>\n    </dl>\n    <div class=\"hearing-actions\">\n      <a class=\"btn-primary\" href=\"#testimony\"><span>Specimen Testimony Guide</span></a>\n      <a class=\"btn-secondary\" href=\"#notice\">Official Notice (Specimen)</a>\n    </div>\n  </div>\n</article>"
+    },
+    {
+      "id": "evidence-excerpt",
+      "name": "Primary-Source Evidence Excerpt",
+      "category": "civic",
+      "status": "stable",
+      "cssSection": "Reusable Civic Campaign Components",
+      "classes": [
+        ".evidence-excerpt",
+        ".evidence-excerpt--statute",
+        ".evidence-quote",
+        ".evidence-mark",
+        ".evidence-citation",
+        ".evidence-ref"
+      ],
+      "specimenId": "specimen-evidence-excerpt",
+      "summary": "Verbatim primary-source quotation block with a 4px accent border, semantic <mark class=\"evidence-mark\"> highlighting, and tabular source citation footer.",
+      "whenToUse": "Use to quote exact contract terms, privacy policies, or statutory clauses with a dated https:// citation.",
+      "whenNotToUse": "Never paraphrase inside .evidence-quote or omit the verifiable source citation in .evidence-citation.",
+      "accessibility": "Use <figure> / <blockquote> / <figcaption> semantics so screen readers identify quoted material and attribution distinctly.",
+      "variants": [
+        ".evidence-excerpt (white surface with civic-blue 4px leading rule for company terms)",
+        ".evidence-excerpt--statute (cool-slate surface with ink-black 4px leading rule for statute text)"
+      ],
+      "html": "<figure class=\"evidence-excerpt\">\n  <blockquote class=\"evidence-quote\">\n    <p>“Illustrative verbatim quote specimen highlighting <mark class=\"evidence-mark\">key disputed fine print</mark> for constituent review.”</p>\n  </blockquote>\n  <figcaption class=\"evidence-citation\">\n    <span>Specimen Terms of Use · Illustrative only</span>\n    <span class=\"evidence-ref\">SPECIMEN-REF-00</span>\n  </figcaption>\n</figure>"
+    }
+  ]
+}

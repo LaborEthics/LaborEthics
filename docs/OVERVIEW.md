@@ -19,7 +19,7 @@ This repository gives any community group or organizer two reusable pieces:
 
 ---
 
-## 2. Two Ways to Run It (Your Privacy Choice)
+## 2. Two Privacy Modes (No Database by Default)
 
 You do **not** have to collect anyone's personal data to use this software. Choose the option that fits your organization:
 
@@ -32,21 +32,22 @@ You do **not** have to collect anyone's personal data to use this software. Choo
 
 ---
 
-## 2a. Three Ways to Take Part
+## 3. Two Ways to Launch in Your Area
 
-| Tier | Where | Who it's for |
+`laborethics.org` routes visitors by ZIP code to verified state campaigns (starting with New York). If you want to organize where you live, pick the path that fits your group:
+
+| Path | Where | Who it's for |
 | :--- | :--- | :--- |
-| **Official** | `laborethics.org` + the New York campaign | Run by the Labor Ethics maintainers |
-| **US State Chapter** | `<state>.laborethics.org` | US organizers who want to run their state as part of Labor Ethics, under a short chapter agreement, without buying a domain |
-| **Independent Fork** | Your own domain and brand | Anyone, anywhere, including every campaign outside the US |
+| **US State Chapter** | `<state>.laborethics.org` | US organizers who want to run their state's campaign under the Labor Ethics banner, under a short chapter agreement, without buying a domain |
+| **Independent Fork** | Your own domain and brand | Anyone, anywhere, including every campaign outside the US and groups using their own brand |
 
-The `laborethics.org` home page has a "find your state" ZIP lookup that sends visitors to their state's chapter when one exists. See **[CHAPTERS.md](./CHAPTERS.md)** for the full plan.
+See **[CHAPTERS.md](./CHAPTERS.md)** for how state chapters and cross-state ZIP routing work, or **[FORKING.md](./FORKING.md)** to launch independently.
 
 ---
 
-## 3. Live Reference Campaign: New York "Human Review First"
+## 4. Active Campaign in Action: Human Review First · NY
 
-The repository ships with one live, state-specific reference campaign in New York (`/ny/human-review-first/`). Its plain-English policy ask has three parts:
+The repository includes our active New York legislative campaign (`/ny/human-review-first/`), which also serves as a working example of the platform in action. Its plain-English policy ask has three parts:
 
 1. **Let People Apply First (Narrow Performance Exception):** Employers and 1099 platforms cannot require a video or audio interview just to submit an application—except for roles where on-camera or vocal performance is the core job itself.
 2. **Require Human Review Before Video Interviews:** Prohibit automated mass video-interview requests after submission; require individualized human review first and limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role.
@@ -56,7 +57,7 @@ New York was verified first—complete with NYS Senate and NYS Assembly lookup g
 
 ---
 
-## 4. What Anyone Can Do Right Now
+## 5. What Anyone Can Do Right Now
 
 - **Read or share the New York campaign:** Inspect [public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html) or preview the site locally (see [Developers](./DEVELOPERS.md)).
 - **Borrow the plain-language campaign copy:** All campaign briefs under `campaigns/` are dedicated to the public domain (`CC0 1.0`). Adapt the issue text, emails, and talking points for your state or union without asking permission.
@@ -65,7 +66,7 @@ New York was verified first—complete with NYS Senate and NYS Assembly lookup g
 
 ---
 
-## 5. Trust & Open-Source Boundaries
+## 6. Trust & Open-Source Boundaries
 
 - **Software License (`MIT`):** Website code, styles, build tests, and region lookup packs are free to reuse, modify, and self-host with attribution. See [LICENSE](../LICENSE).
 - **Campaign Copy (`CC0 1.0`):** Issue briefs and constituent templates in `campaigns/` are public domain.

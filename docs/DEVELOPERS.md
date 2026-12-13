@@ -34,7 +34,7 @@ Then open in your browser:
 
 - **Visitor hub:** `http://127.0.0.1:5050/` ([public/index.html](../public/index.html)) — try `http://127.0.0.1:5050/?zip=90210#find-your-state`
 - **Organizer / open-source page:** `http://127.0.0.1:5050/platform/` ([public/platform/index.html](../public/platform/index.html))
-- **Reference New York campaign:** `http://127.0.0.1:5050/ny/human-review-first/` ([public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html))
+- **Active New York campaign (working example):** `http://127.0.0.1:5050/ny/human-review-first/` ([public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html))
 - **Live visual style guide:** `http://127.0.0.1:5050/style-guide/` ([public/style-guide/index.html](../public/style-guide/index.html))
 
 ---

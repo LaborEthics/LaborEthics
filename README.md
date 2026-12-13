@@ -2,7 +2,7 @@
 
 Open civic campaign software, state legislative lookup directories, and public-domain issue briefs—built so workers and community organizers can run clean, accountable campaigns without tracking cookies, account walls, or dark patterns.
 
-Ships with a verified New York reference campaign (**Human Review First**, `/ny/human-review-first/`) that runs either as a **no-database static website** (default) or as a **private petition website on your own Firebase project**.
+Includes the active New York campaign (**Human Review First**, `/ny/human-review-first/`)—a live legislative drive you can also inspect as a working example of the platform—which runs either as a **no-database static website** (default) or as a **private petition website on your own Firebase project**.
 
 ---
 

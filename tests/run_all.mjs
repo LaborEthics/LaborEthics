@@ -14,7 +14,8 @@ const SUITES = [
   'test_email_composer.mjs',
   'test_chapters.mjs',
   'test_submission_packet.mjs',
-  'test_district_evidence.mjs'
+  'test_district_evidence.mjs',
+  'test_design_system.mjs'
 ];
 
 let failed = 0;

@@ -47,11 +47,11 @@
         <div class="section-header-split">
           <h1 id="main-heading" tabindex="-1">The Open-Source Platform Behind Labor Ethics</h1>
           <p>
-            Every Labor Ethics campaign runs on free, open-source code and public-domain policy text. US organizers can run their state as a Labor Ethics chapter. Organizers anywhere else can copy it and publish under their own name.
+            Every Labor Ethics campaign runs on free, open-source code and public-domain policy text. Organizers in the US can launch a state chapter under the Labor Ethics banner, and organizers anywhere can copy the platform to publish under their own name.
           </p>
         </div>
         <p class="fork-lead">
-          This page is for organizers and developers. If you came here to act on a campaign, <a href="../#find-your-state">find your state on the home page</a>. Campaigns on laborethics.org are researched legislative drives. Visitors cannot post their own petitions.
+          This page is for organizers and developers. Looking for an active campaign to sign or share? <a href="../#find-your-state">Find your state on the home page</a>. Campaigns on laborethics.org are researched legislative drives, not user-submitted petitions.
         </p>
       </div>
     </section>
@@ -60,7 +60,7 @@
       <div class="section-container">
         <div class="section-header-split">
           <h2 id="blocks-heading">Two Open-Source Building Blocks</h2>
-          <p>The website, the lawmaker directory, and the policy brief are kept separate, so you can reuse the platform once and adapt it for any issue or place.</p>
+          <p>The website, the lawmaker directory, and the policy brief are kept separate, so you can reuse the platform once and adapt it for any issue or place. Our active New York campaign runs on these exact pieces, so you can inspect a real campaign in action.</p>
         </div>
 
         <div class="modes-grid">
@@ -90,7 +90,7 @@
             <ul class="mode-facts">
               <li><strong>Plain text only, no runnable code:</strong> Automated checks reject HTML, scripts, and non-<code class="inline-code">https://</code> links, so sharing briefs stays safe.</li>
               <li><strong>Every claim needs a live source:</strong> Each company or policy row cites primary-source URLs and a <code class="inline-code">lastVerified</code> date. Briefs older than 180 days are flagged for review.</li>
-              <li><strong>Starter brief included:</strong> Adapt <code class="inline-code">campaigns/human-review-first/campaign.json</code> for your own state or country, or write a new one.</li>
+              <li><strong>Real campaign brief included:</strong> Adapt <code class="inline-code">campaigns/human-review-first/campaign.json</code>—the brief behind our active New York campaign—for your own state or country, or write a new one.</li>
             </ul>
           </article>
         </div>
@@ -100,52 +100,40 @@
     <section class="ledger-section" id="chapters" aria-labelledby="chapters-heading">
       <div class="section-container">
         <div class="section-header-split">
-          <h2 id="chapters-heading">Three Ways to Run It</h2>
-          <p>Labor Ethics runs New York. Other US states can join as chapters on their own subdomain, so a campaign in California looks and works like part of one platform.</p>
+          <h2 id="chapters-heading">Two Ways to Launch in Your Area</h2>
+          <p>laborethics.org routes visitors by ZIP code to verified state campaigns. If you want to organize where you live, pick the path that fits your group.</p>
         </div>
 
-        <div class="modes-grid modes-grid--three">
+        <div class="modes-grid">
           <article class="mode-card">
             <div class="mode-card-head">
-              <h3>Official</h3>
-              <span class="meta-label">laborethics.org</span>
-            </div>
-            <p>The home page and the New York campaign, run and verified by the Labor Ethics maintainers.</p>
-            <ul class="mode-facts">
-              <li>New York petition data is held by Labor Ethics.</li>
-              <li>Home page sends visitors to the right state.</li>
-            </ul>
-          </article>
-
-          <article class="mode-card">
-            <div class="mode-card-head">
-              <h3>US State Chapter</h3>
+              <h3>1. US State Chapter</h3>
               <span class="meta-label">&lt;state&gt;.laborethics.org</span>
             </div>
-            <p>Local organizers run their state's campaign under the Labor Ethics name, on a subdomain such as <code class="inline-code">ca.laborethics.org</code>.</p>
+            <p>Run your state's campaign under the shared Labor Ethics banner on a dedicated subdomain such as <code class="inline-code">ca.laborethics.org</code>—without buying a domain or managing separate web hosting.</p>
             <ul class="mode-facts">
-              <li>Requires a short written chapter agreement.</li>
-              <li>Built from the shared code, so fixes reach every state.</li>
-              <li>Starts in no-database mode. If a chapter collects signatures, it holds that data in its own project.</li>
+              <li><strong>Linked from the main hub:</strong> Visitors who enter a ZIP code from your state on laborethics.org—or on another state's campaign page—are routed straight to your chapter.</li>
+              <li><strong>Shared codebase &amp; fixes:</strong> Your state's hand-verified lawmaker directory and campaign page live in the shared GitHub repository under a short written chapter agreement, so improvements reach every state together.</li>
+              <li><strong>No database required:</strong> Chapters start in zero-data static mode. If your team runs a state petition, submissions go exclusively to your chapter's own Firebase project.</li>
             </ul>
           </article>
 
           <article class="mode-card">
             <div class="mode-card-head">
-              <h3>Independent Fork</h3>
+              <h3>2. Independent Fork</h3>
               <span class="meta-label">Your own domain</span>
             </div>
-            <p>Anyone, in any country, can copy the code and briefs and run their own campaign without asking.</p>
+            <p>Copy the code and public-domain briefs to publish a standalone site under your own organization's name and domain—anywhere in the world, without asking permission.</p>
             <ul class="mode-facts">
-              <li>Use your own name, domain, and contact address.</li>
-              <li>Remove the Labor Ethics name and logo.</li>
-              <li>Recommended for every campaign outside the US.</li>
+              <li><strong>Full editorial independence:</strong> Built for campaigns outside the US, coalitions with their own brand, or issues outside Labor Ethics' scope.</li>
+              <li><strong>Your own branding:</strong> Replace the Labor Ethics name, logo, and laborethics.org links with your own name, domain, and contact address.</li>
+              <li><strong>Host anywhere for free:</strong> Deploy in no-database mode on GitHub Pages, Cloudflare Pages, or Netlify, or connect your own Firebase project.</li>
             </ul>
           </article>
         </div>
 
         <p class="fork-lead fork-lead--after">
-          Want to start a chapter in your state? Open an issue on GitHub titled "Chapter: [your state]". Chapters are added one at a time, after the state's lawmaker data has been checked by hand. <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">Read the full chapter plan on GitHub</a> (<code class="inline-code">docs/CHAPTERS.md</code>).
+          Want to launch a US state chapter? Open an issue on GitHub titled "Chapter: [Your State]" using the checklist in <code class="inline-code">docs/CHAPTER_AGREEMENT.md</code>. Chapters go live once your state's lawmaker data and statutory citations are verified by hand. <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">Read the chapter guide on GitHub</a>.
         </p>
       </div>
     </section>
@@ -182,13 +170,13 @@
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
           </a>
           <a class="btn-secondary" href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Browse Community Briefs</a>
-          <a class="btn-secondary" href="../ny/human-review-first/">See the Live NY Campaign</a>
+          <a class="btn-secondary" href="../ny/human-review-first/">View Human Review First · NY</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer site-footer--platform">
     <div class="section-container footer-inner">
       <div class="footer-brand">
         <div class="footer-brand-head">
@@ -200,7 +188,8 @@
           </a>
           <span class="masthead-role">For Organizers</span>
         </div>
-        <p>Open-source platform and public-domain briefs for fair hiring campaigns. Share ideas, report issues, or contribute on GitHub.</p>
+        <p class="footer-headline">Free, open-source tools and public-domain briefs for worker-rights campaigns.</p>
+        <p class="footer-note">Share ideas, report issues, or contribute on GitHub.</p>
       </div>
       <nav class="footer-groups" aria-label="Footer">
         <div class="footer-col">

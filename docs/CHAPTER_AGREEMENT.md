@@ -30,7 +30,7 @@ For the full technical and DNS architecture behind chapters, see **[docs/CHAPTER
 
 - **Static mode by default:** Every new chapter starts in no-database mode (`<meta name="intake-mode" content="static">`), collecting zero personal data and requiring no privacy officer or cloud backend.
 - **Optional private petition mode (`intake-mode="firebase"`):** A chapter that chooses to collect constituent signatures or screenshots must:
-  1. Host its Firestore and Storage database inside **its own Firebase project** (configured via `<meta name="firebase-config">` on its campaign HTML page—never writing to the New York / maintainer Firebase project).
+  1. Host its Firestore and Storage database inside **its own Firebase project** (configured via `<meta name="firebase-config">` on its campaign HTML page—isolated from `laborethics.org` and other state chapters).
   2. Keep `firebase/firestore.rules` and `firebase/storage.rules` strictly write-only (`read`/`update`/`delete` closed to the public), never publish raw user submissions or screenshots on a public web page, and handle organizer exports locally using [tools/manage-submissions.html](../tools/manage-submissions.html) or [tools/district-evidence/](../tools/district-evidence/).
   3. Name the chapter itself as the data controller in the page's privacy notice, publish a working chapter contact email, and delete raw personal data on schedule (within 30 days after the targeted legislative session or stated deletion date).
 

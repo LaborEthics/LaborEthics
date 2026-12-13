@@ -633,7 +633,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const staticPrivacyNote = document.getElementById('static-privacy-note');
   const mastheadCta = document.getElementById('masthead-cta');
   const skipLink = document.getElementById('skip-link');
-  const footerTopLink = document.getElementById('footer-top-link');
 
   const contactsSection = document.getElementById('albany-contacts');
   const contactsHeading = document.getElementById('contacts-heading');
@@ -706,10 +705,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (skipLink) {
       skipLink.textContent = 'Skip to Lawmaker Lookup';
       skipLink.setAttribute('href', '#petition');
-    }
-    if (footerTopLink) {
-      footerTopLink.textContent = 'Back to Top';
-      footerTopLink.setAttribute('href', '#main-content');
     }
     const externalUrl = safeHttpsUrl(document.querySelector('meta[name="external-petition-url"]')?.content?.trim());
     if (externalUrl && externalPetitionWrap && externalPetitionLink) {

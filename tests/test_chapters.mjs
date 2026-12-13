@@ -187,6 +187,14 @@ test('hub page has the find-your-state lookup and no "Start a Campaign" call to 
   assert.ok(existsSync(join(ROOT, 'public', 'platform', 'index.html')), 'missing public/platform/index.html');
 });
 
+test('platform page frames only organizer options (US State Chapter and Independent Fork)', () => {
+  const html = read('public', 'platform', 'index.html');
+  assert.ok(html.includes('US State Chapter'), 'missing US State Chapter card');
+  assert.ok(html.includes('Independent Fork'), 'missing Independent Fork card');
+  assert.ok(!/Three Ways to Run It/i.test(html), 'platform page still says "Three Ways to Run It"');
+  assert.ok(!/<h3>\s*Official\s*<\/h3>/i.test(html), 'platform page still lists Official as an option');
+});
+
 /* 5. Per-page Firebase config isolation & hub link upgrades */
 test('resolveFirebaseConfigSpec uses default with init.json fallback only when omitted or blank', () => {
   const base = 'https://ca.laborethics.org/human-review-first/';

@@ -156,7 +156,7 @@
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #8E1B12;
+  background-color: var(--alert-red-hover);
 }
 
 .btn-danger:disabled {

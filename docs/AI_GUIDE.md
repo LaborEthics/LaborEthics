@@ -33,11 +33,10 @@ This repository is intentionally split into three loosely coupled layers so orga
 
 ### Hard Trust & Affiliation Boundary
 
-There are three deployment tiers (full detail in [`CHAPTERS.md`](./CHAPTERS.md)):
+See [`CHAPTERS.md`](./CHAPTERS.md) for the full chapter architecture:
 
-- **Official:** `laborethics.org` (visitor hub, `public/index.html`) and the New York campaign. Hosted and vouched for by the maintainers.
-- **Affiliated US state chapter:** `<state>.laborethics.org`, listed in [`../public/chapters.json`](../public/chapters.json) and operating under a written chapter agreement. May use the Labor Ethics name. **Do not scrub the brand from a listed chapter**, and never add a chapter to `chapters.json` without the maintainer's explicit instruction.
-- **Independent fork:** everything else, including every non-US deployment. Self-hosted and self-verified. When helping someone fork this repo independently, you **must scrub** `Labor Ethics`, `laborethics.org`, `github.com/laborethics`, `privacy@laborethics.org`, and `contact@laborethics.org` and replace them with their own domain, repository URL, and contact email (see [`../LICENSE`](../LICENSE)).
+- **Labor Ethics hub & listed US state chapters:** `laborethics.org` (visitor hub, `public/index.html`) and state subdomains (`<state>.laborethics.org`) listed in [`../public/chapters.json`](../public/chapters.json) under a written chapter agreement. These deployments may use the Labor Ethics name. **Do not scrub the brand from a listed chapter**, and never add a chapter to `chapters.json` without the maintainer's explicit instruction.
+- **Independent forks:** all other deployments, including every non-US site. Self-hosted and self-verified. When helping someone fork this repo independently, you **must scrub** `Labor Ethics`, `laborethics.org`, `github.com/laborethics`, `privacy@laborethics.org`, and `contact@laborethics.org` and replace them with their own domain, repository URL, and contact email (see [`../LICENSE`](../LICENSE)).
 
 As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign still lives at `laborethics.org/ny/human-review-first/`, no outside chapter exists, and `ny.laborethics.org` is not live yet.
 
@@ -66,7 +65,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── chapters.js                           # Pure ESM: ZIP-prefix state table, checkChapterRegistry(), URL allow-list
 │   ├── chapters.json                         # Registry of verified state chapters and their campaign URLs (docs/CHAPTERS.md)
 │   ├── platform/
-│   │   └── index.html                        # Organizer page (/platform/): building blocks, three tiers, forking
+│   │   └── index.html                        # Organizer page (/platform/): building blocks, state chapters vs. forks
 │   ├── styles.css                            # Shared stylesheet & all CSS custom properties
 │   ├── fonts.css                             # @font-face rules for self-hosted WOFF2 fonts
 │   ├── fonts/                                # barlow-condensed-{0,1}, public-sans-{0,normal-0..2}, jetbrains-mono-{0,1}
@@ -82,9 +81,11 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── ny/human-review-first/
 │   │   └── index.html                        # Live NY campaign page (/ny/human-review-first)
 │   └── style-guide/
-│       ├── index.html                        # Visual Style Guide webpage (/style-guide/)
+│       ├── index.html                        # Visual Style Guide & interactive workbench (/style-guide/)
 │       ├── style-guide.css                   # Scoped .sg-* styles inheriting ../styles.css
-│       └── style-guide.js                    # Invoker Commands copy-button handler with legacy fallback
+│       ├── style-guide.js                    # Invoker Commands handler (viewport, field states, dialog, copy)
+│       ├── tokens.json                       # Single-source design tokens & WCAG AA contrast pairs
+│       └── components.json                   # Machine-readable registry of shared UI components
 │
 ├── campaigns/                                # One folder per campaign (active & draft)
 │   ├── README.md                             # Campaign Pack format & decentralized sharing guide
@@ -113,6 +114,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── AI_GUIDE.md                           # This file — verbose technical blueprint for AI assistants
 │   ├── PRODUCT.md                            # Product truth, users, voice, evidence, confirmed absences
 │   ├── DESIGN.md                             # Visual design system spec & tokens
+│   ├── DESIGN_SYSTEM.md                      # Design system architecture, contribution protocol & graduation thresholds
 │   ├── ROADMAP.md                            # Post-launch roadmap & status tracker (WIP)
 │   ├── research/
 │   │   ├── README.md                         # Verification ledger: NY verified; 49 states & DC preliminary
@@ -127,7 +129,8 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── workflows/
 │       └── verify.yml                        # Read-only PR CI: tests/run_all.mjs + build_hosting_config.mjs --check
 │
-├── scripts/                                  # Offline Python/Node build, hosting, claim & asset helpers
+├── scripts/                                  # Offline Python/Node build, hosting, token-sync, claim & asset helpers
+│   ├── sync_design_tokens.mjs                # Validates tokens.json + contrast pairs; syncs/verifies CSS, DESIGN.md & /style-guide/
 │   ├── build_us_region.py                    # Builds public/regions/<code>.json from OpenStates + 2024 US Census
 │   ├── build_us_bounds.py                    # Builds public/regions/<code>.bounds.json from 2024 Census TIGER
 │   ├── build_hosting_config.mjs              # Generates/verifies single-site or multi-site firebase.json from public/chapters.json
@@ -136,7 +139,8 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 7 Node unit/schema suites
+│   ├── run_all.mjs                           # One-command runner for all 8 Node unit/schema suites
+│   ├── test_design_system.mjs                # Node 18+ tests: token parity, contrast, CSS/HTML purity, a11y, components.json
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern sync
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
 │   ├── test_district_locate.mjs              # Node 18+ tests: point-in-polygon, border accuracy, ZIP mismatch guards
@@ -352,7 +356,9 @@ node tools/district-evidence/build.mjs .local/exports/firestore-submissions-<YOU
 
 ## 6. Design System & Editorial Voice Contract
 
-See [`DESIGN.md`](./DESIGN.md) and [`../public/style-guide/index.html`](../public/style-guide/index.html) for full visual tokens and live specimens. Summary of non-negotiable UI rules:
+See [`DESIGN.md`](./DESIGN.md), [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`../public/style-guide/tokens.json`](../public/style-guide/tokens.json), [`../public/style-guide/components.json`](../public/style-guide/components.json), and [`../public/style-guide/index.html`](../public/style-guide/index.html) for full visual tokens, component contracts, and live specimens. Summary of non-negotiable UI rules:
+
+- **Single-Source Tokens & Component Registry:** All visual tokens originate in `public/style-guide/tokens.json` (synced to CSS with `node scripts/sync_design_tokens.mjs --write` and checked via `--check`). Consult `public/style-guide/components.json` before authoring new UI markup; state chapters compose shared classes only (zero chapter-local `.css` files); and `tests/test_design_system.mjs` automatically enforces token parity, WCAG AA contrast, CSS purity, HTML accessibility, and registry alignment.
 
 - **Visual North Star ("The Inverted Labor Compliance Placard"):** Saturated safety-yellow poster upper field (`#F4C430`, shade `#E3B321`) paired with crisp white (`#FFFFFF`) and cool municipal slate (`#EDF2F7` / `#DCE4EE`), press-black ink (`#11161F`), and civic slate blue (`#184A66`, hover `#0F354B`, wash `#E7F0F5`). Status colors: `--alert-red` (`#B42318` / `#FEF3F2`) and `--valid-green` (`#146C3B` / `#ECFDF3`).
 - **Hard Bans:**
@@ -365,9 +371,10 @@ See [`DESIGN.md`](./DESIGN.md) and [`../public/style-guide/index.html`](../publi
   - *Tinted-On-Yellow Rule:* Secondary copy on `#F4C430` always uses `--ink-on-yellow-sub` (`#1E2736`), never mid-gray.
   - *Dark-Bar Focus Rule:* Controls inside `.masthead` or `.site-footer` (`#11161F`) switch `:focus-visible` to `3px solid var(--notice-yellow)`.
 - **Chrome Contracts (`.masthead` & `.site-footer`):**
-  - Use `.masthead--platform` (white-outlined CTA + `.masthead-role` descriptor) for open-source platform hubs/docs/tools, and `.masthead--campaign` (solid `--notice-yellow` action CTA + `BRAND / CAMPAIGN` breadcrumb) for live campaign pages.
+  - Use `.masthead--platform` (white-outlined CTA + optional `.masthead-role` condensed uppercase descriptor behind a `1.5px` slate rule, keeping umbrella hub/platform chrome generic to worker rights rather than any single campaign) for hubs/docs/tools, and `.masthead--campaign` (solid `--notice-yellow` action CTA + `BRAND / CAMPAIGN` breadcrumb) for live campaign pages.
   - Mark any campaign header anchor link that matches the static-mode CTA (`Email Lawmakers`) with `data-hide-in-static` so `public/app.js` hides it when `#masthead-cta` flips in `static` mode.
-  - Use the 2-column `.footer-groups` layout in `.site-footer` without personal or founder email links; route platform/open-source communication to GitHub.
+  - Keep the full-viewport flex shell (`body { min-height: 100dvh; display: flex; flex-direction: column }`, `main > section:last-of-type { flex-grow: 1 }`, `.site-footer { margin-block-start: auto }`) so footers pin to the bottom on tall screens.
+  - Use the static 2-column `.site-footer` component with an explicit variant class (`.site-footer--hub`, `.site-footer--platform`, `.site-footer--campaign`, or `.site-footer--tool`) and named brand slots: `.footer-brand-head` (root wordmark on Hub; `.masthead-role` on Platform; `BRAND / SUB` breadcrumb on Campaign/Tool), `.footer-headline` (plain primary line in white), optional `.footer-note` (muted disclaimer/repo note), and 2-column `.footer-groups`. Keep `data-hub-link` on campaign footer links back to the hub/platform; omit personal or founder email links and route platform/open-source communication to GitHub.
 - **Editorial Voice:** Plainspoken, grounded, concrete, zero corporate HR or startup marketing buzzwords, zero courtroom theatrics (`docket`, `clerk stamp`, `ambush`), and low-friction form UX (require only postal code and name; explain optional screenshots persuasively without forcing them).
 
 ---
@@ -441,13 +448,16 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 Run these commands from the repo root after any edit:
 
 ```bash
-# 1. All 7 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet, district evidence)
+# 1. All 8 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet, district evidence, design system)
 node tests/run_all.mjs
 
-# 2. Confirm firebase.json matches public/chapters.json
+# 2. Confirm CSS, docs/DESIGN.md, and /style-guide/ match public/style-guide/tokens.json
+node scripts/sync_design_tokens.mjs --check
+
+# 3. Confirm firebase.json matches public/chapters.json
 node scripts/build_hosting_config.mjs --check
 
-# 3. Confirm no placeholder markers remain in public HTML
+# 4. Confirm no placeholder markers remain in public HTML
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 

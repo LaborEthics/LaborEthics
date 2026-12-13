@@ -8,6 +8,7 @@ colors:
   civic-blue-hover: "#0F354B"
   civic-blue-wash: "#E7F0F5"
   alert-red: "#B42318"
+  alert-red-hover: "#8E1B12"
   alert-red-wash: "#FEF3F2"
   valid-green: "#146C3B"
   valid-green-wash: "#ECFDF3"
@@ -106,6 +107,13 @@ components:
     textColor: "{colors.ink-black}"
     rounded: "{rounded.sharp}"
     padding: "1.75rem 1.65rem 1.85rem"
+  site-footer:
+    backgroundColor: "{colors.ink-black}"
+    textColor: "{colors.paper-white}"
+    mutedTextColor: "{colors.ink-on-dark-muted}"
+    linkColor: "{colors.notice-yellow}"
+    rounded: "{rounded.sharp}"
+    padding: "2rem var(--gutter-x)"
 ---
 
 # Design System: Labor Ethics (`laborethics.org`) — Human Review First NY
@@ -134,7 +142,7 @@ The system is direct, architectural, and uncluttered. It pairs saturated safety-
 - **Albany Civic Slate Blue** (`civic-blue` / hover `civic-blue-hover` / wash `civic-blue-wash`): Interactive action ink—used for the primary `"Sign the NY Petition"` button, links, focus rings on light paper, and the optional screenshot callout box.
 
 ### Tertiary
-- **Violation Vermilion** (`alert-red` / wash `alert-red-wash`): Reserved for required-field marks, out-of-state ZIP notices, and deferred `:user-invalid` validation states.
+- **Violation Vermilion** (`alert-red` / hover `alert-red-hover` / wash `alert-red-wash`): Reserved for required-field marks, destructive action controls, out-of-state ZIP notices, and deferred `:user-invalid` validation states.
 - **Verified Filing Green** (`valid-green` / wash `valid-green-wash`): Reserved for inline NY ZIP verification, `:user-valid` field borders, completed petition receipts, and clipboard feedback.
 
 ### Neutral
@@ -195,8 +203,32 @@ All panels, inputs, buttons, callout boxes, and table borders use crisp `0px` sq
 - **Screenshot Callout (`screenshot-callout`):** Soft `civic-blue-wash` box with `1.5px solid` `civic-blue` border framing the optional upload alongside plain-language copy explaining why NY screenshots help without forcing an upload.
 
 ### Navigation & Footer
-- **Sticky Masthead (`.masthead`):** `ink-black` bar with `notice-yellow` placard mark. Uses two explicit variants: `.masthead--platform` (open-source hub, style guide, and local tools: muted `Open-Source Platform` role and white-outlined CTA) and `.masthead--campaign` (live advocacy pages: `BRAND / CAMPAIGN` breadcrumb, `data-hide-in-static` on duplicate anchor links, and solid `notice-yellow` action CTA).
-- **2-Column Grouped Footer (`.site-footer`):** `ink-black` band pairing `.footer-brand` (mark + concise scope line) with a 2-column `.footer-groups` link grid (separating campaign/local links from open-source links). Footers do not include founder/contact email links; platform inquiries route to GitHub.
+- **Sticky Masthead (`.masthead`):** `ink-black` bar with `notice-yellow` placard mark. Uses two explicit variants: `.masthead--platform` (visitor hub, organizer platform page, style guide, and local tools: optional `.masthead-role` descriptor set in `Barlow Condensed` 700 uppercase at `1.05rem` / `0.06em` tracking behind a `1.5px` `--border-control` vertical rule with `text-box: trim-both cap alphabetic`, plus a white-outlined CTA) and `.masthead--campaign` (live advocacy pages: `BRAND / CAMPAIGN` yellow-slash breadcrumb, `data-hide-in-static` on duplicate anchor links, and solid `notice-yellow` action CTA).
+- **Sticky Viewport Shell:** `body` uses a full-viewport flex column (`min-height: 100dvh; display: flex; flex-direction: column`), `main` flex-grows with `main > section:last-of-type { flex-grow: 1 }`, and `.site-footer` pins to the bottom (`margin-block-start: auto; flex-shrink: 0`) so tall/oversized screens never show empty canvas below the footer.
+- **Componentized 2-Column Site Footer (`.site-footer`):** Static per-page `ink-black` band pairing `.footer-brand` with a 2-column `.footer-groups` link grid. Every footer uses four named slots:
+  - `.footer-brand-head`: shared brand lockup (root wordmark alone on the Hub so it doesn't repeat the header descriptor above `.footer-headline`; `.masthead-role` on Platform; `BRAND / SUB` breadcrumb on Campaign/Tool pages).
+  - `.footer-headline`: one concise, plain-English primary line in `paper-white` (`1rem`, weight `600`, `max-width: 56ch`) stating who runs the page or what it is for—no slogans or marketing jargon.
+  - `.footer-note` *(optional)*: quieter secondary line in `ink-on-dark-muted` (`0.9rem`, `max-width: 60ch`) for disclaimers (e.g., government non-affiliation), GitHub/repo notes, or local-tool safety reminders.
+  - `.footer-groups`: two `.footer-col` lists (`<h2 class="footer-col-title">` + `.footer-links`) separating page/campaign links from platform/open-source links.
+- **Footer Variants:**
+  - `.site-footer--hub` (`public/index.html`): root wordmark + umbrella worker-rights `.footer-headline` (never campaign-specific wording or redundant header role), `Campaigns` | `Organizers` links.
+  - `.site-footer--platform` (`public/platform/index.html`): `BRAND | FOR ORGANIZERS` lockup, organizer/open-source scope, `Campaigns` | `Open Source` links.
+  - `.site-footer--campaign` (`public/<region>/<slug>/index.html`): `BRAND / CAMPAIGN · REGION` lockup, collective organizer attribution in `.footer-headline`, independence disclaimer in `.footer-note`, optional hidden `#export-local-btn`, and `data-hub-link` on links back to the hub/platform so subdomain chapters resolve cleanly.
+  - `.site-footer--tool` (`public/style-guide/`, `tools/*.html`): `BRAND / TOOL` lockup, purpose in `.footer-headline`, repo/deployment note in `.footer-note`.
+- Footers never include personal or founder email links; platform inquiries route to GitHub. Live specimens are published in `public/style-guide/index.html`.
+
+### Reusable Civic Campaign Components
+- **Bill Tracker (`.bill-tracker`):** Container-queried legislative progress card (`container-type: inline-size`) pairing `.bill-tracker-head` (title, `.bill-tracker-badges`, and tabular mono `.bill-id`) and `.bill-tracker-summary` above a `.bill-steps` grid. Each `.bill-step` uses `data-state="done" | "current" | "upcoming"` for `valid-green-wash`, `notice-yellow`, or `paper-ledger` state styling and stacks to a single column at `@container (max-width: 560px)` above `.bill-tracker-meta`.
+- **Hearing Notice (`.hearing-notice`):** Container-queried hearing and public-comment card framed by a `4px` `ink-black` left border, a `notice-yellow` `.hearing-notice-head` (with `.hearing-date` in tabular mono), `.hearing-notice-body`, a `.hearing-meta` definition grid (collapsing to one column at `@container (max-width: 520px)`), and `.hearing-actions`.
+- **Evidence Excerpt (`.evidence-excerpt`):** Primary-source or statutory quotation card with a `4px` `civic-blue` left accent (or `ink-black` on `paper-ledger` via `.evidence-excerpt--statute`), `.evidence-quote` (supporting `.evidence-mark` `notice-yellow` highlights), and `.evidence-citation` (with tabular mono `.evidence-ref`).
+
+## Machine-Readable Enforcement
+
+Design tokens, component contracts, and visual/accessibility invariants are machine-checked rather than left to manual review:
+- **Single-source tokens:** [`public/style-guide/tokens.json`](../public/style-guide/tokens.json) defines all colors, typography, spacing, borders, layout geometry, elevation, and WCAG AA contrast pairs.
+- **Token sync & parity:** [`scripts/sync_design_tokens.mjs`](../scripts/sync_design_tokens.mjs) syncs tokens into `public/styles.css` and `tools/district-evidence/district-evidence.css` (`--write`) and verifies parity with `docs/DESIGN.md` frontmatter and `/style-guide/` (`--check`).
+- **Component registry:** [`public/style-guide/components.json`](../public/style-guide/components.json) catalogs shared classes, usage boundaries, accessibility notes, specimen IDs, and canonical HTML.
+- **Automated linter & CI gate:** [`tests/test_design_system.mjs`](../tests/test_design_system.mjs) verifies token contrast, CSS purity (`0px` corners, no raw colors), strict CSP/HTML accessibility, chapter CSS isolation, and registry parity. See [`docs/DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) for the contributor guide.
 
 ## Do's and Don'ts
 

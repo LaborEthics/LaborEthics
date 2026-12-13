@@ -54,21 +54,22 @@ The result: two near-identical campaigns with no link between them, no shared im
 
 ---
 
-## 3. Three Tiers of Deployment
+## 3. How the Network Works & Two Paths for Organizers
 
-The old docs only knew two kinds of site: **official** and **independent fork**. Chapters need a third, middle tier. [LICENSE §3](../LICENSE), [AGENTS.md](../AGENTS.md), [FORKING.md](./FORKING.md), and [AI_GUIDE.md](./AI_GUIDE.md) have been updated to recognize it.
+`laborethics.org` is the public visitor hub: it introduces the issues and routes US visitors by ZIP code to verified state campaigns on `<state>.laborethics.org` (starting with New York as the first state campaign).
 
-| Tier | Where it lives | Brand | Who runs it | Who holds supporter data | How it joins |
+For anyone looking to launch a campaign elsewhere, there are **two organizer paths** (replacing the old model where every US state had to fork in isolation). [LICENSE §3](../LICENSE), [AGENTS.md](../AGENTS.md), [FORKING.md](./FORKING.md), and [AI_GUIDE.md](./AI_GUIDE.md) have been updated to match:
+
+| Organizer Path | Where it lives | Brand | Who runs it | Who holds supporter data | How it joins |
 |---|---|---|---|---|---|
-| **Official** | `laborethics.org` (hub) and `ny.laborethics.org` | Labor Ethics | Maintainer | Maintainer (NY Firebase project) | — |
-| **Affiliated US chapter** | `<st>.laborethics.org` | "Labor Ethics · \<State\> Chapter" | Local chapter organizers | The chapter itself, if it collects anything (static mode collects nothing) | Written chapter agreement (§8) + listing in `public/chapters.json` + DNS record |
-| **Independent fork** | Fork owner's own domain | Fork owner's own brand (Labor Ethics name scrubbed) | Anyone, anywhere | Fork owner | No permission needed (MIT + CC0) |
+| **US State Chapter** | `<st>.laborethics.org` | "Labor Ethics · \<State\> Chapter" | Local state organizers | The chapter itself, if it collects anything (static mode collects nothing) | Written chapter agreement (§8) + listing in `public/chapters.json` + DNS record |
+| **Independent Fork** | Fork owner's own domain | Fork owner's own brand (Labor Ethics name scrubbed) | Anyone, anywhere | Fork owner | No permission needed (MIT + CC0) |
 
 Rules that follow from this:
 
-- **Only listed chapters may use the name.** A deployment may say "Labor Ethics" only if it is the official site or a chapter listed in `public/chapters.json` with a signed chapter agreement. Everyone else must scrub the brand, as before.
-- **Chapters are not endorsements of every word.** The hub labels chapter links as chapter-run, and each chapter page names its organizers (collective credit is fine) and its own contact address.
-- **International teams are always independent forks.** The subdomain system is for US states (and, if ever needed, US territories) only.
+- **Only `laborethics.org` and listed chapters may use the name.** A deployment may say "Labor Ethics" only if it is the hosted hub or a state chapter listed in `public/chapters.json` with a signed chapter agreement. Everyone else must scrub the brand, as before.
+- **Chapters are not endorsements of every word.** Each state chapter page names its organizers (collective credit is fine) and its own contact address.
+- **Campaigns outside the US are always independent forks.** The subdomain system is for US states (and, if ever needed, US territories) only.
 
 ---
 
@@ -195,7 +196,7 @@ Field rules (enforced by `checkChapterRegistry()` in `public/chapters.js` and `t
 - `region`: ISO 3166-2 US code (`US-XX`), unique across the file.
 - `name`: plain text state name, no HTML.
 - `status`: `"active"` only for now (planned or retired chapters are simply left out).
-- `operator`: `"official"` (maintainer-run) or `"chapter"` (affiliated chapter).
+- `operator`: `"official"` (maintained directly by the core project team, such as NY) or `"chapter"` (affiliated state chapter team).
 - `campaigns[].campaign`: same shape as `<meta name="campaign">` (`video-gates`).
 - `campaigns[].title`: plain text.
 - `campaigns[].url`: either a root-relative path (`/ny/human-review-first/`, used in Phase 1 while NY lives on the apex domain) or an `https://` URL on `laborethics.org` or a `*.laborethics.org` subdomain. Nothing else is accepted, so the registry can never send visitors to an unrelated site.

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Style Guide — Labor Ethics</title>
-  <meta name="description" content="Visual design tokens, typography, and live UI components for Labor Ethics.">
+  <meta name="description" content="Visual design tokens, component registry, and live UI workbench for Labor Ethics.">
   <meta name="theme-color" content="#11161F">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
   <link rel="icon" href="../logo.svg" type="image/svg+xml">
@@ -36,11 +36,12 @@
         <span class="masthead-sub">STYLE GUIDE</span>
       </div>
       <nav class="masthead-nav" aria-label="Style guide sections">
-        <a href="#brand">Brand &amp; Assets</a>
+        <a href="#brand">Brand</a>
         <a href="#colors">Colors</a>
         <a href="#type">Type</a>
         <a href="#components">Components</a>
-        <a href="#layout">Layout</a>
+        <a href="#layout">Rules</a>
+        <button type="button" class="sg-index-trigger" command="show-modal" commandfor="sg-index-dialog" aria-haspopup="dialog">Index</button>
         <a class="masthead-cta" href="../#campaigns">Active Campaigns</a>
       </nav>
     </div>
@@ -50,10 +51,20 @@
     <section class="poster-hero sg-title-band" aria-labelledby="main-heading">
       <div class="poster-sheet">
         <div class="sg-title-frame">
-          <h1 id="main-heading" tabindex="-1">Style Guide</h1>
-          <p>
-            Visual tokens, brand mark, exported icons, and live UI components from <code class="inline-code">public/styles.css</code>. Full spec in <code class="inline-code">docs/DESIGN.md</code>; AI build guide in <code class="inline-code">AGENTS.md</code> and <code class="inline-code">docs/AI_GUIDE.md</code>.
-          </p>
+          <div class="sg-title-intro">
+            <h1 id="main-heading" tabindex="-1">Style Guide</h1>
+            <p>
+              Tokens, registered components, and live specimens from <code class="inline-code">public/styles.css</code>, documented in <code class="inline-code">docs/DESIGN_SYSTEM.md</code>.
+            </p>
+          </div>
+          <div class="sg-title-meta">
+            <p class="sg-title-stats">18 Colors · 15 Components · 28 WCAG Pairs · 0px Corners</p>
+            <div class="sg-title-links">
+              <a href="./tokens.json">tokens.json</a>
+              <span aria-hidden="true">·</span>
+              <a href="./components.json">components.json</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -78,12 +89,12 @@
                     <span class="masthead-title">LABOR ETHICS</span>
                   </span>
                   <span class="masthead-sep" aria-hidden="true">/</span>
-                  <span class="masthead-sub">HUMAN REVIEW FIRST · NY</span>
+                  <span class="masthead-sub">SPECIMEN CAMPAIGN · ST</span>
                 </div>
               </div>
 
               <div class="sg-lockup-specimen">
-                <span class="sg-lockup-label">Platform Header &amp; Footer Lockup</span>
+                <span class="sg-lockup-label">Hub &amp; Platform Lockup (with .masthead-role)</span>
                 <div class="masthead-brand">
                   <span class="masthead-brand-link">
                     <span class="seal-mark" aria-hidden="true">
@@ -91,7 +102,7 @@
                     </span>
                     <span class="masthead-title">LABOR ETHICS</span>
                   </span>
-                  <span class="masthead-role">Open-Source Platform</span>
+                  <span class="masthead-role">Worker Rights</span>
                 </div>
               </div>
             </div>
@@ -177,7 +188,7 @@
       <div class="section-container">
         <div class="section-header-split">
           <h2 id="colors-heading">Colors</h2>
-          <p>17 tokens in <code class="inline-code">public/styles.css</code>. Use <code class="inline-code">#1E2736</code> on yellow and <code class="inline-code">#F4C430</code> focus rings on dark bars.</p>
+          <p>18 color tokens synced from <code class="inline-code">tokens.json</code> into <code class="inline-code">public/styles.css</code>. Use <code class="inline-code">#1E2736</code> on yellow and <code class="inline-code">#F4C430</code> focus rings on dark bars.</p>
         </div>
 
         <div class="sg-swatch-groups">
@@ -312,6 +323,27 @@
                     </span>
                   </div>
                   <span class="sg-role">Required mark, errors</span>
+                </div>
+              </article>
+
+              <article class="sg-swatch">
+                <div class="sg-swatch-chip sg-chip-alert-red-hover">
+                  <span class="sg-chip-aa">Aa</span>
+                  <span class="sg-chip-pair">#FFFFFF</span>
+                </div>
+                <div class="sg-swatch-body">
+                  <code>--alert-red-hover</code>
+                  <div class="sg-hex-row">
+                    <code id="tok-alert-red-hover">#8E1B12</code>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="tok-alert-red-hover" aria-label="Copy #8E1B12">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <span class="sg-role">Danger button hover</span>
                 </div>
               </article>
 
@@ -567,43 +599,43 @@
           <div class="sg-type-row">
             <div class="sg-type-meta">
               <strong>Display (H1)</strong>
-              <code>Barlow Condensed · 800 · clamp(2.2rem, 4.1vw, 3.85rem) / 0.98</code>
+              <code>--text-display · Barlow Condensed 800 · 0.98</code>
             </div>
-            <p class="sg-sample-display">STOP VIDEO GATES</p>
+            <p class="sg-sample-display">SPECIMEN DISPLAY HEADING</p>
           </div>
 
           <div class="sg-type-row">
             <div class="sg-type-meta">
               <strong>Headline (H2)</strong>
-              <code>Barlow Condensed · 800 · clamp(1.9rem, 3vw, 2.55rem) / 1.04</code>
+              <code>--text-headline · Barlow Condensed 800 · 1.04</code>
             </div>
-            <p class="sg-sample-headline">WHO DOES THIS</p>
+            <p class="sg-sample-headline">SPECIMEN SECTION HEADLINE</p>
           </div>
 
           <div class="sg-type-row">
             <div class="sg-type-meta">
               <strong>Title &amp; CTA</strong>
-              <code>Barlow Condensed · 800 · 1.25rem–1.95rem / 1.05</code>
+              <code>--text-title / --text-subhead · Barlow Condensed 800</code>
             </div>
-            <p class="sg-sample-title">SIGN THE NY PETITION</p>
+            <p class="sg-sample-title">SPECIMEN PANEL ACTION</p>
           </div>
 
           <div class="sg-type-row">
             <div class="sg-type-meta">
               <strong>Body</strong>
-              <code>Public Sans · 400 / 600 / 700 · 1rem / 1.55 · 60–64ch</code>
+              <code>--text-body · Public Sans 400–700 · 1rem / 1.55 · 60–64ch</code>
             </div>
             <p class="sg-sample-body">
-              Requiring a 20-to-40-minute video recording just to submit an application shifts early screening work onto unpaid job seekers before anyone reviews a resume.
+              Plain-language body prose sets at 1rem with a 60–64ch measure for clear legislative arguments, candidate instructions, and verifiable policy summaries.
             </p>
           </div>
 
           <div class="sg-type-row">
             <div class="sg-type-meta">
               <strong>Mono / Data</strong>
-              <code>JetBrains Mono · 500 / 700 · 0.74rem–0.82rem · tabular-nums</code>
+              <code>--text-mono / --text-mono-sm · JetBrains Mono · tabular-nums</code>
             </div>
-            <p class="sg-sample-mono">10001 · US-NY · 1. 2. 3. · SAFE_MAILTO_LENGTH = 1900</p>
+            <p class="sg-sample-mono">00000 · US-ST · S0000 / A0000 · SAFE_MAILTO_LENGTH = 1900</p>
           </div>
         </div>
       </div>
@@ -612,123 +644,1148 @@
     <section class="ledger-section" id="components" aria-labelledby="components-heading">
       <div class="section-container">
         <div class="section-header-split">
-          <h2 id="components-heading">Components</h2>
-          <p>Live classes from <code class="inline-code">public/styles.css</code>.</p>
+          <h2 id="components-heading">Components &amp; Civic Kit</h2>
+          <p>All 15 shared components registered in <code class="inline-code">components.json</code> using live classes from <code class="inline-code">public/styles.css</code>. All specimens use synthetic placeholder copy.</p>
         </div>
 
-        <div class="sg-components-stack">
-          <div class="sg-component-group">
-            <h3>Buttons &amp; Links</h3>
-            <div class="sg-control-row">
-              <button type="button" class="btn-primary">
-                <span>Sign the NY Petition</span>
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
-              </button>
-              <button type="button" class="btn-primary" disabled>
-                <span>Submitting…</span>
-              </button>
-              <button type="button" class="btn-secondary">Copy Email Text</button>
-            </div>
-            <div class="sg-control-row">
-              <button type="button" class="btn-secondary-sm">Compact Action (38px)</button>
-              <span class="sg-dark-pill-demo">
-                <button type="button" class="sg-dark-cta-preview">Dark-Bar CTA</button>
-              </span>
-              <a href="#layout">Standard link</a>
-              <code class="inline-code">intake-mode="static"</code>
-            </div>
+        <div class="sg-workbench-bar" role="region" aria-label="Component category and width controls">
+          <div class="sg-workbench-tabs" role="group" aria-label="Filter components by category">
+            <button type="button" class="sg-tab-btn" command="--cat-all" commandfor="sg-components-stage" aria-pressed="true">All</button>
+            <button type="button" class="sg-tab-btn" command="--cat-primitives" commandfor="sg-components-stage" aria-pressed="false">Primitives</button>
+            <button type="button" class="sg-tab-btn" command="--cat-forms" commandfor="sg-components-stage" aria-pressed="false">Forms</button>
+            <button type="button" class="sg-tab-btn" command="--cat-layout" commandfor="sg-components-stage" aria-pressed="false">Layout</button>
+            <button type="button" class="sg-tab-btn" command="--cat-data" commandfor="sg-components-stage" aria-pressed="false">Data</button>
+            <button type="button" class="sg-tab-btn" command="--cat-civic" commandfor="sg-components-stage" aria-pressed="false">Civic Kit</button>
           </div>
+          <div class="sg-workbench-widths" role="group" aria-label="Component preview width">
+            <span id="sg-component-count" class="sg-workbench-count" aria-live="polite">15 shown</span>
+            <button type="button" class="sg-width-btn" command="--width-full" commandfor="sg-components-stage" aria-pressed="true">Full</button>
+            <button type="button" class="sg-width-btn" command="--width-tablet" commandfor="sg-components-stage" aria-pressed="false">768px</button>
+            <button type="button" class="sg-width-btn" command="--width-mobile" commandfor="sg-components-stage" aria-pressed="false">360px</button>
+          </div>
+        </div>
 
-          <div class="sg-component-group">
-            <h3>Inputs &amp; States</h3>
-            <div class="sg-two-col">
-              <div class="field">
-                <label for="demo-zip">New York ZIP code <span class="req-mark" aria-hidden="true">*</span></label>
-                <span id="demo-zip-hint" class="hint">5 digits (like 10001 or 14202)</span>
-                <input
-                  type="text"
-                  id="demo-zip"
-                  value="10001"
-                  maxlength="5"
-                  pattern="^(06390|1[0-4][0-9]{3})$"
-                  inputmode="numeric"
-                  aria-describedby="demo-zip-hint"
-                  readonly
-                >
-                <p class="zip-status" data-state="in-state">Manhattan, NY — verified NY State ZIP range</p>
-                <p class="zip-status" data-state="out-of-state">ZIP 90210 is outside New York State</p>
-              </div>
+        <div id="sg-components-stage" data-preview-width="full" data-category-filter="all">
+          <div class="sg-stage-surface sg-components-stack">
 
-              <div class="sg-stack-sm">
-                <div class="error-msg sg-error-visible">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Error"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11.2v.6"/></svg>
-                  <span>Enter a 5-digit New York ZIP code (like 10001 or 14202).</span>
+            <article class="sg-specimen" id="specimen-buttons" data-category="primitives">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Buttons &amp; Inline Actions</h3>
+                  <a class="sg-anchor-link" href="#specimen-buttons" aria-label="Link to Buttons">#</a>
                 </div>
-                <p class="submit-error">Submission alert banner (<code class="inline-code">.submit-error</code>).</p>
-                <div class="submission-receipt">
+                <code class="sg-specimen-id">buttons</code>
+              </div>
+              <p class="sg-specimen-desc">Primary condensed-display actions, secondary outlines, compact 38px triggers, and inline link buttons.</p>
+              <div class="sg-specimen-canvas">
+                <div class="sg-control-row">
+                  <button type="button" class="btn-primary">
+                    <span>Primary Action</span>
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
+                  </button>
+                  <button type="button" class="btn-primary" disabled>
+                    <span>Submitting…</span>
+                  </button>
+                  <button type="button" class="btn-primary" aria-disabled="true">
+                    <span>Unavailable</span>
+                  </button>
+                  <button type="button" class="btn-secondary">Secondary Action</button>
+                </div>
+                <div class="sg-control-row">
+                  <button type="button" class="btn-secondary-sm">Compact Action (38px)</button>
+                  <button type="button" class="btn-link-inline">Inline Link Trigger</button>
+                  <span class="sg-dark-pill-demo">
+                    <button type="button" class="sg-dark-cta-preview">Dark-Bar CTA</button>
+                  </span>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">buttons · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-buttons" aria-label="Copy Buttons canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-buttons">&lt;div class="campaign-actions"&gt;
+  &lt;button type="button" class="btn-primary"&gt;&lt;span&gt;Primary Action&lt;/span&gt;&lt;/button&gt;
+  &lt;button type="button" class="btn-secondary"&gt;Secondary Action&lt;/button&gt;
+  &lt;button type="button" class="btn-secondary-sm"&gt;Compact Action&lt;/button&gt;
+  &lt;button type="button" class="btn-link-inline"&gt;Inline Action&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-status-indicators" data-category="primitives">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Status Indicators &amp; Metadata</h3>
+                  <a class="sg-anchor-link" href="#specimen-status-indicators" aria-label="Link to Status Indicators">#</a>
+                </div>
+                <code class="sg-specimen-id">status-indicators</code>
+              </div>
+              <p class="sg-specimen-desc">Borderless status markers and metadata labels without pastel pill boxes.</p>
+              <div class="sg-specimen-canvas">
+                <div class="sg-status-row">
+                  <span class="campaign-status">Specimen · Active Session</span>
+                  <span class="campaign-status campaign-status--alert">Specimen · Review &gt;180d</span>
+                  <span class="meta-label">CC0 1.0 · Specimen</span>
+                  <span class="rep-badge">Specimen Chamber · District 00</span>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">status-indicators · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-status-indicators" aria-label="Copy Status Indicators canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-status-indicators">&lt;div class="campaign-card-head"&gt;
+  &lt;span class="campaign-status"&gt;Specimen · Active Session&lt;/span&gt;
+  &lt;span class="campaign-status campaign-status--alert"&gt;Specimen · Review &amp;gt;180d&lt;/span&gt;
+  &lt;span class="meta-label"&gt;CC0 1.0 · Specimen&lt;/span&gt;
+  &lt;span class="rep-badge"&gt;Specimen Chamber · District 00&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-form-field" data-category="forms">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Form Fields &amp; Validation States</h3>
+                  <a class="sg-anchor-link" href="#specimen-form-field" aria-label="Link to Form Fields">#</a>
+                </div>
+                <code class="sg-specimen-id">form-field</code>
+              </div>
+              <p class="sg-specimen-desc">48px inputs with persistent top hints and deferred ARIA-synced validation states.</p>
+              <div class="sg-specimen-canvas">
+                <div class="sg-state-toolbar" role="group" aria-label="Input validation state toggle">
+                  <button type="button" class="sg-state-btn" command="--field-default" commandfor="sg-live-field" aria-pressed="true">Default</button>
+                  <button type="button" class="sg-state-btn" command="--field-in-state" commandfor="sg-live-field" aria-pressed="false">In-State</button>
+                  <button type="button" class="sg-state-btn" command="--field-out-of-state" commandfor="sg-live-field" aria-pressed="false">Out-of-State</button>
+                  <button type="button" class="sg-state-btn" command="--field-error" commandfor="sg-live-field" aria-pressed="false">Error</button>
+                </div>
+                <div class="sg-two-col">
+                  <div id="sg-live-field" class="field" data-demo-state="default">
+                    <label for="sg-live-zip">Specimen ZIP code <span class="req-mark" aria-hidden="true">*</span></label>
+                    <span id="sg-live-zip-hint" class="hint">5 digits (specimen example: 00000)</span>
+                    <input
+                      type="text"
+                      id="sg-live-zip"
+                      name="specimenZip"
+                      maxlength="5"
+                      inputmode="numeric"
+                      aria-describedby="sg-live-zip-hint"
+                    >
+                    <div class="error-msg">
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Error"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11.2v.6"/></svg>
+                      <span>Enter a valid 5-digit state ZIP code (specimen error state).</span>
+                    </div>
+                    <p id="sg-live-zip-status" class="zip-status" data-state="idle" aria-live="polite" hidden></p>
+                  </div>
+
+                  <div class="sg-stack-sm">
+                    <div class="error-msg sg-error-visible">
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Error"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4.2M8 11.2v.6"/></svg>
+                      <span>Inline field error (<code class="inline-code">.error-msg</code>).</span>
+                    </div>
+                    <p class="submit-error">Submission alert banner (<code class="inline-code">.submit-error</code>).</p>
+                  </div>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">form-field · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-form-field" aria-label="Copy Form Field canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-form-field">&lt;div class="field"&gt;
+  &lt;label for="specimen-zip"&gt;State ZIP code &lt;span class="req-mark" aria-hidden="true"&gt;*&lt;/span&gt;&lt;/label&gt;
+  &lt;span id="specimen-zip-hint" class="hint"&gt;5 digits (specimen example: 00000)&lt;/span&gt;
+  &lt;input type="text" id="specimen-zip" name="zipCode" required maxlength="5" inputmode="numeric" aria-describedby="specimen-zip-hint"&gt;
+  &lt;div class="error-msg"&gt;
+    &lt;span&gt;Enter a valid 5-digit ZIP code.&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;p class="zip-status" data-state="in-state" aria-live="polite"&gt;Specimen City, ST — verified range&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-screenshot-callout" data-category="forms">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Screenshot Callout</h3>
+                  <a class="sg-anchor-link" href="#specimen-screenshot-callout" aria-label="Link to Screenshot Callout">#</a>
+                </div>
+                <code class="sg-specimen-id">screenshot-callout</code>
+              </div>
+              <p class="sg-specimen-desc">Civic-blue wash callout framing optional evidence uploads without blocking submission.</p>
+              <div class="sg-specimen-canvas">
+                <div class="screenshot-callout">
+                  <div class="field">
+                    <label for="sg-demo-file">Add a screenshot (optional specimen)</label>
+                    <p class="callout-why">
+                      Frames optional evidence uploads in <code class="inline-code">--civic-blue-wash</code> (<code class="inline-code">.screenshot-callout</code>) and reminds contributors to crop out personal identifiers.
+                    </p>
+                    <span id="sg-demo-file-hint" class="hint">PNG, JPG, or WebP up to 8 MB. Specimen file control.</span>
+                    <input type="file" id="sg-demo-file" accept="image/png,image/jpeg,image/webp" aria-describedby="sg-demo-file-hint">
+                  </div>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">screenshot-callout · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-screenshot-callout" aria-label="Copy Screenshot Callout canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-screenshot-callout">&lt;div class="screenshot-callout"&gt;
+  &lt;div class="field"&gt;
+    &lt;label for="specimen-file"&gt;Add a screenshot (optional)&lt;/label&gt;
+    &lt;p class="callout-why"&gt;Specimen note explaining why optional redacted evidence helps organizers.&lt;/p&gt;
+    &lt;span id="specimen-file-hint" class="hint"&gt;PNG, JPG, or WebP up to 8 MB. Crop out personal details.&lt;/span&gt;
+    &lt;input type="file" id="specimen-file" accept="image/png,image/jpeg,image/webp" aria-describedby="specimen-file-hint"&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-submission-receipt" data-category="forms">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Submission Receipt</h3>
+                  <a class="sg-anchor-link" href="#specimen-submission-receipt" aria-label="Link to Submission Receipt">#</a>
+                </div>
+                <code class="sg-specimen-id">submission-receipt</code>
+              </div>
+              <p class="sg-specimen-desc">Verified green confirmation panel guiding signers to follow-up actions.</p>
+              <div class="sg-specimen-canvas">
+                <div class="submission-receipt" role="status" aria-live="polite">
                   <div class="receipt-head">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15"/><path d="M6 10.2l2.6 2.6L14.2 7"/></svg>
-                    <h3>You're on the NY Petition</h3>
+                    <h3>Specimen Receipt Confirmation</h3>
                   </div>
-                  <p>Confirmation receipt (<code class="inline-code">.submission-receipt</code>).</p>
+                  <p class="receipt-status-flag"><strong>Signature saved; email not sent yet (specimen).</strong></p>
+                  <p>Confirmation receipt (<code class="inline-code">.submission-receipt</code>) directs signers to the lawmaker email composer.</p>
+                  <div class="receipt-actions">
+                    <a href="#specimen-confirm-dialog" class="btn-primary">
+                      <span>Email Your Lawmakers</span>
+                      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
+                    </a>
+                    <button type="button" class="btn-secondary-sm">Add Another Screenshot</button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">submission-receipt · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-submission-receipt" aria-label="Copy Submission Receipt canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-submission-receipt">&lt;div class="submission-receipt" role="status" aria-live="polite"&gt;
+  &lt;div class="receipt-head"&gt;
+    &lt;svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"&gt;&lt;rect x="2.5" y="2.5" width="15" height="15"/&gt;&lt;path d="M6 10.2l2.6 2.6L14.2 7"/&gt;&lt;/svg&gt;
+    &lt;h3 tabindex="-1"&gt;Specimen Receipt Confirmation&lt;/h3&gt;
+  &lt;/div&gt;
+  &lt;p class="receipt-status-flag"&gt;&lt;strong&gt;Signature saved; email not sent yet.&lt;/strong&gt;&lt;/p&gt;
+  &lt;div class="receipt-actions"&gt;
+    &lt;a href="#contacts" class="btn-primary"&gt;&lt;span&gt;Email Your Lawmakers&lt;/span&gt;&lt;/a&gt;
+    &lt;button type="button" class="btn-secondary-sm"&gt;Add Another Screenshot&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+              </details>
+            </article>
 
-          <div class="sg-component-group">
-            <h3>Callouts &amp; Status</h3>
-            <div class="sg-two-col">
-              <div class="screenshot-callout">
-                <p class="callout-why">
-                  <strong>Optional screenshot callout (<code class="inline-code">.screenshot-callout</code>):</strong> Frames optional evidence uploads in <code class="inline-code">--civic-blue-wash</code>.
-                </p>
+            <article class="sg-specimen" id="specimen-masthead" data-category="layout">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Masthead</h3>
+                  <a class="sg-anchor-link" href="#specimen-masthead" aria-label="Link to Masthead">#</a>
+                </div>
+                <code class="sg-specimen-id">masthead</code>
               </div>
-              <div class="sg-yellow-strip">
-                <p class="loophole-note">
-                  <strong>Hero note (<code class="inline-code">.loophole-note</code>):</strong> Uses <code class="inline-code">--notice-yellow-shade</code> on safety yellow.
-                </p>
-              </div>
-            </div>
-            <div class="sg-status-row">
-              <span class="campaign-status">Active · Jan 2027 Session</span>
-              <span class="campaign-status campaign-status--alert">Stale &gt;180d</span>
-              <span class="meta-label">MIT License · ~20 sec</span>
-              <span class="rep-badge">NY Senate · District 25 (D)</span>
-            </div>
-          </div>
+              <p class="sg-specimen-desc">Ink-black top bar in platform (white-outlined CTA) and campaign (solid yellow CTA) modes.</p>
+              <div class="sg-specimen-canvas">
+                <div class="sg-masthead-preview">
+                  <header class="masthead masthead--platform">
+                    <div class="masthead-inner">
+                      <div class="masthead-brand">
+                        <a class="masthead-brand-link" href="../" aria-label="Labor Ethics specimen home">
+                          <span class="seal-mark" aria-hidden="true">
+                            <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+                          </span>
+                          <span class="masthead-title">LABOR ETHICS</span>
+                        </a>
+                        <span class="masthead-role">Worker Rights</span>
+                      </div>
+                      <nav class="masthead-nav" aria-label="Specimen platform navigation">
+                        <a href="#specimen-campaign-card">Campaigns</a>
+                        <a href="#layout">Organizers</a>
+                        <a class="masthead-cta" href="#specimen-form-field">Find Your State</a>
+                      </nav>
+                    </div>
+                  </header>
 
-          <div class="sg-component-group">
-            <h3>Responsive Table</h3>
-            <p class="sg-table-note"><code class="inline-code">.statutory-table</code> stacks into 2px ledger cards below <code class="inline-code">680px</code>.</p>
-            <div class="table-scroll">
-              <table class="statutory-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Example Entity</th>
-                    <th scope="col">Requirement</th>
-                    <th scope="col">Source Rule</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">
-                      Sample Platform A
-                      <span class="table-sub">Specimen row</span>
-                    </th>
-                    <td data-label="Requirement">Blocks Submit until a 25-minute one-way video interview is recorded.</td>
-                    <td data-label="Source Rule">Real rows require a dated <code class="inline-code">https://</code> primary source in <code class="inline-code">campaign.json</code>.</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">
-                      Sample Platform B
-                      <span class="table-sub">Specimen row</span>
-                    </th>
-                    <td data-label="Requirement">Sends automated mass video links right after application submission.</td>
-                    <td data-label="Source Rule">Plain text only; <code class="inline-code">campaign.js</code> rejects HTML tags and scripts.</td>
-                  </tr>
-                </tbody>
-              </table>
+                  <header class="masthead masthead--campaign">
+                    <div class="masthead-inner">
+                      <div class="masthead-brand">
+                        <a class="masthead-brand-link" href="../" aria-label="Labor Ethics specimen campaign home">
+                          <span class="seal-mark" aria-hidden="true">
+                            <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+                          </span>
+                          <span class="masthead-title">LABOR ETHICS</span>
+                        </a>
+                        <span class="masthead-sep" aria-hidden="true">/</span>
+                        <span class="masthead-sub">SPECIMEN CAMPAIGN · ST</span>
+                      </div>
+                      <nav class="masthead-nav" aria-label="Specimen campaign navigation">
+                        <a href="#specimen-statutory-table">Evidence</a>
+                        <a class="masthead-cta" href="#specimen-form-field">Sign Petition</a>
+                      </nav>
+                    </div>
+                  </header>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">masthead · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-masthead" aria-label="Copy Masthead canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-masthead">&lt;header class="masthead masthead--platform"&gt;
+  &lt;div class="masthead-inner"&gt;
+    &lt;div class="masthead-brand"&gt;
+      &lt;a class="masthead-brand-link" href="../" aria-label="Labor Ethics home"&gt;
+        &lt;span class="seal-mark" aria-hidden="true"&gt;
+          &lt;img src="../logo.svg" width="25" height="25" alt="" decoding="async"&gt;
+        &lt;/span&gt;
+        &lt;span class="masthead-title"&gt;LABOR ETHICS&lt;/span&gt;
+      &lt;/a&gt;
+      &lt;span class="masthead-role"&gt;Worker Rights&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;nav class="masthead-nav" aria-label="Primary"&gt;
+      &lt;a href="#section-one"&gt;Section One&lt;/a&gt;
+      &lt;a class="masthead-cta" href="#action"&gt;Take Action&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-site-footer" data-category="layout">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Site Footer</h3>
+                  <a class="sg-anchor-link" href="#specimen-site-footer" aria-label="Link to Site Footer">#</a>
+                </div>
+                <code class="sg-specimen-id">site-footer</code>
+              </div>
+              <p class="sg-specimen-desc">Two-column dark band (<code class="inline-code">--hub</code>, <code class="inline-code">--platform</code>, <code class="inline-code">--campaign</code>, <code class="inline-code">--tool</code>) with explicit brand and link slots.</p>
+              <div class="sg-specimen-canvas">
+                <div class="sg-footer-stack">
+                  <div class="sg-footer-specimen">
+                    <div class="sg-footer-specimen-bar">
+                      <strong>Hub Variant (Root Wordmark)</strong>
+                      <code>.site-footer--hub · root wordmark + .footer-headline</code>
+                    </div>
+                    <div class="site-footer site-footer--hub sg-footer-preview">
+                      <div class="footer-inner">
+                        <div class="footer-brand">
+                          <div class="footer-brand-head">
+                            <span class="masthead-brand-link">
+                              <span class="seal-mark" aria-hidden="true">
+                                <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+                              </span>
+                              <span class="masthead-title">LABOR ETHICS</span>
+                            </span>
+                          </div>
+                          <p class="footer-headline">Specimen hub primary statement in white.</p>
+                          <p class="footer-note">Specimen secondary note in muted slate-on-dark.</p>
+                        </div>
+                        <div class="footer-groups">
+                          <div class="footer-col">
+                            <p class="footer-col-title">Campaigns</p>
+                            <ul class="footer-links">
+                              <li><a href="#brand">Active Campaigns</a></li>
+                              <li><a href="#colors">Find Your State</a></li>
+                            </ul>
+                          </div>
+                          <div class="footer-col">
+                            <p class="footer-col-title">Organizers</p>
+                            <ul class="footer-links">
+                              <li><a href="#type">Platform &amp; Chapters</a></li>
+                              <li><a href="#components">GitHub Repository</a></li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sg-footer-specimen">
+                    <div class="sg-footer-specimen-bar">
+                      <strong>Campaign Variant</strong>
+                      <code>.site-footer--campaign · BRAND / CAMPAIGN · data-hub-link</code>
+                    </div>
+                    <div class="site-footer site-footer--campaign sg-footer-preview">
+                      <div class="footer-inner">
+                        <div class="footer-brand">
+                          <div class="footer-brand-head">
+                            <span class="masthead-brand-link">
+                              <span class="seal-mark" aria-hidden="true">
+                                <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+                              </span>
+                              <span class="masthead-title">LABOR ETHICS</span>
+                            </span>
+                            <span class="masthead-sep" aria-hidden="true">/</span>
+                            <span class="masthead-sub">SPECIMEN CAMPAIGN · ST</span>
+                          </div>
+                          <p class="footer-headline">Specimen grassroots campaign statement.</p>
+                          <p class="footer-note">Independent campaign — illustrative footer specimen.</p>
+                        </div>
+                        <div class="footer-groups">
+                          <div class="footer-col">
+                            <p class="footer-col-title">This Campaign</p>
+                            <ul class="footer-links">
+                              <li><a href="#components">Key Evidence</a></li>
+                              <li><a href="#layout">Email Lawmakers</a></li>
+                            </ul>
+                          </div>
+                          <div class="footer-col">
+                            <p class="footer-col-title">Built on Labor Ethics</p>
+                            <ul class="footer-links">
+                              <li><a href="#brand">All Campaigns</a></li>
+                              <li><a href="#type">For Organizers</a></li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sg-footer-specimen">
+                    <div class="sg-footer-specimen-bar">
+                      <strong>Tool / Docs Variant</strong>
+                      <code>.site-footer--tool · BRAND / TOOL NAME</code>
+                    </div>
+                    <div class="site-footer site-footer--tool sg-footer-preview">
+                      <div class="footer-inner">
+                        <div class="footer-brand">
+                          <div class="footer-brand-head">
+                            <span class="masthead-brand-link">
+                              <span class="seal-mark" aria-hidden="true">
+                                <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+                              </span>
+                              <span class="masthead-title">LABOR ETHICS</span>
+                            </span>
+                            <span class="masthead-sep" aria-hidden="true">/</span>
+                            <span class="masthead-sub">SPECIMEN TOOL</span>
+                          </div>
+                          <p class="footer-headline">Specimen local organizer desk or documentation page.</p>
+                          <p class="footer-note">Never deploy <code class="inline-code">tools/</code> to a public host.</p>
+                        </div>
+                        <div class="footer-groups">
+                          <div class="footer-col">
+                            <p class="footer-col-title">Platform</p>
+                            <ul class="footer-links">
+                              <li><a href="#brand">Labor Ethics Home</a></li>
+                              <li><a href="#components">For Organizers</a></li>
+                            </ul>
+                          </div>
+                          <div class="footer-col">
+                            <p class="footer-col-title">Open Source</p>
+                            <ul class="footer-links">
+                              <li><a href="#layout">GitHub Repository</a></li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">site-footer · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-site-footer" aria-label="Copy Site Footer canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-site-footer">&lt;footer class="site-footer site-footer--tool"&gt;
+  &lt;div class="section-container footer-inner"&gt;
+    &lt;div class="footer-brand"&gt;
+      &lt;div class="footer-brand-head"&gt;
+        &lt;a class="masthead-brand-link" href="../" aria-label="Labor Ethics home"&gt;
+          &lt;span class="seal-mark" aria-hidden="true"&gt;
+            &lt;img src="../logo.svg" width="25" height="25" alt="" decoding="async"&gt;
+          &lt;/span&gt;
+          &lt;span class="masthead-title"&gt;LABOR ETHICS&lt;/span&gt;
+        &lt;/a&gt;
+        &lt;span class="masthead-sep" aria-hidden="true"&gt;/&lt;/span&gt;
+        &lt;span class="masthead-sub"&gt;SPECIMEN TOOL&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;p class="footer-headline"&gt;Specimen primary statement in white.&lt;/p&gt;
+      &lt;p class="footer-note"&gt;Specimen secondary note in muted slate-on-dark.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;nav class="footer-groups" aria-label="Footer"&gt;
+      &lt;div class="footer-col"&gt;
+        &lt;h2 class="footer-col-title"&gt;Column One&lt;/h2&gt;
+        &lt;ul class="footer-links"&gt;
+          &lt;li&gt;&lt;a href="#one"&gt;First Link&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+      &lt;div class="footer-col"&gt;
+        &lt;h2 class="footer-col-title"&gt;Column Two&lt;/h2&gt;
+        &lt;ul class="footer-links"&gt;
+          &lt;li&gt;&lt;a href="#two"&gt;Second Link&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+    &lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/footer&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-poster-hero" data-category="layout">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Poster Hero &amp; Proposal List</h3>
+                  <a class="sg-anchor-link" href="#specimen-poster-hero" aria-label="Link to Poster Hero">#</a>
+                </div>
+                <code class="sg-specimen-id">poster-hero</code>
+              </div>
+              <p class="sg-specimen-desc">7fr/5fr safety-yellow placard split pairing argument &amp; proposal list with the elevated action panel.</p>
+              <div class="sg-specimen-canvas">
+                <div class="sg-poster-preview">
+                  <div class="poster-hero">
+                    <div class="poster-sheet">
+                      <div class="hero-split">
+                        <div class="hero-argument">
+                          <p class="sg-specimen-display">Specimen Campaign Headline.</p>
+                          <p class="hero-lead">
+                            Illustrative placard lead paragraph demonstrating the 7fr/5fr safety-yellow split layout and sharp 4px border frame.
+                          </p>
+                          <ol class="proposal-list" aria-label="Specimen policy proposals">
+                            <li>
+                              <strong>Specimen rule one.</strong>
+                              <span>Numbered policy proposal cards render in high-contrast white with 2px ink borders.</span>
+                            </li>
+                            <li>
+                              <strong>Specimen rule two.</strong>
+                              <span>Second numbered proposal explaining clear statutory boundaries.</span>
+                            </li>
+                          </ol>
+                          <p class="loophole-note">
+                            <strong>Specimen context note (<code class="inline-code">.loophole-note</code>):</strong> Uses <code class="inline-code">--notice-yellow-shade</code> on safety yellow.
+                          </p>
+                        </div>
+                        <aside class="petition-panel" aria-labelledby="sg-specimen-panel-title">
+                          <div class="petition-header">
+                            <div class="petition-header-top">
+                              <h4 class="sg-panel-title" id="sg-specimen-panel-title">Specimen Action Panel</h4>
+                              <span class="meta-label">~20 sec · Specimen</span>
+                            </div>
+                            <p class="petition-sub">
+                              Right-hand <code class="inline-code">.petition-panel</code> is the only surface authorized to carry <code class="inline-code">--shadow-sheet</code>.
+                            </p>
+                          </div>
+                          <button type="button" class="btn-primary"><span>Specimen Action</span></button>
+                        </aside>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">poster-hero · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-poster-hero" aria-label="Copy Poster Hero canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-poster-hero">&lt;section class="poster-hero" aria-labelledby="hero-heading"&gt;
+  &lt;div class="poster-sheet"&gt;
+    &lt;div class="hero-split"&gt;
+      &lt;div class="hero-argument"&gt;
+        &lt;h1 id="hero-heading"&gt;Specimen Campaign Headline.&lt;/h1&gt;
+        &lt;p class="hero-lead"&gt;Specimen lead paragraph explaining the workplace issue in plain language.&lt;/p&gt;
+        &lt;ol class="proposal-list" aria-label="Specimen policy proposals"&gt;
+          &lt;li&gt;&lt;strong&gt;First standard.&lt;/strong&gt; &lt;span&gt;Plain description of the proposed rule.&lt;/span&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;strong&gt;Second standard.&lt;/strong&gt; &lt;span&gt;Plain description of enforcement and scope.&lt;/span&gt;&lt;/li&gt;
+        &lt;/ol&gt;
+        &lt;p class="loophole-note"&gt;&lt;strong&gt;Specimen context note:&lt;/strong&gt; Shaded yellow callout explaining why existing law leaves a gap.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;aside class="petition-panel" aria-labelledby="panel-heading"&gt;
+        &lt;div class="petition-header"&gt;
+          &lt;div class="petition-header-top"&gt;
+            &lt;h2 id="panel-heading"&gt;Take Action&lt;/h2&gt;
+            &lt;span class="meta-label"&gt;~20 sec · Specimen&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;p class="petition-sub"&gt;Clear privacy summary before any input fields.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/aside&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-campaign-card" data-category="layout">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Campaign Card</h3>
+                  <a class="sg-anchor-link" href="#specimen-campaign-card" aria-label="Link to Campaign Card">#</a>
+                </div>
+                <code class="sg-specimen-id">campaign-card</code>
+              </div>
+              <p class="sg-specimen-desc">Hub listing card pairing state campaign title, status indicator, summary, and primary link.</p>
+              <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                <ul class="campaign-list">
+                  <li class="campaign-card">
+                    <div class="campaign-card-head">
+                      <h3>Specimen Campaign · ST</h3>
+                      <span class="campaign-status">Specimen · Active Session</span>
+                    </div>
+                    <p>
+                      Illustrative campaign card specimen showing the hub listing structure. Not a live chapter or endorsement.
+                    </p>
+                    <div class="campaign-actions">
+                      <a class="btn-primary" href="#specimen-campaign-card">
+                        <span>Open Specimen Campaign</span>
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
+                      </a>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">campaign-card · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-campaign-card" aria-label="Copy Campaign Card canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-campaign-card">&lt;ul class="campaign-list"&gt;
+  &lt;li class="campaign-card"&gt;
+    &lt;div class="campaign-card-head"&gt;
+      &lt;h3&gt;Specimen Campaign · ST&lt;/h3&gt;
+      &lt;span class="campaign-status"&gt;Specimen · Active Session&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;p&gt;Illustrative campaign card summary showing the shared hub layout.&lt;/p&gt;
+    &lt;div class="campaign-actions"&gt;
+      &lt;a class="btn-primary" href="#campaign"&gt;&lt;span&gt;Open Specimen Campaign&lt;/span&gt;&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-mode-card" data-category="layout">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Mode &amp; Tier Card</h3>
+                  <a class="sg-anchor-link" href="#specimen-mode-card" aria-label="Link to Mode Card">#</a>
+                </div>
+                <code class="sg-specimen-id">mode-card</code>
+              </div>
+              <p class="sg-specimen-desc">Multi-column comparison card grid for deployment modes and organizer tiers.</p>
+              <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                <div class="modes-grid">
+                  <article class="mode-card">
+                    <div class="mode-card-head">
+                      <h3>Specimen Mode A</h3>
+                      <span class="meta-label">Static Default</span>
+                    </div>
+                    <p>
+                      Illustrative mode card comparing zero-database static hosting with optional write-only petition intake.
+                    </p>
+                    <ul class="mode-facts">
+                      <li><strong>Zero database:</strong> No personal data stored on a server.</li>
+                      <li><strong>In-browser lookup:</strong> Postal matching runs client-side.</li>
+                    </ul>
+                  </article>
+
+                  <article class="mode-card">
+                    <div class="mode-card-head">
+                      <h3>Specimen Mode B</h3>
+                      <span class="meta-label">Write-Only Intake</span>
+                    </div>
+                    <p>
+                      Illustrative second tier card demonstrating <code class="inline-code">.modes-grid</code> alignment across columns.
+                    </p>
+                    <ul class="mode-facts">
+                      <li><strong>Isolated project:</strong> Fork owners act as their own data controller.</li>
+                      <li><strong>Strict rules:</strong> Zero public read, update, or delete access.</li>
+                    </ul>
+                  </article>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">mode-card · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-mode-card" aria-label="Copy Mode Card canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-mode-card">&lt;div class="modes-grid"&gt;
+  &lt;article class="mode-card"&gt;
+    &lt;div class="mode-card-head"&gt;
+      &lt;h3&gt;Specimen Mode&lt;/h3&gt;
+      &lt;span class="meta-label"&gt;Static Default&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;p&gt;Illustrative mode card summarizing deployment trade-offs.&lt;/p&gt;
+    &lt;ul class="mode-facts"&gt;
+      &lt;li&gt;&lt;strong&gt;Zero database:&lt;/strong&gt; No personal data stored on a server.&lt;/li&gt;
+      &lt;li&gt;&lt;strong&gt;In-browser lookup:&lt;/strong&gt; Postal matching runs client-side.&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-statutory-table" data-category="data">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Responsive Statutory Table</h3>
+                  <a class="sg-anchor-link" href="#specimen-statutory-table" aria-label="Link to Statutory Table">#</a>
+                </div>
+                <code class="sg-specimen-id">statutory-table</code>
+              </div>
+              <p class="sg-specimen-desc">Three-column comparison table that stacks into 2px ledger cards below 680px via <code class="inline-code">data-label</code>.</p>
+              <div class="sg-specimen-canvas">
+                <div class="table-scroll" role="region" aria-label="Specimen statutory table" tabindex="0">
+                  <table class="statutory-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Example Entity</th>
+                        <th scope="col">Requirement</th>
+                        <th scope="col">Source Rule</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">
+                          Sample Platform A
+                          <span class="table-sub">Specimen row</span>
+                        </th>
+                        <td data-label="Requirement">Illustrative summary of a documented screening step.</td>
+                        <td data-label="Source Rule">Real rows require a dated <code class="inline-code">https://</code> primary source in <code class="inline-code">campaign.json</code>.</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">
+                          Sample Platform B
+                          <span class="table-sub">Specimen row</span>
+                        </th>
+                        <td data-label="Requirement">Illustrative summary of fine-print retention clauses.</td>
+                        <td data-label="Source Rule">Plain text only; <code class="inline-code">campaign.js</code> rejects HTML tags and scripts.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">statutory-table · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-statutory-table" aria-label="Copy Statutory Table canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-statutory-table">&lt;div class="table-scroll" role="region" aria-label="Specimen evidence table" tabindex="0"&gt;
+  &lt;table class="statutory-table"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th scope="col"&gt;Example Entity&lt;/th&gt;
+        &lt;th scope="col"&gt;Requirement&lt;/th&gt;
+        &lt;th scope="col"&gt;Source Rule&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;
+        &lt;th scope="row"&gt;Sample Platform A &lt;span class="table-sub"&gt;Specimen row&lt;/span&gt;&lt;/th&gt;
+        &lt;td data-label="Requirement"&gt;Specimen summary of a documented practice.&lt;/td&gt;
+        &lt;td data-label="Source Rule"&gt;Requires a dated https:// primary source in campaign.json.&lt;/td&gt;
+      &lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-confirm-dialog" data-category="data">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Confirmation Modal Dialog</h3>
+                  <a class="sg-anchor-link" href="#specimen-confirm-dialog" aria-label="Link to Confirmation Dialog">#</a>
+                </div>
+                <code class="sg-specimen-id">confirm-dialog</code>
+              </div>
+              <p class="sg-specimen-desc">Native <code class="inline-code">&lt;dialog&gt;</code> confirmation overlay with focus trapping, backdrop scrim, and Esc dismissal.</p>
+              <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                <div class="sg-two-col">
+                  <div class="sg-dialog-preview" role="region" aria-label="Confirmation dialog structural preview">
+                    <p class="sg-dialog-preview-title">Specimen: Replace your edits?</p>
+                    <p>Switching letter versions will replace the changes you made to your draft.</p>
+                    <div class="confirm-dialog-actions">
+                      <button type="button" class="btn-secondary">Keep my edits</button>
+                      <button type="button" class="btn-primary">Replace letter</button>
+                    </div>
+                  </div>
+                  <div class="sg-stack-sm">
+                    <button type="button" class="btn-secondary" command="show-modal" commandfor="sg-demo-dialog">Open Confirmation Dialog</button>
+                    <span class="meta-label">Opens <code class="inline-code">#sg-demo-dialog</code> via <code class="inline-code">showModal()</code></span>
+                  </div>
+                </div>
+                <dialog id="sg-demo-dialog" class="confirm-dialog" aria-labelledby="sg-demo-dialog-title">
+                  <h2 id="sg-demo-dialog-title">Specimen: Replace your edits?</h2>
+                  <p>Illustrative confirmation modal specimen. Closing returns keyboard focus to the trigger button.</p>
+                  <form method="dialog" class="confirm-dialog-actions">
+                    <button type="submit" value="keep" class="btn-secondary" autofocus>Keep my edits</button>
+                    <button type="submit" value="replace" class="btn-primary">Replace letter</button>
+                  </form>
+                </dialog>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">confirm-dialog · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-confirm-dialog" aria-label="Copy Confirm Dialog canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-confirm-dialog">&lt;dialog id="specimen-confirm-dialog-el" class="confirm-dialog" aria-labelledby="specimen-dialog-title"&gt;
+  &lt;h1 id="specimen-dialog-title"&gt;Specimen: Replace your edits?&lt;/h1&gt;
+  &lt;p&gt;Switching letter versions will replace the changes you made to your draft.&lt;/p&gt;
+  &lt;form method="dialog" class="confirm-dialog-actions"&gt;
+    &lt;button type="submit" value="keep" class="btn-secondary" autofocus&gt;Keep my edits&lt;/button&gt;
+    &lt;button type="submit" value="replace" class="btn-primary"&gt;Replace letter&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <div class="sg-civic-band" id="civic-components">
+              <div class="sg-civic-band-head">
+                <h2 id="civic-components-heading">Civic Campaign Components</h2>
+                <p>Container-queried legislative and primary-source primitives ready for verified state chapters. All examples below are synthetic specimens — not live bills or scheduled hearings.</p>
+              </div>
+
+              <article class="sg-specimen" id="specimen-bill-tracker" data-category="civic">
+                <div class="sg-specimen-head">
+                  <div class="sg-specimen-title-row">
+                    <h3>Legislative Bill Tracker</h3>
+                    <a class="sg-anchor-link" href="#specimen-bill-tracker" aria-label="Link to Bill Tracker">#</a>
+                  </div>
+                  <code class="sg-specimen-id">bill-tracker</code>
+                </div>
+                <p class="sg-specimen-desc">Container-queried 4-step legislative progress ledger (<code class="inline-code">done</code>, <code class="inline-code">current</code>, <code class="inline-code">upcoming</code>).</p>
+                <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                  <article class="bill-tracker" aria-label="Specimen bill tracker">
+                    <div class="bill-tracker-head">
+                      <h3>Specimen Workplace Protection Act</h3>
+                      <div class="bill-tracker-badges">
+                        <span class="bill-id">SPECIMEN · S0000 / A0000</span>
+                        <span class="campaign-status">Specimen · Committee</span>
+                      </div>
+                    </div>
+                    <p class="bill-tracker-summary">
+                      Illustrative specimen only — not a live bill. Real campaign trackers require verified legislative chamber numbers and official status URLs.
+                    </p>
+                    <ol class="bill-steps">
+                      <li class="bill-step" data-state="done">
+                        <span class="bill-step-num">01 · DONE</span>
+                        <span class="bill-step-label">Introduced</span>
+                      </li>
+                      <li class="bill-step" data-state="current">
+                        <span class="bill-step-num">02 · CURRENT</span>
+                        <span class="bill-step-label">Committee</span>
+                      </li>
+                      <li class="bill-step" data-state="upcoming">
+                        <span class="bill-step-num">03 · NEXT</span>
+                        <span class="bill-step-label">Floor Vote</span>
+                      </li>
+                      <li class="bill-step" data-state="upcoming">
+                        <span class="bill-step-num">04 · FINAL</span>
+                        <span class="bill-step-label">Enacted</span>
+                      </li>
+                    </ol>
+                    <div class="bill-tracker-meta">
+                      <span>Specimen status: Referred to Labor Committee</span>
+                      <span>Illustrative specimen — not a live filing</span>
+                    </div>
+                  </article>
+                </div>
+                <details class="sg-code-disclosure">
+                  <summary>View HTML</summary>
+                  <div class="sg-code-body">
+                    <div class="sg-code-toolbar">
+                      <span class="sg-code-label">bill-tracker · public/styles.css</span>
+                      <span class="sg-copy-wrap">
+                        <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-bill-tracker" aria-label="Copy Bill Tracker canonical HTML">
+                          <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                          <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                          <span>Copy HTML</span>
+                        </button>
+                        <span class="sg-copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                    <pre class="sg-code-pre"><code id="code-bill-tracker">&lt;article class="bill-tracker" aria-label="Specimen bill tracker"&gt;
+  &lt;div class="bill-tracker-head"&gt;
+    &lt;h3&gt;Specimen Bill Title&lt;/h3&gt;
+    &lt;div class="bill-tracker-badges"&gt;
+      &lt;span class="bill-id"&gt;SPECIMEN · S0000 / A0000&lt;/span&gt;
+      &lt;span class="campaign-status"&gt;Specimen · Committee&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;p class="bill-tracker-summary"&gt;Illustrative specimen only — not a live bill.&lt;/p&gt;
+  &lt;ol class="bill-steps"&gt;
+    &lt;li class="bill-step" data-state="done"&gt;&lt;span class="bill-step-num"&gt;01 · DONE&lt;/span&gt;&lt;span class="bill-step-label"&gt;Introduced&lt;/span&gt;&lt;/li&gt;
+    &lt;li class="bill-step" data-state="current"&gt;&lt;span class="bill-step-num"&gt;02 · CURRENT&lt;/span&gt;&lt;span class="bill-step-label"&gt;Committee&lt;/span&gt;&lt;/li&gt;
+    &lt;li class="bill-step" data-state="upcoming"&gt;&lt;span class="bill-step-num"&gt;03 · NEXT&lt;/span&gt;&lt;span class="bill-step-label"&gt;Floor Vote&lt;/span&gt;&lt;/li&gt;
+    &lt;li class="bill-step" data-state="upcoming"&gt;&lt;span class="bill-step-num"&gt;04 · FINAL&lt;/span&gt;&lt;span class="bill-step-label"&gt;Enacted&lt;/span&gt;&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;div class="bill-tracker-meta"&gt;
+    &lt;span&gt;Specimen status: Committee review&lt;/span&gt;
+    &lt;span&gt;Illustrative only&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</code></pre>
+                  </div>
+                </details>
+              </article>
+
+              <article class="sg-specimen" id="specimen-hearing-notice" data-category="civic">
+                <div class="sg-specimen-head">
+                  <div class="sg-specimen-title-row">
+                    <h3>Committee Hearing Notice</h3>
+                    <a class="sg-anchor-link" href="#specimen-hearing-notice" aria-label="Link to Hearing Notice">#</a>
+                  </div>
+                  <code class="sg-specimen-id">hearing-notice</code>
+                </div>
+                <p class="sg-specimen-desc">Safety-yellow-headed placard announcing hearings, comment deadlines, and testimony links.</p>
+                <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                  <article class="hearing-notice" aria-label="Specimen hearing notice">
+                    <div class="hearing-notice-head">
+                      <h3>Specimen Labor Committee Hearing</h3>
+                      <span class="hearing-date">SPECIMEN DATE · 10:00 AM</span>
+                    </div>
+                    <div class="hearing-notice-body">
+                      <p>
+                        Illustrative specimen only — not a scheduled hearing. Displays official committee room details, written testimony rules, and action buttons.
+                      </p>
+                      <dl class="hearing-meta">
+                        <div>
+                          <dt>Location</dt>
+                          <dd>Specimen Hearing Room 000</dd>
+                        </div>
+                        <div>
+                          <dt>Written Testimony</dt>
+                          <dd>Specimen deadline notice</dd>
+                        </div>
+                        <div>
+                          <dt>Format</dt>
+                          <dd>In-person &amp; specimen stream</dd>
+                        </div>
+                      </dl>
+                      <div class="hearing-actions">
+                        <a class="btn-primary" href="#specimen-hearing-notice"><span>Specimen Testimony Guide</span></a>
+                        <a class="btn-secondary" href="#specimen-hearing-notice">Official Notice (Specimen)</a>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+                <details class="sg-code-disclosure">
+                  <summary>View HTML</summary>
+                  <div class="sg-code-body">
+                    <div class="sg-code-toolbar">
+                      <span class="sg-code-label">hearing-notice · public/styles.css</span>
+                      <span class="sg-copy-wrap">
+                        <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-hearing-notice" aria-label="Copy Hearing Notice canonical HTML">
+                          <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                          <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                          <span>Copy HTML</span>
+                        </button>
+                        <span class="sg-copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                    <pre class="sg-code-pre"><code id="code-hearing-notice">&lt;article class="hearing-notice" aria-label="Specimen hearing notice"&gt;
+  &lt;div class="hearing-notice-head"&gt;
+    &lt;h3&gt;Specimen Committee Hearing&lt;/h3&gt;
+    &lt;span class="hearing-date"&gt;SPECIMEN DATE · 10:00 AM&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="hearing-notice-body"&gt;
+    &lt;p&gt;Illustrative specimen only — not a scheduled hearing.&lt;/p&gt;
+    &lt;dl class="hearing-meta"&gt;
+      &lt;div&gt;&lt;dt&gt;Location&lt;/dt&gt;&lt;dd&gt;Specimen Room 000&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;Written Testimony&lt;/dt&gt;&lt;dd&gt;Specimen deadline&lt;/dd&gt;&lt;/div&gt;
+    &lt;/dl&gt;
+    &lt;div class="hearing-actions"&gt;
+      &lt;a class="btn-primary" href="#testimony"&gt;&lt;span&gt;Specimen Testimony Guide&lt;/span&gt;&lt;/a&gt;
+      &lt;a class="btn-secondary" href="#notice"&gt;Official Notice (Specimen)&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</code></pre>
+                  </div>
+                </details>
+              </article>
+
+              <article class="sg-specimen" id="specimen-evidence-excerpt" data-category="civic">
+                <div class="sg-specimen-head">
+                  <div class="sg-specimen-title-row">
+                    <h3>Primary-Source Evidence Excerpt</h3>
+                    <a class="sg-anchor-link" href="#specimen-evidence-excerpt" aria-label="Link to Evidence Excerpt">#</a>
+                  </div>
+                  <code class="sg-specimen-id">evidence-excerpt</code>
+                </div>
+                <p class="sg-specimen-desc">Verbatim Terms of Service and statutory excerpt cards with yellow highlight marks and citation footer.</p>
+                <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                  <div class="sg-two-col">
+                    <figure class="evidence-excerpt">
+                      <blockquote class="evidence-quote">
+                        <p>
+                          “Illustrative verbatim quote specimen highlighting <mark class="evidence-mark">key disputed fine print</mark> for constituent review.”
+                        </p>
+                      </blockquote>
+                      <figcaption class="evidence-citation">
+                        <span>Specimen Terms of Use · Illustrative only</span>
+                        <span class="evidence-ref">SPECIMEN-REF-00</span>
+                      </figcaption>
+                    </figure>
+
+                    <figure class="evidence-excerpt evidence-excerpt--statute">
+                      <blockquote class="evidence-quote">
+                        <p>
+                          “Illustrative statutory excerpt specimen (<code class="inline-code">.evidence-excerpt--statute</code>) highlighting <mark class="evidence-mark">a defined statutory limitation</mark> in cool slate.”
+                        </p>
+                      </blockquote>
+                      <figcaption class="evidence-citation">
+                        <span>Specimen Statute § 000 · Illustrative only</span>
+                        <span class="evidence-ref">SPECIMEN-STAT-00</span>
+                      </figcaption>
+                    </figure>
+                  </div>
+                </div>
+                <details class="sg-code-disclosure">
+                  <summary>View HTML</summary>
+                  <div class="sg-code-body">
+                    <div class="sg-code-toolbar">
+                      <span class="sg-code-label">evidence-excerpt · public/styles.css</span>
+                      <span class="sg-copy-wrap">
+                        <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-evidence-excerpt" aria-label="Copy Evidence Excerpt canonical HTML">
+                          <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                          <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                          <span>Copy HTML</span>
+                        </button>
+                        <span class="sg-copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                    <pre class="sg-code-pre"><code id="code-evidence-excerpt">&lt;figure class="evidence-excerpt"&gt;
+  &lt;blockquote class="evidence-quote"&gt;
+    &lt;p&gt;“Illustrative verbatim quote specimen highlighting &lt;mark class="evidence-mark"&gt;key disputed fine print&lt;/mark&gt; for constituent review.”&lt;/p&gt;
+  &lt;/blockquote&gt;
+  &lt;figcaption class="evidence-citation"&gt;
+    &lt;span&gt;Specimen Terms of Use · Illustrative only&lt;/span&gt;
+    &lt;span class="evidence-ref"&gt;SPECIMEN-REF-00&lt;/span&gt;
+  &lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+                  </div>
+                </details>
+              </article>
             </div>
           </div>
         </div>
@@ -739,7 +1796,7 @@
       <div class="section-container">
         <div class="section-header-split">
           <h2 id="layout-heading">Layout &amp; Visual Rules</h2>
-          <p>Flat printed-placard structure inside a <code class="inline-code">1340px</code> container.</p>
+          <p>Flat printed-placard structure inside a <code class="inline-code">1340px</code> container, backed by automated token and registry checks.</p>
         </div>
 
         <div class="sg-rules-grid">
@@ -762,12 +1819,112 @@
               <li>No external font CDNs, trackers, bundlers, or fabricated counts.</li>
             </ul>
           </div>
+
+          <div class="sg-rule-box">
+            <h3>Machine-Readable Enforcement</h3>
+            <ul>
+              <li><code class="inline-code">public/style-guide/tokens.json</code> is the single source of truth for all colors, type, spacing, borders, layout, and 28 WCAG AA contrast pairs.</li>
+              <li><code class="inline-code">node scripts/sync_design_tokens.mjs --check</code> verifies CSS, <code class="inline-code">docs/DESIGN.md</code>, and this page stay in sync.</li>
+              <li><code class="inline-code">public/style-guide/components.json</code> inventories every approved class, specimen ID, and CSP-safe HTML snippet.</li>
+              <li><code class="inline-code">node tests/run_all.mjs</code> rejects raw hex/rgb colors, non-zero radii, skipped headings, unlabeled inputs, and chapter-local <code class="inline-code">.css</code> files.</li>
+            </ul>
+          </div>
+
+          <div class="sg-rule-box">
+            <h3>Adding a Shared Component</h3>
+            <ol>
+              <li>Check <code class="inline-code">components.json</code> first so existing primitives are reused before introducing new classes.</li>
+              <li>Author rules in <code class="inline-code">public/styles.css</code> using <code class="inline-code">tokens.json</code> variables, <code class="inline-code">0px</code> corners, and container queries where needed.</li>
+              <li>Register the component in <code class="inline-code">public/style-guide/components.json</code> and add a live <code class="inline-code">id="specimen-&lt;id&gt;"</code> block here with synthetic specimen data.</li>
+              <li>Run <code class="inline-code">node tests/run_all.mjs</code> and <code class="inline-code">node scripts/sync_design_tokens.mjs --check</code> before maintainer review under <code class="inline-code">.github/CODEOWNERS</code>.</li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
+
+    <dialog id="sg-index-dialog" class="sg-index-dialog" aria-labelledby="sg-index-title">
+      <div class="sg-index-head">
+        <h2 id="sg-index-title">Index</h2>
+        <form method="dialog">
+          <button type="submit" class="sg-dialog-close" aria-label="Close index" autofocus>Close</button>
+        </form>
+      </div>
+
+      <div class="sg-nav-search">
+        <label class="visually-hidden" for="sg-nav-filter">Filter sections and components</label>
+        <input
+          type="search"
+          id="sg-nav-filter"
+          class="sg-nav-filter"
+          placeholder="Filter sections or components…"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="sg-index-body">
+        <p id="sg-nav-empty" class="sg-nav-empty" role="status" hidden>No matching items.</p>
+        <nav class="sg-nav" aria-label="Style guide index">
+          <div class="sg-nav-group">
+            <p class="sg-nav-group-title">Foundations</p>
+            <ul>
+              <li data-keywords="logo svg favicon icon lockup brand assets"><a href="#brand">Brand &amp; Assets</a></li>
+              <li data-keywords="colors palette hex swatches contrast tokens"><a href="#colors">Colors (18)</a></li>
+              <li data-keywords="typography fonts barlow public sans jetbrains mono type"><a href="#type">Typography</a></li>
+              <li data-keywords="rules governance geometry enforcement ci codeowners"><a href="#layout">Rules &amp; Governance</a></li>
+            </ul>
+          </div>
+
+          <div class="sg-nav-group">
+            <p class="sg-nav-group-title">Primitives (2)</p>
+            <ul>
+              <li data-keywords="buttons primary secondary link cta action"><a href="#specimen-buttons">Buttons</a></li>
+              <li data-keywords="status indicators metadata badge rep label"><a href="#specimen-status-indicators">Status &amp; Metadata</a></li>
+            </ul>
+          </div>
+
+          <div class="sg-nav-group">
+            <p class="sg-nav-group-title">Forms (3)</p>
+            <ul>
+              <li data-keywords="form field input validation zip error"><a href="#specimen-form-field">Form Fields</a></li>
+              <li data-keywords="screenshot callout upload file evidence"><a href="#specimen-screenshot-callout">Screenshot Callout</a></li>
+              <li data-keywords="submission receipt confirmation signed"><a href="#specimen-submission-receipt">Submission Receipt</a></li>
+            </ul>
+          </div>
+
+          <div class="sg-nav-group">
+            <p class="sg-nav-group-title">Chrome &amp; Layout (5)</p>
+            <ul>
+              <li data-keywords="masthead header navigation chrome"><a href="#specimen-masthead">Masthead</a></li>
+              <li data-keywords="site footer links chrome"><a href="#specimen-site-footer">Site Footer</a></li>
+              <li data-keywords="poster hero split proposal list loophole"><a href="#specimen-poster-hero">Poster Hero</a></li>
+              <li data-keywords="campaign card hub list"><a href="#specimen-campaign-card">Campaign Card</a></li>
+              <li data-keywords="mode tier card static firebase"><a href="#specimen-mode-card">Mode &amp; Tier Card</a></li>
+            </ul>
+          </div>
+
+          <div class="sg-nav-group">
+            <p class="sg-nav-group-title">Data &amp; Overlays (2)</p>
+            <ul>
+              <li data-keywords="statutory table responsive data comparison"><a href="#specimen-statutory-table">Statutory Table</a></li>
+              <li data-keywords="confirm dialog modal overlay"><a href="#specimen-confirm-dialog">Confirmation Dialog</a></li>
+            </ul>
+          </div>
+
+          <div class="sg-nav-group">
+            <p class="sg-nav-group-title">Civic Kit (3)</p>
+            <ul>
+              <li data-keywords="bill tracker legislative status steps civic"><a href="#specimen-bill-tracker">Bill Tracker</a></li>
+              <li data-keywords="hearing notice committee deadline testimony civic"><a href="#specimen-hearing-notice">Hearing Notice</a></li>
+              <li data-keywords="evidence excerpt quote statute citation civic"><a href="#specimen-evidence-excerpt">Evidence Excerpt</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </dialog>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer site-footer--tool">
     <div class="section-container footer-inner">
       <div class="footer-brand">
         <div class="footer-brand-head">
@@ -780,7 +1937,8 @@
           <span class="masthead-sep" aria-hidden="true">/</span>
           <span class="masthead-sub">STYLE GUIDE</span>
         </div>
-        <p>Live tokens and components from <code class="inline-code">public/styles.css</code>. See <code class="inline-code">docs/DESIGN.md</code> and <code class="inline-code">AGENTS.md</code> in the repository.</p>
+        <p class="footer-headline">Live design tokens, component registry, and workbench from <code class="inline-code">public/styles.css</code>.</p>
+        <p class="footer-note">Full specs live in <code class="inline-code">docs/DESIGN.md</code>, <code class="inline-code">docs/DESIGN_SYSTEM.md</code>, and <code class="inline-code">AGENTS.md</code> in the repository.</p>
       </div>
       <nav class="footer-groups" aria-label="Footer">
         <div class="footer-col">

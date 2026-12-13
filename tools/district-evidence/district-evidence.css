@@ -5,7 +5,7 @@
 
 :root {
   color-scheme: light;
-
+  /* TOKENS:START */
   --notice-yellow: #F4C430;
   --civic-blue: #184A66;
   --civic-blue-wash: #E7F0F5;
@@ -31,6 +31,7 @@
   --border-poster: 4px;
   --border-heavy: 2px;
   --border-thin: 1px;
+  /* TOKENS:END */
 }
 
 *,
