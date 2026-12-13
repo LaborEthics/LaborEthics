@@ -13,7 +13,8 @@ const SUITES = [
   'test_district_locate.mjs',
   'test_email_composer.mjs',
   'test_chapters.mjs',
-  'test_submission_packet.mjs'
+  'test_submission_packet.mjs',
+  'test_district_evidence.mjs'
 ];
 
 let failed = 0;

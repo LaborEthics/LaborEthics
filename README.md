@@ -58,7 +58,7 @@ Modern AI tools auto-load **[AGENTS.md](./AGENTS.md)** from the repository root.
 - **`firebase/`** — Optional write-only `firestore.rules`, `firestore.indexes.json`, and `storage.rules`
 - **`docs/`** — Documentation, visual design & product specs, and 50-state legislative directory research (`docs/research/`)
 - **`scripts/`** & **`tests/`** — Offline Python pack/asset builders and zero-dependency Node/emulator test suites
-- **`tools/`** — Local-only organizer tools (`browse-campaigns.html` and `manage-submissions.html`, never deployed publicly)
+- **`tools/`** — Local-only organizer tools (`browse-campaigns.html`, `manage-submissions.html`, and `district-evidence/`; never deployed publicly)
 
 ---
 

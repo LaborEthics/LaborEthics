@@ -128,24 +128,33 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 6 Node unit/schema suites
+│   ├── run_all.mjs                           # One-command runner for all 7 Node unit/schema suites
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern sync
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
 │   ├── test_district_locate.mjs              # Node 18+ tests: point-in-polygon, border accuracy, ZIP mismatch guards
 │   ├── test_email_composer.mjs               # Node 18+ tests: recipient readiness, presets, provider URLs, length caps
 │   ├── test_chapters.mjs                     # Node 18+ tests: ZIP-prefix routing, chapter registry safety, hub link sync
 │   ├── test_submission_packet.mjs            # Node 18+ tests: district packet rollups, PII scrubbing, 30-day erasure
+│   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, postal code→district join (NY + non-US), counts, CSV/HTML, CLI
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
 │   └── fixtures/
-│       └── hard-cases.region.json            # Synthetic multi-member/lettered/form-only test region pack
+│       ├── hard-cases.region.json            # Synthetic multi-member/lettered/form-only test region pack
+│       └── district-evidence/                # Synthetic region packs (incl. non-US QZ-NR) + example exports (marked "example": true)
 │
 ├── tools/
 │   ├── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
 │   ├── manage-submissions.html               # Local-only organizer desk: district packets, canvas redactor & 30-day erasure (NEVER deploy)
 │   ├── manage-submissions.css                # Scoped styles for manage-submissions.html
 │   ├── manage-submissions.mjs                # Browser ES module controller for manage-submissions.html
-│   └── submission-packet.mjs                 # Pure ESM packet rollup, PII scrubber & erasure helper
+│   ├── submission-packet.mjs                 # Pure ESM packet rollup, PII scrubber & erasure helper
+│   └── district-evidence/                    # Local-only, region-generic Node CLI: admin export → per-district briefing summary (NEVER deploy)
+│       ├── evidence.mjs                      # Pure ESM: read exports, join postal codes to districts via any region pack, count
+│       ├── render.mjs                        # Pure ESM: districts/postal-code CSV + print-styled HTML (no script, no inline styles)
+│       ├── build.mjs                         # CLI: export file → .local/briefings/<date>/ HTML + CSVs + fonts/stylesheet
+│       ├── firestore-export.mjs              # Firestore REST reader (injected fetch) + PII-minimizing export writer
+│       ├── fetch-firestore.mjs               # CLI: live Firestore (admin token or gcloud) → .local/exports/*.json
+│       └── district-evidence.css             # Placard print stylesheet copied next to each summary
 │
 └── .local/                                   # Gitignored local scratchpad, handoffs & competitive notes (NEVER commit)
 ```
@@ -313,6 +322,22 @@ If a fork uses `intake-mode="firebase"`, both rules files work together as a str
   - `allow create: if resource == null` (blocks overwriting existing files), region in `isAcceptedRegion(region)`, campaign in `isAcceptedCampaign(campaign)`, `0 < size <= 8 MB`, and `isMatchingSafeImage(fileName, contentType)` enforcing exact extension-to-MIME parity (`png`, `jpg`/`jpeg`, `webp`).
 - **Keep regions & campaigns synced:** `isValidRegion()` / `isValidCampaign()` in `firebase/firestore.rules` must match `isAcceptedRegion()` / `isAcceptedCampaign()` in `firebase/storage.rules` (enforced by `tests/test_region_pack.mjs`).
 
+### D. District Evidence Summaries (`tools/district-evidence/`, local only)
+
+Organizers read submissions with their own admin access and turn them into a per-district summary for briefings with legislative staff. The tool is **region-generic**: every place fact comes from the region pack, and New York is only its first use case. Full steps are in [`DEVELOPERS.md` §5](./DEVELOPERS.md#5-district-evidence-summaries-for-lawmaker-briefings-local-only). In short:
+
+```bash
+node tools/district-evidence/fetch-firestore.mjs --project <YOUR_PROJECT_ID>   # or use a local-mode export
+node tools/district-evidence/build.mjs .local/exports/firestore-submissions-<YOUR_PROJECT_ID>-<date>.json [--region <code>] [--campaign <code>]
+```
+
+- **Region-generic contract:** `evidence.mjs` reads chambers, office ids, seat names (`office.name`, else "District <id>", as in `public/region.js`), `postal.name`, `postal.pattern`, and `postalCodes` from the pack it is given. It filters submissions by their `region` and `campaign` fields. Never hardcode a region, chamber count, seat numbering, or postal code shape in the tool. The submission field `zipCode` is read as a generic postal code and matched as written, then ignoring case and spaces. `tests/test_district_evidence.mjs` runs a New York fixture and a synthetic non-US region (`QZ-NR`: one chamber, named multi-member seats, alphanumeric postcodes).
+- **Counting contract:** signatures are submissions without `followUpOf`, and follow-ups are extra evidence only. A postal code that `postalCodes` lists in several districts of a chamber counts as "may be in" each one, in the pack's order, and is never forced into a single district. Unlisted codes are counted but not placed. Rows are offices (districts), not people. Holders on file are shown as secondary detail.
+- **Privacy:** nothing the tool writes holds signer names, email addresses, or note text. The fetched export keeps only salted one-way keys (for flagging repeats) and a `hasNote` flag. Outputs go to gitignored `.local/` folders, and `.gitignore` also covers `firestore-submissions-*.json`, `laborethics-*-petition-*.json`, and `district-evidence-*.{html,csv}`. Never move the tool into `public/`, and never commit exports.
+- **Campaign page is the source:** `build.mjs` matches the counted `region`/`campaign` to the page under `public/` with the same `<meta>` tags, then reads its region pack, `<title>`, and `#company` options from it. If you change the company list, the summary labels follow automatically. Without a page, it falls back to `public/regions/<code>.json` or `--region-pack`.
+- **Committees:** region packs (schema v3) do not identify committees, so the tool shows committee details only when the organizer supplies them, by pinning offices with `--office "<chamber>:<office id>=<label>"`. Do not hardcode chairs in the tool. If a future pack schema adds committees, read them from the pack.
+- **Examples:** fixtures under `tests/fixtures/district-evidence/` are synthetic and carry `"example": true`. The summary then shows an "Example data" banner and appends `-EXAMPLE` to file names. Never present fixture counts as real.
+
 ---
 
 ## 6. Design System & Editorial Voice Contract
@@ -394,6 +419,7 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 3. **Non-US Research & Alphanumeric Postcodes:** `docs/research/WORLD_CHAMBERS.md` has not been received yet, and `public/app.js` still hardcodes 5-digit numeric postal cleaning (`POSTAL_CODE_DIGITS = 5`).
 4. **Additional Starter Campaign Packs:** [`../campaigns/ghost-jobs/`](../campaigns/ghost-jobs/README.md) holds scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
 5. **Hosted Documentation Hub:** Expanding repo docs into a browsable GitHub Pages docs site alongside `/style-guide/`.
+6. **Screenshot Packets & Redaction:** `tools/district-evidence/` counts screenshots per district but does not download, redact, or attach the images. Organizers still pull them from Firebase Storage by hand.
 
 ---
 
@@ -402,7 +428,7 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 Run these commands from the repo root after any edit:
 
 ```bash
-# 1. All 6 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet)
+# 1. All 7 pure-Node verification suites (region, campaign, district locate, email composer, chapters, submission packet, district evidence)
 node tests/run_all.mjs
 
 # 2. Confirm no placeholder markers remain in public HTML

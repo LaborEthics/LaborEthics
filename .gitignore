@@ -16,6 +16,12 @@ Thumbs.db
 **/*HANDOFF*.md
 **/*handoff*.md
 
+# Signer data: admin exports and district evidence briefings (tools/district-evidence/). Never commit.
+firestore-submissions-*.json
+laborethics-*-petition-*.json
+district-evidence-*.html
+district-evidence-*.csv
+
 # Secrets, environment variables & credentials
 .env
 .env.*
