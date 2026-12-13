@@ -1,5 +1,10 @@
 /* District evidence: joins petition submissions to legislative districts and counts them.
 
+   Region-generic: every fact about a place (its chambers, offices, seat names, postal code pattern and
+   postal code table) comes from the region pack the caller passes in, the same schemaVersion 3 file
+   public/region.js checks. Nothing here knows about any one country, state, chamber count, seat
+   numbering or postal code shape. New York (public/regions/us-ny.json) is the first region using it.
+
    Local organizer tool. Never deployed: nothing under tools/ is copied into public/.
    This module touches no files, network or page, so tests/test_district_evidence.mjs runs it in Node
    and a future browser tool could load it unchanged. tools/district-evidence/build.mjs is the
@@ -9,15 +14,17 @@
      - A submission without followUpOf is a signature. One with followUpOf is the same signer adding
        evidence (another screenshot, another company), so it is counted as a follow-up, never as a
        second signature. See the data model at the top of firebase/firestore.rules.
-     - A ZIP code is joined to districts with the region pack's postalCodes table. When the table puts
-       a ZIP in one district of a chamber, its submissions count "in district". When it puts the ZIP in
-       several, they count as "may be in" each of them, and the ZIP is reported as "may be in X or Y".
-       A signature is never assigned to one district of a split ZIP. The districts of a split ZIP keep
-       the region pack's order, which puts the district covering most of the ZIP's land first.
-     - A ZIP the region accepts but the table does not list (a PO Box ZIP, say) is counted in the
-       totals and listed as not placed. A submission for another region or campaign, or with a ZIP
-       outside the region, is left out and counted by reason.
-     - Signatures that share an email address, or a name and ZIP code, with an earlier signature are
+     - A postal code is joined to districts with the region pack's postalCodes table. (Submissions
+       store it in a field named zipCode, after the first region; it is read as any postal code.) When
+       the table puts a code in one district of a chamber, its submissions count "in district". When it
+       puts the code in several, they count as "may be in" each of them, and the code is reported as
+       "may be in X or Y". A signature is never assigned to one district of a split code. The districts
+       of a split code keep the region pack's order (the US builder puts the largest land share first).
+     - A code is matched to the table as written, then ignoring case and spaces, so "k1a0b1" finds a
+       table entry "K1A 0B1". A code the region's pattern accepts but the table does not list is counted
+       in the totals and listed as not placed. A submission for another region or campaign, or with a
+       code outside the region, is left out and counted by reason.
+     - Signatures that share an email address, or a name and postal code, with an earlier signature are
        counted as possible repeats. They are flagged, not removed.
 
    Region pack vocabulary (chambers, offices, holders) is the one public/region.js uses. */
@@ -113,25 +120,29 @@ export function timestampToIso(value) {
 
 const foldName = (name) => name.toLowerCase().replace(/\s+/g, ' ');
 
+// The form of a postal code used to match it, case and spacing aside: "k1a 0b1" -> "K1A0B1".
+export const canonicalPostal = (code) => String(code).toUpperCase().replace(/\s+/g, '');
+
 /* One submission reduced to what the counts need. Names, emails and notes are not kept: a name or
    email survives only as a comparison key for spotting repeats, and a note only as hasNote. An export
-   written by fetch-firestore.mjs already holds keys (emailKey, nameZipKey) and flags (hasNote) instead. */
+   written by fetch-firestore.mjs already holds keys (emailKey, namePostalKey) and flags (hasNote) instead.
+   The postal code is read from zipCode, the field firestore.rules defines, or from postalCode. */
 export function normalizeSubmission(raw, index = 0) {
-  const zipCode = text(raw.zipCode);
+  const postalCode = text(raw.postalCode) || text(raw.zipCode);
   const name = text(raw.signerName);
   return {
     index,
     id: text(raw.id) || `#${index + 1}`,
     region: text(raw.region),
     campaign: text(raw.campaign),
-    zipCode,
+    postalCode,
     isFollowUp: text(raw.followUpOf) !== '',
     hasScreenshot: text(raw.screenshotPath) !== '' || isRecord(raw.screenshotMeta) || raw.hasScreenshot === true,
     hasNote: text(raw.note) !== '' || raw.hasNote === true,
     company: text(raw.company),
     createdAt: timestampToIso(raw.createdAt ?? raw.createdAtIso),
     emailKey: text(raw.emailKey) || text(raw.signerEmail).toLowerCase(),
-    nameZipKey: text(raw.nameZipKey) || (name ? `${foldName(name)}|${zipCode}` : '')
+    namePostalKey: text(raw.namePostalKey) || (name ? `${foldName(name)}|${canonicalPostal(postalCode)}` : '')
   };
 }
 
@@ -170,18 +181,21 @@ function newDistrict(chamber, id) {
   const office = has(chamber.offices, id) ? chamber.offices[id] : null;
   return {
     id,
-    seatName: office?.name || `District ${id}`,
+    seatName: seatNameOf(office, id),
     holders: (office?.holders || []).map((holder) => holder.name),
     officeUrl: typeof office?.officeUrl === 'string' && office.officeUrl.startsWith('https://') ? office.officeUrl : '',
     label: '',
     pinned: false,
     inDistrict: emptyCounts(),
     mayBe: emptyCounts(),
-    zipCodesIn: [],
-    zipCodesShared: [],
+    postalCodesIn: [],
+    postalCodesShared: [],
     sharedWith: []
   };
 }
+
+// As seatName() in public/region.js: the office's own name ("North Ward", "7th Hampden"), else "District <id>".
+const seatNameOf = (office, id) => (typeof office?.name === 'string' && office.name.trim() ? office.name.trim() : `District ${id}`);
 
 function localityFor(postal, code) {
   const match = (postal.localities || []).find((entry) => entry.prefixes.some((prefix) => code.startsWith(prefix)));
@@ -211,50 +225,63 @@ export function summarize(rawSubmissions, pack, options = {}) {
     campaign = campaignsFound[0] || '';
   }
 
-  const excluded = { otherRegion: 0, otherCampaign: 0, missingZip: 0, zipOutsideRegion: 0 };
+  // The table's own key for a code: as written, else ignoring case and spaces. Null when not listed.
+  const byCanonical = new Map();
+  for (const key of Object.keys(pack.postalCodes)) {
+    if (isRecord(pack.postalCodes[key]) && !byCanonical.has(canonicalPostal(key))) byCanonical.set(canonicalPostal(key), key);
+  }
+  const tableKey = (code) => (has(pack.postalCodes, code) && isRecord(pack.postalCodes[code]) ? code : byCanonical.get(canonicalPostal(code)) || null);
+  const inRange = (code) => accepts.test(code) || accepts.test(code.toUpperCase());
+
+  const excluded = { otherRegion: 0, otherCampaign: 0, missingPostalCode: 0, postalCodeOutsideRegion: 0 };
   const included = [];
   for (const sub of subs) {
     if (sub.region !== regionCode) excluded.otherRegion += 1;
     else if (sub.campaign !== campaign) excluded.otherCampaign += 1;
-    else if (!sub.zipCode) excluded.missingZip += 1;
-    else if (!accepts.test(sub.zipCode)) excluded.zipOutsideRegion += 1;
-    else included.push(sub);
+    else if (!sub.postalCode) excluded.missingPostalCode += 1;
+    else {
+      sub.tableKey = tableKey(sub.postalCode);
+      if (sub.tableKey || inRange(sub.postalCode)) included.push(sub);
+      else excluded.postalCodeOutsideRegion += 1;
+    }
   }
-  excluded.total = excluded.otherRegion + excluded.otherCampaign + excluded.missingZip + excluded.zipOutsideRegion;
+  excluded.total = excluded.otherRegion + excluded.otherCampaign + excluded.missingPostalCode + excluded.postalCodeOutsideRegion;
 
   // Possible repeats, in the order the signatures came in.
   const byTime = [...included].filter((sub) => !sub.isFollowUp).sort((a, b) =>
     (a.createdAt && b.createdAt ? a.createdAt.localeCompare(b.createdAt) : (a.createdAt ? -1 : b.createdAt ? 1 : 0))
     || a.index - b.index);
   const seenEmail = new Set();
-  const seenNameZip = new Set();
+  const seenNamePostal = new Set();
   let possibleRepeats = 0;
   for (const sub of byTime) {
-    if ((sub.emailKey && seenEmail.has(sub.emailKey)) || (sub.nameZipKey && seenNameZip.has(sub.nameZipKey))) possibleRepeats += 1;
+    if ((sub.emailKey && seenEmail.has(sub.emailKey)) || (sub.namePostalKey && seenNamePostal.has(sub.namePostalKey))) possibleRepeats += 1;
     if (sub.emailKey) seenEmail.add(sub.emailKey);
-    if (sub.nameZipKey) seenNameZip.add(sub.nameZipKey);
+    if (sub.namePostalKey) seenNamePostal.add(sub.namePostalKey);
   }
 
-  // ZIP by ZIP.
+  // Postal code by postal code. A listed code is shown as the table writes it. Unlisted codes that
+  // differ only in case or spacing share a row, shown as first seen, in capitals.
   const totals = emptyCounts();
-  const placedZips = new Map();
-  const unplacedZips = new Map();
+  const placedCodes = new Map();
+  const unplacedCodes = new Map();
   for (const sub of included) {
     addSubmission(totals, sub);
-    const listed = has(pack.postalCodes, sub.zipCode) && isRecord(pack.postalCodes[sub.zipCode]);
-    const rows = listed ? placedZips : unplacedZips;
-    if (!rows.has(sub.zipCode)) {
-      const record = listed ? pack.postalCodes[sub.zipCode] : null;
-      rows.set(sub.zipCode, {
-        zipCode: sub.zipCode,
-        locality: localityFor(pack.postal, sub.zipCode),
+    const key = sub.tableKey || canonicalPostal(sub.postalCode);
+    const code = sub.tableKey || sub.postalCode.toUpperCase().replace(/\s+/g, ' ');
+    const rows = sub.tableKey ? placedCodes : unplacedCodes;
+    if (!rows.has(key)) {
+      const record = sub.tableKey ? pack.postalCodes[sub.tableKey] : null;
+      rows.set(key, {
+        postalCode: code,
+        locality: localityFor(pack.postal, code),
         offices: record
           ? Object.fromEntries(pack.chambers.map((chamber) => [chamber.key, has(record, chamber.key) ? [...record[chamber.key]] : []]))
           : null,
         counts: emptyCounts()
       });
     }
-    addSubmission(rows.get(sub.zipCode).counts, sub);
+    addSubmission(rows.get(key).counts, sub);
   }
 
   // District by district, chamber by chamber.
@@ -264,16 +291,16 @@ export function summarize(rawSubmissions, pack, options = {}) {
       if (!districts.has(id)) districts.set(id, newDistrict(chamber, id));
       return districts.get(id);
     };
-    for (const zip of placedZips.values()) {
-      const ids = zip.offices[chamber.key] || [];
+    for (const row of placedCodes.values()) {
+      const ids = row.offices[chamber.key] || [];
       for (const id of ids) {
         const district = entry(id);
         if (ids.length === 1) {
-          addCounts(district.inDistrict, zip.counts);
-          district.zipCodesIn.push(zip.zipCode);
+          addCounts(district.inDistrict, row.counts);
+          district.postalCodesIn.push(row.postalCode);
         } else {
-          addCounts(district.mayBe, zip.counts);
-          district.zipCodesShared.push(zip.zipCode);
+          addCounts(district.mayBe, row.counts);
+          district.postalCodesShared.push(row.postalCode);
           for (const other of ids) if (other !== id && !district.sharedWith.includes(other)) district.sharedWith.push(other);
         }
       }
@@ -286,16 +313,19 @@ export function summarize(rawSubmissions, pack, options = {}) {
   for (const office of options.offices || []) {
     const group = chambers.find(({ chamber }) => chamber.key === office.chamber);
     if (!group) throw new Error(`${office.chamber}:${office.district}: the region pack has no chamber "${office.chamber}" (it has ${pack.chambers.map((c) => c.key).join(', ')}).`);
-    if (!has(group.chamber.offices, office.district)) throw new Error(`${office.chamber}:${office.district}: ${group.chamber.name} has no office "${office.district}" in the region pack.`);
+    if (!has(group.chamber.offices, office.district)) {
+      const ids = Object.keys(group.chamber.offices);
+      throw new Error(`${office.chamber}:${office.district}: ${group.chamber.name} has no office "${office.district}" in the region pack (its office ids include ${ids.slice(0, 4).join(', ')}${ids.length > 4 ? ', …' : ''}).`);
+    }
     const district = group.entry(office.district);
     district.pinned = true;
     if (office.label) district.label = office.label;
     pinned.push({ chamber: office.chamber, district: office.district });
   }
 
-  const sortZips = (rows) => [...rows.values()].sort((a, b) => naturalCompare(a.zipCode, b.zipCode));
-  const placed = sortZips(placedZips);
-  const unplaced = sortZips(unplacedZips);
+  const sortCodes = (rows) => [...rows.values()].sort((a, b) => naturalCompare(a.postalCode, b.postalCode));
+  const placed = sortCodes(placedCodes);
+  const unplaced = sortCodes(unplacedCodes);
   const unplacedCounts = emptyCounts();
   for (const row of unplaced) addCounts(unplacedCounts, row.counts);
 
@@ -305,13 +335,15 @@ export function summarize(rawSubmissions, pack, options = {}) {
     region: { code: regionCode, name: pack.region.name, longName: pack.region.longName || pack.region.name },
     packGeneratedAt: typeof pack.generatedAt === 'string' ? pack.generatedAt : '',
     unlistedReason: pack.postal.unlistedReason || '',
+    // What residents call the code, used as a noun as public/app.js does: "ZIP", "Postcode".
     postalName: pack.postal.name,
+    postalNamePlural: `${pack.postal.name}s`,
     campaign,
     campaignsFound,
     companyOptions: (options.companyOptions || []).filter((option) => option.value),
     dateRange: { first: dates[0] || null, last: dates[dates.length - 1] || null },
     totals: { ...totals, submissions: included.length, possibleRepeats },
-    unplaced: { counts: unplacedCounts, zipCodes: unplaced },
+    unplaced: { counts: unplacedCounts, postalCodes: unplaced },
     excluded,
     pinned,
     chambers: chambers.map(({ chamber, districts }) => {
@@ -320,8 +352,8 @@ export function summarize(rawSubmissions, pack, options = {}) {
         .sort((a, b) => naturalCompare(a.id, b.id));
       for (const district of list) {
         district.sharedWith.sort(naturalCompare);
-        district.zipCodesIn.sort(naturalCompare);
-        district.zipCodesShared.sort(naturalCompare);
+        district.postalCodesIn.sort(naturalCompare);
+        district.postalCodesShared.sort(naturalCompare);
       }
       return {
         key: chamber.key,
@@ -329,12 +361,16 @@ export function summarize(rawSubmissions, pack, options = {}) {
         shortName: chamber.shortName,
         memberTitle: chamber.memberTitle,
         officeCount: Object.keys(chamber.offices).length,
+        // Seats the pack names itself ("North Ward"); every other seat reads "District <id>".
+        seatNames: Object.fromEntries(Object.entries(chamber.offices)
+          .filter(([, office]) => typeof office?.name === 'string' && office.name.trim())
+          .map(([id, office]) => [id, office.name.trim()])),
         districtsWithSignatures: list.filter((d) => d.inDistrict.signatures > 0).length,
         districtsMaybeOnly: list.filter((d) => d.inDistrict.signatures === 0 && d.mayBe.signatures > 0).length,
         districts: list
       };
     }),
-    zipCodes: placed
+    postalCodes: placed
   };
 }
 
@@ -347,11 +383,23 @@ export function formatOr(items) {
   return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
 }
 
-// "District 75", or "may be in District 47 or 28" for a ZIP the table puts in several districts.
-export function placementText(ids) {
+// A seat's name in a summarized chamber: the pack's own name for it, else "District <id>".
+export function seatName(chamber, id) {
+  return has(chamber.seatNames, id) ? chamber.seatNames[id] : `District ${id}`;
+}
+
+// Several seats in one phrase: "District 47 or 28" where the pack names none of them,
+// "North Ward or River Ward" where it names them.
+export function seatList(chamber, ids) {
+  if (ids.every((id) => !has(chamber.seatNames, id))) return `District ${formatOr(ids)}`;
+  return formatOr(ids.map((id) => seatName(chamber, id)));
+}
+
+// Where a postal code puts a signer in one chamber: "District 75", or "may be in District 47 or 28".
+export function placementText(chamber, ids) {
   if (!ids || ids.length === 0) return 'no district listed';
-  if (ids.length === 1) return `District ${ids[0]}`;
-  return `may be in District ${formatOr(ids)}`;
+  if (ids.length === 1) return seatName(chamber, ids[0]);
+  return `may be in ${seatList(chamber, ids)}`;
 }
 
 // Labels for company codes, from the campaign page; a code with no label is shown as itself.

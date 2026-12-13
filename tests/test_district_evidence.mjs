@@ -1,6 +1,6 @@
-/* Checks the district evidence tool (tools/district-evidence/): reading exports, joining ZIP codes to
-   districts, counting signatures and follow-ups, the CSV and HTML it writes, the Firestore reader, and
-   the command line end to end.
+/* Checks the district evidence tool (tools/district-evidence/): reading exports, joining postal codes
+   to districts, counting signatures and follow-ups, the CSV and HTML it writes, the Firestore reader,
+   and the command line end to end. The tool is region-generic; New York is its first use.
 
    Run from the project root, no emulator, network or install needed:
        node tests/test_district_evidence.mjs
@@ -9,7 +9,10 @@
      - example.region.json: a made-up region, ZZ-TST, small enough to count by hand.
      - example-export.json: thirteen made-up submissions against it, covering every counting rule.
      - example-ny-local-export.json: made-up New York submissions in the shape of the campaign page's
-       local-mode export, run against the shipped public/regions/us-ny.json. */
+       local-mode export, run against the shipped public/regions/us-ny.json.
+     - example-nonus.region.json + example-nonus-export.json: a made-up non-US region (QZ-NR) with one
+       chamber, named multi-member seats and alphanumeric postcodes, so the join is shown not to lean
+       on US shapes (two chambers, numbered districts, five-digit ZIPs). */
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -18,10 +21,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  decodeFirestoreDocument, normalizeSubmission, parseCampaignPage, parseOfficeOption, placementText,
-  readExport, summarize, timestampToIso
+  canonicalPostal, decodeFirestoreDocument, normalizeSubmission, parseCampaignPage, parseOfficeOption,
+  placementText, readExport, seatList, summarize, timestampToIso
 } from '../tools/district-evidence/evidence.mjs';
-import { csvCell, districtsCsv, renderHtml, zipCodesCsv } from '../tools/district-evidence/render.mjs';
+import { csvCell, districtsCsv, postalCodesCsv, renderHtml } from '../tools/district-evidence/render.mjs';
 import { FETCHED_FIELDS, buildExport, documentsUrl, fetchSubmissions, minimizeSubmission } from '../tools/district-evidence/firestore-export.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,11 +85,13 @@ const exampleSummary = (options = {}) =>
 const districtOf = (summary, chamberKey, id) =>
   summary.chambers.find((chamber) => chamber.key === chamberKey).districts.find((district) => district.id === id);
 const counts = ({ signatures, followUps, screenshots, notes, companies }) => ({ signatures, followUps, screenshots, notes, companies });
+const chamberOf = (summary, key) => summary.chambers.find((chamber) => chamber.key === key);
 
 /* 1. Fixtures */
 
-test('the example region pack is a valid region pack', () => {
+test('the example region packs are valid region packs', () => {
   assert.deepEqual(checkPack(pack), []);
+  assert.deepEqual(checkPack(fixture('example-nonus.region.json')), []);
 });
 
 test('every fixture export says it is example data', () => {
@@ -153,11 +158,13 @@ test('normalizeSubmission keeps no names, emails or note text', () => {
     id: 'x', region: 'ZZ-TST', campaign: 'c', zipCode: ' 90001 ', signerName: ' Example  Person ',
     signerEmail: 'Person@Example.com', note: 'private words', screenshotMeta: { name: 'a.png' }, createdAtIso: '2026-01-01T00:00:00Z'
   });
-  assert.equal(sub.zipCode, '90001');
+  assert.equal(sub.postalCode, '90001');
   assert.equal(sub.hasScreenshot, true);
   assert.equal(sub.hasNote, true);
   assert.equal(sub.emailKey, 'person@example.com');
-  assert.equal(sub.nameZipKey, 'example person|90001');
+  assert.equal(sub.namePostalKey, 'example person|90001');
+  assert.equal(normalizeSubmission({ postalCode: 'k1a 0b1' }).postalCode, 'k1a 0b1', 'postalCode is read too');
+  assert.equal(canonicalPostal(' k1a  0b1 '), 'K1A0B1');
   assert.equal(JSON.stringify(sub).includes('private words'), false);
   assert.equal('signerName' in sub || 'signerEmail' in sub || 'note' in sub, false);
 });
@@ -192,8 +199,8 @@ test('a ZIP in one district counts in district; a split ZIP counts as "may be in
     { signatures: 1, followUps: 0, screenshots: 1, notes: 1, companies: { other: 1 } });
 
   const senate2 = districtOf(summary, 'senate', '2');
-  assert.deepEqual(senate2.zipCodesIn, []);
-  assert.deepEqual(senate2.zipCodesShared, ['90002', '90003']);
+  assert.deepEqual(senate2.postalCodesIn, []);
+  assert.deepEqual(senate2.postalCodesShared, ['90002', '90003']);
   assert.deepEqual(senate2.sharedWith, ['1', '3']);
   assert.equal(districtOf(summary, 'senate', '4'), undefined, 'an office with no evidence is not listed unless pinned');
 
@@ -203,26 +210,28 @@ test('a ZIP in one district counts in district; a split ZIP counts as "may be in
   assert.equal(senate.officeCount, 4);
 });
 
-test('ZIP rows keep the region pack\'s district order and read "may be in X or Y"', () => {
+test('postal code rows keep the region pack\'s district order and read "may be in X or Y"', () => {
   const summary = exampleSummary();
-  const zip = summary.zipCodes.find((row) => row.zipCode === '90003');
-  assert.deepEqual(zip.offices, { senate: ['3', '2'], house: ['10', '11'] });
-  assert.equal(placementText(zip.offices.senate), 'may be in District 3 or 2');
-  assert.equal(placementText(['5', '6', '7']), 'may be in District 5, 6 or 7');
-  assert.equal(placementText(['9']), 'District 9');
-  assert.equal(zip.locality, 'Test City, TL');
-  assert.deepEqual(summary.zipCodes.map((row) => row.zipCode), ['90001', '90002', '90003', '90004']);
+  const row = summary.postalCodes.find((r) => r.postalCode === '90003');
+  assert.deepEqual(row.offices, { senate: ['3', '2'], house: ['10', '11'] });
+  const senate = chamberOf(summary, 'senate');
+  assert.equal(placementText(senate, row.offices.senate), 'may be in District 3 or 2');
+  assert.equal(placementText(senate, ['5', '6', '7']), 'may be in District 5, 6 or 7');
+  assert.equal(placementText(senate, ['9']), 'District 9');
+  assert.equal(placementText(senate, []), 'no district listed');
+  assert.equal(row.locality, 'Test City, TL');
+  assert.deepEqual(summary.postalCodes.map((r) => r.postalCode), ['90001', '90002', '90003', '90004']);
 });
 
-test('a ZIP the region accepts but the table does not list is counted but not placed', () => {
+test('a postal code the region accepts but the table does not list is counted but not placed', () => {
   const { unplaced } = exampleSummary();
-  assert.deepEqual(unplaced.zipCodes.map((row) => row.zipCode), ['91234']);
+  assert.deepEqual(unplaced.postalCodes.map((row) => row.postalCode), ['91234']);
   assert.equal(unplaced.counts.signatures, 1);
   assert.equal(unplaced.counts.screenshots, 1);
 });
 
-test('submissions for another region or campaign, or without a usable ZIP, are left out by reason', () => {
-  assert.deepEqual(exampleSummary().excluded, { otherRegion: 1, otherCampaign: 1, missingZip: 1, zipOutsideRegion: 1, total: 4 });
+test('submissions for another region or campaign, or without a usable postal code, are left out by reason', () => {
+  assert.deepEqual(exampleSummary().excluded, { otherRegion: 1, otherCampaign: 1, missingPostalCode: 1, postalCodeOutsideRegion: 1, total: 4 });
 });
 
 test('an export with several campaigns needs one chosen', () => {
@@ -231,7 +240,7 @@ test('an export with several campaigns needs one chosen', () => {
   assert.equal(other.totals.signatures, 1);
 });
 
-test('repeat signatures (same email, or same name and ZIP) are flagged and still counted; follow-ups are not repeats', () => {
+test('repeat signatures (same email, or same name and postal code) are flagged and still counted; follow-ups are not repeats', () => {
   const summary = exampleSummary();
   assert.equal(summary.totals.possibleRepeats, 2);
   assert.equal(summary.totals.signatures, 7);
@@ -256,16 +265,74 @@ test('pinned offices are listed with their label even with no evidence; unknown 
     { chamber: 'senate', district: '59', label: 'Chair, Senate Internet & Technology' });
 });
 
-test('names of built-in object properties are never treated as listed ZIP codes', () => {
+test('names of built-in object properties are never treated as listed postal codes', () => {
   const loose = structuredClone(pack);
   loose.postal.pattern = '.*';
   const summary = summarize(['constructor', '__proto__', 'toString'].map((zipCode) =>
     ({ region: 'ZZ-TST', campaign: 'c', zipCode, signerName: 'Example' })), loose);
-  assert.equal(summary.zipCodes.length, 0);
+  assert.equal(summary.postalCodes.length, 0);
   assert.equal(summary.unplaced.counts.signatures, 3);
 });
 
-/* 4. New York: the shipped region pack and campaign page */
+/* 4. A region with none of the first region's shapes */
+
+const nonUs = fixture('example-nonus.region.json');
+const nonUsSummary = (options = {}) => summarize(readExport(fixture('example-nonus-export.json')).submissions, nonUs, options);
+
+test('non-US region: one chamber, named seats and alphanumeric postcodes join and count the same way', () => {
+  const summary = nonUsSummary();
+  assert.equal(summary.region.code, 'QZ-NR');
+  assert.equal(summary.campaign, 'test-campaign', 'the only campaign for the region is picked; other regions are ignored');
+  assert.equal(summary.chambers.length, 1);
+  assert.equal(summary.totals.signatures, 6);
+  assert.equal(summary.totals.followUps, 1);
+  const harbour = districtOf(summary, 'assembly', 'harbour-north');
+  assert.equal(harbour.seatName, 'Harbour North');
+  assert.deepEqual(harbour.holders, ['Example Member Ash', 'Example Member Birch']);
+  assert.deepEqual(counts(harbour.inDistrict), { signatures: 2, followUps: 0, screenshots: 1, notes: 0, companies: { 'example-co': 1 } });
+  assert.deepEqual(counts(harbour.mayBe), { signatures: 1, followUps: 1, screenshots: 1, notes: 1, companies: { 'example-co': 1 } });
+  assert.deepEqual(harbour.postalCodesIn, ['A1A 1A1'], '"a1a1a1" is matched to the table entry "A1A 1A1"');
+  assert.deepEqual(harbour.sharedWith, ['river-east']);
+  assert.equal(districtOf(summary, 'assembly', 'river-east').inDistrict.signatures, 1);
+  assert.equal(districtOf(summary, 'assembly', 'uplands'), undefined);
+  const assembly = chamberOf(summary, 'assembly');
+  assert.equal(assembly.districtsWithSignatures, 2);
+  assert.equal(assembly.officeCount, 3);
+});
+
+test('non-US region: split postcodes read with the pack\'s seat names, never "District <id>"', () => {
+  const summary = nonUsSummary();
+  const assembly = chamberOf(summary, 'assembly');
+  const row = summary.postalCodes.find((r) => r.postalCode === 'A1A 2B2');
+  assert.equal(placementText(assembly, row.offices.assembly), 'may be in Harbour North or River East');
+  assert.equal(placementText(assembly, ['uplands']), 'Uplands');
+  assert.equal(seatList(assembly, ['river-east']), 'River East');
+  assert.equal(row.locality, 'Harbourtown, NR');
+  const rows = parseCsv(postalCodesCsv(summary));
+  assert.deepEqual(Object.keys(rows[0]).slice(0, 5), ['Postcode', 'Area', 'Assembly district', 'Placement', 'Signatures']);
+  assert.equal(rows.find((r) => r.Postcode === 'A1A 2B2').Placement, 'Assembly: may be in Harbour North or River East');
+  const html = renderHtml(summary, { example: true });
+  assert.match(html, /By Postcode</);
+  assert.match(html, /may be in Harbour North or River East/);
+  assert.doesNotMatch(html, /District harbour|District river|\bZIP\b|Census/);
+});
+
+test('non-US region: unlisted postcodes group across case and spacing; codes outside the pattern are left out', () => {
+  const summary = nonUsSummary();
+  assert.deepEqual(summary.unplaced.postalCodes.map((r) => [r.postalCode, r.counts.signatures]), [['C3C 4D4', 2]]);
+  assert.deepEqual(summary.excluded, { otherRegion: 1, otherCampaign: 0, missingPostalCode: 0, postalCodeOutsideRegion: 1, total: 2 });
+});
+
+test('non-US region: named seats can be pinned by their office id', () => {
+  const summary = nonUsSummary({ offices: [parseOfficeOption('assembly:uplands=Example committee chair')] });
+  const uplands = districtOf(summary, 'assembly', 'uplands');
+  assert.equal(uplands.label, 'Example committee chair');
+  assert.equal(uplands.seatName, 'Uplands');
+  assert.match(renderHtml(summary, {}), /Northshire Legislative Assembly Uplands/);
+  assert.throws(() => nonUsSummary({ offices: [parseOfficeOption('assembly:1')] }), /office ids include harbour-north, river-east, uplands/);
+});
+
+/* 5. New York, the first region: the shipped region pack and campaign page */
 
 test('NY local-mode example export joins to the shipped us-ny.json, with split ZIPs reported as "may be in"', () => {
   const ny = JSON.parse(read('public', 'regions', 'us-ny.json'));
@@ -279,29 +346,29 @@ test('NY local-mode example export joins to the shipped us-ny.json, with split Z
 
   // Expected districts come from the pack itself, so a rebuilt pack does not break the test, but the
   // fixture must still hold a ZIP the pack splits and one it does not list.
-  const split = subs.map((s) => s.zipCode).filter((zip) => ny.postalCodes[zip]?.senate?.length > 1);
+  const split = subs.map((s) => s.zipCode).filter((code) => ny.postalCodes[code]?.senate?.length > 1);
   assert.ok(split.length > 0, 'example-ny-local-export.json no longer has a ZIP split between Senate districts; pick another');
   assert.ok(subs.some((s) => !Object.hasOwn(ny.postalCodes, s.zipCode)), 'example-ny-local-export.json no longer has an unlisted ZIP; pick another');
 
-  for (const zip of new Set(subs.map((s) => s.zipCode))) {
-    const record = ny.postalCodes[zip];
+  for (const code of new Set(subs.map((s) => s.zipCode))) {
+    const record = ny.postalCodes[code];
     if (!record) {
-      assert.ok(summary.unplaced.zipCodes.some((row) => row.zipCode === zip), `${zip} should be listed as not placed`);
+      assert.ok(summary.unplaced.postalCodes.some((row) => row.postalCode === code), `${code} should be listed as not placed`);
       continue;
     }
-    const signatures = subs.filter((s) => s.zipCode === zip && !s.followUpOf).length;
+    const signatures = subs.filter((s) => s.zipCode === code && !s.followUpOf).length;
     for (const chamber of ny.chambers) {
       const ids = record[chamber.key];
       for (const id of ids) {
         const district = districtOf(summary, chamber.key, id);
         const bucket = ids.length === 1 ? district.inDistrict : district.mayBe;
-        assert.ok(bucket.signatures >= signatures, `${zip} -> ${chamber.key} ${id}`);
-        assert.ok((ids.length === 1 ? district.zipCodesIn : district.zipCodesShared).includes(zip));
+        assert.ok(bucket.signatures >= signatures, `${code} -> ${chamber.key} ${id}`);
+        assert.ok((ids.length === 1 ? district.postalCodesIn : district.postalCodesShared).includes(code));
       }
     }
   }
-  const zipRow = summary.zipCodes.find((row) => row.zipCode === split[0]);
-  assert.match(placementText(zipRow.offices.senate), /^may be in District \S+ or \S+/);
+  const splitRow = summary.postalCodes.find((row) => row.postalCode === split[0]);
+  assert.match(placementText(chamberOf(summary, 'senate'), splitRow.offices.senate), /^may be in District \S+ or \S+$/);
 });
 
 test('the NY campaign page names its region, campaign, pack and companies, and the companies match firestore.rules', () => {
@@ -316,7 +383,7 @@ test('the NY campaign page names its region, campaign, pack and companies, and t
   assert.equal(page.companyOptions.find((o) => o.value === 'alignerr').label, 'Alignerr / Labelbox');
 });
 
-/* 5. CSV */
+/* 6. CSV */
 
 test('csvCell quotes commas, quotes and line breaks, and defuses spreadsheet formulas', () => {
   assert.equal(csvCell(3), '3');
@@ -334,10 +401,11 @@ test('districts CSV has one row per office with evidence, split counts, and comp
   const rows = parseCsv(districtsCsv(exampleSummary({ offices: [parseOfficeOption('senate:4=Example chair')] })));
   assert.equal(rows.length, 6, '4 Senate offices (one pinned, empty) and 2 House offices');
   const senate2 = rows.find((r) => r.Chamber === 'TL Senate' && r.District === '2');
+  assert.ok('ZIPs shared with other districts' in senate2, 'column names use the pack\'s postal.name');
   assert.equal(senate2['Signatures in district'], '0');
   assert.equal(senate2['Signatures that may be in district'], '2');
-  assert.equal(senate2['ZIP codes shared with other districts'], '90002 90003');
-  assert.equal(senate2['Shares ZIP codes with'], 'District 1; District 3');
+  assert.equal(senate2['ZIPs shared with other districts'], '90002 90003');
+  assert.equal(senate2['Shares ZIPs with'], 'District 1; District 3');
   assert.equal(senate2['Mercor: may be in district'], '1');
   assert.equal(senate2['Other company: may be in district'], '1');
   assert.equal(senate2['On file (region pack 2026-01-01)'], 'Example Senator Two');
@@ -346,27 +414,27 @@ test('districts CSV has one row per office with evidence, split counts, and comp
   assert.equal(senate4['Signatures in district'], '0');
 });
 
-test('ZIP CSV reads "may be in" for split ZIPs and lists unplaced ZIPs with the reason', () => {
-  const rows = parseCsv(zipCodesCsv(exampleSummary()));
-  const split = rows.find((r) => r['ZIP code'] === '90003');
-  assert.equal(split['Senate district'], '3 or 2');
+test('postal code CSV reads "may be in" for split codes and lists unplaced codes with the reason', () => {
+  const rows = parseCsv(postalCodesCsv(exampleSummary()));
+  const split = rows.find((r) => r.ZIP === '90003');
+  assert.equal(split['Senate district'], 'District 3 or 2');
   assert.equal(split.Placement, 'Senate: may be in District 3 or 2; House: may be in District 10 or 11');
-  assert.equal(rows.find((r) => r['ZIP code'] === '90001').Placement, 'Senate: District 1; House: District 10');
-  const unplaced = rows.find((r) => r['ZIP code'] === '91234');
+  assert.equal(rows.find((r) => r.ZIP === '90001').Placement, 'Senate: District 1; House: District 10');
+  const unplaced = rows.find((r) => r.ZIP === '91234');
   assert.match(unplaced.Placement, /^Not placed: .*PO Box/);
   assert.equal(unplaced.Signatures, '1');
   assert.equal(rows.length, 5);
 });
 
-test('with only pinned offices, the CSVs hold those offices and the ZIPs that touch them', () => {
+test('with only pinned offices, the CSVs hold those offices and the postal codes that touch them', () => {
   const summary = exampleSummary({ offices: [parseOfficeOption('senate:3')] });
   const districts = parseCsv(districtsCsv(summary, { onlyPinned: true }));
   assert.deepEqual(districts.map((r) => `${r.Chamber} ${r.District}`), ['TL Senate 3']);
-  const zips = parseCsv(zipCodesCsv(summary, { onlyPinned: true }));
-  assert.deepEqual(zips.map((r) => r['ZIP code']), ['90003', '90004']);
+  const codes = parseCsv(postalCodesCsv(summary, { onlyPinned: true }));
+  assert.deepEqual(codes.map((r) => r.ZIP), ['90003', '90004']);
 });
 
-/* 6. HTML */
+/* 7. HTML */
 
 test('the HTML summary has no script, no inline styles, and no signer names, emails or notes', () => {
   const html = renderHtml(exampleSummary({ offices: [parseOfficeOption('senate:4')] }), { title: 'Example', example: true });
@@ -395,7 +463,7 @@ test('the HTML summary marks example data, reads "may be in", and escapes organi
   assert.doesNotMatch(renderHtml(summary, { example: false }), /Example data\./);
 });
 
-/* 7. Reading Firestore */
+/* 8. Reading Firestore */
 
 test('documentsUrl asks only for the fields the summary needs', () => {
   const url = new URL(documentsUrl({ project: 'demo-project', pageToken: 'next' }));
@@ -462,7 +530,7 @@ test('the saved Firestore export drops names, emails and notes but still spots r
   assert.equal(summary.totals.screenshots, 1);
 });
 
-/* 8. The command line, end to end */
+/* 9. The command line, end to end */
 
 const run = (args) => spawnSync(process.execPath, [join(ROOT, 'tools', 'district-evidence', 'build.mjs'), ...args], { cwd: ROOT, encoding: 'utf8' });
 
@@ -482,12 +550,12 @@ test('build.mjs writes the HTML, both CSVs, the stylesheet and fonts from the ex
     assert.ok(html, `no example HTML in ${files.join(', ')}`);
     assert.match(html, /^district-evidence-zz-tst-test-campaign-\d{4}-\d{2}-\d{2}-EXAMPLE\.html$/);
     assert.ok(files.includes(html.replace('.html', '-districts.csv')));
-    assert.ok(files.includes(html.replace('.html', '-zips.csv')));
+    assert.ok(files.includes(html.replace('.html', '-postal-codes.csv')));
     assert.ok(files.includes('district-evidence.css'));
     assert.ok(files.includes('fonts.css'));
     assert.ok(readdirSync(join(out, 'fonts')).some((f) => f.endsWith('.woff2')));
-    const zips = parseCsv(readFileSync(join(out, html.replace('.html', '-zips.csv')), 'utf8'));
-    assert.equal(zips.find((r) => r['ZIP code'] === '90002').Placement, 'Senate: may be in District 2 or 1; House: District 10');
+    const codes = parseCsv(readFileSync(join(out, html.replace('.html', '-postal-codes.csv')), 'utf8'));
+    assert.equal(codes.find((r) => r.ZIP === '90002').Placement, 'Senate: may be in District 2 or 1; House: District 10');
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -506,6 +574,35 @@ test('build.mjs finds the NY campaign page and region pack on its own', () => {
     assert.match(page, /Outlier \/ Scale AI/);
     const districts = parseCsv(readFileSync(join(out, html.replace('.html', '-districts.csv')), 'utf8'));
     assert.deepEqual(districts.map((r) => `${r.Chamber} ${r.District}`), ['NY Senate 59']);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('build.mjs picks one region from a mixed export with --region or --region-pack', () => {
+  const file = join('tests', 'fixtures', 'district-evidence', 'example-nonus-export.json');
+  const mixed = run([file, '--out', join(tmpdir(), 'district-evidence-unused')]);
+  assert.equal(mixed.status, 1);
+  assert.match(mixed.stderr, /several regions \(QZ-NR, US-NY\)\. Choose one with --region/);
+  assert.match(run([file, '--region', 'QZ-NR', '--out', join(tmpdir(), 'district-evidence-unused')]).stderr,
+    /no region pack for QZ-NR at public\/regions\/qz-nr\.json/, 'a region with no shipped pack asks for --region-pack');
+
+  const out = mkdtempSync(join(tmpdir(), 'district-evidence-'));
+  try {
+    const nonUs = run([file, '--region-pack', join('tests', 'fixtures', 'district-evidence', 'example-nonus.region.json'), '--office', 'assembly:uplands', '--out', out]);
+    assert.equal(nonUs.status, 0, nonUs.stderr);
+    assert.match(nonUs.stdout, /the Province of Northshire, campaign test-campaign/);
+    assert.match(nonUs.stdout, /Northshire Legislative Assembly: signatures from 2 of 3 districts/);
+    assert.match(nonUs.stdout, /Postcodes not in the region pack's table/);
+    const csv = readdirSync(out).find((f) => f.startsWith('district-evidence-qz-nr-test-campaign-') && f.endsWith('-postal-codes.csv'));
+    assert.ok(csv, readdirSync(out).join(', '));
+    const rows = parseCsv(readFileSync(join(out, csv), 'utf8'));
+    assert.equal(rows.find((r) => r.Postcode === 'A1A 2B2')['Assembly district'], 'Harbour North or River East');
+
+    const ny = run([file, '--region', 'US-NY', '--out', out]);
+    assert.equal(ny.status, 0, ny.stderr);
+    assert.match(ny.stdout, /New York State, campaign video-gates/);
+    assert.match(ny.stdout, /1 signature,/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -530,7 +627,8 @@ test('the export and briefing file names the tool writes are ignored by git', ()
     'firestore-submissions-demo-project-2026-12-01.json',
     'laborethics-us-ny-petition-2026-12-01.json',
     'district-evidence-us-ny-video-gates-2026-12-01.html',
-    'district-evidence-us-ny-video-gates-2026-12-01-districts.csv'
+    'district-evidence-us-ny-video-gates-2026-12-01-districts.csv',
+    'district-evidence-qz-nr-test-campaign-2026-12-01-postal-codes.csv'
   ];
   const res = spawnSync('git', ['check-ignore', '--no-index', ...names], { cwd: ROOT, encoding: 'utf8' });
   if (res.error) return; // git not installed: nothing to check

@@ -3,9 +3,10 @@
    Pure string building: no files, network or page. The HTML holds no script and no inline styles;
    it links fonts.css and district-evidence.css, which build.mjs copies next to it. Every value is
    escaped, and no signer name, email, note or screenshot ever reaches either format: the summary
-   does not carry them. */
+   does not carry them. Every place word comes from the region pack: chamber names, seat names, and
+   what residents call a postal code (postal.name, such as "ZIP" or "Postcode"). */
 
-import { companyColumns, formatOr, hasEvidence, placementText } from './evidence.mjs';
+import { companyColumns, hasEvidence, placementText, seatList, seatName } from './evidence.mjs';
 
 /* ---------------------------------------------------------------------------------------------
    Shared helpers
@@ -30,11 +31,11 @@ function selectDistricts(summary, onlyPinned) {
   }));
 }
 
-// ZIP rows touching any pinned office, when only pinned offices are shown.
-function selectZips(summary, onlyPinned) {
-  if (!onlyPinned) return summary.zipCodes;
+// Postal code rows touching any pinned office, when only pinned offices are shown.
+function selectPostalCodes(summary, onlyPinned) {
+  if (!onlyPinned) return summary.postalCodes;
   const wanted = new Set(summary.pinned.map((office) => `${office.chamber}:${office.district}`));
-  return summary.zipCodes.filter((row) =>
+  return summary.postalCodes.filter((row) =>
     Object.entries(row.offices).some(([chamber, ids]) => ids.some((id) => wanted.has(`${chamber}:${id}`))));
 }
 
@@ -45,8 +46,11 @@ const byEvidence = (a, b) =>
   || String(a.id).localeCompare(String(b.id), 'en', { numeric: true });
 
 function placementLine(summary, row) {
-  return summary.chambers.map((chamber) => `${chamber.shortName}: ${placementText(row.offices[chamber.key])}`).join('; ');
+  return summary.chambers.map((chamber) => `${chamber.shortName}: ${placementText(chamber, row.offices[chamber.key])}`).join('; ');
 }
+
+// "District 47 or 28" / "North Ward or River Ward" for a postal code's seats in one chamber.
+const seatsText = (chamber, ids) => (ids && ids.length ? seatList(chamber, ids) : '');
 
 /* ---------------------------------------------------------------------------------------------
    CSV
@@ -64,16 +68,17 @@ export function csvCell(value) {
 const toCsv = (rows) => `﻿${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
 
 /* One row per office with evidence (or pinned): counts in district, counts that may be in district,
-   the ZIP codes behind each, and a pair of columns per company. */
+   the postal codes behind each, and a pair of columns per company. */
 export function districtsCsv(summary, { onlyPinned = false } = {}) {
   const companies = companyColumns(summary);
+  const codes = `${summary.postalNamePlural}`;
   const header = [
     'Chamber', 'District', 'Seat', `On file (region pack ${summary.packGeneratedAt || 'date unknown'})`, 'Priority',
     'Signatures in district', 'Signatures that may be in district',
     'Follow-ups in district', 'Follow-ups that may be in district',
     'Screenshots in district', 'Screenshots that may be in district',
     'Notes in district', 'Notes that may be in district',
-    'ZIP codes in district', 'ZIP codes shared with other districts', 'Shares ZIP codes with',
+    `${codes} in district`, `${codes} shared with other districts`, `Shares ${codes} with`,
     ...companies.flatMap((company) => [`${company.label}: in district`, `${company.label}: may be in district`])
   ];
   const rows = [header];
@@ -85,8 +90,8 @@ export function districtsCsv(summary, { onlyPinned = false } = {}) {
         d.inDistrict.followUps, d.mayBe.followUps,
         d.inDistrict.screenshots, d.mayBe.screenshots,
         d.inDistrict.notes, d.mayBe.notes,
-        d.zipCodesIn.join(' '), d.zipCodesShared.join(' '),
-        d.sharedWith.map((id) => `District ${id}`).join('; '),
+        d.postalCodesIn.join(' '), d.postalCodesShared.join(' '),
+        d.sharedWith.map((id) => seatName(chamber, id)).join('; '),
         ...companies.flatMap((company) => [d.inDistrict.companies[company.value] || 0, d.mayBe.companies[company.value] || 0])
       ]);
     }
@@ -94,28 +99,28 @@ export function districtsCsv(summary, { onlyPinned = false } = {}) {
   return toCsv(rows);
 }
 
-/* One row per ZIP code with its districts in each chamber ("47 or 28" when the ZIP is split), its
-   counts, and the ZIP codes the region pack could not place. */
-export function zipCodesCsv(summary, { onlyPinned = false } = {}) {
+/* One row per postal code with its districts in each chamber ("District 47 or 28" when the code is
+   split), its counts, and the codes the region pack could not place. */
+export function postalCodesCsv(summary, { onlyPinned = false } = {}) {
   const companies = companyColumns(summary);
   const header = [
-    `${summary.postalName} code`, 'Area',
+    `${summary.postalName}`, 'Area',
     ...summary.chambers.map((chamber) => `${chamber.shortName} district`),
     'Placement', 'Signatures', 'Follow-ups', 'Screenshots', 'Notes',
     ...companies.map((company) => company.label)
   ];
-  const row = (zip, districts, placement) => [
-    zip.zipCode, zip.locality, ...districts, placement,
-    zip.counts.signatures, zip.counts.followUps, zip.counts.screenshots, zip.counts.notes,
-    ...companies.map((company) => zip.counts.companies[company.value] || 0)
+  const row = (code, districts, placement) => [
+    code.postalCode, code.locality, ...districts, placement,
+    code.counts.signatures, code.counts.followUps, code.counts.screenshots, code.counts.notes,
+    ...companies.map((company) => code.counts.companies[company.value] || 0)
   ];
   const rows = [header];
-  for (const zip of selectZips(summary, onlyPinned)) {
-    rows.push(row(zip, summary.chambers.map((chamber) => formatOr(zip.offices[chamber.key] || [])), placementLine(summary, zip)));
+  for (const code of selectPostalCodes(summary, onlyPinned)) {
+    rows.push(row(code, summary.chambers.map((chamber) => seatsText(chamber, code.offices[chamber.key])), placementLine(summary, code)));
   }
   if (!onlyPinned) {
     const reason = `Not placed: the region pack's ${summary.postalName} table does not list it. ${summary.unlistedReason}`.trim();
-    for (const zip of summary.unplaced.zipCodes) rows.push(row(zip, summary.chambers.map(() => ''), reason));
+    for (const code of summary.unplaced.postalCodes) rows.push(row(code, summary.chambers.map(() => ''), reason));
   }
   return toCsv(rows);
 }
@@ -129,7 +134,7 @@ function stat(value, one, many = `${one}s`) {
   return `<li><span class="de-stat-num">${num(value)}</span><span class="de-stat-label">${escapeHtml(label)}</span></li>`;
 }
 
-// "3" with "+1 may be" beneath it when some of the evidence comes from shared ZIP codes.
+// "3" with "+1 may be" beneath it when some of the evidence comes from shared postal codes.
 function splitCount(inDistrict, mayBe) {
   const extra = mayBe > 0 ? `<span class="de-maybe">+${num(mayBe)} may be</span>` : '';
   return `<span class="de-num">${num(inDistrict)}</span>${extra}`;
@@ -158,10 +163,10 @@ function officeHeading(chamber, district) {
 function pinnedCard(summary, chamber, district) {
   const any = hasEvidence(district.inDistrict) || hasEvidence(district.mayBe);
   const shared = district.sharedWith.length
-    ? `<p class="de-card-note">Shared ${escapeHtml(summary.postalName)} codes also touch ${escapeHtml(chamber.shortName)} District ${escapeHtml(formatOr(district.sharedWith))}.</p>`
+    ? `<p class="de-card-note">Shared ${escapeHtml(summary.postalNamePlural)} also touch ${escapeHtml(chamber.shortName)} ${escapeHtml(seatList(chamber, district.sharedWith))}.</p>`
     : '';
-  const zips = (label, list) => (list.length
-    ? `<div><dt>${escapeHtml(label)}</dt><dd class="de-zips">${list.map(escapeHtml).join(' ')}</dd></div>`
+  const codeList = (label, list) => (list.length
+    ? `<div><dt>${escapeHtml(label)}</dt><dd class="de-codes">${list.map(escapeHtml).join(' ')}</dd></div>`
     : '');
   const body = any
     ? `<ul class="de-stats de-stats--card">
@@ -173,10 +178,10 @@ function pinnedCard(summary, chamber, district) {
       ${shared}
       <dl class="de-card-facts">
         <div><dt>Companies named</dt><dd>${companyList(summary, district)}</dd></div>
-        ${zips(`${summary.postalName} codes in district`, district.zipCodesIn)}
-        ${zips(`${summary.postalName} codes shared with other districts`, district.zipCodesShared)}
+        ${codeList(`${summary.postalNamePlural} in district`, district.postalCodesIn)}
+        ${codeList(`${summary.postalNamePlural} shared with other districts`, district.postalCodesShared)}
       </dl>`
-    : `<p class="de-card-note">No signatures or follow-ups on file from this district's ${escapeHtml(summary.postalName)} codes yet.</p>`;
+    : `<p class="de-card-note">No signatures or follow-ups on file from this district's ${escapeHtml(summary.postalNamePlural)} yet.</p>`;
   return `<article class="de-card">
       <h3>${escapeHtml(chamber.name)} ${escapeHtml(district.seatName)}</h3>
       <p class="de-card-holder">${escapeHtml(district.holders.join(', ') || 'No member on file')}${
@@ -190,7 +195,7 @@ function chamberSection(summary, chamber) {
           <th scope="row">${officeHeading(chamber, d)}</th>
           <td>${`<span class="de-num">${num(d.inDistrict.signatures)}</span>`}</td>
           <td><span class="de-num">${num(d.mayBe.signatures)}</span>${d.sharedWith.length
-            ? `<span class="de-shared">shared with ${escapeHtml(formatOr(d.sharedWith))}</span>` : ''}</td>
+            ? `<span class="de-shared">shared with ${escapeHtml(seatList(chamber, d.sharedWith))}</span>` : ''}</td>
           <td>${splitCount(d.inDistrict.followUps, d.mayBe.followUps)}</td>
           <td>${splitCount(d.inDistrict.screenshots, d.mayBe.screenshots)}</td>
           <td>${splitCount(d.inDistrict.notes, d.mayBe.notes)}</td>
@@ -218,25 +223,25 @@ function chamberSection(summary, chamber) {
     </section>`;
 }
 
-function zipSection(summary, zips, onlyPinned) {
-  const rows = zips.map((zip) => `<tr>
-          <th scope="row"><span class="de-zip">${escapeHtml(zip.zipCode)}</span>${zip.locality
-            ? `<span class="de-holder">${escapeHtml(zip.locality)}</span>` : ''}</th>
+function postalCodeSection(summary, codes, onlyPinned) {
+  const rows = codes.map((code) => `<tr>
+          <th scope="row"><span class="de-code">${escapeHtml(code.postalCode)}</span>${code.locality
+            ? `<span class="de-holder">${escapeHtml(code.locality)}</span>` : ''}</th>
           ${summary.chambers.map((chamber) => {
-            const ids = zip.offices[chamber.key] || [];
-            return `<td${ids.length > 1 ? ' class="de-split"' : ''}>${escapeHtml(placementText(ids))}</td>`;
+            const ids = code.offices[chamber.key] || [];
+            return `<td${ids.length > 1 ? ' class="de-split"' : ''}>${escapeHtml(placementText(chamber, ids))}</td>`;
           }).join('')}
-          <td><span class="de-num">${num(zip.counts.signatures)}</span></td>
-          <td><span class="de-num">${num(zip.counts.followUps)}</span></td>
-          <td><span class="de-num">${num(zip.counts.screenshots)}</span></td>
+          <td><span class="de-num">${num(code.counts.signatures)}</span></td>
+          <td><span class="de-num">${num(code.counts.followUps)}</span></td>
+          <td><span class="de-num">${num(code.counts.screenshots)}</span></td>
         </tr>`).join('');
-  return `<section class="de-section" aria-labelledby="zip-heading">
-      <h2 id="zip-heading">By ${escapeHtml(summary.postalName)} code</h2>
-      <p class="de-lead">${onlyPinned ? `${escapeHtml(summary.postalName)} codes that touch the offices above. ` : ''}Where a code spans more than one district, it reads "may be in" each of them, largest share of its land first.</p>
-      ${rows ? `<table class="de-table de-table--zips">
+  return `<section class="de-section" aria-labelledby="postal-heading">
+      <h2 id="postal-heading">By ${escapeHtml(summary.postalName)}</h2>
+      <p class="de-lead">${onlyPinned ? `${escapeHtml(summary.postalNamePlural)} that touch the offices above. ` : ''}Where a ${escapeHtml(summary.postalName)} spans more than one district, it reads "may be in" each of them, in the region pack's order.</p>
+      ${rows ? `<table class="de-table de-table--codes">
         <thead>
           <tr>
-            <th scope="col">${escapeHtml(summary.postalName)} code</th>
+            <th scope="col">${escapeHtml(summary.postalName)}</th>
             ${summary.chambers.map((chamber) => `<th scope="col">${escapeHtml(chamber.name)}</th>`).join('')}
             <th scope="col">Signatures</th>
             <th scope="col">Follow-ups</th>
@@ -244,23 +249,23 @@ function zipSection(summary, zips, onlyPinned) {
           </tr>
         </thead>
         <tbody>${rows}</tbody>
-      </table>` : `<p class="de-none">No ${escapeHtml(summary.postalName)} codes to show.</p>`}
+      </table>` : `<p class="de-none">No ${escapeHtml(summary.postalNamePlural)} to show.</p>`}
     </section>`;
 }
 
 function leftOutSection(summary) {
   const { unplaced, excluded } = summary;
   const items = [];
-  if (unplaced.zipCodes.length) {
-    items.push(`<li><strong>${plural(unplaced.counts.signatures, 'signature')} and ${plural(unplaced.counts.followUps, 'follow-up')} not placed in a district.</strong> Their ${escapeHtml(summary.postalName)} codes are in ${escapeHtml(summary.region.longName)} but not in the region pack's table${
-      summary.unlistedReason ? ` (${escapeHtml(summary.unlistedReason.replace(/\.$/, ''))})` : ''}: <span class="de-zips">${unplaced.zipCodes.map((z) => escapeHtml(z.zipCode)).join(' ')}</span>. They are in the totals above.</li>`);
+  if (unplaced.postalCodes.length) {
+    items.push(`<li><strong>${plural(unplaced.counts.signatures, 'signature')} and ${plural(unplaced.counts.followUps, 'follow-up')} not placed in a district.</strong> Their ${escapeHtml(summary.postalNamePlural)} are in ${escapeHtml(summary.region.longName)} but not in the region pack's table${
+      summary.unlistedReason ? ` (${escapeHtml(summary.unlistedReason.replace(/\.$/, ''))})` : ''}: <span class="de-codes">${unplaced.postalCodes.map((code) => escapeHtml(code.postalCode)).join(' ')}</span>. They are in the totals above.</li>`);
   }
   if (excluded.total) {
     const reasons = [
       [excluded.otherRegion, 'filed for another region'],
       [excluded.otherCampaign, 'filed for another campaign'],
-      [excluded.missingZip, `missing a ${summary.postalName} code`],
-      [excluded.zipOutsideRegion, `with a ${summary.postalName} code outside ${summary.region.longName}`]
+      [excluded.missingPostalCode, `missing a ${summary.postalName}`],
+      [excluded.postalCodeOutsideRegion, `with a ${summary.postalName} outside ${summary.region.longName}`]
     ].filter(([n]) => n > 0).map(([n, why]) => `${num(n)} ${why}`);
     items.push(`<li><strong>${plural(excluded.total, 'submission')} left out of every count:</strong> ${escapeHtml(reasons.join('; '))}.</li>`);
   }
@@ -276,7 +281,7 @@ function leftOutSection(summary) {
             sourceName  - the export's file name, shown so the reader knows what was counted
             preparedAt  - ISO time the summary was made
             example     - true for sample data: the title and a banner at the top say so
-            onlyPinned  - show only the pinned offices and the ZIP codes that touch them */
+            onlyPinned  - show only the pinned offices and the postal codes that touch them */
 export function renderHtml(summary, options = {}) {
   const { title = '', sourceName = '', preparedAt = '', example = false, onlyPinned = false } = options;
   const totals = summary.totals;
@@ -291,7 +296,7 @@ export function renderHtml(summary, options = {}) {
   const reach = summary.chambers.map((chamber) =>
     stat(chamber.districtsWithSignatures, `${chamber.shortName} district with signatures`, `${chamber.shortName} districts with signatures`)).join('');
   const repeats = totals.possibleRepeats
-    ? `<p class="de-note">${plural(totals.possibleRepeats, 'signature')} share an email address, or a name and ${escapeHtml(summary.postalName)} code, with an earlier signature. They are counted above; check them before quoting a number.</p>`
+    ? `<p class="de-note">${plural(totals.possibleRepeats, 'signature')} share an email address, or a name and ${escapeHtml(summary.postalName)}, with an earlier signature. They are counted above; check them before quoting a number.</p>`
     : '';
   const banner = example
     ? '<p class="de-example" role="note"><strong>Example data.</strong> Built from a synthetic test file. These are not real submissions; do not share these counts.</p>'
@@ -338,8 +343,8 @@ export function renderHtml(summary, options = {}) {
       <h2 id="rules-heading">How to read these counts</h2>
       <ul class="de-list">
         <li><strong>Signature:</strong> a petition submission. <strong>Follow-up:</strong> the same signer adding another screenshot or company; it is evidence, not a second signature.</li>
-        <li><strong>In district:</strong> the signer's ${escapeHtml(summary.postalName)} code lies in this one district of the chamber, by the region pack's Census-based table.</li>
-        <li><strong>May be in district:</strong> the ${escapeHtml(summary.postalName)} code spans this district and others, so the signer may live in any of them. Each such signature counts once under every district it may be in, so these columns do not add up to the totals.</li>
+        <li><strong>In district:</strong> the signer's ${escapeHtml(summary.postalName)} lies in this one district of the chamber, by the region pack's ${escapeHtml(summary.postalName)} table.</li>
+        <li><strong>May be in district:</strong> the ${escapeHtml(summary.postalName)} spans this district and others, so the signer may live in any of them. Each such signature counts once under every district it may be in, so these columns do not add up to the totals.</li>
         <li>Counts are submissions on file, not checked voter records. Members shown are the ones on file in the region pack; confirm who holds a seat before a briefing.</li>
       </ul>
     </section>
@@ -351,7 +356,7 @@ export function renderHtml(summary, options = {}) {
 
     ${onlyPinned ? '' : chambers.map((chamber) => chamberSection(summary, chamber)).join('')}
 
-    ${zipSection(summary, selectZips(summary, onlyPinned), onlyPinned)}
+    ${postalCodeSection(summary, selectPostalCodes(summary, onlyPinned), onlyPinned)}
 
     ${onlyPinned ? '' : leftOutSection(summary)}
 

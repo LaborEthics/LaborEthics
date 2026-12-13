@@ -1,35 +1,44 @@
 /* Builds a district evidence summary (HTML for printing, plus two CSV files) from a submissions export.
 
+   Region-generic: the region, its chambers, seat names and postal code table all come from a region
+   pack (public/regions/<code>.json, schemaVersion 3). New York is the first region using it.
+
    Local organizer tool: run it on your own computer, never deploy it. Run from the repository root:
 
        node tools/district-evidence/build.mjs <export.json> [options]
 
    <export.json> is any of:
      - a file written by tools/district-evidence/fetch-firestore.mjs (live Firestore, admin access);
-     - the campaign page's "Export Locally Staged Packet" download (local staging mode);
+     - a campaign page's "Export Locally Staged Packet" download (local staging mode);
      - a Firestore REST list response, or an id-keyed map of submission documents.
+
+   Which submissions are counted: those whose region and campaign fields match. With one region and
+   one campaign in the export, that pair is used. Otherwise choose with --region and --campaign.
 
    Options:
      --out DIR                  Folder to write to. Default: .local/briefings/<today>/ (ignored by git).
+     --region CODE              Region code to count (as in <meta name="region">, e.g. US-NY). Needed only
+                                when the export holds more than one.
      --campaign CODE            Campaign code to count (as in <meta name="campaign">). Needed only when
-                                the export holds more than one.
+                                the export holds more than one for the region.
      --office CHAMBER:ID[=LABEL]
                                 Pin an office to the top of the summary, listed even with no evidence yet.
-                                Repeat for each office, e.g.
+                                CHAMBER and ID are the chamber key and office id in the region pack.
+                                Repeat for each office. NY example:
                                 --office "senate:59=Chair, Senate Internet & Technology Committee"
-                                The region pack does not name committee chairs, so you supply them.
-     --only-offices             Show only the --office offices and the ZIP codes that touch them: a
+                                Region packs do not name committee chairs, so you supply the label.
+     --only-offices             Show only the --office offices and the postal codes that touch them: a
                                 one-office handout for a single briefing.
      --campaign-page FILE       The campaign page to take the title and company names from. Default:
                                 the page under public/ whose <meta name="region"> and <meta name="campaign">
-                                match the export.
-     --region-pack FILE         Region pack to join ZIP codes with. Default: the campaign page's
-                                <meta name="region-pack">, else public/regions/<region>.json.
+                                match the counted submissions.
+     --region-pack FILE         Region pack to join postal codes with. Default: the campaign page's
+                                <meta name="region-pack">, else public/regions/<region code, lower case>.json.
      --title TEXT               Campaign name for the header. Default: the campaign page's <title>.
 
-   Writes district-evidence-<region>-<campaign>-<date>.html, -districts.csv and -zips.csv, plus the
-   stylesheet and fonts the HTML needs. Open the HTML in a browser and print it (Save as PDF). Nothing
-   written holds signer names, email addresses or notes. */
+   Writes district-evidence-<region>-<campaign>-<date>.html, -districts.csv and -postal-codes.csv, plus
+   the stylesheet and fonts the HTML needs. Open the HTML in a browser and print it (Save as PDF).
+   Nothing written holds signer names, email addresses or notes. */
 
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -37,7 +46,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { parseCampaignPage, parseOfficeOption, readExport, summarize } from './evidence.mjs';
-import { districtsCsv, renderHtml, zipCodesCsv } from './render.mjs';
+import { districtsCsv, postalCodesCsv, renderHtml } from './render.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
@@ -80,6 +89,7 @@ try {
     allowPositionals: true,
     options: {
       out: { type: 'string' },
+      region: { type: 'string' },
       campaign: { type: 'string' },
       office: { type: 'string', multiple: true },
       'only-offices': { type: 'boolean' },
@@ -118,9 +128,31 @@ try {
 }
 if (opts['only-offices'] && offices.length === 0) fail('--only-offices needs at least one --office.');
 
-// Which region and campaign: from the export, narrowed by --campaign, matched to a campaign page.
-const pairs = new Set(exported.submissions.map((sub) => `${String(sub.region ?? '').trim()}\u0000${String(sub.campaign ?? '').trim()}`));
-const exportRegions = new Set([...pairs].map((pair) => pair.split('\u0000')[0]).filter(Boolean));
+// Which region and campaign: the pairs the export holds, narrowed by --region and --campaign.
+const text = (value) => (typeof value === 'string' ? value.trim() : '');
+const pairs = [...new Map(exported.submissions
+  .map((sub) => ({ region: text(sub.region), campaign: text(sub.campaign) }))
+  .filter((pair) => pair.region)
+  .map((pair) => [`${pair.region}\u0000${pair.campaign}`, pair])).values()]
+  .filter((pair) => (opts.region ? pair.region === opts.region : true))
+  .filter((pair) => (opts.campaign ? pair.campaign === opts.campaign : true));
+const listPairs = (list) => list.map((pair) => `${pair.region} ${pair.campaign || '(no campaign)'}`).join(', ');
+
+let packFile = opts['region-pack'] ? resolve(opts['region-pack']) : '';
+let regionCode = opts.region || '';
+if (packFile) {
+  if (!existsSync(packFile)) fail(`no region pack at ${opts['region-pack']}.`);
+  const code = readJson(packFile, 'the region pack')?.region?.code;
+  if (regionCode && code !== regionCode) fail(`--region ${regionCode} does not match the region pack, which is for ${code}.`);
+  regionCode = code;
+}
+if (!regionCode) {
+  const regions = [...new Set(pairs.map((pair) => pair.region))];
+  if (regions.length === 0) fail(opts.campaign ? `no submission in the export is for campaign ${opts.campaign}.` : 'no submission in the export names a region.');
+  if (regions.length > 1) fail(`the export holds several regions (${regions.join(', ')}). Choose one with --region.`);
+  regionCode = regions[0];
+}
+const regionPairs = pairs.filter((pair) => pair.region === regionCode);
 
 let page = null;
 if (opts['campaign-page']) {
@@ -130,27 +162,20 @@ if (opts['campaign-page']) {
 } else {
   const matches = findHtmlFiles(PUBLIC)
     .map((file) => ({ ...parseCampaignPage(readFileSync(file, 'utf8')), file }))
-    .filter((candidate) => candidate.regionPack && candidate.region && candidate.campaign)
-    .filter((candidate) => (opts.campaign ? candidate.campaign === opts.campaign : true))
-    .filter((candidate) => pairs.has(`${candidate.region}\u0000${candidate.campaign}`));
-  if (matches.length > 1 && !opts.campaign) {
-    fail(`the export holds submissions for several campaign pages (${matches.map((m) => `${m.region} ${m.campaign}`).join(', ')}). Choose one with --campaign.`);
+    .filter((candidate) => candidate.regionPack && candidate.region === regionCode && candidate.campaign)
+    .filter((candidate) => regionPairs.some((pair) => pair.campaign === candidate.campaign));
+  if (matches.length > 1) {
+    fail(`the export holds submissions for several campaign pages in ${regionCode} (${listPairs(matches)}). Choose one with --campaign.`);
   }
   page = matches[0] || null;
 }
 
-let packFile;
-if (opts['region-pack']) packFile = resolve(opts['region-pack']);
-else if (page?.regionPack) {
-  packFile = page.regionPack.startsWith('/') ? join(PUBLIC, page.regionPack.slice(1)) : resolve(dirname(page.file), page.regionPack);
-} else if (exportRegions.size === 1) {
-  packFile = join(PUBLIC, 'regions', `${[...exportRegions][0].toLowerCase()}.json`);
-} else {
-  fail(exportRegions.size === 0
-    ? 'no submission in the export names a region.'
-    : `the export holds several regions (${[...exportRegions].join(', ')}). Choose a region pack with --region-pack.`);
+if (!packFile) {
+  packFile = page?.regionPack
+    ? (page.regionPack.startsWith('/') ? join(PUBLIC, page.regionPack.slice(1)) : resolve(dirname(page.file), page.regionPack))
+    : join(PUBLIC, 'regions', `${regionCode.toLowerCase()}.json`);
 }
-if (!existsSync(packFile)) fail(`no region pack at ${relative(process.cwd(), packFile)}. Pass one with --region-pack.`);
+if (!existsSync(packFile)) fail(`no region pack for ${regionCode} at ${relative(process.cwd(), packFile)}. Pass one with --region-pack.`);
 const pack = readJson(packFile, 'the region pack');
 const problems = checkPack(pack);
 if (problems.length) fail(`the region pack ${relative(process.cwd(), packFile)} fails its checks:\n  ${problems.join('\n  ')}`);
@@ -184,7 +209,7 @@ const stem = [
 
 const htmlFile = join(outDir, `${stem}.html`);
 const districtsFile = join(outDir, `${stem}-districts.csv`);
-const zipsFile = join(outDir, `${stem}-zips.csv`);
+const postalCodesFile = join(outDir, `${stem}-postal-codes.csv`);
 const onlyPinned = Boolean(opts['only-offices']);
 
 writeFileSync(htmlFile, renderHtml(summary, {
@@ -196,7 +221,7 @@ writeFileSync(htmlFile, renderHtml(summary, {
   onlyPinned
 }));
 writeFileSync(districtsFile, districtsCsv(summary, { onlyPinned }));
-writeFileSync(zipsFile, zipCodesCsv(summary, { onlyPinned }));
+writeFileSync(postalCodesFile, postalCodesCsv(summary, { onlyPinned }));
 copyFileSync(join(HERE, 'district-evidence.css'), join(outDir, 'district-evidence.css'));
 copyFileSync(join(PUBLIC, 'fonts.css'), join(outDir, 'fonts.css'));
 for (const font of readdirSync(join(PUBLIC, 'fonts')).filter((name) => name.endsWith('.woff2'))) {
@@ -213,12 +238,12 @@ const lines = [
     + (t.possibleRepeats ? ` (${count(t.possibleRepeats, 'possible repeat signature')}, still counted)` : ''),
   ...summary.chambers.map((c) => `  ${c.name}: signatures from ${c.districtsWithSignatures} of ${count(c.officeCount, 'district')}`
     + (c.districtsMaybeOnly ? `, and ${c.districtsMaybeOnly} more that may hold some` : '')),
-  ...(summary.unplaced.zipCodes.length ? [`  Not placed in a district: ${count(summary.unplaced.counts.signatures, 'signature')} (ZIP codes not in the region pack)`] : []),
-  ...(summary.excluded.total ? [`  Left out: ${count(summary.excluded.total, 'submission')} for another region or campaign, or with a ZIP outside the region`] : []),
+  ...(summary.unplaced.postalCodes.length ? [`  Not placed in a district: ${count(summary.unplaced.counts.signatures, 'signature')} (${summary.postalNamePlural} not in the region pack's table)`] : []),
+  ...(summary.excluded.total ? [`  Left out: ${count(summary.excluded.total, 'submission')} for another region or campaign, or with no ${summary.postalName} in the region`] : []),
   'Wrote:',
   `  ${show(htmlFile)}   open it, then File > Print > Save as PDF`,
   `  ${show(districtsFile)}`,
-  `  ${show(zipsFile)}`
+  `  ${show(postalCodesFile)}`
 ];
 console.log(lines.join('\n'));
 

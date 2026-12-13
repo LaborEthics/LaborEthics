@@ -331,8 +331,8 @@ dd {
 }
 
 .de-num,
-.de-zip,
-.de-zips {
+.de-code,
+.de-codes {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-01-01",
+  "region": { "code": "QZ-NR", "country": "QZ", "name": "Northshire", "longName": "the Province of Northshire", "abbr": "NR" },
+  "postal": {
+    "name": "Postcode",
+    "pattern": "^[A-Z][0-9][A-Z] ?[0-9][A-Z][0-9]$",
+    "unlistedReason": "It may be a new or business-only postcode the table does not list yet.",
+    "localities": [{ "prefixes": ["A1A"], "name": "Harbourtown, NR" }]
+  },
+  "chambers": [
+    {
+      "key": "assembly",
+      "name": "Northshire Legislative Assembly",
+      "shortName": "Assembly",
+      "memberTitle": "Member",
+      "memberTitlePlural": "Members",
+      "offices": {
+        "harbour-north": {
+          "name": "Harbour North",
+          "seats": 2,
+          "holders": [{ "name": "Example Member Ash" }, { "name": "Example Member Birch" }]
+        },
+        "river-east": { "name": "River East", "holders": [{ "name": "Example Member Cedar" }] },
+        "uplands": { "name": "Uplands" }
+      }
+    }
+  ],
+  "postalCodes": {
+    "A1A 1A1": { "assembly": ["harbour-north"] },
+    "A1A 2B2": { "assembly": ["harbour-north", "river-east"] },
+    "B2B 3C3": { "assembly": ["river-east"] }
+  }
+}

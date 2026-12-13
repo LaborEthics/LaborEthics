@@ -1,0 +1,15 @@
+{
+  "example": true,
+  "note": "Synthetic example data for tests/test_district_evidence.mjs, against example-nonus.region.json: a made-up non-US region (QZ-NR) with one chamber, named multi-member seats and alphanumeric postcodes. Not real submissions. Every name and address is invented. zipCode is the submissions schema's field name for any region's postal code.",
+  "submissions": [
+    { "id": "N1nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "A1A 1A1", "signerName": "Example Signer N1", "company": "example-co", "screenshotPath": "evidence/QZ-NR/test-campaign/A1A1A1_aaaaaaaa.png", "createdAt": "2026-10-01T09:00:00Z" },
+    { "id": "N2nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "a1a1a1", "signerName": "Example Signer N2", "createdAt": "2026-10-02T09:00:00Z" },
+    { "id": "N3nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "A1A 2B2", "signerName": "Example Signer N3", "note": "Example note N3", "createdAt": "2026-10-03T09:00:00Z" },
+    { "id": "N4nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "A1A 2B2", "signerName": "Example Signer N3", "company": "example-co", "screenshotPath": "evidence/QZ-NR/test-campaign/A1A2B2_bbbbbbbb.png", "followUpOf": "N3nnnnnnnnnnnnnnnnnn", "createdAt": "2026-10-04T09:00:00Z" },
+    { "id": "N5nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "B2B 3C3", "signerName": "Example Signer N5", "createdAt": "2026-10-05T09:00:00Z" },
+    { "id": "N6nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "C3C 4D4", "signerName": "Example Signer N6", "createdAt": "2026-10-06T09:00:00Z" },
+    { "id": "N7nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "c3c4d4", "signerName": "Example Signer N7", "createdAt": "2026-10-07T09:00:00Z" },
+    { "id": "N8nnnnnnnnnnnnnnnnnn", "region": "QZ-NR", "campaign": "test-campaign", "zipCode": "12345", "signerName": "Example Signer N8", "createdAt": "2026-10-08T09:00:00Z" },
+    { "id": "N9nnnnnnnnnnnnnnnnnn", "region": "US-NY", "campaign": "video-gates", "zipCode": "10001", "signerName": "Example Signer N9", "createdAt": "2026-10-09T09:00:00Z" }
+  ]
+}

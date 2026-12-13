@@ -96,7 +96,9 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 
 ## 5. District Evidence Summaries for Lawmaker Briefings (Local Only)
 
-[tools/district-evidence/](../tools/district-evidence/) turns petition submissions into a per-district summary for short briefings with legislative staff: signatures, follow-up evidence, screenshots, and companies named, for each Senate and Assembly district. It runs on the organizer's own computer with Node 18+ and no install. Never deploy `tools/`, and never commit exports or summaries: they come from signer data. `.gitignore` covers the default `.local/` folders and the file names the tool writes.
+[tools/district-evidence/](../tools/district-evidence/) turns petition submissions into a per-district summary for short briefings with legislative staff: signatures, follow-up evidence, screenshots, and companies named, for each district (office) in each chamber. It runs on the organizer's own computer with Node 18+ and no install. Never deploy `tools/`, and never commit exports or summaries, because they come from signer data. `.gitignore` covers the default `.local/` folders and the file names the tool writes.
+
+The tool works for any region that has a region pack. Chambers, districts, seat names, the postal code pattern, and the postal-code-to-district table all come from the pack (`public/regions/<code>.json`, `schemaVersion: 3`). Nothing in it assumes two chambers, numbered districts, or five-digit codes. The examples below use New York (`US-NY`, campaign `video-gates`), the first region it runs for. Swap in your own region code, project, and office ids.
 
 ### Step 1: Get an export
 
@@ -106,7 +108,7 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 node tools/district-evidence/fetch-firestore.mjs --project <YOUR_PROJECT_ID>
 ```
 
-Or set `FIRESTORE_ACCESS_TOKEN` to a Firebase ID token for an account with the `admin` custom claim. The token is sent only to the Firestore API and never saved. The export lands in `.local/exports/` and holds no signer names, email addresses, or note text: each name or email becomes a one-way key (salted fresh on every run) so repeat signatures can still be flagged, and each note becomes a yes/no flag.
+Or set `FIRESTORE_ACCESS_TOKEN` to a Firebase ID token for an account with the `admin` custom claim. The token is sent only to the Firestore API and never saved. The export lands in `.local/exports/` and holds no signer names, email addresses, or note text. Each name or email becomes a one-way key, salted fresh on every run, so repeat signatures can still be flagged. Each note becomes a yes/no flag.
 
 **Local staging mode.** Use the campaign page's **Export Locally Staged Packet** button. The downloaded `laborethics-<region>-petition-<date>.json` works as is.
 
@@ -116,30 +118,38 @@ Or set `FIRESTORE_ACCESS_TOKEN` to a Firebase ID token for an account with the `
 node tools/district-evidence/build.mjs .local/exports/firestore-submissions-<YOUR_PROJECT_ID>-<date>.json
 ```
 
-The tool finds the campaign page under `public/` whose `<meta name="region">` and `<meta name="campaign">` match the export, and takes the region pack, title, and company names from it. It writes these files to `.local/briefings/<today>/`:
+The tool counts the submissions whose `region` and `campaign` fields match, then finds the campaign page under `public/` with the same `<meta name="region">` and `<meta name="campaign">`. From that page it takes the region pack (`<meta name="region-pack">`), the title, and the company names. Without a matching page it falls back to `public/regions/<region code>.json`, or to `--region-pack`. It writes these files to `.local/briefings/<today>/`:
 
 - `district-evidence-<region>-<campaign>-<date>.html`: open it in a browser, then **File → Print → Save as PDF**. It is styled for US Letter and links its own copy of the fonts and stylesheet.
 - `…-districts.csv`: one row per district with evidence.
-- `…-zips.csv`: one row per ZIP code, with its districts in each chamber.
+- `…-postal-codes.csv`: one row per postal code, with its districts in each chamber.
+
+Labels come from the pack. A seat shows the office's own `name` ("North Ward") where the pack gives one, otherwise "District <id>". Postal codes go by the pack's `postal.name`: "ZIP" for New York.
 
 Useful options (run with `--help` for all of them):
 
-- `--office "senate:59=Chair, Senate Internet & Technology Committee"`: pins an office to the top of the summary and labels it, even with no evidence yet. Repeat it for each office. The region pack does not name committee chairs, so confirm who chairs each committee on its official page before you label it.
-- `--only-offices`: shows only the pinned offices and the ZIP codes that touch them, for a one-office handout.
-- `--campaign <code>`: picks one campaign when the export holds several.
+- `--region <code>` and `--campaign <code>`: choose which submissions to count when the export holds more than one region or campaign.
+- `--region-pack <file>`: join with a specific region pack.
+- `--office <chamber>:<office id>[=<label>]`: pins an office to the top of the summary, even with no evidence yet. The chamber key and office id are the ones in the region pack. Repeat it for each office. Region packs do not identify committees yet, so the label is yours to supply. Confirm who chairs each committee on its official page before you label it. New York example: `--office "senate:59=Chair, Senate Internet & Technology Committee"`.
+- `--only-offices`: shows only the pinned offices and the postal codes that touch them, for a one-office handout.
 
 ### How the counts work
 
 - A submission **without** `followUpOf` is a signature. One **with** it is the same signer adding evidence. It counts as a follow-up, never as a second signature.
-- ZIP codes are joined to districts with `postalCodes` in the region pack. If the pack puts a ZIP in one district, its submissions count **in district**. If the ZIP spans several districts, they count as **may be in** each one, and the ZIP reads "may be in District 47 or 28" (largest land share first). A signature from a split ZIP is never assigned to a single district, so the "may be in" columns do not add up to the totals.
-- ZIP codes the region accepts but the pack does not list (PO Box ZIPs, for example) appear in the totals and are listed as not placed. Submissions for another region or campaign, or with a ZIP outside the region, are left out and counted by reason.
-- Signatures that share an email address, or a name and ZIP code, with an earlier signature are flagged as possible repeats and still counted.
-- Members shown come from the region pack, with its build date. Confirm who holds each seat before a briefing, especially around the start of a new legislative session.
+- Postal codes are joined to districts with `postalCodes` in the region pack. (The submission field is named `zipCode` after the first region, and the tool reads it as any postal code.) A code is matched as written, then ignoring case and spaces, so `k1a0b1` finds `K1A 0B1`.
+- If the pack puts a code in one district of a chamber, its submissions count **in district**. If the code spans several districts, they count as **may be in** each one, and the code reads "may be in X or Y" in the pack's order. In New York, that order puts the district with the largest land share first ("may be in District 47 or 28"). A signature from a split code is never assigned to a single district, so the "may be in" columns do not add up to the totals.
+- Codes the region's pattern accepts but the pack does not list (New York PO Box ZIPs, for example) appear in the totals and are listed as not placed. Submissions for another region or campaign, or with a code outside the region, are left out and counted by reason.
+- Signatures that share an email address, or a name and postal code, with an earlier signature are flagged as possible repeats and still counted.
+- Lawmaker contacts are offices, not people. Rows are districts, and the members shown are whoever the pack lists for that office on its build date. Confirm who holds each seat before a briefing, especially around the start of a new legislative session.
 
-To see the output without real data, build it from the synthetic fixture. Every page and file name is marked as example data:
+To see the output without real data, build it from a synthetic fixture. Every page and file name is marked as example data. The first command uses New York. The second uses a made-up non-US region with one chamber, named seats, and alphanumeric postcodes:
 
 ```bash
 node tools/district-evidence/build.mjs tests/fixtures/district-evidence/example-ny-local-export.json
+```
+
+```bash
+node tools/district-evidence/build.mjs tests/fixtures/district-evidence/example-nonus-export.json --region-pack tests/fixtures/district-evidence/example-nonus.region.json
 ```
 
 ---

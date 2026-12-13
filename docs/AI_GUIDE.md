@@ -121,18 +121,18 @@ This repository is intentionally split into three loosely coupled layers so orga
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
 │   ├── test_district_locate.mjs              # Node 18+ tests: point-in-polygon, border accuracy, ZIP mismatch guards
 │   ├── test_email_composer.mjs               # Node 18+ tests: recipient readiness, presets, provider URLs, length caps
-│   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, ZIP→district join, counts, CSV/HTML, CLI
+│   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, postal code→district join (NY + non-US), counts, CSV/HTML, CLI
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
 │   └── fixtures/
 │       ├── hard-cases.region.json            # Synthetic multi-member/lettered/form-only test region pack
-│       └── district-evidence/                # Synthetic region pack + example exports (marked "example": true)
+│       └── district-evidence/                # Synthetic region packs (incl. non-US QZ-NR) + example exports (marked "example": true)
 │
 ├── tools/
 │   ├── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
-│   └── district-evidence/                    # Local-only Node CLI: admin export → per-district briefing summary (NEVER deploy)
-│       ├── evidence.mjs                      # Pure ESM: read exports, join ZIPs to districts, count signatures/follow-ups
-│       ├── render.mjs                        # Pure ESM: districts/ZIP CSV + print-styled HTML (no script, no inline styles)
+│   └── district-evidence/                    # Local-only, region-generic Node CLI: admin export → per-district briefing summary (NEVER deploy)
+│       ├── evidence.mjs                      # Pure ESM: read exports, join postal codes to districts via any region pack, count
+│       ├── render.mjs                        # Pure ESM: districts/postal-code CSV + print-styled HTML (no script, no inline styles)
 │       ├── build.mjs                         # CLI: export file → .local/briefings/<date>/ HTML + CSVs + fonts/stylesheet
 │       ├── firestore-export.mjs              # Firestore REST reader (injected fetch) + PII-minimizing export writer
 │       ├── fetch-firestore.mjs               # CLI: live Firestore (admin token or gcloud) → .local/exports/*.json
@@ -305,17 +305,18 @@ If a fork uses `intake-mode="firebase"`, both rules files work together as a str
 
 ### D. District Evidence Summaries (`tools/district-evidence/`, local only)
 
-Organizers read submissions with their own admin access and turn them into a per-district summary for briefings with legislative staff. Full steps are in [`DEVELOPERS.md` §5](./DEVELOPERS.md#5-district-evidence-summaries-for-lawmaker-briefings-local-only). In short:
+Organizers read submissions with their own admin access and turn them into a per-district summary for briefings with legislative staff. The tool is **region-generic**: every place fact comes from the region pack, and New York is only its first use case. Full steps are in [`DEVELOPERS.md` §5](./DEVELOPERS.md#5-district-evidence-summaries-for-lawmaker-briefings-local-only). In short:
 
 ```bash
 node tools/district-evidence/fetch-firestore.mjs --project <YOUR_PROJECT_ID>   # or use a local-mode export
-node tools/district-evidence/build.mjs .local/exports/firestore-submissions-<YOUR_PROJECT_ID>-<date>.json
+node tools/district-evidence/build.mjs .local/exports/firestore-submissions-<YOUR_PROJECT_ID>-<date>.json [--region <code>] [--campaign <code>]
 ```
 
-- **Counting contract:** signatures are submissions without `followUpOf`; follow-ups are extra evidence only. A ZIP that `postalCodes` lists in several districts of a chamber counts as "may be in" each one and is never forced into a single district. Unlisted ZIP codes are counted but not placed. Logic lives in `evidence.mjs`, and `tests/test_district_evidence.mjs` pins it down.
+- **Region-generic contract:** `evidence.mjs` reads chambers, office ids, seat names (`office.name`, else "District <id>", as in `public/region.js`), `postal.name`, `postal.pattern`, and `postalCodes` from the pack it is given. It filters submissions by their `region` and `campaign` fields. Never hardcode a region, chamber count, seat numbering, or postal code shape in the tool. The submission field `zipCode` is read as a generic postal code and matched as written, then ignoring case and spaces. `tests/test_district_evidence.mjs` runs a New York fixture and a synthetic non-US region (`QZ-NR`: one chamber, named multi-member seats, alphanumeric postcodes).
+- **Counting contract:** signatures are submissions without `followUpOf`, and follow-ups are extra evidence only. A postal code that `postalCodes` lists in several districts of a chamber counts as "may be in" each one, in the pack's order, and is never forced into a single district. Unlisted codes are counted but not placed. Rows are offices (districts), not people. Holders on file are shown as secondary detail.
 - **Privacy:** nothing the tool writes holds signer names, email addresses, or note text. The fetched export keeps only salted one-way keys (for flagging repeats) and a `hasNote` flag. Outputs go to gitignored `.local/` folders, and `.gitignore` also covers `firestore-submissions-*.json`, `laborethics-*-petition-*.json`, and `district-evidence-*.{html,csv}`. Never move the tool into `public/`, and never commit exports.
-- **Campaign page is the source:** `build.mjs` matches the export's `region`/`campaign` to the page under `public/` with the same `<meta>` tags, then reads its region pack, `<title>`, and `#company` options from it. If you change the company list, the summary labels follow automatically.
-- **Committee chairs:** the region pack (schema v3) does not identify committees, so organizers pin chair offices with `--office "senate:<id>=<label>"`. Do not hardcode chairs in the tool.
+- **Campaign page is the source:** `build.mjs` matches the counted `region`/`campaign` to the page under `public/` with the same `<meta>` tags, then reads its region pack, `<title>`, and `#company` options from it. If you change the company list, the summary labels follow automatically. Without a page, it falls back to `public/regions/<code>.json` or `--region-pack`.
+- **Committees:** region packs (schema v3) do not identify committees, so the tool shows committee details only when the organizer supplies them, by pinning offices with `--office "<chamber>:<office id>=<label>"`. Do not hardcode chairs in the tool. If a future pack schema adds committees, read them from the pack.
 - **Examples:** fixtures under `tests/fixtures/district-evidence/` are synthetic and carry `"example": true`. The summary then shows an "Example data" banner and appends `-EXAMPLE` to file names. Never present fixture counts as real.
 
 ---

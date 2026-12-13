@@ -11,12 +11,13 @@
    becomes a salted one-way key, comparable only within the same export, so repeat signatures can
    still be spotted, and a note becomes hasNote. */
 
-import { EXPORT_KIND, decodeFirestoreDocument, timestampToIso } from './evidence.mjs';
+import { EXPORT_KIND, canonicalPostal, decodeFirestoreDocument, timestampToIso } from './evidence.mjs';
 
 export const FIRESTORE_API = 'https://firestore.googleapis.com/v1';
 export const COLLECTION = 'submissions';
 
-// The fields the summary reads. companyOther is not fetched: it is free text the summary never shows.
+// The fields the summary reads (zipCode is the schema's name for any region's postal code).
+// companyOther is not fetched: it is free text the summary never shows.
 export const FETCHED_FIELDS = [
   'region', 'campaign', 'zipCode', 'signerName', 'signerEmail', 'company', 'note',
   'screenshotPath', 'followUpOf', 'createdAt'
@@ -82,17 +83,17 @@ const text = (value) => (typeof value === 'string' ? value.trim() : '');
 export function minimizeSubmission(record, keyFor) {
   const email = text(record.signerEmail).toLowerCase();
   const name = text(record.signerName).toLowerCase().replace(/\s+/g, ' ');
-  const zipCode = text(record.zipCode);
+  const postalCode = text(record.zipCode);
   const out = {
     id: text(record.id),
     region: text(record.region),
     campaign: text(record.campaign),
-    zipCode,
+    zipCode: postalCode,
     company: text(record.company),
     createdAt: timestampToIso(record.createdAt),
     hasNote: text(record.note) !== '',
     emailKey: email ? keyFor(`email:${email}`) : '',
-    nameZipKey: name ? keyFor(`name:${name}|${zipCode}`) : ''
+    namePostalKey: name ? keyFor(`name:${name}|${canonicalPostal(postalCode)}`) : ''
   };
   if (text(record.screenshotPath)) out.screenshotPath = text(record.screenshotPath);
   if (text(record.followUpOf)) out.followUpOf = text(record.followUpOf);
