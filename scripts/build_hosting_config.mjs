@@ -11,6 +11,11 @@
          302 "/" -> "/<firstSlug>" unless public/<st>/index.html exists, and rewrites "/<slug>" -> "/<st>/<slug>/index.html".
      Every target receives the identical strict CSP and cache headers.
 
+   Both phases also emit the same firestore, storage and emulators blocks. The emulator ports are
+   the ones public/app.js and tools/manage-submissions.mjs connect to (tests/test_chapters.mjs
+   checks they agree). Without an "emulators.auth" entry the Firebase CLI does not start the
+   Authentication emulator at all.
+
    Usage from repository root:
      node scripts/build_hosting_config.mjs --check             # default; exits 1 if firebase.json differs
      node scripts/build_hosting_config.mjs --write             # writes firebase.json
@@ -60,6 +65,16 @@ const FIRESTORE = {
 
 const STORAGE = {
   rules: 'firebase/storage.rules'
+};
+
+// Local Emulator Suite ports. Hosting avoids 5000 (taken by AirPlay Receiver on macOS) and
+// 5050 / 5055 (the plain python3 previews in docs/DEVELOPERS.md).
+const EMULATORS = {
+  auth: { port: 9099 },
+  firestore: { port: 8080 },
+  storage: { port: 9199 },
+  hosting: { port: 5060 },
+  ui: { enabled: true, port: 4000 }
 };
 
 const SLUG_RE = /^[a-z0-9-]+$/;
@@ -132,7 +147,8 @@ export function buildHostingConfig(registry, { forceMultisite = false, hasStateI
         headers: structuredClone(HEADERS)
       },
       firestore: { ...FIRESTORE },
-      storage: { ...STORAGE }
+      storage: { ...STORAGE },
+      emulators: structuredClone(EMULATORS)
     };
   }
 
@@ -195,7 +211,8 @@ export function buildHostingConfig(registry, { forceMultisite = false, hasStateI
   return {
     hosting: [hubTarget, ...chapterTargets],
     firestore: { ...FIRESTORE },
-    storage: { ...STORAGE }
+    storage: { ...STORAGE },
+    emulators: structuredClone(EMULATORS)
   };
 }
 

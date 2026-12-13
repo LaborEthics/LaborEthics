@@ -50,7 +50,7 @@
             <strong>Never deploy <code class="inline-code">tools/</code> to <code class="inline-code">public/</code>.</strong> This local-only workspace reads region packs and constituent submissions to aggregate PII-free district briefings, black-bar redact uploaded screenshots into stripped PNGs, and fulfill 30-day deletion requests under <code class="inline-code">admin: true</code> Firebase rules.
           </p>
           <div id="file-protocol-warning" class="protocol-warning">
-            <strong>Open over a local HTTP server from the repository root:</strong> ES modules and Firebase Auth require <code class="inline-code">http://127.0.0.1</code> rather than <code class="inline-code">file://</code>. Run <code class="inline-code">python3 -m http.server 5055 --bind 127.0.0.1</code> from the repo root and open <code class="inline-code">http://127.0.0.1:5055/tools/manage-submissions.html</code>.
+            <strong>Open over a local HTTP server from the repository root:</strong> ES modules and Firebase Auth require <code class="inline-code">http://localhost</code> rather than <code class="inline-code">file://</code>. Run <code class="inline-code">python3 -m http.server 5055 --bind 127.0.0.1</code> from the repo root and open <code class="inline-code">http://localhost:5055/tools/manage-submissions.html</code>. Keep port 5055: the bucket CORS policy in <code class="inline-code">firebase/storage.cors.json</code> names it, and screenshots will not load from any other. First-time project setup is in <code class="inline-code">docs/FIREBASE_SETUP.md</code>.
           </div>
         </div>
       </div>

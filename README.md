@@ -38,7 +38,7 @@ Open `http://127.0.0.1:5050/` (platform landing), `http://127.0.0.1:5050/ny/huma
 node tests/run_all.mjs
 ```
 
-See **[docs/DEVELOPERS.md](./docs/DEVELOPERS.md)** for full deployment options and Firebase emulator rule tests.
+See **[docs/DEVELOPERS.md](./docs/DEVELOPERS.md)** for full deployment options and Firebase emulator rule tests, and **[docs/FIREBASE_SETUP.md](./docs/FIREBASE_SETUP.md)** for the step-by-step Firebase project setup.
 
 ---
 

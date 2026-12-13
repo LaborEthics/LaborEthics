@@ -1,7 +1,7 @@
 // Tests firebase/firestore.rules against the local Firestore emulator, acting as an unauthenticated
 // public visitor. It never talks to a real Firebase project.
 //
-// Run from the project root before every rules deploy (needs Node 18+, JDK 21+, and the Firebase CLI):
+// Run from the project root before every rules deploy (needs Node 20+, JDK 21+, and the Firebase CLI):
 //
 //   npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
 //

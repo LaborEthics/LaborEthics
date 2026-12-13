@@ -58,7 +58,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 ├── AGENTS.md                                 # Auto-loaded concise AI contract & read order
 ├── SECURITY.md                               # Responsible disclosure & supporter-privacy policy
 ├── LICENSE                                   # Dual MIT (code) / CC0 1.0 (policy text) + domain boundary
-├── firebase.json                             # Firebase Hosting (`public/`), security headers, `firebase/` rules paths
+├── firebase.json                             # Generated: Firebase Hosting (`public/`), security headers, `firebase/` rules paths, emulator ports
 │
 ├── public/                                   # Deployable web root (served directly as static files; NO bundler)
 │   ├── index.html                            # Visitor hub (laborethics.org/): campaigns + "find your state" ZIP lookup
@@ -101,7 +101,8 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 ├── firebase/
 │   ├── firestore.rules                       # Write-only public `submissions` rules; admin-only read/delete
 │   ├── firestore.indexes.json                # Firestore composite index definitions
-│   └── storage.rules                         # Write-only public PNG/JPEG/WebP upload rules; admin-only read/delete
+│   ├── storage.rules                         # Write-only public PNG/JPEG/WebP upload rules; admin-only read/delete
+│   └── storage.cors.json                     # Bucket CORS (GET from the local organizer desk only); applied with gcloud, not by firebase deploy
 │
 ├── docs/                                     # Documentation, specs & public research
 │   ├── OVERVIEW.md                           # Audience 1: Plain-English guide for workers & organizers
@@ -130,7 +131,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── build_us_region.py                    # Builds public/regions/<code>.json from OpenStates + 2024 US Census
 │   ├── build_us_bounds.py                    # Builds public/regions/<code>.bounds.json from 2024 Census TIGER
 │   ├── build_hosting_config.mjs              # Generates/verifies single-site or multi-site firebase.json from public/chapters.json
-│   ├── set_admin_claim.mjs                   # Zero-dependency Firebase Auth `admin: true` claim CLI
+│   ├── set_admin_claim.mjs                   # Zero-dependency Firebase Auth `admin: true` claim CLI (gcloud sign-in via --project, or a service-account key)
 │   ├── build_docs_svgs.py                    # Renders docs/assets/*.svg using outlined WOFF2 brand fonts
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
@@ -195,7 +196,7 @@ Every campaign HTML page (modeled on [`../public/ny/human-review-first/index.htm
    - In **`firebase` mode**, `resolveFirebaseBackend()` resolves `<meta name="firebase-config">` (via `resolveFirebaseConfigSpec()` in `public/chapters.js`) or defaults to `./firebase-config.js`; only when `<meta name="firebase-config">` is absent and `FIREBASE_CONFIG.projectId` is empty on HTTP(S) does it fetch `/__/firebase/init.json` (provided automatically by Firebase Hosting). If neither yields a `projectId`:
      - On local dev hosts (`isLocalDevHost()` — `file:`, `localhost`, `127.0.0.1`, `[::1]`, `.localhost`, `.test`, or private RFC1918 LAN IPs), it falls back to `{ mode: 'local' }` storing entries in `localStorage` (`LOCAL_STORAGE_KEY`) with a JSON export button so developers can preview without cloud credentials.
      - On any public host, it throws so missing config surfaces as a real submission error (`{ mode: 'unavailable' }`) rather than silently faking a saved signature.
-   - If `USE_FIREBASE_EMULATORS = true` in `public/firebase-config.js`, `app.js` connects to Firestore on `127.0.0.1:8080` and Storage on `127.0.0.1:9199`.
+   - If `USE_FIREBASE_EMULATORS = true` in `public/firebase-config.js`, `app.js` connects to Firestore on `127.0.0.1:8080` and Storage on `127.0.0.1:9199`. `tools/manage-submissions.mjs` also uses Auth on `127.0.0.1:9099`. The `emulators` block of `firebase.json` (emitted by `scripts/build_hosting_config.mjs`) pins the same ports, and `tests/test_chapters.mjs` fails if they drift. Emulator traffic is blocked by the production CSP, so rehearse from the plain `python3 -m http.server` preview, not the Hosting emulator.
 
 2. **Postal code handling & 5-digit limitation:**
    - Constants at top of `public/app.js`: `POSTAL_CODE_DIGITS = 5` and `applyZipAcrossPage()` strips non-digits (`rawZip.replace(/[^\d]/g, '').slice(0, POSTAL_CODE_DIGITS)`).
@@ -329,6 +330,7 @@ If a fork uses `intake-mode="firebase"`, both rules files work together as a str
 - **Storage `evidence/{region}/{campaign}/{fileName}` (`firebase/storage.rules`):**
   - `allow create: if resource == null` (blocks overwriting existing files), region in `isAcceptedRegion(region)`, campaign in `isAcceptedCampaign(campaign)`, `0 < size <= 8 MB`, and `isMatchingSafeImage(fileName, contentType)` enforcing exact extension-to-MIME parity (`png`, `jpg`/`jpeg`, `webp`).
 - **Keep regions & campaigns synced:** `isValidRegion()` / `isValidCampaign()` in `firebase/firestore.rules` must match `isAcceptedRegion()` / `isAcceptedCampaign()` in `firebase/storage.rules` (enforced by `tests/test_region_pack.mjs`).
+- **What the repo cannot deploy:** the Blaze plan, the Firestore database and Storage bucket (and their permanent locations), the web app registration, Authentication providers and users, the `admin` claim, and the bucket CORS policy in `firebase/storage.cors.json` are all manual. [`FIREBASE_SETUP.md`](./FIREBASE_SETUP.md) is the ordered runbook. Send a fork owner there instead of improvising console steps, and never tell them Firebase mode runs on the free Spark plan (Cloud Storage requires Blaze).
 
 ### D. District Evidence Summaries (`tools/district-evidence/`, local only)
 
@@ -428,6 +430,9 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 4. **Additional Starter Campaign Packs:** [`../campaigns/ghost-jobs/`](../campaigns/ghost-jobs/README.md) holds scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
 5. **Hosted Documentation Hub:** Expanding repo docs into a browsable GitHub Pages docs site alongside `/style-guide/`.
 6. **Screenshot Packets & Redaction:** `tools/district-evidence/` counts screenshots per district but does not download, redact, or attach the images. Organizers still pull them from Firebase Storage by hand.
+7. **No App Check or rate limiting on the public intake:** the rules validate shape, not volume. A script can file many valid-looking signatures or 8 MB uploads, and Firestore and Storage have no spending cap. App Check (reCAPTCHA Enterprise) would need reCAPTCHA hosts added to the CSP in `scripts/build_hosting_config.mjs`, a privacy-notice change, and a debug token for the organizer desk, so it is an open maintainer decision. See "Abuse and Cost" in [`FIREBASE_SETUP.md`](./FIREBASE_SETUP.md).
+8. **Scheduled data deletion is manual:** the privacy notice's fixed deletion date and 30-day erasure are organizer tasks (desk erasure tool, then `firestore:delete` and `gcloud storage rm`). Nothing in the repo enforces the date.
+9. **Pinned Firebase JS SDK:** `public/app.js` and `tools/manage-submissions.mjs` import `firebasejs/11.1.0` from `gstatic.com`. Upgrading means changing both files together and re-running the emulator rehearsal.
 
 ---
 
@@ -452,7 +457,7 @@ If editing an **independent fork**, also verify NY branding is scrubbed:
 grep -rn "laborethics\.org" public/ --include="*.html"
 ```
 
-If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 18+, JDK 21+, and Firebase CLI):
+If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 20+, JDK 21+, and Firebase CLI):
 
 ```bash
 npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"

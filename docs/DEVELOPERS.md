@@ -52,21 +52,30 @@ If your organization does not need to collect or store petition signatures:
 
 If your coalition needs validated petition submissions and optional screenshots under its own stewardship:
 
-1. Create a Firebase project you control (and update [public/firebase-config.js](../public/firebase-config.js) if hosting outside Firebase Hosting, or point `<meta name="firebase-config">` at a chapter-specific config file when sharing static hosting).
-2. Review [firebase.json](../firebase.json), [firebase/firestore.rules](../firebase/firestore.rules), [firebase/firestore.indexes.json](../firebase/firestore.indexes.json), and [firebase/storage.rules](../firebase/storage.rules).
-3. Run the emulator test suites below, then deploy with Firebase CLI:
+**Follow [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) step by step.** It covers everything the repository cannot do for you in the Firebase console, plus the retention duties, the abuse and cost limits, and a full local rehearsal with the emulators. In outline:
+
+1. Create a Firebase project you control, upgrade it to the Blaze plan (Cloud Storage needs it), and set a budget alert.
+2. In the console, create the Firestore database and the Storage bucket in the locations you choose. Do this before the first deploy: a deploy creates a missing database in a US location without asking.
+3. Register a web app. On Firebase Hosting the page reads its config from `/__/firebase/init.json`. On any other host, paste the config into [public/firebase-config.js](../public/firebase-config.js), or point `<meta name="firebase-config">` at a chapter-specific config file when sharing static hosting.
+4. Review [firebase.json](../firebase.json), [firebase/firestore.rules](../firebase/firestore.rules), [firebase/firestore.indexes.json](../firebase/firestore.indexes.json), and [firebase/storage.rules](../firebase/storage.rules). Run the emulator test suites below, then deploy:
 
 ```bash
-npx -y firebase-tools@latest deploy --only hosting,firestore:rules,firestore:indexes,storage --non-interactive --project <YOUR_PROJECT_ID>
+npx -y firebase-tools@latest deploy --only hosting,firestore:rules,firestore:indexes,storage --project <YOUR_PROJECT_ID>
 ```
 
-4. Grant your organizer Firebase Auth account the `admin: true` custom claim required to read submissions, redact screenshots, and fulfill 30-day deletion requests:
+5. In **Authentication**, enable Email/Password, add your organizer users, and switch public sign-up off. Then grant each organizer the `admin: true` custom claim required to read submissions, redact screenshots, and fulfill 30-day deletion requests. With the Google Cloud CLI signed in, no key file is needed:
 
 ```bash
-GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json node scripts/set_admin_claim.mjs --email organizer@example.org --admin true
+node scripts/set_admin_claim.mjs --project <YOUR_PROJECT_ID> --email organizer@example.org --admin true
 ```
 
-5. Run a local HTTP server from the repo root (`python3 -m http.server 5055 --bind 127.0.0.1`) and open `http://127.0.0.1:5055/tools/manage-submissions.html` to export PII-free district briefing packets, redact screenshots client-side, and delete records on request.
+6. Give the bucket the CORS policy in [firebase/storage.cors.json](../firebase/storage.cors.json), so the organizer desk can display screenshots:
+
+```bash
+gcloud storage buckets update gs://<YOUR_BUCKET> --cors-file=firebase/storage.cors.json
+```
+
+7. Run a local HTTP server from the repo root (`python3 -m http.server 5055 --bind 127.0.0.1`) and open `http://localhost:5055/tools/manage-submissions.html` to export PII-free district briefing packets, redact screenshots client-side, and delete records on request.
 
 ---
 
@@ -88,18 +97,20 @@ Also verify no unresolved fork placeholders were left inside `public/`:
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 
-### Firebase Rules Tests (Requires Node 18+, JDK 21+, and Firebase CLI)
+### Firebase Rules Tests (Requires Node 20+, JDK 21+, and Firebase CLI)
 
 ```bash
 npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
 npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
 ```
 
+To try the whole intake on your own computer, organizer sign-in included, see [Rehearse Locally With the Emulators](./FIREBASE_SETUP.md#rehearse-locally-with-the-emulators-no-cloud-project). `firebase.json` pins the emulator ports the client code connects to.
+
 ### Region, Icon, Admin & SVG Helpers (`scripts/`)
 
 - Build or refresh US region pack and boundary artifacts: [scripts/build_us_region.py](../scripts/build_us_region.py) and [scripts/build_us_bounds.py](../scripts/build_us_bounds.py).
 - Generate or verify single-site / multi-site `firebase.json` from `public/chapters.json`: [scripts/build_hosting_config.mjs](../scripts/build_hosting_config.mjs).
-- Grant or inspect Firebase Auth `admin: true` organizer claims: [scripts/set_admin_claim.mjs](../scripts/set_admin_claim.mjs).
+- Grant or inspect Firebase Auth `admin: true` organizer claims, with your Google Cloud CLI sign-in (`--project`) or a service-account key: [scripts/set_admin_claim.mjs](../scripts/set_admin_claim.mjs).
 - Export raster icon assets: [scripts/export_icons.py](../scripts/export_icons.py).
 - Rebuild outlined brand SVGs for repository docs: [scripts/build_docs_svgs.py](../scripts/build_docs_svgs.py).
 

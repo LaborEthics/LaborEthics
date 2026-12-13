@@ -1,7 +1,7 @@
 // Tests firebase/storage.rules against the local Cloud Storage emulator. It never talks to a real
 // Firebase project.
 //
-// Run from the project root before every rules deploy (needs Node 18+, JDK 21+, and the Firebase CLI):
+// Run from the project root before every rules deploy (needs Node 20+, JDK 21+, and the Firebase CLI):
 //
 //   npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
 //

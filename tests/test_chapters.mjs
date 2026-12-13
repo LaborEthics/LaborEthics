@@ -374,6 +374,41 @@ test('buildHostingConfig builds multi-site targets cleanly for forceMultisite an
   assert.throws(() => buildHostingConfig(mismatched), /expected "ca\.laborethics\.org"/);
 });
 
+/* 8. Local emulator ports and organizer-desk bucket CORS (docs/FIREBASE_SETUP.md) */
+test('firebase.json emulator ports match the ports the client code connects to', () => {
+  const { emulators } = JSON.parse(read('firebase.json'));
+  assert.ok(emulators, 'firebase.json needs an "emulators" block, or the Auth emulator never starts');
+  const portIn = (rel, pattern) => {
+    const match = read(rel).match(pattern);
+    assert.ok(match, `${rel} no longer contains ${pattern}`);
+    return Number(match[1]);
+  };
+  for (const rel of ['public/app.js', 'tools/manage-submissions.mjs']) {
+    assert.equal(portIn(rel, /connectFirestoreEmulator\(db, '127\.0\.0\.1', (\d+)\)/), emulators.firestore.port, `${rel} Firestore port`);
+    assert.equal(portIn(rel, /connectStorageEmulator\(storage, '127\.0\.0\.1', (\d+)\)/), emulators.storage.port, `${rel} Storage port`);
+  }
+  assert.equal(
+    portIn('tools/manage-submissions.mjs', /connectAuthEmulator\(auth, 'http:\/\/127\.0\.0\.1:(\d+)'/),
+    emulators.auth.port,
+    'organizer desk Auth port'
+  );
+});
+
+test('committed public/firebase-config.js never points live visitors at the emulators', () => {
+  assert.match(read('public/firebase-config.js'), /^export const USE_FIREBASE_EMULATORS = false;$/m);
+});
+
+test('firebase/storage.cors.json only lets the local organizer desk download screenshots', () => {
+  const rules = JSON.parse(read('firebase/storage.cors.json'));
+  assert.ok(Array.isArray(rules) && rules.length === 1, 'gcloud --cors-file expects a bare list of rules');
+  const [rule] = rules;
+  assert.deepEqual(rule.method, ['GET']);
+  assert.ok(rule.origin.length > 0);
+  for (const origin of rule.origin) {
+    assert.match(origin, /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/, `"${origin}" is not a local organizer-desk origin`);
+  }
+});
+
 if (failures.length) {
   console.error(`\n${failures.length} chapter test(s) FAILED:\n  - ${failures.join('\n  - ')}`);
   console.error(`\n${passed} passed, ${failures.length} failed.`);

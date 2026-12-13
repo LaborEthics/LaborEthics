@@ -675,7 +675,7 @@ async function connectFirebase() {
           el('span', {}, `Project: ${config.projectId}. Firestore read and 30-day delete rules are unlocked.`)
         );
       } else {
-        const cmd = `node scripts/set_admin_claim.mjs --email ${user.email || '<your-email>'} --admin true`;
+        const cmd = `node scripts/set_admin_claim.mjs --project ${config.projectId} --email ${user.email || '<your-email>'} --admin true`;
         setAuthStatus('warn',
           el('strong', {}, `Signed in as ${user.email || user.uid}, but admin claim is missing.`),
           el('span', {}, 'Grant the organizer claim locally, then sign out and sign back in:'),

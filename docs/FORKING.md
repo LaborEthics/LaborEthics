@@ -86,7 +86,7 @@ Run these checks before publishing your fork:
   - Test a valid in-region postal code, an out-of-region postal code, and a split-district postal code (if applicable).
   - Verify the pre-filled email subject, greeting, recipients, and "Copy Email Text" button.
 - [ ] **If using Static mode:** Confirm in browser DevTools Network tab that zero requests are made to `firebase-config.js`, `/__/firebase/init.json`, or `gstatic.com`.
-- [ ] **If using Firebase mode:** Run both emulator rule tests before deploying:
+- [ ] **If using Firebase mode:** Work through [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) (Blaze plan, database and bucket locations, sign-in, bucket CORS, deletion duties), and run both emulator rule tests before deploying:
   ```bash
   npx -y firebase-tools@latest emulators:exec --only firestore --project demo-fork "node tests/test_firestore_rules.mjs"
   npx -y firebase-tools@latest emulators:exec --only storage --project demo-fork "node tests/test_storage_rules.mjs"
