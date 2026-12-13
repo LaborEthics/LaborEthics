@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-01-01",
+  "region": { "code": "ZZ-TST", "country": "ZZ", "name": "Testland", "longName": "the State of Testland", "abbr": "TL" },
+  "postal": {
+    "name": "ZIP",
+    "pattern": "^9[0-9]{4}$",
+    "unlistedReason": "It may be a PO Box ZIP, which district maps leave out.",
+    "localities": [{ "prefixes": ["900"], "name": "Test City, TL" }]
+  },
+  "chambers": [
+    {
+      "key": "senate",
+      "name": "TL Senate",
+      "shortName": "Senate",
+      "memberTitle": "Senator",
+      "offices": {
+        "1": { "officeUrl": "https://senate.example/district/1", "holders": [{ "name": "Example Senator One" }] },
+        "2": { "holders": [{ "name": "Example Senator Two" }] },
+        "3": { "holders": [{ "name": "Example Senator Three" }] },
+        "4": {}
+      }
+    },
+    {
+      "key": "house",
+      "name": "TL House",
+      "shortName": "House",
+      "memberTitle": "Delegate",
+      "offices": {
+        "10": { "holders": [{ "name": "Example Delegate Ten" }] },
+        "11": { "holders": [{ "name": "Example Delegate Eleven" }] }
+      }
+    }
+  ],
+  "postalCodes": {
+    "90001": { "senate": ["1"], "house": ["10"] },
+    "90002": { "senate": ["2", "1"], "house": ["10"] },
+    "90003": { "senate": ["3", "2"], "house": ["10", "11"] },
+    "90004": { "senate": ["3"], "house": ["11"] }
+  }
+}

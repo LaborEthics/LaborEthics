@@ -121,13 +121,22 @@ This repository is intentionally split into three loosely coupled layers so orga
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
 │   ├── test_district_locate.mjs              # Node 18+ tests: point-in-polygon, border accuracy, ZIP mismatch guards
 │   ├── test_email_composer.mjs               # Node 18+ tests: recipient readiness, presets, provider URLs, length caps
+│   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, ZIP→district join, counts, CSV/HTML, CLI
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
 │   └── fixtures/
-│       └── hard-cases.region.json            # Synthetic multi-member/lettered/form-only test region pack
+│       ├── hard-cases.region.json            # Synthetic multi-member/lettered/form-only test region pack
+│       └── district-evidence/                # Synthetic region pack + example exports (marked "example": true)
 │
 ├── tools/
-│   └── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
+│   ├── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
+│   └── district-evidence/                    # Local-only Node CLI: admin export → per-district briefing summary (NEVER deploy)
+│       ├── evidence.mjs                      # Pure ESM: read exports, join ZIPs to districts, count signatures/follow-ups
+│       ├── render.mjs                        # Pure ESM: districts/ZIP CSV + print-styled HTML (no script, no inline styles)
+│       ├── build.mjs                         # CLI: export file → .local/briefings/<date>/ HTML + CSVs + fonts/stylesheet
+│       ├── firestore-export.mjs              # Firestore REST reader (injected fetch) + PII-minimizing export writer
+│       ├── fetch-firestore.mjs               # CLI: live Firestore (admin token or gcloud) → .local/exports/*.json
+│       └── district-evidence.css             # Placard print stylesheet copied next to each summary
 │
 └── .local/                                   # Gitignored local scratchpad, handoffs & competitive notes (NEVER commit)
 ```
@@ -294,6 +303,21 @@ If a fork uses `intake-mode="firebase"`, both rules files work together as a str
   - `allow create: if resource == null` (blocks overwriting existing files), region in `isAcceptedRegion(region)`, campaign in `isAcceptedCampaign(campaign)`, `0 < size <= 8 MB`, and `isMatchingSafeImage(fileName, contentType)` enforcing exact extension-to-MIME parity (`png`, `jpg`/`jpeg`, `webp`).
 - **Keep regions & campaigns synced:** `isValidRegion()` / `isValidCampaign()` in `firebase/firestore.rules` must match `isAcceptedRegion()` / `isAcceptedCampaign()` in `firebase/storage.rules` (enforced by `tests/test_region_pack.mjs`).
 
+### D. District Evidence Summaries (`tools/district-evidence/`, local only)
+
+Organizers read submissions with their own admin access and turn them into a per-district summary for briefings with legislative staff. Full steps are in [`DEVELOPERS.md` §5](./DEVELOPERS.md#5-district-evidence-summaries-for-lawmaker-briefings-local-only). In short:
+
+```bash
+node tools/district-evidence/fetch-firestore.mjs --project <YOUR_PROJECT_ID>   # or use a local-mode export
+node tools/district-evidence/build.mjs .local/exports/firestore-submissions-<YOUR_PROJECT_ID>-<date>.json
+```
+
+- **Counting contract:** signatures are submissions without `followUpOf`; follow-ups are extra evidence only. A ZIP that `postalCodes` lists in several districts of a chamber counts as "may be in" each one and is never forced into a single district. Unlisted ZIP codes are counted but not placed. Logic lives in `evidence.mjs`, and `tests/test_district_evidence.mjs` pins it down.
+- **Privacy:** nothing the tool writes holds signer names, email addresses, or note text. The fetched export keeps only salted one-way keys (for flagging repeats) and a `hasNote` flag. Outputs go to gitignored `.local/` folders, and `.gitignore` also covers `firestore-submissions-*.json`, `laborethics-*-petition-*.json`, and `district-evidence-*.{html,csv}`. Never move the tool into `public/`, and never commit exports.
+- **Campaign page is the source:** `build.mjs` matches the export's `region`/`campaign` to the page under `public/` with the same `<meta>` tags, then reads its region pack, `<title>`, and `#company` options from it. If you change the company list, the summary labels follow automatically.
+- **Committee chairs:** the region pack (schema v3) does not identify committees, so organizers pin chair offices with `--office "senate:<id>=<label>"`. Do not hardcode chairs in the tool.
+- **Examples:** fixtures under `tests/fixtures/district-evidence/` are synthetic and carry `"example": true`. The summary then shows an "Example data" banner and appends `-EXAMPLE` to file names. Never present fixture counts as real.
+
 ---
 
 ## 6. Design System & Editorial Voice Contract
@@ -375,6 +399,7 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 3. **Non-US Research & Alphanumeric Postcodes:** `docs/research/WORLD_CHAMBERS.md` has not been received yet, and `public/app.js` still hardcodes 5-digit numeric postal cleaning (`POSTAL_CODE_DIGITS = 5`).
 4. **Additional Starter Campaign Packs:** [`../campaigns/ghost-jobs/`](../campaigns/ghost-jobs/README.md) holds scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
 5. **Hosted Documentation Hub:** Expanding repo docs into a browsable GitHub Pages docs site alongside `/style-guide/`.
+6. **Screenshot Packets & Redaction:** `tools/district-evidence/` counts screenshots per district but does not download, redact, or attach the images. Organizers still pull them from Firebase Storage by hand.
 
 ---
 
@@ -383,7 +408,7 @@ Do not tell a user these exist yet—they are open engineering items tracked acr
 Run these commands from the repo root after any edit:
 
 ```bash
-# 1. All pure-Node verification suites (region, campaign, district locate, email composer)
+# 1. All pure-Node verification suites (region, campaign, district locate, email composer, district evidence)
 node tests/run_all.mjs
 
 # 2. Confirm no placeholder markers remain in public HTML

@@ -1,0 +1,229 @@
+/* Builds a district evidence summary (HTML for printing, plus two CSV files) from a submissions export.
+
+   Local organizer tool: run it on your own computer, never deploy it. Run from the repository root:
+
+       node tools/district-evidence/build.mjs <export.json> [options]
+
+   <export.json> is any of:
+     - a file written by tools/district-evidence/fetch-firestore.mjs (live Firestore, admin access);
+     - the campaign page's "Export Locally Staged Packet" download (local staging mode);
+     - a Firestore REST list response, or an id-keyed map of submission documents.
+
+   Options:
+     --out DIR                  Folder to write to. Default: .local/briefings/<today>/ (ignored by git).
+     --campaign CODE            Campaign code to count (as in <meta name="campaign">). Needed only when
+                                the export holds more than one.
+     --office CHAMBER:ID[=LABEL]
+                                Pin an office to the top of the summary, listed even with no evidence yet.
+                                Repeat for each office, e.g.
+                                --office "senate:59=Chair, Senate Internet & Technology Committee"
+                                The region pack does not name committee chairs, so you supply them.
+     --only-offices             Show only the --office offices and the ZIP codes that touch them: a
+                                one-office handout for a single briefing.
+     --campaign-page FILE       The campaign page to take the title and company names from. Default:
+                                the page under public/ whose <meta name="region"> and <meta name="campaign">
+                                match the export.
+     --region-pack FILE         Region pack to join ZIP codes with. Default: the campaign page's
+                                <meta name="region-pack">, else public/regions/<region>.json.
+     --title TEXT               Campaign name for the header. Default: the campaign page's <title>.
+
+   Writes district-evidence-<region>-<campaign>-<date>.html, -districts.csv and -zips.csv, plus the
+   stylesheet and fonts the HTML needs. Open the HTML in a browser and print it (Save as PDF). Nothing
+   written holds signer names, email addresses or notes. */
+
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { parseCampaignPage, parseOfficeOption, readExport, summarize } from './evidence.mjs';
+import { districtsCsv, renderHtml, zipCodesCsv } from './render.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..', '..');
+const PUBLIC = join(ROOT, 'public');
+
+// public/region.js, loaded from its source text so this works whether or not Node treats a bare .js file as a module.
+const { checkPack } = await import(`data:text/javascript;base64,${readFileSync(join(PUBLIC, 'region.js')).toString('base64')}`);
+
+function fail(message) {
+  console.error(`district-evidence: ${message}`);
+  process.exit(1);
+}
+
+function localDate(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function findHtmlFiles(dir) {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...findHtmlFiles(full));
+    else if (entry.name.endsWith('.html')) found.push(full);
+  }
+  return found.sort();
+}
+
+function readJson(file, what) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (err) {
+    return fail(`could not read ${what} ${relative(process.cwd(), file) || file}: ${err.message}`);
+  }
+}
+
+let args;
+try {
+  args = parseArgs({
+    allowPositionals: true,
+    options: {
+      out: { type: 'string' },
+      campaign: { type: 'string' },
+      office: { type: 'string', multiple: true },
+      'only-offices': { type: 'boolean' },
+      'campaign-page': { type: 'string' },
+      'region-pack': { type: 'string' },
+      title: { type: 'string' },
+      help: { type: 'boolean', short: 'h' }
+    }
+  });
+} catch (err) {
+  fail(`${err.message}\nRun with --help for usage.`);
+}
+const { values: opts, positionals } = args;
+
+if (opts.help || positionals.length !== 1) {
+  const usage = readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1];
+  console.log(usage.replace(/^ {3}/gm, '').trim());
+  process.exit(opts.help ? 0 : 1);
+}
+
+const exportFile = resolve(positionals[0]);
+let exported;
+try {
+  exported = readExport(readJson(exportFile, 'the export'));
+} catch (err) {
+  fail(err.message);
+}
+
+if (exported.submissions.length === 0) fail('the export holds no submissions.');
+
+let offices;
+try {
+  offices = (opts.office || []).map(parseOfficeOption);
+} catch (err) {
+  fail(err.message);
+}
+if (opts['only-offices'] && offices.length === 0) fail('--only-offices needs at least one --office.');
+
+// Which region and campaign: from the export, narrowed by --campaign, matched to a campaign page.
+const pairs = new Set(exported.submissions.map((sub) => `${String(sub.region ?? '').trim()}\u0000${String(sub.campaign ?? '').trim()}`));
+const exportRegions = new Set([...pairs].map((pair) => pair.split('\u0000')[0]).filter(Boolean));
+
+let page = null;
+if (opts['campaign-page']) {
+  const file = resolve(opts['campaign-page']);
+  if (!existsSync(file)) fail(`no campaign page at ${opts['campaign-page']}`);
+  page = { ...parseCampaignPage(readFileSync(file, 'utf8')), file };
+} else {
+  const matches = findHtmlFiles(PUBLIC)
+    .map((file) => ({ ...parseCampaignPage(readFileSync(file, 'utf8')), file }))
+    .filter((candidate) => candidate.regionPack && candidate.region && candidate.campaign)
+    .filter((candidate) => (opts.campaign ? candidate.campaign === opts.campaign : true))
+    .filter((candidate) => pairs.has(`${candidate.region}\u0000${candidate.campaign}`));
+  if (matches.length > 1 && !opts.campaign) {
+    fail(`the export holds submissions for several campaign pages (${matches.map((m) => `${m.region} ${m.campaign}`).join(', ')}). Choose one with --campaign.`);
+  }
+  page = matches[0] || null;
+}
+
+let packFile;
+if (opts['region-pack']) packFile = resolve(opts['region-pack']);
+else if (page?.regionPack) {
+  packFile = page.regionPack.startsWith('/') ? join(PUBLIC, page.regionPack.slice(1)) : resolve(dirname(page.file), page.regionPack);
+} else if (exportRegions.size === 1) {
+  packFile = join(PUBLIC, 'regions', `${[...exportRegions][0].toLowerCase()}.json`);
+} else {
+  fail(exportRegions.size === 0
+    ? 'no submission in the export names a region.'
+    : `the export holds several regions (${[...exportRegions].join(', ')}). Choose a region pack with --region-pack.`);
+}
+if (!existsSync(packFile)) fail(`no region pack at ${relative(process.cwd(), packFile)}. Pass one with --region-pack.`);
+const pack = readJson(packFile, 'the region pack');
+const problems = checkPack(pack);
+if (problems.length) fail(`the region pack ${relative(process.cwd(), packFile)} fails its checks:\n  ${problems.join('\n  ')}`);
+
+let summary;
+try {
+  summary = summarize(exported.submissions, pack, {
+    campaign: opts.campaign || (page?.region === pack.region.code ? page.campaign : ''),
+    offices,
+    companyOptions: page?.region === pack.region.code ? page.companyOptions : []
+  });
+} catch (err) {
+  fail(err.message);
+}
+if (summary.totals.submissions === 0) {
+  console.warn(`district-evidence: no submission in the export is for ${summary.region.code}${summary.campaign ? ` campaign ${summary.campaign}` : ''}; the summary will be empty.`);
+}
+
+// Write the files.
+const today = localDate();
+const outDir = opts.out ? resolve(opts.out) : join(ROOT, '.local', 'briefings', today);
+mkdirSync(join(outDir, 'fonts'), { recursive: true });
+const stem = [
+  'district-evidence',
+  summary.region.code.toLowerCase(),
+  summary.campaign || 'all',
+  ...(opts['only-offices'] ? offices.map((o) => `${o.chamber}-${o.district}`) : []),
+  today,
+  ...(exported.example ? ['EXAMPLE'] : [])
+].join('-').replace(/[^A-Za-z0-9._-]+/g, '_');
+
+const htmlFile = join(outDir, `${stem}.html`);
+const districtsFile = join(outDir, `${stem}-districts.csv`);
+const zipsFile = join(outDir, `${stem}-zips.csv`);
+const onlyPinned = Boolean(opts['only-offices']);
+
+writeFileSync(htmlFile, renderHtml(summary, {
+  // "Human Review First NY — Labor Ethics" -> "Human Review First NY": the campaign, not the site.
+  title: opts.title || (page?.title || '').split(/\s+[—–|]\s+/)[0],
+  sourceName: basename(exportFile),
+  preparedAt: new Date().toISOString(),
+  example: exported.example,
+  onlyPinned
+}));
+writeFileSync(districtsFile, districtsCsv(summary, { onlyPinned }));
+writeFileSync(zipsFile, zipCodesCsv(summary, { onlyPinned }));
+copyFileSync(join(HERE, 'district-evidence.css'), join(outDir, 'district-evidence.css'));
+copyFileSync(join(PUBLIC, 'fonts.css'), join(outDir, 'fonts.css'));
+for (const font of readdirSync(join(PUBLIC, 'fonts')).filter((name) => name.endsWith('.woff2'))) {
+  copyFileSync(join(PUBLIC, 'fonts', font), join(outDir, 'fonts', font));
+}
+
+// Report.
+const t = summary.totals;
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const show = (file) => (relative(process.cwd(), file).startsWith('..') || isAbsolute(relative(process.cwd(), file)) ? file : relative(process.cwd(), file));
+const lines = [
+  `District evidence for ${summary.region.longName}, campaign ${summary.campaign || '(none)'}${exported.example ? ' — EXAMPLE DATA' : ''}`,
+  `  ${count(t.signatures, 'signature')}, ${count(t.followUps, 'follow-up')}, ${count(t.screenshots, 'screenshot')}, ${count(t.notes, 'written note')}`
+    + (t.possibleRepeats ? ` (${count(t.possibleRepeats, 'possible repeat signature')}, still counted)` : ''),
+  ...summary.chambers.map((c) => `  ${c.name}: signatures from ${c.districtsWithSignatures} of ${count(c.officeCount, 'district')}`
+    + (c.districtsMaybeOnly ? `, and ${c.districtsMaybeOnly} more that may hold some` : '')),
+  ...(summary.unplaced.zipCodes.length ? [`  Not placed in a district: ${count(summary.unplaced.counts.signatures, 'signature')} (ZIP codes not in the region pack)`] : []),
+  ...(summary.excluded.total ? [`  Left out: ${count(summary.excluded.total, 'submission')} for another region or campaign, or with a ZIP outside the region`] : []),
+  'Wrote:',
+  `  ${show(htmlFile)}   open it, then File > Print > Save as PDF`,
+  `  ${show(districtsFile)}`,
+  `  ${show(zipsFile)}`
+];
+console.log(lines.join('\n'));
+
+// Exported submissions are signer data: say so when the summary lands somewhere git would pick up.
+const ignored = spawnSync('git', ['check-ignore', '-q', htmlFile], { cwd: ROOT });
+if (ignored.status === 1) {
+  console.warn(`district-evidence: ${show(outDir)} is inside the repository and not ignored by git. Do not commit these files.`);
+}

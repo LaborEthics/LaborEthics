@@ -1,0 +1,439 @@
+/* District evidence summary: screen and print styles for the page tools/district-evidence/build.mjs
+   writes. build.mjs copies this file, public/fonts.css and public/fonts/ next to the summary, so the
+   folder opens and prints on its own. Tokens are the placard tokens of public/styles.css and
+   docs/DESIGN.md: 0px corners, safety yellow, civic blue, ink black, white and cool slate. */
+
+:root {
+  color-scheme: light;
+
+  --notice-yellow: #F4C430;
+  --civic-blue: #184A66;
+  --civic-blue-wash: #E7F0F5;
+  --alert-red: #B42318;
+  --alert-red-wash: #FEF3F2;
+  --ink-black: #11161F;
+  --ink-on-yellow-sub: #1E2736;
+  --ink-muted: #364152;
+  --paper-white: #FFFFFF;
+  --paper-ledger: #EDF2F7;
+  --paper-wash: #DCE4EE;
+
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --space-xs: 0.35rem;
+  --space-sm: 0.65rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.25rem;
+
+  --border-poster: 4px;
+  --border-heavy: 2px;
+  --border-thin: 1px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper-ledger);
+  color: var(--ink-black);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+.de-sheet {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  background: var(--paper-white);
+  min-height: 100vh;
+}
+
+/* Header poster */
+
+.de-poster {
+  background: var(--notice-yellow);
+  border: var(--border-poster) solid var(--ink-black);
+  padding: var(--space-lg) 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.de-poster h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.de-campaign {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.45rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.de-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-xs) var(--space-lg);
+  padding-block-start: var(--space-sm);
+  border-block-start: var(--border-heavy) solid var(--ink-black);
+  color: var(--ink-on-yellow-sub);
+  font-size: 0.85rem;
+}
+
+.de-facts dt {
+  font-weight: 700;
+  color: var(--ink-black);
+}
+
+.de-example {
+  border: var(--border-heavy) solid var(--alert-red);
+  background: var(--alert-red-wash);
+  color: var(--alert-red);
+  padding: var(--space-sm) var(--space-md);
+  font-weight: 600;
+}
+
+/* Sections */
+
+.de-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.de-section h2 {
+  padding-block-end: 0.45rem;
+  border-block-end: var(--border-heavy) solid var(--ink-black);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.7rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.de-lead,
+.de-note {
+  max-width: 72ch;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.de-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-inline-start: 1.15rem;
+  max-width: 82ch;
+  font-size: 0.9rem;
+}
+
+.de-rules {
+  background: var(--civic-blue-wash);
+  border: 1.5px solid var(--civic-blue);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.de-rules h2 {
+  border-block-end-color: var(--civic-blue);
+  color: var(--civic-blue);
+  font-size: 1.3rem;
+}
+
+/* Stat ledger */
+
+.de-stats {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  border-block-start: var(--border-heavy) solid var(--ink-black);
+  border-inline-start: var(--border-heavy) solid var(--ink-black);
+}
+
+.de-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: var(--space-sm) var(--space-md);
+  border-inline-end: var(--border-heavy) solid var(--ink-black);
+  border-block-end: var(--border-heavy) solid var(--ink-black);
+}
+
+.de-stat-num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.de-stat-label {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.de-stats--card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.de-stats--card .de-stat-num {
+  font-size: 1.3rem;
+}
+
+/* Priority office cards */
+
+.de-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-md);
+}
+
+.de-card {
+  border: var(--border-heavy) solid var(--ink-black);
+  padding: var(--space-md) 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  break-inside: avoid;
+}
+
+.de-card h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.de-card-holder {
+  font-weight: 600;
+}
+
+.de-card-note {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.de-card-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: 0.88rem;
+}
+
+.de-card-facts dt {
+  font-weight: 700;
+}
+
+/* Tables */
+
+.de-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: var(--border-heavy) solid var(--ink-black);
+  font-size: 0.85rem;
+}
+
+.de-table thead {
+  display: table-header-group;
+}
+
+.de-table thead th {
+  background: var(--ink-black);
+  color: var(--paper-white);
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-align: start;
+  vertical-align: bottom;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.de-table tbody th,
+.de-table tbody td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--space-xs) var(--space-sm);
+  border-block-start: var(--border-thin) solid var(--paper-wash);
+}
+
+.de-table tbody th {
+  font-weight: 400;
+  min-width: 11rem;
+}
+
+.de-table tbody tr:nth-child(even) {
+  background: var(--paper-ledger);
+}
+
+.de-table tr {
+  break-inside: avoid;
+}
+
+.de-seat {
+  display: block;
+  font-weight: 700;
+}
+
+.de-holder,
+.de-shared,
+.de-maybe {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.de-shared,
+.de-maybe {
+  white-space: nowrap;
+}
+
+.de-priority {
+  display: inline-block;
+  margin-block-start: 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--civic-blue);
+}
+
+.de-num,
+.de-zip,
+.de-zips {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.de-num {
+  font-weight: 700;
+}
+
+.de-split {
+  font-weight: 600;
+  color: var(--civic-blue);
+}
+
+.de-companies {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.de-companies .de-maybe {
+  display: inline;
+}
+
+.de-none {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.de-table .de-none {
+  font-size: inherit;
+}
+
+/* Footer */
+
+.de-footer {
+  border-block-start: var(--border-poster) solid var(--ink-black);
+  padding-block-start: var(--space-sm);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+/* Print: US Letter, black rules kept, poster yellow kept, no screen padding */
+
+@page {
+  size: letter;
+  margin: 0.5in;
+}
+
+@media print {
+  body {
+    background: var(--paper-white);
+    font-size: 9.5pt;
+  }
+
+  .de-sheet {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    gap: 14pt;
+  }
+
+  .de-poster {
+    padding: 12pt 14pt;
+  }
+
+  .de-poster h1 {
+    font-size: 26pt;
+  }
+
+  .de-campaign {
+    font-size: 15pt;
+  }
+
+  .de-section h2 {
+    font-size: 16pt;
+    break-after: avoid;
+  }
+
+  .de-rules h2 {
+    font-size: 12pt;
+  }
+
+  .de-stat-num {
+    font-size: 15pt;
+  }
+
+  .de-table {
+    font-size: 8.5pt;
+  }
+
+  .de-section,
+  .de-rules,
+  .de-stats {
+    break-inside: auto;
+  }
+
+  .de-rules,
+  .de-stats,
+  .de-card {
+    break-inside: avoid;
+  }
+}

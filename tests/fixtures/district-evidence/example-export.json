@@ -1,0 +1,19 @@
+{
+  "example": true,
+  "note": "Synthetic example data for tests/test_district_evidence.mjs, against example.region.json (the made-up region ZZ-TST). Not real submissions. Every name and address is invented.",
+  "submissions": [
+    { "id": "A1aaaaaaaaaaaaaaaaaa", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90001", "signerName": "Example Signer A", "signerEmail": "a@example.com", "company": "mercor", "note": "Example note text A", "screenshotPath": "evidence/ZZ-TST/test-campaign/90001_aaaaaaaa.png", "createdAt": "2026-11-01T10:00:00Z" },
+    { "id": "A2aaaaaaaaaaaaaaaaaa", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90001", "signerName": "Example Signer A", "signerEmail": "a@example.com", "company": "alignerr", "screenshotPath": "evidence/ZZ-TST/test-campaign/90001_bbbbbbbb.png", "followUpOf": "A1aaaaaaaaaaaaaaaaaa", "createdAt": { "seconds": 1793527500, "nanoseconds": 0 } },
+    { "id": "B1bbbbbbbbbbbbbbbbbb", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90002", "signerName": "Example Signer B", "signerEmail": "b@example.com", "company": "mercor", "createdAt": { "_seconds": 1793613600, "_nanoseconds": 0 } },
+    { "id": "C1cccccccccccccccccc", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90003", "signerName": "Example Signer C", "company": "other", "companyOther": "Example Other Company", "note": "Example note text C", "screenshotPath": "evidence/ZZ-TST/test-campaign/90003_cccccccc.webp", "createdAt": "2026-11-03T09:00:00Z" },
+    { "id": "D1dddddddddddddddddd", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90004", "signerName": "Example Signer D", "signerEmail": "d@example.com", "createdAt": "2026-11-04T09:00:00Z" },
+    { "id": "D2dddddddddddddddddd", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90004", "signerName": "Example Signer Dee", "signerEmail": "D@Example.com", "createdAt": "2026-11-05T09:00:00Z" },
+    { "id": "E1eeeeeeeeeeeeeeeeee", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90001", "signerName": "example  signer a", "createdAt": "2026-11-06T09:00:00Z" },
+    { "id": "F1ffffffffffffffffff", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "91234", "signerName": "Example Signer F", "screenshotPath": "evidence/ZZ-TST/test-campaign/91234_ffffffff.jpg", "createdAt": "2026-11-07T09:00:00Z" },
+    { "id": "G1gggggggggggggggggg", "region": "ZZ-OTH", "campaign": "test-campaign", "zipCode": "90001", "signerName": "Example Signer G", "createdAt": "2026-11-08T09:00:00Z" },
+    { "id": "H1hhhhhhhhhhhhhhhhhh", "region": "ZZ-TST", "campaign": "other-campaign", "zipCode": "90001", "signerName": "Example Signer H", "createdAt": "2026-11-09T09:00:00Z" },
+    { "id": "I1iiiiiiiiiiiiiiiiii", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "80001", "signerName": "Example Signer I", "createdAt": "2026-11-10T09:00:00Z" },
+    { "id": "J1jjjjjjjjjjjjjjjjjj", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "", "signerName": "Example Signer J", "createdAt": "2026-11-11T09:00:00Z" },
+    { "id": "A3aaaaaaaaaaaaaaaaaa", "region": "ZZ-TST", "campaign": "test-campaign", "zipCode": "90002", "signerName": "Example Signer A", "signerEmail": "a@example.com", "screenshotPath": "evidence/ZZ-TST/test-campaign/90002_dddddddd.png", "followUpOf": "A1aaaaaaaaaaaaaaaaaa", "createdAt": "2026-11-12T09:00:00Z" }
+  ]
+}

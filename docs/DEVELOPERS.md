@@ -2,7 +2,7 @@
 
 # Developers & Technical Organizers
 
-This guide covers architecture, local preview, deployment options, automated verification tests, and decentralized campaign discovery.
+This guide covers architecture, local preview, deployment options, automated verification tests, organizer district evidence summaries, and decentralized campaign discovery.
 
 ![Deployment Modes: Static Zero-Database Mode vs Optional Firebase Petition Mode](./assets/deploy-modes.svg)
 
@@ -65,13 +65,13 @@ npx -y firebase-tools@latest deploy --only hosting,firestore:rules,firestore:ind
 
 ### Node Unit & Schema Tests (No Emulator Needed)
 
-Run all four suites in one command from the repository root:
+Run all five suites in one command from the repository root:
 
 ```bash
 node tests/run_all.mjs
 ```
 
-*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`.)*
+*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_district_evidence.mjs`.)*
 
 Also verify no unresolved fork placeholders were left inside `public/`:
 
@@ -94,7 +94,57 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 
 ---
 
-## 5. Decentralized Discovery & Federation
+## 5. District Evidence Summaries for Lawmaker Briefings (Local Only)
+
+[tools/district-evidence/](../tools/district-evidence/) turns petition submissions into a per-district summary for short briefings with legislative staff: signatures, follow-up evidence, screenshots, and companies named, for each Senate and Assembly district. It runs on the organizer's own computer with Node 18+ and no install. Never deploy `tools/`, and never commit exports or summaries: they come from signer data. `.gitignore` covers the default `.local/` folders and the file names the tool writes.
+
+### Step 1: Get an export
+
+**Firebase mode (live intake).** Reading submissions needs admin access, exactly as `firebase/firestore.rules` allows. Sign in with the Google Cloud CLI (`gcloud auth login`) as an account with read access to the project's Firestore, then:
+
+```bash
+node tools/district-evidence/fetch-firestore.mjs --project <YOUR_PROJECT_ID>
+```
+
+Or set `FIRESTORE_ACCESS_TOKEN` to a Firebase ID token for an account with the `admin` custom claim. The token is sent only to the Firestore API and never saved. The export lands in `.local/exports/` and holds no signer names, email addresses, or note text: each name or email becomes a one-way key (salted fresh on every run) so repeat signatures can still be flagged, and each note becomes a yes/no flag.
+
+**Local staging mode.** Use the campaign page's **Export Locally Staged Packet** button. The downloaded `laborethics-<region>-petition-<date>.json` works as is.
+
+### Step 2: Build the summary
+
+```bash
+node tools/district-evidence/build.mjs .local/exports/firestore-submissions-<YOUR_PROJECT_ID>-<date>.json
+```
+
+The tool finds the campaign page under `public/` whose `<meta name="region">` and `<meta name="campaign">` match the export, and takes the region pack, title, and company names from it. It writes these files to `.local/briefings/<today>/`:
+
+- `district-evidence-<region>-<campaign>-<date>.html`: open it in a browser, then **File → Print → Save as PDF**. It is styled for US Letter and links its own copy of the fonts and stylesheet.
+- `…-districts.csv`: one row per district with evidence.
+- `…-zips.csv`: one row per ZIP code, with its districts in each chamber.
+
+Useful options (run with `--help` for all of them):
+
+- `--office "senate:59=Chair, Senate Internet & Technology Committee"`: pins an office to the top of the summary and labels it, even with no evidence yet. Repeat it for each office. The region pack does not name committee chairs, so confirm who chairs each committee on its official page before you label it.
+- `--only-offices`: shows only the pinned offices and the ZIP codes that touch them, for a one-office handout.
+- `--campaign <code>`: picks one campaign when the export holds several.
+
+### How the counts work
+
+- A submission **without** `followUpOf` is a signature. One **with** it is the same signer adding evidence. It counts as a follow-up, never as a second signature.
+- ZIP codes are joined to districts with `postalCodes` in the region pack. If the pack puts a ZIP in one district, its submissions count **in district**. If the ZIP spans several districts, they count as **may be in** each one, and the ZIP reads "may be in District 47 or 28" (largest land share first). A signature from a split ZIP is never assigned to a single district, so the "may be in" columns do not add up to the totals.
+- ZIP codes the region accepts but the pack does not list (PO Box ZIPs, for example) appear in the totals and are listed as not placed. Submissions for another region or campaign, or with a ZIP outside the region, are left out and counted by reason.
+- Signatures that share an email address, or a name and ZIP code, with an earlier signature are flagged as possible repeats and still counted.
+- Members shown come from the region pack, with its build date. Confirm who holds each seat before a briefing, especially around the start of a new legislative session.
+
+To see the output without real data, build it from the synthetic fixture. Every page and file name is marked as example data:
+
+```bash
+node tools/district-evidence/build.mjs tests/fixtures/district-evidence/example-ny-local-export.json
+```
+
+---
+
+## 6. Decentralized Discovery & Federation
 
 Labor Ethics has no central registry server or lock-in directory:
 
@@ -103,7 +153,7 @@ Labor Ethics has no central registry server or lock-in directory:
 
 ---
 
-## 6. Complete Documentation Map
+## 7. Complete Documentation Map
 
 | File | Audience & Purpose |
 | :--- | :--- |
@@ -111,7 +161,7 @@ Labor Ethics has no central registry server or lock-in directory:
 | [AGENTS.md](../AGENTS.md) | Auto-loaded AI coding assistant instructions |
 | [SECURITY.md](../SECURITY.md) | Supporter privacy architecture and responsible vulnerability disclosure |
 | [docs/OVERVIEW.md](./OVERVIEW.md) | Plain-English guide for workers, advocates, and organizers |
-| [docs/DEVELOPERS.md](./DEVELOPERS.md) | This file — architecture, local run, deployment, and tests |
+| [docs/DEVELOPERS.md](./DEVELOPERS.md) | This file — architecture, local run, deployment, tests, and district evidence summaries |
 | [docs/FORKING.md](./FORKING.md) | Five-question customization workflow for human or AI-assisted forks |
 | [docs/ROADMAP.md](./ROADMAP.md) | Forking steps and roadmap (work in progress) |
 | [docs/AI_GUIDE.md](./AI_GUIDE.md) | Comprehensive technical blueprint for AI coding assistants |

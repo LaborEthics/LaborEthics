@@ -18,7 +18,7 @@ This file is automatically read by AI coding assistants (Codex, Claude Code, Cur
 - `docs/` — Project documentation (`OVERVIEW.md`, `DEVELOPERS.md`, `FORKING.md`, `AI_GUIDE.md`, `PRODUCT.md`, `DESIGN.md`, `ROADMAP.md`, `research/`).
 - `scripts/` — Offline Python build/asset generators (`build_us_region.py`, `build_us_bounds.py`, `build_docs_svgs.py`, `export_icons.py`).
 - `tests/` — Automated Node 18+ test suites (`run_all.mjs`, `test_*.mjs`, `fixtures/`).
-- `tools/` — Local-only organizer utilities (`browse-campaigns.html` — never deploy to `public/`).
+- `tools/` — Local-only organizer utilities (`browse-campaigns.html`, `district-evidence/` per-district briefing summaries — never deploy to `public/`, never commit exports).
 - `.local/` — Gitignored local scratchpad/handoff directory (never commit `*_HANDOFF.md` or `.local/` files).
 
 ## 3. Non-Negotiable Invariants
