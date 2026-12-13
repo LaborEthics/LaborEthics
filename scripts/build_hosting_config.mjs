@@ -1,0 +1,235 @@
+/* Builds or verifies firebase.json from public/chapters.json.
+
+   Phase 1 (no chapter URL uses https://<st>.laborethics.org/...):
+     Emits the single-site hosting object so existing URLs (such as /ny/human-review-first/) keep
+     working unchanged.
+
+   Phase 2 (any chapter moves to https://<st>.laborethics.org/...):
+     Emits a Firebase Hosting targets array:
+       - target "hub" (laborethics.org): 301 redirects from /<st>/<slug> to https://<st>.laborethics.org/<slug>
+       - target "<st>" (<st>.laborethics.org): 301s for /platform and /style-guide back to hub,
+         302 "/" -> "/<firstSlug>" unless public/<st>/index.html exists, and rewrites "/<slug>" -> "/<st>/<slug>/index.html".
+     Every target receives the identical strict CSP and cache headers.
+
+   Usage from repository root:
+     node scripts/build_hosting_config.mjs --check             # default; exits 1 if firebase.json differs
+     node scripts/build_hosting_config.mjs --write             # writes firebase.json
+     node scripts/build_hosting_config.mjs --preview-multisite # prints Phase 2 multi-site JSON to stdout */
+
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+const chaptersSource = readFileSync(join(ROOT, 'public', 'chapters.js'), 'utf8');
+const { checkChapterRegistry } = await import(
+  `data:text/javascript;base64,${Buffer.from(chaptersSource).toString('base64')}`
+);
+
+const IGNORE = ['firebase.json', '**/.*', '**/node_modules/**'];
+
+const HEADERS = [
+  {
+    source: '**',
+    headers: [
+      {
+        key: 'Content-Security-Policy',
+        value:
+          "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      {
+        key: 'Permissions-Policy',
+        value: 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()'
+      }
+    ]
+  },
+  {
+    source: '**/*.woff2',
+    headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]
+  }
+];
+
+const FIRESTORE = {
+  rules: 'firebase/firestore.rules',
+  indexes: 'firebase/firestore.indexes.json'
+};
+
+const STORAGE = {
+  rules: 'firebase/storage.rules'
+};
+
+const SLUG_RE = /^[a-z0-9-]+$/;
+
+function parseChapterSite(chapter, { forceMultisite }) {
+  const st = chapter.region.slice(3).toLowerCase();
+  const expectedHost = `${st}.laborethics.org`;
+  let usesSubdomain = false;
+  const campaigns = [];
+
+  for (const c of chapter.campaigns) {
+    let slug;
+    let isSubdomainUrl = false;
+    if (c.url.startsWith('https://')) {
+      const url = new URL(c.url);
+      if (url.hostname !== expectedHost) {
+        throw new Error(
+          `Chapter ${chapter.region} campaign "${c.campaign}" has URL host "${url.hostname}"; expected "${expectedHost}".`
+        );
+      }
+      slug = url.pathname.replace(/^\/+|\/+$/g, '');
+      isSubdomainUrl = true;
+      usesSubdomain = true;
+    } else {
+      const parts = c.url.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+      if (parts.length !== 2 || parts[0] !== st) {
+        throw new Error(
+          `Chapter ${chapter.region} campaign "${c.campaign}" root-relative URL "${c.url}" must look like "/${st}/<slug>/".`
+        );
+      }
+      slug = parts[1];
+    }
+
+    if (!SLUG_RE.test(slug)) {
+      throw new Error(
+        `Chapter ${chapter.region} campaign "${c.campaign}" resolved invalid slug "${slug}" from "${c.url}".`
+      );
+    }
+    campaigns.push({ slug, isSubdomainUrl });
+  }
+
+  return {
+    st,
+    expectedHost,
+    enabled: usesSubdomain || forceMultisite,
+    campaigns
+  };
+}
+
+export function buildHostingConfig(registry, { forceMultisite = false, hasStateIndex = () => false } = {}) {
+  const problems = checkChapterRegistry(registry);
+  if (problems.length) {
+    throw new Error(`Invalid chapter registry: ${problems.join('; ')}`);
+  }
+
+  const parsed = registry.chapters
+    .filter((ch) => ch.status === 'active')
+    .map((ch) => parseChapterSite(ch, { forceMultisite }));
+
+  const subdomainChapters = parsed.filter((ch) => ch.enabled);
+  const anySubdomainUrl = parsed.some((ch) => ch.campaigns.some((c) => c.isSubdomainUrl));
+
+  if (!anySubdomainUrl && !forceMultisite) {
+    return {
+      hosting: {
+        public: 'public',
+        ignore: [...IGNORE],
+        cleanUrls: true,
+        trailingSlash: false,
+        headers: structuredClone(HEADERS)
+      },
+      firestore: { ...FIRESTORE },
+      storage: { ...STORAGE }
+    };
+  }
+
+  const hubRedirects = [];
+  for (const ch of subdomainChapters) {
+    for (const c of ch.campaigns) {
+      if (!c.isSubdomainUrl && !forceMultisite) continue;
+      hubRedirects.push(
+        { source: `/${ch.st}/${c.slug}`, destination: `https://${ch.expectedHost}/${c.slug}`, type: 301 },
+        { source: `/${ch.st}/${c.slug}/**`, destination: `https://${ch.expectedHost}/${c.slug}`, type: 301 }
+      );
+    }
+  }
+
+  const hubTarget = {
+    target: 'hub',
+    public: 'public',
+    ignore: [...IGNORE],
+    cleanUrls: true,
+    trailingSlash: false,
+    ...(hubRedirects.length ? { redirects: hubRedirects } : {}),
+    headers: structuredClone(HEADERS)
+  };
+
+  const chapterTargets = subdomainChapters.map((ch) => {
+    const stateIndexPresent = Boolean(hasStateIndex(ch.st));
+    const redirects = [
+      { source: '/platform', destination: 'https://laborethics.org/platform', type: 301 },
+      { source: '/platform/**', destination: 'https://laborethics.org/platform', type: 301 },
+      { source: '/style-guide', destination: 'https://laborethics.org/style-guide', type: 301 },
+      { source: '/style-guide/**', destination: 'https://laborethics.org/style-guide', type: 301 }
+    ];
+    if (!stateIndexPresent) {
+      redirects.push({ source: '/', destination: `/${ch.campaigns[0].slug}`, type: 302 });
+    }
+
+    const rewrites = [];
+    if (stateIndexPresent) {
+      rewrites.push({ source: '/', destination: `/${ch.st}/index.html` });
+    }
+    for (const c of ch.campaigns) {
+      rewrites.push(
+        { source: `/${c.slug}`, destination: `/${ch.st}/${c.slug}/index.html` },
+        { source: `/${c.slug}/**`, destination: `/${ch.st}/${c.slug}/index.html` }
+      );
+    }
+
+    return {
+      target: ch.st,
+      public: 'public',
+      ignore: [...IGNORE],
+      cleanUrls: true,
+      trailingSlash: false,
+      redirects,
+      rewrites,
+      headers: structuredClone(HEADERS)
+    };
+  });
+
+  return {
+    hosting: [hubTarget, ...chapterTargets],
+    firestore: { ...FIRESTORE },
+    storage: { ...STORAGE }
+  };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const flag = args[0] || '--check';
+  if (args.length > 1 || !['--check', '--write', '--preview-multisite'].includes(flag)) {
+    console.error('Usage: node scripts/build_hosting_config.mjs [--check | --write | --preview-multisite]');
+    process.exit(1);
+  }
+
+  const registry = JSON.parse(readFileSync(join(ROOT, 'public', 'chapters.json'), 'utf8'));
+  const hasStateIndex = (st) => existsSync(join(ROOT, 'public', st, 'index.html'));
+  const firebasePath = join(ROOT, 'firebase.json');
+
+  if (flag === '--preview-multisite') {
+    const preview = buildHostingConfig(registry, { forceMultisite: true, hasStateIndex });
+    console.log(JSON.stringify(preview, null, 2));
+    process.exit(0);
+  }
+
+  const expected = buildHostingConfig(registry, { hasStateIndex });
+  const formatted = `${JSON.stringify(expected, null, 2)}\n`;
+
+  if (flag === '--write') {
+    writeFileSync(firebasePath, formatted, 'utf8');
+    console.log('Wrote firebase.json from public/chapters.json.');
+    process.exit(0);
+  }
+
+  const current = JSON.parse(readFileSync(firebasePath, 'utf8'));
+  if (JSON.stringify(current) !== JSON.stringify(expected)) {
+    console.error('firebase.json is out of sync with public/chapters.json. Run: node scripts/build_hosting_config.mjs --write');
+    process.exit(1);
+  }
+  console.log('firebase.json matches public/chapters.json.');
+}

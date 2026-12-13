@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
@@ -286,6 +286,92 @@ test('all HTML files under public/ have no placeholders, inline styles, or inlin
       assert.ok(isJson || isModuleSrc, `${rel} has an inline or non-module <script${attrs}> tag`);
     }
   }
+});
+
+/* 7. Multi-site Firebase Hosting config generator */
+const { buildHostingConfig } = await import(
+  pathToFileURL(join(ROOT, 'scripts', 'build_hosting_config.mjs')).href
+);
+
+test('committed firebase.json matches buildHostingConfig(public/chapters.json)', () => {
+  const current = JSON.parse(read('firebase.json'));
+  const expected = buildHostingConfig(shipped(), {
+    hasStateIndex: (st) => existsSync(join(ROOT, 'public', st, 'index.html'))
+  });
+  assert.deepEqual(current, expected);
+});
+
+test('buildHostingConfig builds multi-site targets cleanly for forceMultisite and Phase 2 registries', () => {
+  const baselineHeaders = JSON.parse(read('firebase.json')).hosting.headers;
+
+  const preview = buildHostingConfig(shipped(), { forceMultisite: true });
+  assert.ok(Array.isArray(preview.hosting));
+  assert.deepEqual(preview.hosting.map((h) => h.target), ['hub', 'ny']);
+  assert.deepEqual(preview.hosting[0].redirects, [
+    { source: '/ny/human-review-first', destination: 'https://ny.laborethics.org/human-review-first', type: 301 },
+    { source: '/ny/human-review-first/**', destination: 'https://ny.laborethics.org/human-review-first', type: 301 }
+  ]);
+
+  const twoState = {
+    schemaVersion: 1,
+    hub: 'https://laborethics.org/',
+    chapters: [
+      {
+        region: 'US-NY',
+        name: 'New York',
+        status: 'active',
+        operator: 'official',
+        campaigns: [{ campaign: 'video-gates', title: 'Human Review First · NY', url: 'https://ny.laborethics.org/human-review-first/' }]
+      },
+      {
+        region: 'US-CA',
+        name: 'California',
+        status: 'active',
+        operator: 'chapter',
+        campaigns: [{ campaign: 'video-gates', title: 'Human Review First · CA', url: 'https://ca.laborethics.org/human-review-first/' }]
+      }
+    ]
+  };
+
+  const out = buildHostingConfig(twoState, { hasStateIndex: (st) => st === 'ny' });
+  assert.deepEqual(out.hosting.map((h) => h.target), ['hub', 'ny', 'ca']);
+
+  const [hub, ny, ca] = out.hosting;
+  for (const site of out.hosting) {
+    assert.deepEqual(site.headers, baselineHeaders, `${site.target} headers must match baseline`);
+  }
+
+  assert.equal(hub.redirects.length, 4);
+  assert.deepEqual(hub.redirects.slice(2), [
+    { source: '/ca/human-review-first', destination: 'https://ca.laborethics.org/human-review-first', type: 301 },
+    { source: '/ca/human-review-first/**', destination: 'https://ca.laborethics.org/human-review-first', type: 301 }
+  ]);
+
+  // NY has hasStateIndex=true -> "/" rewrite to /ny/index.html and no "/" 302 redirect
+  assert.ok(!ny.redirects.some((r) => r.source === '/'));
+  assert.deepEqual(ny.rewrites, [
+    { source: '/', destination: '/ny/index.html' },
+    { source: '/human-review-first', destination: '/ny/human-review-first/index.html' },
+    { source: '/human-review-first/**', destination: '/ny/human-review-first/index.html' }
+  ]);
+
+  // CA has hasStateIndex=false -> "/" 302 redirect to /human-review-first + platform/style-guide 301s
+  assert.deepEqual(ca.redirects, [
+    { source: '/platform', destination: 'https://laborethics.org/platform', type: 301 },
+    { source: '/platform/**', destination: 'https://laborethics.org/platform', type: 301 },
+    { source: '/style-guide', destination: 'https://laborethics.org/style-guide', type: 301 },
+    { source: '/style-guide/**', destination: 'https://laborethics.org/style-guide', type: 301 },
+    { source: '/', destination: '/human-review-first', type: 302 }
+  ]);
+  assert.deepEqual(ca.rewrites, [
+    { source: '/human-review-first', destination: '/ca/human-review-first/index.html' },
+    { source: '/human-review-first/**', destination: '/ca/human-review-first/index.html' }
+  ]);
+
+  // Mismatched subdomain host must be refused
+  const mismatched = structuredClone(twoState);
+  mismatched.chapters[1].campaigns[0].url = 'https://ny.laborethics.org/human-review-first/';
+  assert.throws(() => buildHostingConfig(mismatched), /expected "ca\.laborethics\.org"/);
 });
 
 if (failures.length) {
