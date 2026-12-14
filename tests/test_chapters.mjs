@@ -255,6 +255,7 @@ test('resolveHubLinkHref resolves Phase 1 relative and Phase 2 cross-subdomain h
   assert.equal(resolveHubLinkHref('../../', '', phase1Base), 'http://127.0.0.1:5050/');
   assert.equal(resolveHubLinkHref('../../', '#campaigns', phase1Base), 'http://127.0.0.1:5050/#campaigns');
   assert.equal(resolveHubLinkHref('../../', '#find-your-state', phase1Base), 'http://127.0.0.1:5050/#find-your-state');
+  assert.equal(resolveHubLinkHref('../../', 'drafts/', phase1Base), 'http://127.0.0.1:5050/drafts/');
   assert.equal(resolveHubLinkHref('../../', 'platform/', phase1Base), 'http://127.0.0.1:5050/platform/');
   assert.equal(resolveHubLinkHref('../../', 'style-guide/', phase1Base), 'http://127.0.0.1:5050/style-guide/');
 
@@ -262,6 +263,7 @@ test('resolveHubLinkHref resolves Phase 1 relative and Phase 2 cross-subdomain h
   assert.equal(resolveHubLinkHref('https://laborethics.org/', '', phase2Base), 'https://laborethics.org/');
   assert.equal(resolveHubLinkHref('https://laborethics.org/', '#campaigns', phase2Base), 'https://laborethics.org/#campaigns');
   assert.equal(resolveHubLinkHref('https://laborethics.org/', '#find-your-state', phase2Base), 'https://laborethics.org/#find-your-state');
+  assert.equal(resolveHubLinkHref('https://laborethics.org', 'drafts/', phase2Base), 'https://laborethics.org/drafts/');
   assert.equal(resolveHubLinkHref('https://laborethics.org', 'platform/', phase2Base), 'https://laborethics.org/platform/');
   assert.equal(resolveHubLinkHref('https://laborethics.org', 'style-guide/', phase2Base), 'https://laborethics.org/style-guide/');
 
@@ -376,8 +378,10 @@ test('buildHostingConfig builds multi-site targets cleanly for forceMultisite an
     { source: '/human-review-first/**', destination: '/ny/human-review-first/index.html' }
   ]);
 
-  // CA has hasStateIndex=false -> "/" 302 redirect to /human-review-first/ + platform/volunteer/style-guide 301s
+  // CA has hasStateIndex=false -> "/" 302 redirect to /human-review-first/ + drafts/platform/volunteer/style-guide 301s
   assert.deepEqual(ca.redirects, [
+    { source: '/drafts', destination: 'https://laborethics.org/drafts/', type: 301 },
+    { source: '/drafts/**', destination: 'https://laborethics.org/drafts/', type: 301 },
     { source: '/platform', destination: 'https://laborethics.org/platform/', type: 301 },
     { source: '/platform/**', destination: 'https://laborethics.org/platform/', type: 301 },
     { source: '/volunteer', destination: 'https://laborethics.org/volunteer/', type: 301 },

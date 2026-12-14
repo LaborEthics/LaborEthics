@@ -6,7 +6,7 @@
 
    Intake modes from <meta name="intake-mode">:
      - "firebase": write-only Firestore `volunteers` collection (+ localhost preview fallback)
-     - "static": zero-database mode (copyable application text + optional mailto / issue URL)
+     - "static": zero-database mode (copyable signup text + optional mailto / issue URL)
      - "external": routes to a safe https:// external form from <meta name="volunteer-form-url"> */
 
 import {
@@ -28,9 +28,9 @@ const SAFE_HTTPS_URL = /^https:\/\/\S+$/i;
 const LOCAL_STORAGE_KEY = `le_volunteers_v1_${location.pathname.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'volunteer'}`;
 
 const ROLE_LABELS = {
-  state_lead: 'State Co-Lead (launch or steward chapter)',
+  state_lead: 'Chapter Co-Lead',
   research: 'Policy & Lawmaker Verification',
-  tech: 'Technical / GitHub & Region Pack',
+  tech: 'Technical & Region Pack',
   general_volunteer: 'Backup / General State Volunteer'
 };
 
@@ -431,7 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const note = noteInput.value.trim();
 
     const lines = [
-      `Volunteer Application — ${regionLabel}`,
+      `Volunteer Signup — ${regionLabel}`,
       `Role: ${roleLabel}`,
       `Name / Alias: ${name}`,
       `Email: ${email}`,
@@ -451,7 +451,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (mailtoLink) {
       if (contactEmail && EMAIL_REGEX.test(contactEmail)) {
         const region = selectedRegionObj();
-        const subject = encodeURIComponent(`Volunteer Application: ${region ? region.name : 'Chapter'}`);
+        const subject = encodeURIComponent(`Volunteer Signup: ${region ? region.name : 'Chapter'}`);
         const mailBody = encodeURIComponent(body);
         mailtoLink.href = `mailto:${contactEmail}?subject=${subject}&body=${mailBody}`;
         mailtoLink.hidden = false;
@@ -691,7 +691,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateStaticLinks();
     try {
       await navigator.clipboard.writeText(staticOutput.value);
-      copyStaticBtn.textContent = 'Copied Application Text';
+      copyStaticBtn.textContent = 'Copied Signup Text';
     } catch {
       staticOutput.focus();
       staticOutput.select();
@@ -728,7 +728,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (navigator.onLine === false) {
-      showSubmitError('You are offline, so your application was not saved. Reconnect and try again.');
+      showSubmitError('You are offline, so your volunteer signup was not saved. Reconnect and try again.');
       return;
     }
 
@@ -746,8 +746,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     submitBtn.disabled = true;
     const btnSpan = submitBtn.querySelector('span');
-    const originalLabel = btnSpan?.textContent || 'Submit Volunteer Application';
-    if (btnSpan) btnSpan.textContent = 'Submitting…';
+    const originalLabel = btnSpan?.textContent || 'Send Volunteer Signup';
+    if (btnSpan) btnSpan.textContent = 'Sending…';
 
     try {
       const backend = await getBackend();
@@ -760,7 +760,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (backend.mode === 'firebase') {
         const res = await backend.submit(payload);
         const refCode = res.id.slice(0, 8).toUpperCase();
-        receiptSummary.textContent = `Application received for ${regionName} (Reference #${refCode}). Maintainers will follow up at ${volunteerEmail}.`;
+        receiptSummary.textContent = `Volunteer signup received for ${regionName} (Reference #${refCode}). Maintainers will follow up at ${volunteerEmail}.`;
       } else {
         const count = saveLocalStagedVolunteer({
           id: crypto.randomUUID?.() ?? String(Date.now()),
@@ -776,7 +776,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       receiptHeading?.focus({ preventScroll: true });
     } catch (err) {
       console.error('Volunteer signup failed:', err);
-      showSubmitError('Your volunteer application was not saved. Check your entries and try again.');
+      showSubmitError('Your volunteer signup was not saved. Check your entries and try again.');
     } finally {
       submitBtn.disabled = false;
       if (btnSpan) btnSpan.textContent = originalLabel;
@@ -847,7 +847,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (intakeMode === 'firebase' && storageNote) {
     getBackend().then((backend) => {
       if (backend.mode === 'firebase') {
-        storageNote.textContent = `Connected to Firebase (${backend.projectId}).`;
+        // Developer status only; visitors don't need backend details.
+        storageNote.textContent = isLocalDevHost() ? `Connected to Firebase (${backend.projectId}).` : '';
       } else if (backend.mode === 'local') {
         storageNote.textContent = 'Local staging mode active (add Firebase config in firebase-config.js or deploy to Firebase Hosting for live intake).';
       }

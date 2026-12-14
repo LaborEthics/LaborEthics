@@ -122,7 +122,7 @@ components:
 
 **Creative North Star: "The Inverted Labor Compliance Placard"**
 
-Human Review First NY turns the mandatory New York State Department of Labor breakroom compliance notice inside out. Instead of posting employer rules to workers, it states job-seeker rights plainly beside a 20-second New York constituent petition and optional screenshot upload.
+Human Review First NY turns the mandatory New York State Department of Labor breakroom compliance notice inside out. Instead of posting employer rules to workers, it states job-seeker rights plainly beside a short New York constituent petition and optional screenshot upload.
 
 The system is direct, architectural, and uncluttered. It pairs saturated safety-yellow poster stock (`notice-yellow`) with crisp white intake paper (`paper-white`), cool municipal bond (`paper-ledger`), heavy press-black rules (`ink-black`), and condensed display lettering (`Barlow Condensed`).
 

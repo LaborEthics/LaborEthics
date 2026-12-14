@@ -42,7 +42,7 @@ The result: two near-identical campaigns with no link between them, no shared im
 | # | Decision | Status | Notes |
 |---|---|---|---|
 | D1 | Use the `<state>.laborethics.org` subdomain pattern for US state chapters (`ny.laborethics.org`, `ca.laborethics.org`, …). | **Decided** | Matches how voters think ("my state's page") and keeps one brand. |
-| D2 | `laborethics.org` becomes a visitor-first landing page: issues, active chapters, and a "find your state" ZIP lookup. | **Decided** | Built in Phase 1. |
+| D2 | `laborethics.org` becomes a visitor-first landing page: what Labor Ethics does, active chapters, a "find your state" ZIP lookup, state campaign flow, and links to `/drafts/` and `/platform/`. | **Decided** | Built in Phase 1. |
 | D3 | The open-source and organizer pitch moves to `laborethics.org/platform/`, which links to GitHub for code and docs. | **Decided (recommended default)** | A short web page is friendlier to non-technical organizers than a README. GitHub stays the source of truth for code. |
 | D4 | The maintainer runs New York and manages DNS; other US states are run by chapter organizers. | **Decided** | |
 | D5 | Countries outside the US fork the repo onto their own domain and brand, exactly as [FORKING.md](./FORKING.md) describes. | **Decided** | Unchanged. |
@@ -80,7 +80,8 @@ Rules that follow from this:
 
 | URL | Audience | Content |
 |---|---|---|
-| `laborethics.org/` | Voters, job seekers | Issue summary, active chapters, "find your state" ZIP lookup (`public/index.html`) |
+| `laborethics.org/` | Voters, job seekers | What Labor Ethics does, active chapters, "find your state" ZIP lookup, state campaign flow, and draft-proposals link (`public/index.html`) |
+| `laborethics.org/drafts/` | Volunteers, job seekers | Draft proposals in research before asking state lawmakers to act (`public/drafts/index.html`) |
 | `laborethics.org/ny/human-review-first/` | NY constituents | **Unchanged** live NY campaign (`public/ny/human-review-first/index.html`, no link breakage) |
 | `laborethics.org/volunteer/` | Prospective state leads & contributors | State coverage board (`1–3` co-leads per state, `?region=US-XX` prefill) & private volunteer signup (`public/volunteer/index.html`) |
 | `laborethics.org/platform/` | Organizers, developers | Open-source building blocks, US state chapters vs. independent forks (`public/platform/index.html`) |
@@ -96,11 +97,11 @@ Public same-origin JSON data endpoints served from `public/`:
 | URL | Content |
 |---|---|
 | `laborethics.org/` | Visitor hub (unchanged) |
-| `laborethics.org/volunteer/`, `laborethics.org/platform/`, `laborethics.org/style-guide/` | Canonical shared project pages on apex (unchanged) |
+| `laborethics.org/drafts/`, `laborethics.org/volunteer/`, `laborethics.org/platform/`, `laborethics.org/style-guide/` | Canonical shared project pages on apex (unchanged) |
 | `ny.laborethics.org/human-review-first/` | NY campaign, moved here |
 | `laborethics.org/ny/human-review-first/` | Permanent **301 redirect** to `https://ny.laborethics.org/human-review-first/` |
 | `ca.laborethics.org/human-review-first/` *(example)* | Verified California chapter campaign, only once a CA chapter is verified and listed in `public/chapters.json` |
-| `<st>.laborethics.org/{platform,volunteer,style-guide}/` | Permanent **301 redirects** back to `https://laborethics.org/{platform,volunteer,style-guide}/` (emitted automatically by `scripts/build_hosting_config.mjs`) |
+| `<st>.laborethics.org/{drafts,platform,volunteer,style-guide}/` | Permanent **301 redirects** back to `https://laborethics.org/{drafts,platform,volunteer,style-guide}/` (emitted automatically by `scripts/build_hosting_config.mjs`) |
 
 Phase 2 path note: chapter pages use `../../` relative asset paths. A browser resolves `../../app.js` from both `/ny/human-review-first/` and `/human-review-first/` to `/app.js`, because `..` cannot climb above the site root. So the same HTML file works at either depth, which keeps the move cheap.
 
@@ -123,6 +124,23 @@ Redirecting functional subdomains at the DNS/edge layer rather than hosting them
 - **Pinned local loopback origins & ports:** `http://127.0.0.1:5050` (`public/` static site preview), `http://localhost:5055` and `http://127.0.0.1:5055` (`tools/` local desks—the exact two origins permitted by `firebase/storage.cors.json`), and `127.0.0.1` ports `5060` (Hosting), `4000` (Emulator UI), `9099` (Auth), `8080` (Firestore), and `9199` (Storage) for the local Firebase Emulator Suite.
 - **Official project email addresses (`@laborethics.org`):** `contact@laborethics.org` (general, chapter coordination, `.github/CODEOWNERS`) and `privacy@laborethics.org` (30-day constituent/volunteer erasure & `SECURITY.md` vulnerability reports).
 - **Official external handles:** `https://github.com/laborethics` (source code & `laborethics-campaign` / `laborethics-site` discovery topics) and `https://www.reddit.com/r/laborethics` (community discussion & primary-source receipt threads).
+
+### 4.5 Copy That Changes Later (`copy:` markers)
+
+Some visitor-facing text is only true for the current phase or for this deployment. Each such passage carries an HTML comment marker directly above it, so it can be found and updated in one pass instead of hunted for:
+
+```html
+<!-- copy:subdomain — chapters live at /<st>/<slug>/ today; update at the Phase 2 cutover -->
+```
+
+| Marker | What the text depends on | When to update | Find it |
+|---|---|---|---|
+| `copy:subdomain` | Where state chapters live (a path such as `/ny/` today; `<st>.laborethics.org` after Phase 2) | Phase 2 cutover (§9) | `grep -rn "copy:subdomain" public/` |
+| `copy:coverage` | No-JavaScript fallback text mirrored from `public/coverage.json` counts | Whenever `coverage.json` changes (a test checks they match) | `grep -rn "copy:coverage" public/` |
+| `copy:session` | Legislative session dates and deadlines (for example "Jan 2027 Session") | Each new session | `grep -rn "copy:session" public/` |
+| `copy:fork` | Text and links an independent fork must replace beyond the brand name: the source repository link, US-state framing, the volunteer issue URL | When forking (see [FORKING.md](./FORKING.md)) | `grep -rn "copy:fork" public/` |
+
+Rules: until Phase 2 is live, copy never presents `<st>.laborethics.org` as a working address (say "a state page on laborethics.org" or mark it as planned). Add the marker in the same change that adds the text. Markers are HTML comments, so they never reach visitors and are ignored by the CSP and placeholder checks.
 
 ---
 
@@ -267,7 +285,7 @@ Repo-side engineering completed:
 - [x] Decide D8 (Model 1: shared repo + PR review) and D9 (Option H1: central static hosting + federated per-chapter Firebase project custody).
 - [x] Draft the plain-language chapter agreement in [docs/CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md).
 - [x] Add `<meta name="firebase-config">` isolation (`resolveFirebaseConfigSpec()` in `public/chapters.js`, disabling `/__/firebase/init.json` fallback when set) and `[data-hub-link]` subdomain nav upgrades (`resolveHubLinkHref()`).
-- [x] Build deterministic multi-site `firebase.json` generator (`scripts/build_hosting_config.mjs`) handling `hub` 301 redirects, chapter `/human-review-first/**` rewrites, `/platform`, `/volunteer` & `/style-guide` 301s, and strict CSP parity across all targets.
+- [x] Build deterministic multi-site `firebase.json` generator (`scripts/build_hosting_config.mjs`) handling `hub` 301 redirects, chapter `/human-review-first/**` rewrites, `/drafts`, `/platform`, `/volunteer` & `/style-guide` 301s, and strict CSP parity across all targets.
 - [x] Add `.github/CODEOWNERS` and read-only PR verification workflow (`.github/workflows/verify.yml`).
 
 Post-January-2027 cloud & DNS cutover (external maintainer actions):
@@ -279,6 +297,7 @@ Post-January-2027 cloud & DNS cutover (external maintainer actions):
   npx -y firebase-tools@latest target:apply hosting ny laborethics-ny --project <YOUR_PROJECT_ID>
   ```
 - [ ] Flip NY's URL in `public/chapters.json` to `https://ny.laborethics.org/human-review-first/` and `<meta name="hub-url" content="https://laborethics.org/">` in `public/ny/human-review-first/index.html`, regenerate `firebase.json` (`node scripts/build_hosting_config.mjs --write`), attach `ny.laborethics.org` custom domain DNS, and deploy both targets.
+- [ ] Update every passage marked `copy:subdomain` (§4.5) so it describes the live subdomains.
 - [ ] Verify `laborethics.org` in GitHub organization Pages settings (takeover protection).
 
 ### Phase 3 — First outside chapter (when a real organizer appears)

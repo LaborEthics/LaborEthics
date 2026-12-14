@@ -33,6 +33,7 @@ python3 -m http.server 5050 --bind 127.0.0.1 -d public
 Then open in your browser:
 
 - **Visitor hub:** `http://127.0.0.1:5050/` ([public/index.html](../public/index.html)) — try `http://127.0.0.1:5050/?zip=90210#find-your-state`
+- **Draft proposals:** `http://127.0.0.1:5050/drafts/` ([public/drafts/index.html](../public/drafts/index.html))
 - **Volunteer & state coverage board:** `http://127.0.0.1:5050/volunteer/` ([public/volunteer/index.html](../public/volunteer/index.html)) — try `http://127.0.0.1:5050/volunteer/?region=US-CA`
 - **Organizer / open-source page:** `http://127.0.0.1:5050/platform/` ([public/platform/index.html](../public/platform/index.html))
 - **Active New York campaign (working example):** `http://127.0.0.1:5050/ny/human-review-first/` ([public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html))

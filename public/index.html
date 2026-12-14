@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Labor Ethics — State Campaigns for Worker Rights</title>
-  <meta name="description" content="Labor Ethics runs state-level legislative campaigns for practical workplace and hiring protections. Find an active campaign in your state.">
+  <title>Labor Ethics — Worker Rights, Voiced to Lawmakers</title>
+  <meta name="description" content="An open-source project that gathers workers' and job seekers' concerns, organizes sourced proposals for state law, and helps residents contact their own lawmakers.">
   <meta name="theme-color" content="#11161F">
   <link rel="icon" href="./favicon.ico" sizes="32x32">
   <link rel="icon" href="./logo.svg" type="image/svg+xml">
@@ -30,10 +30,11 @@
           </span>
           <span class="masthead-title">LABOR ETHICS</span>
         </a>
-        <span class="masthead-role">Worker Rights</span>
+        <span class="masthead-role">Open-Source Project</span>
       </div>
       <nav class="masthead-nav" aria-label="Primary">
         <a href="#campaigns">Campaigns</a>
+        <a href="./drafts/">Drafts</a>
         <a href="./platform/">For Organizers</a>
         <a class="masthead-cta" href="#find-your-state">Find Your State</a>
       </nav>
@@ -45,30 +46,25 @@
       <div class="poster-sheet">
         <div class="hero-split">
           <div class="hero-argument">
-            <h1 id="main-heading" tabindex="-1">Practical Campaigns for Fair Work.</h1>
+            <h1 id="main-heading" tabindex="-1">Worker Rights, voiced to Lawmakers.</h1>
 
             <p class="hero-lead">
-              Workers, independent contractors, and job seekers run into workplace and hiring abuses that old state laws never planned for—and have few ways to push back without a lobbyist.
+              Most hiring and workplace rules are set in state legislatures—and many were written before AI video interviews, ghost job listings, and 1099 hiring platforms.
             </p>
 
             <p class="hero-sub">
-              <strong>Labor Ethics</strong> runs focused campaigns to put straightforward worker protections into state law. Most labor rules are set state by state, so each campaign targets one state's lawmakers, starting in New York.
+              <strong>Labor Ethics</strong> gathers what workers and job seekers are running into, organizes a clear, sourced proposal for change, and helps residents bring it directly to their own state lawmakers. Campaigns are researched by the project; this is not a site where visitors post their own petitions.
             </p>
 
-            <ol class="proposal-list" aria-label="How Labor Ethics campaigns work">
-              <li>
-                <strong>Plain evidence over empty clicks.</strong>
-                <span>Each campaign pairs real worker experiences and verbatim company terms with clear, passable law changes—the kind of local proof lawmakers actually read.</span>
-              </li>
-              <li>
-                <strong>Built to respect your time.</strong>
-                <span>No accounts, no tracking scripts, and no long questionnaires. Read the facts, add your name, and email your own lawmakers in under a minute.</span>
-              </li>
-              <li>
-                <strong>One campaign, state by state.</strong>
-                <span>When local organizers bring a campaign to their state, it runs as a Labor Ethics state chapter with its own page. Enter your ZIP code to find yours.</span>
-              </li>
-            </ol>
+            <!-- copy:fork — replace upstream GitHub URL and US framing on independent forks -->
+            <p class="loophole-note">
+              <strong>Open source:</strong> The website code (MIT) and every campaign brief (public domain, CC0) live on <a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a>. Volunteers can start a state chapter here, and anyone can copy the platform for another country or coalition.
+            </p>
+
+            <div class="hub-drafts-box">
+              <p><strong>Draft proposals:</strong> Concerns still being researched before asking lawmakers to act—open for volunteer help.</p>
+              <a class="btn-secondary-sm" href="./drafts/">See Draft Proposals</a>
+            </div>
           </div>
 
           <aside class="petition-panel" id="campaigns" aria-labelledby="campaigns-heading">
@@ -76,23 +72,21 @@
               <div class="petition-header-top">
                 <h2 id="campaigns-heading">Active Campaigns</h2>
               </div>
-              <p class="petition-sub">
-                Researched state legislative campaigns—not an open petition host where visitors post their own campaigns.
-              </p>
             </div>
 
             <ul class="campaign-list">
               <li class="campaign-card">
                 <div class="campaign-card-head">
                   <h3>Human Review First · NY</h3>
+                  <!-- copy:session -->
                   <span class="campaign-status">Active · Jan 2027 Session</span>
                 </div>
                 <p>
-                  End mandatory pre-application AI and one-way video interviews in New York State, stop automated mass video requests before human review, and void AI-training rights over applicant recordings.
+                  Asks New York lawmakers to stop employers and hiring platforms from requiring AI or one-way video interviews just to apply, require human review before video requests, and void fine print claiming AI-training rights over applicant recordings.
                 </p>
                 <div class="campaign-actions">
                   <a class="btn-primary" href="./ny/human-review-first/">
-                    <span>Open Human Review First NY</span>
+                    <span>Open New York Campaign</span>
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
                   </a>
                 </div>
@@ -100,7 +94,9 @@
             </ul>
 
             <div class="foundation-github-box" id="find-your-state">
-              <strong>Not in New York? Find your state.</strong>
+              <strong>Find Your State</strong>
+              <!-- copy:coverage — fallback text must match formatHubCoverageLine(public/coverage.json) -->
+              <p class="hub-coverage-line"><span id="hub-coverage-counts" class="hub-coverage-counts">1 state live · 50 need volunteers</span> <span aria-hidden="true">·</span> <a href="./volunteer/#coverage">State coverage map</a></p>
               <form class="state-finder" id="state-finder" action="./" method="get" novalidate>
                 <div class="field">
                   <label for="hub-zip">Your ZIP code</label>
@@ -131,18 +127,46 @@
       </div>
     </section>
 
-    <section class="fork-band" id="organizers" aria-labelledby="organizers-heading">
+    <section class="ledger-section" id="how-it-works" aria-labelledby="flow-heading">
       <div class="section-container">
-        <h2 id="organizers-heading">Bring a Campaign to Your State</h2>
-        <p class="fork-lead">
-          Labor Ethics is built on free, open-source code and public-domain policy text. US organizers can launch a state chapter on their own laborethics.org subdomain, and organizers anywhere can copy the platform to run under their own name.
-        </p>
+        <h2 id="flow-heading">How a State Campaign Comes Together</h2>
+
+        <div class="campaign-flow">
+          <ol class="campaign-flow-steps" aria-label="How a state campaign comes together">
+            <li class="campaign-flow-step">
+              <span class="campaign-flow-num">01</span>
+              <h3 class="campaign-flow-title">Workers raise a problem</h3>
+              <p class="campaign-flow-desc">Concerns and concrete examples from job seekers and workers.</p>
+            </li>
+            <li class="campaign-flow-step">
+              <span class="campaign-flow-num">02</span>
+              <h3 class="campaign-flow-title">Sourced proposal</h3>
+              <p class="campaign-flow-desc">Company fine print and state law checked into a clear ask.</p>
+            </li>
+            <li class="campaign-flow-step">
+              <span class="campaign-flow-num">03</span>
+              <h3 class="campaign-flow-title">State campaign page</h3>
+              <p class="campaign-flow-desc">1–3 local volunteers verify lawmakers and launch their state.</p>
+            </li>
+            <li class="campaign-flow-step">
+              <span class="campaign-flow-num">04</span>
+              <h3 class="campaign-flow-title">Lawmakers hear from residents</h3>
+              <p class="campaign-flow-desc">Constituent emails and petition counts by district.</p>
+            </li>
+          </ol>
+
+          <div class="campaign-flow-notes">
+            <!-- copy:fork — replace or remove non-US fork note on independent forks -->
+            <p class="campaign-flow-note"><strong>Outside the US?</strong> Copy the open-source platform under your own name on <a href="./platform/">For Organizers</a>.</p>
+          </div>
+        </div>
+
         <div class="fork-cta-row">
           <a class="btn-primary" href="./platform/">
-            <span>How Chapters &amp; the Platform Work</span>
+            <span>How Chapters &amp; Forks Work</span>
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
           </a>
-          <a class="btn-secondary" href="./volunteer/">Volunteer in Your State</a>
+          <!-- copy:fork -->
           <a class="btn-secondary" href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">View on GitHub</a>
         </div>
       </div>
@@ -160,13 +184,14 @@
             <span class="masthead-title">LABOR ETHICS</span>
           </a>
         </div>
-        <p class="footer-headline">An independent project working for fairer state labor laws.</p>
+        <p class="footer-headline">Giving workers and job seekers a clear voice in state legislatures.</p>
       </div>
       <nav class="footer-groups" aria-label="Footer">
         <div class="footer-col">
           <h2 class="footer-col-title">Campaigns</h2>
           <ul class="footer-links">
             <li><a href="#campaigns">Active Campaigns</a></li>
+            <li><a href="./drafts/">Draft Proposals</a></li>
             <li><a href="#find-your-state">Find Your State</a></li>
             <li><a href="./ny/human-review-first/">Human Review First · NY</a></li>
           </ul>

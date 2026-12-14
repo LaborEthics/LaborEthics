@@ -202,6 +202,8 @@ export function buildHostingConfig(registry, { forceMultisite = false, hasStateI
   const chapterTargets = subdomainChapters.map((ch) => {
     const stateIndexPresent = Boolean(hasStateIndex(ch.st));
     const redirects = [
+      { source: '/drafts', destination: 'https://laborethics.org/drafts/', type: 301 },
+      { source: '/drafts/**', destination: 'https://laborethics.org/drafts/', type: 301 },
       { source: '/platform', destination: 'https://laborethics.org/platform/', type: 301 },
       { source: '/platform/**', destination: 'https://laborethics.org/platform/', type: 301 },
       { source: '/volunteer', destination: 'https://laborethics.org/volunteer/', type: 301 },

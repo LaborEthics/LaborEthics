@@ -47,7 +47,7 @@ See **[CHAPTERS.md](./CHAPTERS.md)** for how state chapters and cross-state ZIP 
 
 ## 4. Active Campaign in Action: Human Review First · NY
 
-The repository includes our active New York legislative campaign (`/ny/human-review-first/`), which also serves as a working example of the platform in action. Its plain-English policy ask has three parts:
+The repository includes our active New York campaign (`/ny/human-review-first/`), which also serves as a working example of the platform in action. Its plain-English policy ask has three parts:
 
 1. **Let People Apply First (Narrow Performance Exception):** Employers and 1099 platforms cannot require a video or audio interview just to submit an application—except for roles where on-camera or vocal performance is the core job itself.
 2. **Require Human Review Before Video Interviews:** Prohibit automated mass video-interview requests after submission; require individualized human review first and limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role.

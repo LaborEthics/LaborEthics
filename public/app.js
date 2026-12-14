@@ -772,6 +772,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const emptyRepsMessage = localRepsList?.querySelector('.local-reps-empty')?.textContent.trim()
     || 'Enter your postal code to display your lawmakers here.';
+  const initialRecipientEmptyMessage = recipientStatusList?.querySelector('.recipient-status-empty')?.textContent.trim()
+    || 'Matched from your postal code.';
 
   const fallbackCommittees = [...document.querySelectorAll(FALLBACK_RECIPIENT_SELECTOR)]
     .map((link) => {
@@ -1042,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', () => {
       span.className = 'recipient-status-empty';
       span.textContent = plan.regionLoadFailed
         ? 'The lawmaker directory could not be loaded. Use the official street lookup links or email the committee instead.'
-        : 'Enter your 5-digit New York ZIP code to match your State Senator and Assemblymember.';
+        : initialRecipientEmptyMessage;
       li.append(span);
       items.push(li);
     } else if (!plan.regionAccepted || !plan.regionListed) {
@@ -2136,7 +2138,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!isStaticMode && storageModeNote) {
     getBackend().then((backend) => {
       if (backend.mode === 'firebase') {
-        storageModeNote.textContent = `Connected to Firebase (${backend.projectId}) — submissions are private to campaign organizers.`;
+        // Developer status only; visitors don't need backend details.
+        storageModeNote.textContent = isLocalDevHost()
+          ? `Connected to Firebase (${backend.projectId}) — submissions are private to campaign organizers.`
+          : '';
       } else if (backend.mode === 'local') {
         storageModeNote.textContent = 'Local staging mode active (add Firebase config in firebase-config.js or deploy to Firebase Hosting for live cloud intake).';
       } else {

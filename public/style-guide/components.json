@@ -127,6 +127,7 @@
         ".poster-sheet",
         ".hero-split",
         ".hero-argument",
+        ".hero-argument-sticky",
         ".proposal-list",
         ".loophole-note",
         ".petition-panel"
@@ -140,7 +141,7 @@
         "7fr / 5fr split on desktop (> 1080px)",
         "Single-column stacked sheet <= 1080px"
       ],
-      "html": "<section class=\"poster-hero\" aria-labelledby=\"hero-heading\">\n  <div class=\"poster-sheet\">\n    <div class=\"hero-split\">\n      <div class=\"hero-argument\">\n        <h1 id=\"hero-heading\">Specimen Campaign Headline.</h1>\n        <p class=\"hero-lead\">Specimen lead paragraph explaining the workplace issue in plain language.</p>\n        <ol class=\"proposal-list\" aria-label=\"Specimen policy proposals\">\n          <li><strong>First standard.</strong> <span>Plain description of the proposed rule.</span></li>\n          <li><strong>Second standard.</strong> <span>Plain description of enforcement and scope.</span></li>\n        </ol>\n        <p class=\"loophole-note\"><strong>Specimen context note:</strong> Shaded yellow callout explaining why existing law leaves a gap.</p>\n      </div>\n      <aside class=\"petition-panel\" aria-labelledby=\"panel-heading\">\n        <div class=\"petition-header\">\n          <div class=\"petition-header-top\">\n            <h2 id=\"panel-heading\">Take Action</h2>\n            <span class=\"meta-label\">~20 sec · Specimen</span>\n          </div>\n          <p class=\"petition-sub\">Clear privacy summary before any input fields.</p>\n        </div>\n      </aside>\n    </div>\n  </div>\n</section>"
+      "html": "<section class=\"poster-hero\" aria-labelledby=\"hero-heading\">\n  <div class=\"poster-sheet\">\n    <div class=\"hero-split\">\n      <div class=\"hero-argument\">\n        <h1 id=\"hero-heading\">Specimen Campaign Headline.</h1>\n        <p class=\"hero-lead\">Specimen lead paragraph explaining the workplace issue in plain language.</p>\n        <ol class=\"proposal-list\" aria-label=\"Specimen policy proposals\">\n          <li><strong>First standard.</strong> <span>Plain description of the proposed rule.</span></li>\n          <li><strong>Second standard.</strong> <span>Plain description of enforcement and scope.</span></li>\n        </ol>\n        <p class=\"loophole-note\"><strong>Specimen context note:</strong> Shaded yellow callout explaining why existing law leaves a gap.</p>\n      </div>\n      <aside class=\"petition-panel\" aria-labelledby=\"panel-heading\">\n        <div class=\"petition-header\">\n          <div class=\"petition-header-top\">\n            <h2 id=\"panel-heading\">Take Action</h2>\n          </div>\n          <p class=\"petition-sub\">Clear privacy summary before any input fields.</p>\n        </div>\n      </aside>\n    </div>\n  </div>\n</section>"
     },
     {
       "id": "form-field",
@@ -402,6 +403,34 @@
         ".role-slot-item[data-seat=\"filled\" | \"shared\" | \"open\"]"
       ],
       "html": "<div class=\"coverage-board\">\n  <div class=\"coverage-grid-wrap\">\n    <div class=\"coverage-grid\" data-cols=\"4\">\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"active\" aria-pressed=\"false\">\n        <span class=\"coverage-tile-abbr\">SP-A</span>\n        <span class=\"coverage-tile-slots\">LIVE</span>\n      </button>\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"forming\" aria-pressed=\"false\">\n        <span class=\"coverage-tile-abbr\">SP-B</span>\n        <span class=\"coverage-tile-slots\">1/3</span>\n      </button>\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"open\" aria-pressed=\"true\">\n        <span class=\"coverage-tile-abbr\">SP-C</span>\n        <span class=\"coverage-tile-slots\">0/3</span>\n      </button>\n    </div>\n  </div>\n  <div class=\"coverage-selection-bar\" data-status=\"open\">\n    <div class=\"coverage-selection-copy\">\n      <h3>Specimen Region C · Needs Leads</h3>\n      <p>0 of 3 co-leads confirmed (illustrative specimen only).</p>\n      <ul class=\"role-slots-list\" aria-label=\"Specimen role availability\">\n        <li class=\"role-slot-item\" data-seat=\"filled\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Lead</span><span class=\"role-slot-state\">Filled</span></li>\n        <li class=\"role-slot-item\" data-seat=\"shared\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Policy</span><span class=\"role-slot-state\">Covered temp · Open</span></li>\n        <li class=\"role-slot-item\" data-seat=\"open\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Tech</span><span class=\"role-slot-state\">Open</span></li>\n      </ul>\n    </div>\n  </div>\n</div>"
+    },
+    {
+      "id": "campaign-flow",
+      "name": "Campaign Flow Diagram",
+      "category": "civic",
+      "status": "stable",
+      "cssSection": "Reusable Civic Campaign Components",
+      "classes": [
+        ".campaign-flow",
+        ".campaign-flow-steps",
+        ".campaign-flow-step",
+        ".campaign-flow-num",
+        ".campaign-flow-title",
+        ".campaign-flow-desc",
+        ".campaign-flow-notes",
+        ".campaign-flow-note"
+      ],
+      "specimenId": "specimen-campaign-flow",
+      "summary": "Four-step connected placard rail (.campaign-flow-steps) with safety-yellow and civic-blue top rules, tabular mono numerals, condensed titles, and optional contextual notes below.",
+      "whenToUse": "Use on the visitor hub to illustrate how worker concerns progress into researched proposals, verified state campaigns, and resident constituent outreach.",
+      "whenNotToUse": "Never use for fabricated live timelines or unverified legislative stages.",
+      "accessibility": "Render steps inside a semantic <ol class=\"campaign-flow-steps\" aria-label=\"...\"> with sequential heading levels inside each step and clear contrast on white and slate.",
+      "variants": [
+        "4-column desktop rail (> 960px)",
+        "2-column tablet grid (<= 960px)",
+        "1-column mobile stack (<= 560px)"
+      ],
+      "html": "<div class=\"campaign-flow\">\n  <ol class=\"campaign-flow-steps\" aria-label=\"Specimen campaign flow\">\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">01</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step One</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the first stage.</p>\n    </li>\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">02</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step Two</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the second stage.</p>\n    </li>\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">03</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step Three</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the third stage.</p>\n    </li>\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">04</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step Four</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the fourth stage.</p>\n    </li>\n  </ol>\n  <div class=\"campaign-flow-notes\">\n    <p class=\"campaign-flow-note\"><strong>Specimen status note:</strong> Placeholder summary for local chapter status.</p>\n    <p class=\"campaign-flow-note\"><strong>Specimen fork note:</strong> Placeholder summary for independent reuse.</p>\n  </div>\n</div>"
     }
   ]
 }

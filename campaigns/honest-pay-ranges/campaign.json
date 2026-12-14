@@ -4,7 +4,7 @@
   "status": "draft",
   "title": "Honest Pay Ranges",
   "headline": "Require Real, Clear Pay Ranges on Every Job Posting.",
-  "summary": "A draft legislative campaign for U.S. states without a statewide job-posting pay-range mandate—going farther than New York's baseline law by curbing uselessly wide spreads (like $80,000–$270,000) and separating base cash salary from startup equity, bonuses, and commissions.",
+  "summary": "A draft proposal asking lawmakers in U.S. states without a statewide job-posting pay-range mandate to go farther than New York's baseline law by curbing uselessly wide spreads (for example, an $80,000–$270,000 band) and separating base cash salary from startup equity, bonuses, and commissions.",
   "license": "CC0-1.0",
   "lastVerified": "2026-12-13",
   "recommendedMode": "static",
@@ -19,7 +19,7 @@
     "stage": "Initial Draft — Open for Volunteer Collaboration",
     "targetScope": "Priority: U.S. states that do not yet have a statewide job-posting pay-range law. New York already mandates pay ranges under Labor Law § 194-b, so NY is not an initial launch target, though a later NY follow-on could target overly wide ranges and equity/bonus clarity.",
     "openQuestions": [
-      "Range-width guardrail: Should the model bill cap posted spreads with a fixed dollar limit (like Ontario's CAD $50,000 cap—without copying Ontario's loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?",
+      "Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario's CAD $50,000 cap—without copying Ontario's loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?",
       "Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?",
       "Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC's Human Rights Law already covers independent contractors, whereas NY State's Labor Law § 194-b does not)?",
       "First target states: Which states without job-posting pay-range laws (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) have local volunteers ready to verify state statutes and lawmaker directories?",

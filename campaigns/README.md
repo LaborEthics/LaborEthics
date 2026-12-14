@@ -5,7 +5,7 @@ Every campaign in this repository—both active and draft—lives in its own fol
 | Folder | Status | Contents |
 | :--- | :--- | :--- |
 | **[`human-review-first/`](./human-review-first/campaign.json)** | **Active** (`/ny/human-review-first/`) | [`campaign.json`](./human-review-first/campaign.json) (`status: "active"`, portable CC0 Campaign Pack) + [`RESEARCH.md`](./human-review-first/RESEARCH.md) (primary-source dossier) |
-| **[`honest-pay-ranges/`](./honest-pay-ranges/campaign.json)** | **Draft** (`status: "draft"`) | [`campaign.json`](./honest-pay-ranges/campaign.json) (draft CC0 pack with open questions & checklist) + [`README.md`](./honest-pay-ranges/README.md) + [`RESEARCH.md`](./honest-pay-ranges/RESEARCH.md) |
+| **[`honest-pay-ranges/`](./honest-pay-ranges/campaign.json)** | **Draft** (`/drafts/`, `status: "draft"`) | [`campaign.json`](./honest-pay-ranges/campaign.json) (draft CC0 pack with open questions & checklist) + [`README.md`](./honest-pay-ranges/README.md) + [`RESEARCH.md`](./honest-pay-ranges/RESEARCH.md) |
 | **[`ghost-jobs/`](./ghost-jobs/README.md)** | **Scoping** | [`README.md`](./ghost-jobs/README.md) (4-pillar statutory rubric) + [`RESEARCH.md`](./ghost-jobs/RESEARCH.md) (empirical & legislative dossier; no `campaign.json` yet) |
 
 A **Campaign Pack** (`campaign.json`) separates *what a campaign is asking for* from *the website code* (`public/`) and *the state/country lawmaker directory* (`public/regions/`), so organizers can share a policy campaign across states or countries without bundling executable code.
@@ -18,7 +18,7 @@ Each pack lives at `campaigns/<slug>/campaign.json` (or `campaign.json` at the r
 
 - `schemaVersion`: `1`
 - `slug`: lowercase hyphenated identifier (must match folder name, e.g. `human-review-first`)
-- `status` *(optional, defaults to `"active"`)*: `"draft"` (open for volunteer collaboration, never listed on `public/chapters.json` or `public/index.html`) or `"active"` (verified and ready to publish)
+- `status` *(optional, defaults to `"active"`)*: `"draft"` (open for volunteer collaboration, listed on `/drafts/` [`public/drafts/index.html`] while staying off active listings on `public/index.html` and `public/chapters.json`) or `"active"` (verified and ready to publish)
 - `draft` *(allowed only when `status` is `"draft"`, optional)*: `{ stage?, targetScope?, openQuestions?: string[], promotionChecklist?: string[] }` — plain-text notes for volunteers shaping the brief
 - `title`, `headline`, `summary`: plain-text campaign overview
 - `license`: SPDX identifier (recommended: `CC0-1.0` so advocates and legislative staffers can reuse text freely)
@@ -36,7 +36,7 @@ Each pack lives at `campaigns/<slug>/campaign.json` (or `campaign.json` at the r
 ## Campaign Lifecycle: Scoping → Draft → Active
 
 1. **Scoping (no `campaign.json` yet):** Early `README.md` + `RESEARCH.md` notes while organizers test the core argument and verify statutes.
-2. **Draft (`status: "draft"` in `campaign.json`):** A validated, data-only `campaign.json` with `https://` primary sources and optional `draft` collaboration metadata (`stage`, `targetScope`, `openQuestions`, `promotionChecklist`). Validated by `tests/test_campaign_pack.mjs` and inspectable in `tools/browse-campaigns.html`, while staying off the visitor hub (`public/index.html`) and `public/chapters.json` until promoted.
+2. **Draft (`status: "draft"` in `campaign.json`):** A validated, data-only `campaign.json` with `https://` primary sources and optional `draft` collaboration metadata (`stage`, `targetScope`, `openQuestions`, `promotionChecklist`). Validated by `tests/test_campaign_pack.mjs`, inspectable in `tools/browse-campaigns.html`, and listed on `/drafts/` (`public/drafts/index.html`), while staying off active listings on `public/index.html` and `public/chapters.json` until promoted.
 3. **Active (`status: "active"`):** Open questions are resolved, `draft` metadata is removed, a target state's Region Pack and lawmaker citations are hand-verified, and the campaign is published under `public/<st>/<slug>/` (and listed in `public/chapters.json` + `public/index.html` for Labor Ethics chapters).
 
 ---

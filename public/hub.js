@@ -8,10 +8,23 @@
    See docs/CHAPTERS.md. */
 
 import { checkChapterRegistry, chapterForRegion, isAllowedChapterUrl, placeForPostalCode } from './chapters.js';
+import { checkCoveragePack, formatHubCoverageLine } from './coverage.js';
 
 const form = document.getElementById('state-finder');
 const input = document.getElementById('hub-zip');
 const result = document.getElementById('state-result');
+const countsEl = document.getElementById('hub-coverage-counts');
+
+if (countsEl) {
+  fetch('./coverage.json', { cache: 'no-cache' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (data && checkCoveragePack(data).length === 0) {
+        countsEl.textContent = formatHubCoverageLine(data);
+      }
+    })
+    .catch(() => {});
+}
 
 let registryPromise = null;
 const loadRegistry = () => {

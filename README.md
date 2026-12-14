@@ -32,7 +32,7 @@ Run the site locally with Python (no build step):
 python3 -m http.server 5050 --bind 127.0.0.1 -d public
 ```
 
-Open `http://127.0.0.1:5050/` (platform landing), `http://127.0.0.1:5050/volunteer/` (volunteer & state coverage), `http://127.0.0.1:5050/ny/human-review-first/` (NY campaign), or `http://127.0.0.1:5050/style-guide/` (design tokens). Run all verification suites in one command before pushing changes:
+Open `http://127.0.0.1:5050/` (visitor hub), `http://127.0.0.1:5050/drafts/` (draft proposals), `http://127.0.0.1:5050/volunteer/` (volunteer & state coverage), `http://127.0.0.1:5050/ny/human-review-first/` (NY campaign), or `http://127.0.0.1:5050/style-guide/` (design tokens). Run all verification suites in one command before pushing changes:
 
 ```bash
 node tests/run_all.mjs
@@ -52,7 +52,7 @@ Modern AI tools auto-load **[AGENTS.md](./AGENTS.md)** from the repository root.
 
 ## Repository Layout
 
-- **`public/`** — Deployable static web root (visitor hub `index.html`, organizer page `/platform/`, volunteer & coverage board `/volunteer/` + `coverage.json`, `/ny/human-review-first/`, `/style-guide/`, `chapters.json` registry, JS modules, CSS, fonts)
+- **`public/`** — Deployable static web root (visitor hub `index.html`, draft proposals `/drafts/`, organizer page `/platform/`, volunteer & coverage board `/volunteer/` + `coverage.json`, `/ny/human-review-first/`, `/style-guide/`, `chapters.json` registry, JS modules, CSS, fonts)
 - **`campaigns/`** — Portable Campaign Packs & research dossiers (active `human-review-first/`, draft `honest-pay-ranges/`, plus scoping `ghost-jobs/`)
 - **`regions/`** — Jurisdiction builder configs (`us-ny.config.json`)
 - **`firebase/`** — Optional write-only `firestore.rules`, `firestore.indexes.json`, and `storage.rules`, plus `storage.cors.json` for the local organizer desk

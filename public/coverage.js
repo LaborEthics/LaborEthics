@@ -404,3 +404,40 @@ export function summarizeCoverage(pack) {
     fullCount
   };
 }
+
+function pluralizeUnit(unit, count) {
+  if (count === 1) return unit;
+  if (/[bcdfghjklmnpqrstvwxz]y$/i.test(unit)) return `${unit.slice(0, -1)}ies`;
+  if (/(?:s|x|z|ch|sh)$/i.test(unit)) return `${unit}es`;
+  return `${unit}s`;
+}
+
+/**
+ * Format a compact one-line coverage summary for the visitor hub.
+ */
+export function formatHubCoverageLine(pack) {
+  const { activeCount, formingCount, openCount } = summarizeCoverage(pack);
+  const unit = isPlainText(pack?.unitLabel) ? pack.unitLabel.trim().toLowerCase() : 'region';
+  const parts = [];
+
+  if (activeCount > 0) {
+    parts.push(`${activeCount} ${pluralizeUnit(unit, activeCount)} live`);
+  }
+  if (formingCount > 0) {
+    parts.push(
+      parts.length === 0
+        ? `${formingCount} ${pluralizeUnit(unit, formingCount)} forming`
+        : `${formingCount} forming`
+    );
+  }
+  if (openCount > 0) {
+    const verb = openCount === 1 ? 'needs' : 'need';
+    parts.push(
+      parts.length === 0
+        ? `${openCount} ${pluralizeUnit(unit, openCount)} ${verb} volunteers`
+        : `${openCount} ${verb} volunteers`
+    );
+  }
+
+  return parts.length ? parts.join(' · ') : `0 ${pluralizeUnit(unit, 0)} live`;
+}

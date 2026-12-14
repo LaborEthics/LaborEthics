@@ -42,10 +42,13 @@ Unlike generic online petitions that collect unverified global clicks Albany off
 ## Brand Commitments
 
 - **Umbrella Foundation & Domain:** Labor Ethics (`laborethics.org`) — visitor-first hub that routes people to their state's campaign, with the open-source platform pitch kept on `/platform/`. Labor Ethics runs New York; other US states may join as affiliated chapters on `<state>.laborethics.org` (see `docs/CHAPTERS.md`; no outside chapter exists yet). Non-US groups fork independently (`static` or `firebase` mode).
+- **What Labor Ethics does:** Gathers the concerns and evidence of workers and job seekers, organizes them, and carries them to state legislators. It proposes changes, asks lawmakers to introduce new bills, and may research or draft parts of a proposal, but it does not write legislation; lawmakers and their staff do. The purpose is to give workers a voice. Copy says "propose", "ask lawmakers to", or "push for", never "draft bills", "write laws", or "model legislation".
 - **Not a petition host:** Visitors cannot post their own campaigns. Every campaign is researched and run by Labor Ethics or a listed chapter, and the hub says so.
 - **First NY Campaign Title & Path:** Human Review First NY (`/ny/human-review-first`)
 - **Organizer attribution:** Anonymous collective credit — *"Organized by New York job seekers"* (no personal organizer name or personal ZIP published on the public page).
 - **Voice:** Succinct, plainspoken, sharp, human prose. Direct and grounded in real job-seeker experience—never corporate HR speak, bloated policy jargon, or generic startup marketing hype.
+- **No "fast / easy" marketing:** Never advertise how quick a form is (no `~20 sec` or `~60 sec` badges, no "in under a minute") and never list "no account / no trackers" as selling points. A short form shows its own brevity. State a privacy fact once, next to the field it applies to, only where it changes trust. Principle 1 below is a design goal, not page copy.
+- **No needless self-description:** Don't announce internal facts a visitor doesn't need (who runs which state, what is not built yet). Avoid saying anything false instead; keep the rest in the docs.
 
 ## Evidence on Hand
 

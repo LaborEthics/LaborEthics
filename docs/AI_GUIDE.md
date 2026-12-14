@@ -69,6 +69,8 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── volunteer.js                          # Volunteer signup & coverage board controller (firebase / static / external modes)
 │   ├── volunteer/
 │   │   └── index.html                        # Forkable volunteer signup & state coverage board (/volunteer/)
+│   ├── drafts/
+│   │   └── index.html                        # Draft proposals open for volunteer research (/drafts/)
 │   ├── platform/
 │   │   └── index.html                        # Organizer page (/platform/): building blocks, state chapters vs. forks
 │   ├── styles.css                            # Shared stylesheet & all CSS custom properties

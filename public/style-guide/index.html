@@ -58,7 +58,7 @@
             </p>
           </div>
           <div class="sg-title-meta">
-            <p class="sg-title-stats">18 Colors · 15 Components · 28 AA Pairs · 0px Corners</p>
+            <p class="sg-title-stats">18 Colors · 16 Components · 28 AA Pairs · 0px Corners</p>
             <div class="sg-title-links">
               <a href="./tokens.json">tokens.json</a>
               <span aria-hidden="true">·</span>
@@ -645,7 +645,7 @@
       <div class="section-container">
         <div class="section-header-split">
           <h2 id="components-heading">Components &amp; Civic Kit</h2>
-          <p>15 registered components from <code class="inline-code">public/styles.css</code>. All examples use placeholder copy.</p>
+          <p>16 registered components from <code class="inline-code">public/styles.css</code>. All examples use placeholder copy.</p>
         </div>
 
         <div class="sg-workbench-bar" role="region" aria-label="Component category and width controls">
@@ -658,7 +658,7 @@
             <button type="button" class="sg-tab-btn" command="--cat-civic" commandfor="sg-components-stage" aria-pressed="false">Civic Kit</button>
           </div>
           <div class="sg-workbench-widths" role="group" aria-label="Component preview width">
-            <span id="sg-component-count" class="sg-workbench-count" aria-live="polite">15 shown</span>
+            <span id="sg-component-count" class="sg-workbench-count" aria-live="polite">16 shown</span>
             <button type="button" class="sg-width-btn" command="--width-full" commandfor="sg-components-stage" aria-pressed="true">Full</button>
             <button type="button" class="sg-width-btn" command="--width-tablet" commandfor="sg-components-stage" aria-pressed="false">768px</button>
             <button type="button" class="sg-width-btn" command="--width-mobile" commandfor="sg-components-stage" aria-pressed="false">360px</button>
@@ -1262,7 +1262,6 @@
                           <div class="petition-header">
                             <div class="petition-header-top">
                               <h4 class="sg-panel-title" id="sg-specimen-panel-title">Specimen Action Panel</h4>
-                              <span class="meta-label">~20 sec · Specimen</span>
                             </div>
                             <p class="petition-sub">
                               Clear privacy note before any form inputs.
@@ -1305,7 +1304,6 @@
         &lt;div class="petition-header"&gt;
           &lt;div class="petition-header-top"&gt;
             &lt;h2 id="panel-heading"&gt;Take Action&lt;/h2&gt;
-            &lt;span class="meta-label"&gt;~20 sec · Specimen&lt;/span&gt;
           &lt;/div&gt;
           &lt;p class="petition-sub"&gt;Clear privacy summary before any input fields.&lt;/p&gt;
         &lt;/div&gt;
@@ -1906,6 +1904,91 @@
                   </div>
                 </details>
               </article>
+
+              <article class="sg-specimen" id="specimen-campaign-flow" data-category="civic">
+                <div class="sg-specimen-head">
+                  <div class="sg-specimen-title-row">
+                    <h3>Campaign Flow Diagram</h3>
+                    <a class="sg-anchor-link" href="#specimen-campaign-flow" aria-label="Link to Campaign Flow Diagram">#</a>
+                  </div>
+                  <code class="sg-specimen-id">campaign-flow</code>
+                </div>
+                <p class="sg-specimen-desc">Four-step connected placard rail (<code class="inline-code">4 → 2 → 1</code> columns) with tabular numerals and contextual notes.</p>
+                <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                  <div class="campaign-flow">
+                    <ol class="campaign-flow-steps" aria-label="Specimen campaign flow">
+                      <li class="campaign-flow-step">
+                        <span class="campaign-flow-num">01</span>
+                        <h3 class="campaign-flow-title">Specimen Step One</h3>
+                        <p class="campaign-flow-desc">Placeholder summary of the first stage.</p>
+                      </li>
+                      <li class="campaign-flow-step">
+                        <span class="campaign-flow-num">02</span>
+                        <h3 class="campaign-flow-title">Specimen Step Two</h3>
+                        <p class="campaign-flow-desc">Placeholder summary of the second stage.</p>
+                      </li>
+                      <li class="campaign-flow-step">
+                        <span class="campaign-flow-num">03</span>
+                        <h3 class="campaign-flow-title">Specimen Step Three</h3>
+                        <p class="campaign-flow-desc">Placeholder summary of the third stage.</p>
+                      </li>
+                      <li class="campaign-flow-step">
+                        <span class="campaign-flow-num">04</span>
+                        <h3 class="campaign-flow-title">Specimen Step Four</h3>
+                        <p class="campaign-flow-desc">Placeholder summary of the fourth stage.</p>
+                      </li>
+                    </ol>
+                    <div class="campaign-flow-notes">
+                      <p class="campaign-flow-note"><strong>Specimen status note:</strong> Placeholder summary for local chapter status.</p>
+                      <p class="campaign-flow-note"><strong>Specimen fork note:</strong> Placeholder summary for independent reuse.</p>
+                    </div>
+                  </div>
+                </div>
+                <details class="sg-code-disclosure">
+                  <summary>View HTML</summary>
+                  <div class="sg-code-body">
+                    <div class="sg-code-toolbar">
+                      <span class="sg-code-label">campaign-flow · public/styles.css</span>
+                      <span class="sg-copy-wrap">
+                        <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-campaign-flow" aria-label="Copy Campaign Flow canonical HTML">
+                          <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                          <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                          <span>Copy HTML</span>
+                        </button>
+                        <span class="sg-copy-tip" role="status"></span>
+                      </span>
+                    </div>
+                    <pre class="sg-code-pre"><code id="code-campaign-flow">&lt;div class="campaign-flow"&gt;
+  &lt;ol class="campaign-flow-steps" aria-label="Specimen campaign flow"&gt;
+    &lt;li class="campaign-flow-step"&gt;
+      &lt;span class="campaign-flow-num"&gt;01&lt;/span&gt;
+      &lt;h3 class="campaign-flow-title"&gt;Specimen Step One&lt;/h3&gt;
+      &lt;p class="campaign-flow-desc"&gt;Placeholder summary of the first stage.&lt;/p&gt;
+    &lt;/li&gt;
+    &lt;li class="campaign-flow-step"&gt;
+      &lt;span class="campaign-flow-num"&gt;02&lt;/span&gt;
+      &lt;h3 class="campaign-flow-title"&gt;Specimen Step Two&lt;/h3&gt;
+      &lt;p class="campaign-flow-desc"&gt;Placeholder summary of the second stage.&lt;/p&gt;
+    &lt;/li&gt;
+    &lt;li class="campaign-flow-step"&gt;
+      &lt;span class="campaign-flow-num"&gt;03&lt;/span&gt;
+      &lt;h3 class="campaign-flow-title"&gt;Specimen Step Three&lt;/h3&gt;
+      &lt;p class="campaign-flow-desc"&gt;Placeholder summary of the third stage.&lt;/p&gt;
+    &lt;/li&gt;
+    &lt;li class="campaign-flow-step"&gt;
+      &lt;span class="campaign-flow-num"&gt;04&lt;/span&gt;
+      &lt;h3 class="campaign-flow-title"&gt;Specimen Step Four&lt;/h3&gt;
+      &lt;p class="campaign-flow-desc"&gt;Placeholder summary of the fourth stage.&lt;/p&gt;
+    &lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;div class="campaign-flow-notes"&gt;
+    &lt;p class="campaign-flow-note"&gt;&lt;strong&gt;Specimen status note:&lt;/strong&gt; Placeholder summary for local chapter status.&lt;/p&gt;
+    &lt;p class="campaign-flow-note"&gt;&lt;strong&gt;Specimen fork note:&lt;/strong&gt; Placeholder summary for independent reuse.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                  </div>
+                </details>
+              </article>
             </div>
           </div>
         </div>
@@ -2032,12 +2115,13 @@
           </div>
 
           <div class="sg-nav-group">
-            <p class="sg-nav-group-title">Civic Kit (4)</p>
+            <p class="sg-nav-group-title">Civic Kit (5)</p>
             <ul>
               <li data-keywords="bill tracker legislative status steps civic"><a href="#specimen-bill-tracker">Bill Tracker</a></li>
               <li data-keywords="hearing notice committee deadline testimony civic"><a href="#specimen-hearing-notice">Hearing Notice</a></li>
               <li data-keywords="evidence excerpt quote statute citation civic"><a href="#specimen-evidence-excerpt">Evidence Excerpt</a></li>
               <li data-keywords="coverage board state map tiles volunteer civic"><a href="#specimen-coverage-board">Coverage Board</a></li>
+              <li data-keywords="campaign flow steps diagram process civic"><a href="#specimen-campaign-flow">Campaign Flow</a></li>
             </ul>
           </div>
         </nav>
@@ -2065,6 +2149,7 @@
           <h2 class="footer-col-title">Campaigns</h2>
           <ul class="footer-links">
             <li><a href="../#campaigns">Active Campaigns</a></li>
+            <li><a href="../drafts/">Draft Proposals</a></li>
             <li><a href="../#find-your-state">Find Your State</a></li>
             <li><a href="../ny/human-review-first/">Human Review First · NY</a></li>
           </ul>

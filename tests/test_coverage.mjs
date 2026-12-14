@@ -18,6 +18,7 @@ const {
   checkCoveragePack,
   describeRegionCoverage,
   describeRegionRoles,
+  formatHubCoverageLine,
   summarizeCoverage
 } = await import(pathToFileURL(join(ROOT, 'public', 'coverage.js')).href);
 
@@ -177,6 +178,55 @@ test('describeRegionCoverage and summarizeCoverage handle open, forming, active,
     roles: { state_lead: 'filled', research: 'filled', tech: 'filled' }
   }, 'State', pack.roleTracks);
   assert.equal(allFilled.recommendedRole, 'general_volunteer');
+});
+
+test('formatHubCoverageLine formats singular, plural, forming, and non-US packs cleanly', () => {
+  const pack = shippedCoverage();
+  assert.equal(formatHubCoverageLine(pack), '1 state live · 50 need volunteers');
+
+  const withForming = {
+    unitLabel: 'State',
+    regions: [
+      { status: 'active' },
+      { status: 'forming' },
+      { status: 'forming' },
+      { status: 'open' }
+    ]
+  };
+  assert.equal(formatHubCoverageLine(withForming), '1 state live · 2 forming · 1 needs volunteers');
+
+  assert.equal(
+    formatHubCoverageLine({ unitLabel: 'State', regions: [{ status: 'active' }, { status: 'active' }, { status: 'open' }, { status: 'open' }] }),
+    '2 states live · 2 need volunteers'
+  );
+  assert.equal(
+    formatHubCoverageLine({ unitLabel: 'State', regions: [{ status: 'open' }] }),
+    '1 state needs volunteers'
+  );
+  assert.equal(
+    formatHubCoverageLine({ unitLabel: 'State', regions: [{ status: 'open' }, { status: 'open' }] }),
+    '2 states need volunteers'
+  );
+  assert.equal(
+    formatHubCoverageLine({ unitLabel: 'Province', regions: [{ status: 'active' }, { status: 'open' }, { status: 'open' }] }),
+    '1 province live · 2 need volunteers'
+  );
+  assert.equal(
+    formatHubCoverageLine({ unitLabel: 'Territory', regions: [{ status: 'open' }, { status: 'open' }] }),
+    '2 territories need volunteers'
+  );
+  assert.equal(
+    formatHubCoverageLine({ regions: [{ status: 'open' }] }),
+    '1 region needs volunteers'
+  );
+});
+
+test('public/index.html #hub-coverage-counts fallback matches formatHubCoverageLine(public/coverage.json)', () => {
+  const html = read('public', 'index.html');
+  const match = html.match(/<span\b[^>]*id="hub-coverage-counts"[^>]*>([\s\S]*?)<\/span>/i);
+  assert.ok(match, 'public/index.html is missing #hub-coverage-counts');
+  const fallbackText = match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  assert.equal(fallbackText, formatHubCoverageLine(shippedCoverage()));
 });
 
 test('public/volunteer/index.html exists with required meta tags, hosting auto-init compatibility, retention footnote, and no-JS fallback', () => {
