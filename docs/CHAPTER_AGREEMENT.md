@@ -8,18 +8,20 @@ For the full technical and DNS architecture behind chapters, see **[docs/CHAPTER
 
 ---
 
-## 1. Scope & Subdomain Brand
+## 1. Scope, Independent Status & Subdomain Brand
 
 - The chapter may use the name **"Labor Ethics · \<State\> Chapter"** and the subdomain **`<state>.laborethics.org`** only for the state and campaigns explicitly listed in [`public/chapters.json`](../public/chapters.json).
-- This affiliation covers the listed state campaign pages only. It does not authorize unrelated fundraising, endorsements of political candidates, or commercial use of the Labor Ethics name or logo.
+- **Independent volunteer team (no partnership or agency):** An affiliated state chapter is an independent local volunteer effort—not a legal partner, joint venture, branch office, employee, or legal agent of Labor Ethics or its maintainers.
+- **No financial or contract authority:** Neither a chapter nor its organizers may solicit or accept donations, open financial accounts, hire vendors, sign contracts, or incur debts or legal obligations under the **Labor Ethics** name. This affiliation also does not authorize endorsements of political candidates or commercial use of the Labor Ethics name or logo.
 - Groups outside the United States—or groups that prefer full independence without review—fork this repository under their own brand and domain instead (see [FORKING.md](./FORKING.md) and [LICENSE](../LICENSE)).
 
 ## 2. Honesty & Primary-Source Rules
 
 - Every chapter must follow [PRODUCT.md](./PRODUCT.md)'s confirmed-absence and primary-source rules:
   - **Never invent** signature counts, organizational endorsements, legislative sponsorships, bill numbers, or constituent quotes.
-  - Every factual claim about a company, platform, or statute must cite a live, dated `https://` primary source (terms of service, privacy policy, official legislative text, or agency guidance).
-  - Keep policy framing accurate and free of absolutes or exaggeration.
+  - Every factual claim about a company, platform, or statute must cite a live, dated, **publicly accessible `https://` primary source** requiring no account login or NDA/clickwrap agreement (published terms of service, privacy policy, public help documentation, official legislative text, or agency guidance). Never publish behind-login portal screenshots or confidential assessment prompts on public pages.
+  - Quote non-adjacent sentences separately (never joined with an ellipsis), note any countervailing public company policy statement accurately alongside contract text, keep framing free of absolutes or exaggeration, and never name or target individual non-executive employees, recruiters, or interviewers.
+  - **Good-faith updates:** If a named company or agency updates its published terms or guidance and shares the live public URL, verify the change and update the citation promptly.
 
 ## 3. Hand-Verified Lawmaker Data & 180-Day Review
 
@@ -32,7 +34,7 @@ For the full technical and DNS architecture behind chapters, see **[docs/CHAPTER
 - **Optional private petition mode (`intake-mode="firebase"`):** A chapter that chooses to collect constituent signatures or screenshots must:
   1. Host its Firestore and Storage database inside **its own Firebase project** (configured via `<meta name="firebase-config">` on its campaign HTML page—isolated from `laborethics.org` and other state chapters).
   2. Keep `firebase/firestore.rules` and `firebase/storage.rules` strictly write-only (`read`/`update`/`delete` closed to the public), never publish raw user submissions or screenshots on a public web page, and handle organizer exports locally using [tools/manage-submissions.html](../tools/manage-submissions.html) or [tools/district-evidence/](../tools/district-evidence/).
-  3. Name the chapter itself as the data controller in the page's privacy notice, publish a working chapter contact email, and delete raw personal data on schedule (within 30 days after the targeted legislative session or stated deletion date).
+  3. Act as the sole, independent data controller for its own Firebase project and constituent submissions: name the chapter itself as data controller in the page's privacy notice, publish a working chapter contact email, and delete raw personal data on schedule (within 30 days after the targeted legislative session or stated deletion date).
 
 ## 5. Shared Repository, Placard Design & Pull-Request Workflow
 

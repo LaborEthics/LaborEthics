@@ -16,6 +16,8 @@ Labor Ethics builds civic advocacy software where protecting job seekers and con
 - **30-Day Erasure SLA:** Signers and volunteers can request deletion at any time via **[privacy@laborethics.org](mailto:privacy@laborethics.org)**; organizers fulfill requests within 30 days using the local erasure tools in [tools/manage-submissions.html](./tools/manage-submissions.html) and [tools/manage-volunteers.html](./tools/manage-volunteers.html).
 - **Campaign Petition Retention (`submissions` & `evidence/`):** All signer PII and original Storage screenshots are deleted after exporting PII-free district totals by each campaign's published close date (New York: December 31, 2027), with Cloud Storage soft-delete cleared and Firestore point-in-time recovery / scheduled backups left disabled.
 - **Volunteer Retention (`volunteers`):** Unmatched or inactive volunteer applications are deleted after **12 months (365 days)** (flagged automatically in [tools/manage-volunteers.html](./tools/manage-volunteers.html)).
+- **Abusive or Illegal Upload Handling (`evidence/` Storage):** Organizers reviewing write-only Storage buckets must never open, preview, or download suspected illegal/contraband files onto a local machine. Temporarily lock `firebase/storage.rules` (`allow create: if false;`) if an attack is active, record only the object path and timestamp metadata, report through platform Trust & Safety / legal channels, and purge server-side (keeping Storage soft-delete cleared).
+- **Contributor Commit Email Privacy:** Contributors who prefer not to expose a personal email address in public git commit history should configure GitHub's `users.noreply.github.com` commit address before opening pull requests.
 
 ## Reporting a Vulnerability
 

@@ -168,20 +168,20 @@ node scripts/set_admin_claim.mjs --project &lt;YOUR_PROJECT_ID&gt; --email organ
 
           <div class="desk-grid-two">
             <div class="tool-form-stack">
-              <h3>Step A: Pause Database Intake Immediately</h3>
+              <h3>Step A: Pause Database Intake at Both Layers</h3>
               <ol class="policy-list">
-                <li><strong>Keep lawmaker email live:</strong> Switch <code class="inline-code">&lt;meta name="intake-mode" content="static"&gt;</code> on affected campaign/volunteer HTML and redeploy Hosting.</li>
-                <li><strong>Or lock the Firebase write endpoints:</strong> Temporarily set <code class="inline-code">allow create: if false;</code> in rules and deploy only rules.</li>
+                <li><strong>Keep lawmaker email live for visitors:</strong> Switch <code class="inline-code">&lt;meta name="intake-mode" content="static"&gt;</code> on affected campaign/volunteer HTML and redeploy Hosting.</li>
+                <li><strong>And lock the Firebase write endpoints:</strong> Temporarily set <code class="inline-code">allow create: if false;</code> in <code class="inline-code">firestore.rules</code> and <code class="inline-code">storage.rules</code> (without committing) and deploy rules—HTML <code class="inline-code">static</code> mode alone does not block direct REST API scripts.</li>
               </ol>
               <pre class="code-pre">npx -y firebase-tools@latest deploy --only hosting --project &lt;YOUR_PROJECT_ID&gt;
 npx -y firebase-tools@latest deploy --only firestore:rules,storage --project &lt;YOUR_PROJECT_ID&gt;</pre>
             </div>
 
             <div class="tool-form-stack">
-              <h3>Step B: Purge Junk &amp; Evaluate App Check</h3>
+              <h3>Step B: Purge Junk Safely &amp; Evaluate App Check</h3>
               <ol class="policy-list">
-                <li>Delete junk documents in the local desks or via CLI (<code class="inline-code">firestore:delete</code> / <code class="inline-code">gcloud storage rm</code>).</li>
-                <li>If scripted floods persist, evaluate Firebase App Check as a deliberate tradeoff (requires third-party reCAPTCHA scripts, CSP edits in <code class="inline-code">firebase.json</code>, privacy notice updates, and desk debug tokens).</li>
+                <li>Delete junk documents in the local desks or via CLI (<code class="inline-code">firestore:delete</code> / <code class="inline-code">gcloud storage rm</code>). Never download or open suspected illegal/contraband Storage uploads locally—purge server-side.</li>
+                <li>If scripted floods persist, evaluate Firebase App Check as a deliberate tradeoff (requires third-party challenge scripts, CSP edits in <code class="inline-code">firebase.json</code>, privacy notice updates, and desk debug tokens).</li>
               </ol>
               <pre class="code-pre">node tests/run_all.mjs</pre>
             </div>
