@@ -5,9 +5,17 @@ Labor Ethics builds civic advocacy software where protecting job seekers and con
 ## Architecture & Security Posture
 
 - **Zero-Database Static Mode (`intake-mode="static"`):** Recommended default for independent forks. Collects zero personal data, loads zero database SDKs, and runs entirely in the visitor's browser.
-- **Write-Only Firebase Intake (`intake-mode="firebase"`):** When petition intake is enabled on an organizer's own Firebase project, `firebase/firestore.rules` and `firebase/storage.rules` enforce write-only public `create` access with strict schema, server-timestamp, postal-code, size (`<= 8 MB`), and raster MIME/extension checks. Public `read`, `update`, and `delete` are denied (`admin == true` custom token claim required for read/delete; `update` is denied completely).
+- **Write-Only Firebase Intake (`intake-mode="firebase"`):** When petition or volunteer intake is enabled on an organizer's own Firebase project, `firebase/firestore.rules` and `firebase/storage.rules` enforce write-only public `create` access with strict schema, server-timestamp, jurisdiction/postal-code, size (`<= 8 MB`), and raster MIME/extension checks across `submissions` (plus `evidence/` screenshots) and `volunteers`. Public `read`, `update`, and `delete` are denied (`admin == true` custom token claim required for read/delete; `update` is denied completely).
+- **Federated Chapter Custody (`laborethics.org` + `<state>.laborethics.org`):** Hub `admin: true` claims belong strictly to core hub maintainers on the central project (`volunteers` intake lives centrally on the hub). Affiliated US state chapters configure `<meta name="firebase-config">` on their chapter campaign pages to send state `submissions` to their own separate Firebase project, so a chapter organizer never gains read access to NY signatures or multi-state volunteer records.
 - **Strict Browser Isolation (`firebase.json`):** Enforces `Content-Security-Policy` (no `unsafe-inline` or `unsafe-eval`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), microphone=()`.
 - **Data-Only Campaign Packs (`public/campaign.js`):** Portable `campaign.json` packs reject HTML markup, scripts, and non-`https://` URLs.
+
+## Data Retention & Erasure Commitments
+
+- **Zero Public PII:** Published coverage rosters (`public/coverage.json`), chapter registries (`public/chapters.json`), and district evidence packets contain counts, district totals, and role availability states only—never personal names, emails, free-text notes, or unredacted screenshots.
+- **30-Day Erasure SLA:** Signers and volunteers can request deletion at any time via **[privacy@laborethics.org](mailto:privacy@laborethics.org)**; organizers fulfill requests within 30 days using the local erasure tools in [tools/manage-submissions.html](./tools/manage-submissions.html) and [tools/manage-volunteers.html](./tools/manage-volunteers.html).
+- **Campaign Petition Retention (`submissions` & `evidence/`):** All signer PII and original Storage screenshots are deleted after exporting PII-free district totals by each campaign's published close date (New York: December 31, 2027), with Cloud Storage soft-delete cleared and Firestore point-in-time recovery / scheduled backups left disabled.
+- **Volunteer Retention (`volunteers`):** Unmatched or inactive volunteer applications are deleted after **12 months (365 days)** (flagged automatically in [tools/manage-volunteers.html](./tools/manage-volunteers.html)).
 
 ## Reporting a Vulnerability
 

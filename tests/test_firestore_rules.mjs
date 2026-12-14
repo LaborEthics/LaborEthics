@@ -19,12 +19,20 @@ const newId = () => `test${String(++seq).padStart(16, '0')}`;
 
 // Creates /submissions/{id} the way public/app.js does: client fields plus a server timestamp.
 async function create(fields, id = newId()) {
+  return createInCollection('submissions', fields, id);
+}
+
+async function createVolunteer(fields, id = newId()) {
+  return createInCollection('volunteers', fields, id);
+}
+
+async function createInCollection(collectionName, fields, id = newId()) {
   const res = await fetch(`${BASE}:commit`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       writes: [{
-        update: { name: `${DB}/documents/submissions/${id}`, fields },
+        update: { name: `${DB}/documents/${collectionName}/${id}`, fields },
         updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
         currentDocument: { exists: false }
       }]
@@ -46,6 +54,17 @@ const without = (field) => Object.fromEntries(Object.entries(base).filter(([key]
 
 // Keep in step with the #company <select> in public/ny/human-review-first/index.html.
 const FORM_COMPANY_VALUES = ['', 'mercor', 'alignerr', 'outlier_scale', 'micro1', 'hirevue_corporate', 'other'];
+
+const volunteerBase = {
+  country: str('US'),
+  region: str('US-CA'),
+  volunteerName: str('Test Volunteer'),
+  volunteerEmail: str('volunteer@example.org'),
+  role: str('state_lead')
+};
+const volunteerWithout = (field) => Object.fromEntries(Object.entries(volunteerBase).filter(([key]) => key !== field));
+const VOLUNTEER_ROLES = ['state_lead', 'research', 'tech', 'general_volunteer'];
+const VOLUNTEER_AVAILABILITY = ['', '2_4h', '5_8h', '8_plus_h', 'flexible'];
 
 // [label, expected HTTP status, run]. 200 means the write was allowed, 403 means the rules refused it.
 const cases = [
@@ -120,6 +139,60 @@ const cases = [
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fields: { signerName: str('Changed') } })
     });
+    return { status: res.status };
+  }],
+
+  // /volunteers/{volunteerId}
+  ['minimal volunteer signup', 200, () => createVolunteer(volunteerBase)],
+  ['full volunteer signup', 200, () => createVolunteer({
+    ...volunteerBase,
+    availability: str('5_8h'),
+    githubHandle: str('civic-organizer'),
+    note: str('Happy to help verify CA assembly offices.')
+  })],
+  ['every allowed volunteer role', 200, async () => {
+    for (const role of VOLUNTEER_ROLES) {
+      const { status } = await createVolunteer({ ...volunteerBase, role: str(role) });
+      if (status !== 200) return { status };
+    }
+    return { status: 200 };
+  }],
+  ['every allowed volunteer availability', 200, async () => {
+    for (const availability of VOLUNTEER_AVAILABILITY) {
+      const { status } = await createVolunteer({ ...volunteerBase, availability: str(availability) });
+      if (status !== 200) return { status };
+    }
+    return { status: 200 };
+  }],
+  ['volunteer missing country', 403, () => createVolunteer(volunteerWithout('country'))],
+  ['volunteer missing region', 403, () => createVolunteer(volunteerWithout('region'))],
+  ['volunteer missing volunteerName', 403, () => createVolunteer(volunteerWithout('volunteerName'))],
+  ['volunteer missing volunteerEmail', 403, () => createVolunteer(volunteerWithout('volunteerEmail'))],
+  ['volunteer missing role', 403, () => createVolunteer(volunteerWithout('role'))],
+  ['volunteer country/region prefix mismatch', 403, () => createVolunteer({ ...volunteerBase, region: str('CA-ON') })],
+  ['volunteer non-US jurisdiction rejected upstream', 403, () => createVolunteer({ ...volunteerBase, country: str('CA'), region: str('CA-ON') })],
+  ['volunteer malformed email', 403, () => createVolunteer({ ...volunteerBase, volunteerEmail: str('not-an-email') })],
+  ['volunteer empty email', 403, () => createVolunteer({ ...volunteerBase, volunteerEmail: str('') })],
+  ['volunteer 1-char name', 403, () => createVolunteer({ ...volunteerBase, volunteerName: str('A') })],
+  ['volunteer whitespace-only name', 403, () => createVolunteer({ ...volunteerBase, volunteerName: str('   ') })],
+  ['volunteer invalid role', 403, () => createVolunteer({ ...volunteerBase, role: str('admin') })],
+  ['volunteer invalid availability', 403, () => createVolunteer({ ...volunteerBase, availability: str('100h') })],
+  ['volunteer invalid githubHandle with spaces/url', 403, () => createVolunteer({ ...volunteerBase, githubHandle: str('https://github.com/test') })],
+  ['volunteer note over 1000 chars', 403, () => createVolunteer({ ...volunteerBase, note: str('x'.repeat(1001)) })],
+  ['volunteer unknown extra field', 403, () => createVolunteer({ ...volunteerBase, admin: { booleanValue: true } })],
+  ['public read of volunteers collection', 403, async () => ({ status: (await fetch(`${BASE}/volunteers`)).status })],
+  ['public overwrite of an existing volunteer', 403, async () => {
+    const first = await createVolunteer(volunteerBase);
+    const res = await fetch(`${BASE}/volunteers/${first.id}?updateMask.fieldPaths=volunteerName`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { volunteerName: str('Changed') } })
+    });
+    return { status: res.status };
+  }],
+  ['public delete of an existing volunteer', 403, async () => {
+    const first = await createVolunteer(volunteerBase);
+    const res = await fetch(`${BASE}/volunteers/${first.id}`, { method: 'DELETE' });
     return { status: res.status };
   }]
 ];

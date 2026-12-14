@@ -33,6 +33,7 @@ python3 -m http.server 5050 --bind 127.0.0.1 -d public
 Then open in your browser:
 
 - **Visitor hub:** `http://127.0.0.1:5050/` ([public/index.html](../public/index.html)) — try `http://127.0.0.1:5050/?zip=90210#find-your-state`
+- **Volunteer & state coverage board:** `http://127.0.0.1:5050/volunteer/` ([public/volunteer/index.html](../public/volunteer/index.html)) — try `http://127.0.0.1:5050/volunteer/?region=US-CA`
 - **Organizer / open-source page:** `http://127.0.0.1:5050/platform/` ([public/platform/index.html](../public/platform/index.html))
 - **Active New York campaign (working example):** `http://127.0.0.1:5050/ny/human-review-first/` ([public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html))
 - **Live visual style guide:** `http://127.0.0.1:5050/style-guide/` ([public/style-guide/index.html](../public/style-guide/index.html))
@@ -83,19 +84,19 @@ gcloud storage buckets update gs://<YOUR_BUCKET> --cors-file=firebase/storage.co
 
 ### Node Unit & Schema Tests (No Emulator Needed)
 
-Run all nine suites in one command from the repository root:
+Run all ten suites in one command from the repository root:
 
 ```bash
 node tests/run_all.mjs
 ```
 
-*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_submission_packet.mjs`, `test_district_evidence.mjs`, `test_design_system.mjs`, `test_repo_hygiene.mjs`.)*
+*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_coverage.mjs`, `test_submission_packet.mjs`, `test_district_evidence.mjs`, `test_design_system.mjs`, `test_repo_hygiene.mjs`.)*
 
-The last one, `test_repo_hygiene.mjs`, fails if signer data, credentials, working notes, or a path from your own computer is tracked by git or about to be added. Run it before every push. The filing rule it protects is in [AGENTS.md](../AGENTS.md), section 3.
-
-Also verify no unresolved fork placeholders were left inside `public/`:
+Also verify design tokens, generated hosting config, and that no unresolved fork placeholders remain inside `public/`:
 
 ```bash
+node scripts/sync_design_tokens.mjs --check
+node scripts/build_hosting_config.mjs --check
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 
@@ -111,6 +112,7 @@ To try the whole intake on your own computer, organizer sign-in included, see [R
 ### Region, Icon, Admin & SVG Helpers (`scripts/`)
 
 - Build or refresh US region pack and boundary artifacts: [scripts/build_us_region.py](../scripts/build_us_region.py) and [scripts/build_us_bounds.py](../scripts/build_us_bounds.py).
+- Validate and sync/verify design tokens across CSS, docs, and `/style-guide/`: [scripts/sync_design_tokens.mjs](../scripts/sync_design_tokens.mjs).
 - Generate or verify single-site / multi-site `firebase.json` from `public/chapters.json`: [scripts/build_hosting_config.mjs](../scripts/build_hosting_config.mjs).
 - Grant or inspect Firebase Auth `admin: true` organizer claims, with your Google Cloud CLI sign-in (`--project`) or a service-account key: [scripts/set_admin_claim.mjs](../scripts/set_admin_claim.mjs).
 - Export raster icon assets: [scripts/export_icons.py](../scripts/export_icons.py).
@@ -183,7 +185,7 @@ node tools/district-evidence/build.mjs tests/fixtures/district-evidence/example-
 Labor Ethics has no central registry server or lock-in directory:
 
 - Add GitHub repository topic **`laborethics-campaign`** or **`laborethics-site`** so organizers can discover peer instances cleanly.
-- Inspect community campaign packs locally using [tools/browse-campaigns.html](../tools/browse-campaigns.html), and manage briefing packets, screenshot redaction, and 30-day deletions locally using [tools/manage-submissions.html](../tools/manage-submissions.html) (never deploy `tools/` to a public web root).
+- Start at the local organizer hub (`http://localhost:5055/tools/`, [tools/index.html](../tools/index.html)) to inspect community campaign packs locally using [tools/browse-campaigns.html](../tools/browse-campaigns.html), manage briefing packets, screenshot redaction, and 30-day deletions locally using [tools/manage-submissions.html](../tools/manage-submissions.html), and triage volunteer signups, enforce 12-month retention, or update PII-free `public/coverage.json` using [tools/manage-volunteers.html](../tools/manage-volunteers.html) (never deploy `tools/` to a public web root).
 
 ---
 
@@ -206,5 +208,5 @@ Labor Ethics has no central registry server or lock-in directory:
 | [docs/DESIGN.md](./DESIGN.md) | Inverted Labor Compliance Placard visual design system (`#F4C430` / `#184A66` / `#11161F`) |
 | [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) | Design system architecture, token sync, component registry & graduation rules |
 | [docs/research/README.md](./research/README.md) | State-by-state legislative directory verification status |
-| [campaigns/README.md](../campaigns/README.md) | Active & draft campaigns (`human-review-first/`, `ghost-jobs/`) and JSON schema |
+| [campaigns/README.md](../campaigns/README.md) | Active, draft & scoping campaigns (`human-review-first/`, `honest-pay-ranges/`, `ghost-jobs/`) and JSON schema |
 | [LICENSE](../LICENSE) | Dual `MIT` + `CC0 1.0` license terms and brand boundaries |

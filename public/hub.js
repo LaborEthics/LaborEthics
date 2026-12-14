@@ -82,8 +82,13 @@ async function lookup(raw) {
     el('p', NEAR_LINE_NOTE)
   ];
   if (!registry) nodes.push(el('p', 'We could not load the chapter list just now. The campaigns above are always current.'));
+  const volunteerHref = place.region ? `./volunteer/?region=${encodeURIComponent(place.region)}` : './volunteer/';
   const p = el('p');
-  p.append(el('a', 'Help start a chapter in your state', { href: './platform/#chapters' }));
+  p.append(
+    el('a', `Volunteer to help launch a ${place.name} chapter`, { href: volunteerHref }),
+    ' · ',
+    el('a', 'How chapters work', { href: './platform/#chapters' })
+  );
   nodes.push(p);
   show('none', nodes);
 }

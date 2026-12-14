@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer &amp; State Coverage — Labor Ethics</title>
+  <meta name="description" content="Join a 1–3 person state chapter team for Labor Ethics across organizing, policy verification, or technical setup, and view current US state coverage.">
+  <meta name="theme-color" content="#11161F">
+  <!-- Fork configuration:
+       - coverage-pack: JSON file of subdivisions, target lead bounds, and optional tile grid.
+       - intake-mode: "firebase" (write-only Firestore `volunteers` collection) | "static" (zero-DB copy/mailto) | "external" (external URL).
+         Independent forks default to "static" unless running their own Firebase project. -->
+  <meta name="coverage-pack" content="../coverage.json">
+  <meta name="chapters-pack" content="../chapters.json">
+  <meta name="intake-mode" content="firebase">
+  <!-- Firebase mode: the same-origin .js config this page saves to (docs/FIREBASE_SETUP.md, step 5).
+       Works on any static host and disables fallback to /__/firebase/init.json. -->
+  <meta name="firebase-config" content="./firebase-config.js">
+  <meta name="volunteer-issue-url" content="https://github.com/laborethics">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-48x48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preload" href="../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../styles.css?v=2">
+</head>
+<body>
+  <a class="skip-link" href="#main-heading">Skip to main content</a>
+
+  <header class="masthead masthead--platform">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <a class="masthead-brand-link" href="../" aria-label="Labor Ethics home">
+          <span class="seal-mark" aria-hidden="true">
+            <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+          </span>
+          <span class="masthead-title">LABOR ETHICS</span>
+        </a>
+        <span class="masthead-role">Volunteer</span>
+      </div>
+      <nav class="masthead-nav" aria-label="Primary">
+        <a href="#coverage">State Coverage</a>
+        <a href="#onboarding">How It Works</a>
+        <a href="../platform/">For Organizers</a>
+        <a class="masthead-cta" href="#volunteer-panel">Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="poster-hero" aria-labelledby="main-heading">
+      <div class="poster-sheet">
+        <div class="hero-split">
+          <div class="hero-argument">
+            <h1 id="main-heading" tabindex="-1">Help Bring Worker Protections to Your State.</h1>
+
+            <p class="hero-lead">
+              Most workplace and hiring rules are set in state legislatures, so Labor Ethics campaigns run state by state.
+            </p>
+
+            <p class="hero-sub">
+              Each state chapter is run by a small team of <strong>1 to 3 local volunteers</strong> across three core roles under <code class="inline-code">&lt;state&gt;.laborethics.org</code>. One volunteer can cover an extra role to get started and hand it off when another person joins.
+            </p>
+
+            <ol class="proposal-list" aria-label="Three core roles in each state">
+              <li>
+                <strong>Chapter Co-Lead.</strong>
+                <span>Coordinate your state's launch timeline, keep the campaign page current for each legislative session, and help steer local outreach.</span>
+              </li>
+              <li>
+                <strong>Policy &amp; Lawmaker Verification.</strong>
+                <span>Check your state's current labor statutes, committee assignments, and official lawmaker contact details against primary sources.</span>
+              </li>
+              <li>
+                <strong>Technical &amp; Region Pack.</strong>
+                <span>Build and maintain your state's ZIP-to-district lawmaker directory and submit page updates in the shared open-source repository.</span>
+              </li>
+            </ol>
+
+            <p class="loophole-note">
+              <strong>Outside the United States?</strong> This exact page and coverage board run as an open-source template for any country or region. <a href="../platform/#fork">See how to fork it under your own name</a>.
+            </p>
+          </div>
+
+          <aside class="petition-panel" id="volunteer-panel" aria-labelledby="volunteer-heading">
+            <div class="petition-header">
+              <div class="petition-header-top">
+                <h2 id="volunteer-heading">Volunteer for Your State</h2>
+                <span class="meta-label">~60 sec</span>
+              </div>
+              <p class="petition-sub">
+                Choose your state and the primary role you want to take on. Maintainers use this form to introduce and coordinate state co-leads.
+              </p>
+            </div>
+
+            <div id="selected-region-banner" class="volunteer-region-banner" data-status="open" aria-live="polite" hidden>
+              <strong id="banner-title">Select a state below or in the menu</strong>
+              <p id="banner-copy"></p>
+              <ul id="banner-roles" class="role-slots-list" aria-label="Role availability"></ul>
+              <p id="banner-link-wrap" hidden><a id="banner-chapter-link" href="../">Open active campaign</a></p>
+            </div>
+
+            <form id="volunteer-form" class="form-stack" method="POST" action="#volunteer-panel" novalidate>
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="volunteer-company-url">Leave this field blank</label>
+                <input type="text" id="volunteer-company-url" name="companyUrl" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <label for="volunteer-region">State or area <span class="req-mark" aria-hidden="true">*</span></label>
+                <span id="volunteer-region-hint" class="hint">Pick from the list or click any tile on the coverage board below.</span>
+                <select id="volunteer-region" name="region" required data-error="volunteer-region-error" aria-describedby="volunteer-region-hint">
+                  <option value="">Choose a state or area…</option>
+                  <option value="US-NY">New York (NY)</option>
+                </select>
+                <div id="volunteer-region-error" class="error-msg">
+                  <span>Choose the state or area where you want to help.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="volunteer-role">Primary role <span class="req-mark" aria-hidden="true">*</span></label>
+                <span id="volunteer-role-hint" class="hint">Pick one primary role. Willing to cover an extra open role temporarily until someone else joins? Mention it in your note below.</span>
+                <select id="volunteer-role" name="role" required data-error="volunteer-role-error" aria-describedby="volunteer-role-hint">
+                  <option value="state_lead">Chapter Co-Lead</option>
+                  <option value="research">Policy &amp; Lawmaker Verification</option>
+                  <option value="tech">Technical &amp; Region Pack</option>
+                  <option value="general_volunteer">Backup / General State Volunteer</option>
+                </select>
+                <div id="volunteer-role-error" class="error-msg">
+                  <span>Select a volunteer role.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="volunteer-name">Your name or preferred alias <span class="req-mark" aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="volunteer-name"
+                  name="volunteerName"
+                  required
+                  minlength="2"
+                  maxlength="120"
+                  autocomplete="name"
+                  enterkeyhint="next"
+                  data-error="volunteer-name-error"
+                >
+                <div id="volunteer-name-error" class="error-msg">
+                  <span>Enter a name or alias (at least 2 characters).</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="volunteer-email">Email address <span class="req-mark" aria-hidden="true">*</span></label>
+                <span id="volunteer-email-hint" class="hint">For maintainer follow-up about your state team.</span>
+                <input
+                  type="email"
+                  id="volunteer-email"
+                  name="volunteerEmail"
+                  required
+                  maxlength="160"
+                  autocomplete="email"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="next"
+                  data-error="volunteer-email-error"
+                  aria-describedby="volunteer-email-hint"
+                >
+                <div id="volunteer-email-error" class="error-msg">
+                  <span>Enter an email address in the format you@example.org.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="volunteer-availability">Weekly availability (optional)</label>
+                <select id="volunteer-availability" name="availability">
+                  <option value="">Prefer not to say / varies</option>
+                  <option value="2_4h">2–4 hours / week</option>
+                  <option value="5_8h">5–8 hours / week</option>
+                  <option value="8_plus_h">8+ hours / week</option>
+                  <option value="flexible">Flexible / project-based</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="volunteer-github">GitHub username (optional)</label>
+                <span id="volunteer-github-hint" class="hint">Optional. Helpful if you plan to contribute or review pull requests.</span>
+                <input
+                  type="text"
+                  id="volunteer-github"
+                  name="githubHandle"
+                  maxlength="40"
+                  autocomplete="username"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  pattern="^@?[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$"
+                  enterkeyhint="next"
+                  data-error="volunteer-github-error"
+                  aria-describedby="volunteer-github-hint"
+                >
+                <div id="volunteer-github-error" class="error-msg">
+                  <span>Enter a valid GitHub handle (letters, numbers, and hyphens only) or leave blank.</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="volunteer-note">Relevant background or note (optional)</label>
+                <span id="volunteer-note-hint" class="hint">Optional—relevant background, legislative committees you follow, or extra roles you can cover. Max 1,000 characters.</span>
+                <textarea
+                  id="volunteer-note"
+                  name="note"
+                  rows="3"
+                  maxlength="1000"
+                  aria-describedby="volunteer-note-hint"
+                ></textarea>
+              </div>
+
+              <div id="volunteer-static-panel" class="screenshot-callout" hidden>
+                <div class="field">
+                  <label for="volunteer-static-output">Zero-database mode: send your application manually</label>
+                  <p class="callout-why">This deployment collects no database records. Copy the summary below or open a pre-filled message.</p>
+                  <textarea id="volunteer-static-output" class="mono-textarea" rows="5" readonly></textarea>
+                  <div class="receipt-actions">
+                    <button type="button" id="volunteer-copy-static-btn" class="btn-secondary-sm">Copy Application Text</button>
+                    <a id="volunteer-mailto-link" class="btn-secondary-sm" href="#volunteer-panel" hidden>Open in Email App</a>
+                    <a id="volunteer-issue-link" class="btn-secondary-sm" href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer" hidden>Open GitHub</a>
+                  </div>
+                </div>
+              </div>
+
+              <div id="volunteer-external-panel" class="screenshot-callout" hidden>
+                <div class="field">
+                  <p class="callout-why">This deployment routes volunteer signups to an external intake form.</p>
+                  <a id="volunteer-external-link" class="btn-primary" href="#volunteer-panel" target="_blank" rel="noopener noreferrer">
+                    <span>Open Volunteer Form</span>
+                  </a>
+                </div>
+              </div>
+
+              <button type="submit" id="volunteer-submit-btn" class="btn-primary">
+                <span>Submit Volunteer Application</span>
+              </button>
+
+              <p class="hint">Reviewed only by Labor Ethics maintainers; volunteer names are never published on public pages. Unmatched or inactive signups are deleted after 12 months, or within 30 days on request to <code class="inline-code">privacy@laborethics.org</code>.</p>
+
+              <p id="volunteer-submit-error" class="submit-error" role="alert" hidden></p>
+              <p id="volunteer-storage-note" class="storage-mode-note"></p>
+            </form>
+
+            <div id="volunteer-receipt" class="submission-receipt" role="status" aria-live="polite" hidden>
+              <div class="receipt-head">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15"/><path d="M6 10.2l2.6 2.6L14.2 7"/></svg>
+                <h3 id="volunteer-receipt-heading" tabindex="-1">Application Received</h3>
+              </div>
+              <p id="volunteer-receipt-summary"></p>
+              <p class="receipt-status-flag">
+                <strong>Next step:</strong> Maintainers will follow up by email to connect you with your state team and update the coverage board once roles are confirmed.
+              </p>
+              <div class="receipt-actions">
+                <button type="button" id="volunteer-reset-btn" class="btn-secondary-sm">Submit Another or Change State</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="ledger-section" id="coverage" aria-labelledby="coverage-heading">
+      <div class="section-container">
+        <div class="section-header-split">
+          <h2 id="coverage-heading">State Coverage</h2>
+          <p>
+            Click any state tile to check which roles are open or active and pre-select it in the signup form.
+          </p>
+        </div>
+
+        <div class="coverage-board">
+          <div class="coverage-summary" id="coverage-summary" aria-label="Coverage totals">
+            <div class="coverage-stat">
+              <span class="coverage-stat-value" id="stat-active">1</span>
+              <span class="coverage-stat-label">Active Chapters</span>
+            </div>
+            <div class="coverage-stat">
+              <span class="coverage-stat-value" id="stat-forming">0</span>
+              <span class="coverage-stat-label">Forming Teams (1–2/3)</span>
+            </div>
+            <div class="coverage-stat">
+              <span class="coverage-stat-value" id="stat-open">50</span>
+              <span class="coverage-stat-label">Need Co-Leads (0/3)</span>
+            </div>
+          </div>
+
+          <div class="coverage-toolbar">
+            <ul class="coverage-legend" aria-label="Coverage status legend">
+              <li class="coverage-legend-item">
+                <span class="coverage-swatch coverage-swatch--active" aria-hidden="true"></span>
+                <span>Active chapter</span>
+              </li>
+              <li class="coverage-legend-item">
+                <span class="coverage-swatch coverage-swatch--forming" aria-hidden="true"></span>
+                <span>Forming (1–2 of 3 leads)</span>
+              </li>
+              <li class="coverage-legend-item">
+                <span class="coverage-swatch coverage-swatch--open" aria-hidden="true"></span>
+                <span>Needs leads (0 of 3)</span>
+              </li>
+              <li class="coverage-legend-item">
+                <span class="coverage-swatch coverage-swatch--selected" aria-hidden="true"></span>
+                <span>Selected</span>
+              </li>
+            </ul>
+
+            <div class="coverage-filters" role="group" aria-label="Filter states by coverage status">
+              <button type="button" class="coverage-filter-btn" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="coverage-filter-btn" data-filter="open" aria-pressed="false">Needs Leads</button>
+              <button type="button" class="coverage-filter-btn" data-filter="forming" aria-pressed="false">Forming</button>
+              <button type="button" class="coverage-filter-btn" data-filter="active" aria-pressed="false">Active</button>
+            </div>
+          </div>
+
+          <div class="coverage-grid-wrap">
+            <div id="coverage-grid" class="coverage-grid" data-cols="12" role="group" aria-label="State coverage map">
+              <button type="button" class="coverage-tile" data-code="US-NY" data-status="active" aria-pressed="false">
+                <span class="coverage-tile-abbr">NY</span>
+                <span class="coverage-tile-slots">LIVE</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="coverage-selection" class="coverage-selection-bar" data-status="open" aria-live="polite">
+            <div class="coverage-selection-copy">
+              <h3 id="selection-title">New York · Active Chapter</h3>
+              <p id="selection-detail">Chapter live (1 of 3 co-leads confirmed). Select any state above to volunteer or inspect its status.</p>
+              <ul id="selection-roles" class="role-slots-list" aria-label="Selected state role availability"></ul>
+            </div>
+            <div class="coverage-selection-actions">
+              <a id="selection-campaign-link" class="btn-secondary" href="../ny/human-review-first/">Open Active Campaign</a>
+              <button type="button" id="selection-signup-btn" class="btn-primary"><span>Sign Up for Selected State</span></button>
+            </div>
+          </div>
+
+          <details class="coverage-table-disclosure">
+            <summary>View Accessible State Coverage Table</summary>
+            <div class="table-scroll" role="region" aria-label="State coverage directory table" tabindex="0">
+              <table class="statutory-table">
+                <thead>
+                  <tr>
+                    <th scope="col">State</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Co-Lead Slots</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="coverage-table-body">
+                  <tr>
+                    <th scope="row">New York <span class="table-sub">US-NY</span></th>
+                    <td data-label="Status">Active chapter</td>
+                    <td data-label="Co-Lead Slots">1/3 · Lead: Filled · Policy: Covered temp · Open · Tech: Covered temp · Open</td>
+                    <td data-label="Action"><a href="../ny/human-review-first/">Open Human Review First · NY</a></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">All other states &amp; D.C. <span class="table-sub">50 jurisdictions</span></th>
+                    <td data-label="Status">Needs leads</td>
+                    <td data-label="Co-Lead Slots">0 of 3 confirmed</td>
+                    <td data-label="Action"><a href="#volunteer-panel">Use the signup form above</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="ledger-section" id="onboarding" aria-labelledby="onboarding-heading">
+      <div class="section-container">
+        <div class="section-header-split">
+          <h2 id="onboarding-heading">How Onboarding Works</h2>
+          <p>How a new state chapter goes from first volunteer to a live campaign page.</p>
+        </div>
+
+        <div class="modes-grid modes-grid--three">
+          <article class="mode-card">
+            <div class="mode-card-head">
+              <h3>1. Pick a State &amp; Role</h3>
+              <span class="meta-label">~60 sec</span>
+            </div>
+            <p>Choose your state and the primary role that fits your skills—chapter coordination, legislative research, or technical setup.</p>
+          </article>
+
+          <article class="mode-card">
+            <div class="mode-card-head">
+              <h3>2. Meet Your Co-Leads</h3>
+              <span class="meta-label">1–3 Co-Leads</span>
+            </div>
+            <p>Maintainers follow up to compare notes, connect volunteers in the same state, and confirm who owns each role.</p>
+          </article>
+
+          <article class="mode-card">
+            <div class="mode-card-head">
+              <h3>3. Verify &amp; Launch</h3>
+              <span class="meta-label">&lt;state&gt;.laborethics.org</span>
+            </div>
+            <p>Hand-verify your state's lawmaker directory and statutory citations under the <a href="../platform/#chapters">Chapter Agreement</a>, then publish on the shared platform.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--platform">
+    <div class="section-container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a class="masthead-brand-link" href="../" aria-label="Labor Ethics home">
+            <span class="seal-mark" aria-hidden="true">
+              <img src="../logo.svg" width="25" height="25" alt="" decoding="async">
+            </span>
+            <span class="masthead-title">LABOR ETHICS</span>
+          </a>
+          <span class="masthead-role">Volunteer</span>
+        </div>
+        <p class="footer-headline">Recruiting local co-leads for state worker-rights campaigns.</p>
+        <p class="footer-note">Our code and campaign research are open source on GitHub.</p>
+      </div>
+      <nav class="footer-groups" aria-label="Footer">
+        <div class="footer-col">
+          <h2 class="footer-col-title">Campaigns</h2>
+          <ul class="footer-links">
+            <li><a href="../#campaigns">Active Campaigns</a></li>
+            <li><a href="../#find-your-state">Find Your State</a></li>
+            <li><a href="../ny/human-review-first/">Human Review First · NY</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-col-title">Project</h2>
+          <ul class="footer-links">
+            <li><a href="./" aria-current="page">Volunteer by State</a></li>
+            <li><a href="../platform/">For Organizers</a></li>
+            <li><a href="../style-guide/">Style Guide</a></li>
+            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="../volunteer.js"></script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer &amp; Coverage Desk — Labor Ethics Local Tool</title>
+  <meta name="theme-color" content="#11161F">
+  <link rel="icon" href="../public/favicon.ico" sizes="32x32">
+  <link rel="icon" href="../public/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../public/favicon-48x48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../public/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../public/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
+  <link rel="preload" href="../public/fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../public/fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../public/fonts.css">
+  <link rel="stylesheet" href="../public/styles.css">
+  <link rel="stylesheet" href="./manage-submissions.css">
+</head>
+<body>
+  <a class="skip-link" href="#tool-heading">Skip to volunteer desk</a>
+
+  <header class="masthead masthead--platform">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+          <span class="seal-mark" aria-hidden="true">
+            <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+          </span>
+          <span class="masthead-title">LABOR ETHICS</span>
+        </a>
+        <span class="masthead-sep" aria-hidden="true">/</span>
+        <span class="masthead-sub">VOLUNTEER &amp; COVERAGE DESK</span>
+      </div>
+      <nav class="masthead-nav" aria-label="Volunteer desk sections">
+        <a href="./index.html">Organizer Hub</a>
+        <a href="#source-heading">Source</a>
+        <a href="#directory-heading">Applicants &amp; Retention</a>
+        <a class="masthead-cta" href="#coverage-editor-heading">Update coverage.json</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="poster-hero tool-hero" aria-labelledby="tool-heading">
+      <div class="poster-sheet">
+        <div class="tool-banner">
+          <h1 id="tool-heading" tabindex="-1">Volunteer &amp; Coverage Desk (Local Only)</h1>
+          <p>
+            <strong>Never deploy <code class="inline-code">tools/</code> to <code class="inline-code">public/</code>.</strong> Review private <code class="inline-code">volunteers</code> signups under <code class="inline-code">admin: true</code> rules, delete spam or erasure requests, and generate a PII-free <code class="inline-code">public/coverage.json</code> update after confirming state co-leads.
+          </p>
+          <div id="file-protocol-warning" class="protocol-warning">
+            <strong>Open over a local HTTP server from the repository root:</strong> Run <code class="inline-code">python3 -m http.server 5055 --bind 127.0.0.1</code> and open <code class="inline-code">http://localhost:5055/tools/manage-volunteers.html</code>. Never commit exported JSON files—save backups only inside <code class="inline-code">.local/exports/</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk-workspace" aria-label="Volunteer workspace">
+      <div class="section-container desk-stack">
+
+        <!-- Panel 1: Coverage Pack & Volunteer Source -->
+        <section class="panel" aria-labelledby="source-heading">
+          <h2 id="source-heading">1. Load Coverage Pack &amp; Volunteer Source</h2>
+          <p class="panel-lead">
+            Reads <code class="inline-code">public/coverage.json</code> (or any fork's coverage pack) alongside offline exports or live Firestore <code class="inline-code">volunteers</code>.
+          </p>
+
+          <div class="desk-grid-two">
+            <div class="tool-form-stack">
+              <h3>A. Coverage Pack Context</h3>
+              <div class="field">
+                <label for="coverage-path-input">Coverage pack path (same origin)</label>
+                <input type="text" id="coverage-path-input" value="../public/coverage.json">
+              </div>
+              <div class="field">
+                <label for="coverage-file-input">Or load coverage JSON file locally</label>
+                <input type="file" id="coverage-file-input" accept=".json,application/json">
+              </div>
+              <div class="btn-row">
+                <button type="button" id="load-coverage-btn" class="btn-primary">Load Coverage Pack</button>
+              </div>
+              <p id="coverage-status" class="status-line" role="status" aria-live="polite">Loading default coverage pack…</p>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>B. Volunteer Intake Source</h3>
+              <div class="source-tabs" role="tablist" aria-label="Volunteer source mode">
+                <button type="button" id="tab-offline" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-offline">Offline JSON Import</button>
+                <button type="button" id="tab-firebase" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-firebase">Live Firebase (admin: true)</button>
+              </div>
+
+              <div id="panel-offline" role="tabpanel" aria-labelledby="tab-offline" class="tool-form-stack">
+                <div class="field">
+                  <label for="volunteers-file-input">Load exported volunteer JSON (e.g. from localStorage or backup)</label>
+                  <input type="file" id="volunteers-file-input" accept=".json,application/json">
+                </div>
+                <p id="offline-status" class="status-line" role="status" aria-live="polite">No offline JSON loaded yet.</p>
+              </div>
+
+              <div id="panel-firebase" role="tabpanel" aria-labelledby="tab-firebase" class="tool-form-stack" hidden>
+                <div class="field">
+                  <label for="firebase-config-input">Firebase Web Config JSON (auto-loaded from <code class="inline-code">public/firebase-config.js</code> if set; stored in sessionStorage only)</label>
+                  <textarea id="firebase-config-input" class="mono-textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+                </div>
+
+                <div class="notice-box">
+                  <strong>Federated custody boundary:</strong> Hub <code class="inline-code">volunteers</code> intake lives on the central hub Firebase project (<code class="inline-code">admin: true</code> restricted to core hub maintainers). Affiliated state chapters operate their own separate Firebase projects for state petition <code class="inline-code">submissions</code>.
+                </div>
+
+                <label class="check-row">
+                  <input type="checkbox" id="use-emulators-checkbox">
+                  <span>Use local Firebase Emulators (Auth 9099, Firestore 8080)</span>
+                </label>
+
+                <div class="btn-row">
+                  <button type="button" id="connect-firebase-btn" class="btn-secondary-sm">Connect Firebase Config</button>
+                  <button type="button" id="clear-config-btn" class="btn-secondary-sm">Clear Session Config</button>
+                </div>
+
+                <div class="controls-row">
+                  <div class="field">
+                    <label for="auth-email-input">Organizer email</label>
+                    <input type="email" id="auth-email-input" autocomplete="username" placeholder="organizer@example.org">
+                  </div>
+                  <div class="field">
+                    <label for="auth-password-input">Password</label>
+                    <input type="password" id="auth-password-input" autocomplete="current-password">
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" id="signin-email-btn" class="btn-primary">Sign In (Email)</button>
+                  <button type="button" id="signin-google-btn" class="btn-secondary">Sign In with Google</button>
+                  <button type="button" id="signout-btn" class="btn-secondary-sm" hidden>Sign Out</button>
+                </div>
+
+                <div id="auth-status-box" class="notice-box" role="status" aria-live="polite">
+                  <span>Not connected to Firebase.</span>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" id="fetch-firebase-btn" class="btn-primary" disabled>Fetch Volunteers from Firestore</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 2: Volunteer Applicants -->
+        <section class="panel" aria-labelledby="directory-heading">
+          <h2 id="directory-heading">2. Volunteer Applicants, 12-Month Retention &amp; 30-Day Erasure</h2>
+          <p class="panel-lead">
+            Triage signups by state/region, fulfill 30-day deletion requests via email/name search, and purge unmatched records past 12 months.
+          </p>
+
+          <div class="kpi-grid kpi-grid--five" aria-label="Volunteer summary counters">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Signups</span>
+              <span id="kpi-total" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">States / Regions</span>
+              <span id="kpi-regions" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Co-Lead Applicants</span>
+              <span id="kpi-leads" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Open States w/ Signups</span>
+              <span id="kpi-open-with-signups" class="kpi-value">0</span>
+            </div>
+            <div id="kpi-overdue-card" class="kpi-card">
+              <span class="kpi-label">Past 12-Mo Retention</span>
+              <span id="kpi-overdue" class="kpi-value">0</span>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            <strong>Data Custody &amp; Retention Rules:</strong>
+            <ol class="policy-list">
+              <li><strong>30-day erasure (<code class="inline-code">privacy@laborethics.org</code>):</strong> Search by email or name below and delete matching records within 30 days.</li>
+              <li><strong>12-month retention purge:</strong> Unmatched or inactive volunteer signups older than 365 days are flagged <code class="inline-code">PAST 12M</code> for deletion.</li>
+              <li><strong>Private backup discipline:</strong> Save exported JSON only in <code class="inline-code">.local/exports/</code> (gitignored). Never forward raw exports or commit PII; only counts and role statuses go into <code class="inline-code">public/coverage.json</code>.</li>
+            </ol>
+          </div>
+
+          <div class="controls-row controls-row--three">
+            <div class="field">
+              <label for="filter-search-input">30-day erasure / applicant search</label>
+              <input type="search" id="filter-search-input" placeholder="Search email, name, GitHub, or ID">
+            </div>
+            <div class="field">
+              <label for="filter-retention-select">Retention window</label>
+              <select id="filter-retention-select">
+                <option value="">All ages</option>
+                <option value="overdue">Past 12-month retention (&gt; 365 days)</option>
+                <option value="within">Within 12-month window</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="export-backup-btn" class="btn-secondary" disabled>Download Private Backup JSON</button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="filter-region-select">Filter by region</label>
+              <select id="filter-region-select">
+                <option value="">All regions</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-role-select">Filter by role</label>
+              <select id="filter-role-select">
+                <option value="">All roles</option>
+                <option value="state_lead">State Co-Lead</option>
+                <option value="research">Policy &amp; Lawmaker Verification</option>
+                <option value="tech">Technical / GitHub</option>
+                <option value="general_volunteer">Backup / General Volunteer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="desk-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Region</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Name / Alias</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Avail.</th>
+                  <th scope="col">GitHub</th>
+                  <th scope="col">Note</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="volunteers-table-body">
+                <tr><td colspan="9">Load an offline JSON export or fetch from Firestore to review applicants.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Panel 3: PII-Free coverage.json Helper -->
+        <section class="panel" aria-labelledby="coverage-editor-heading">
+          <h2 id="coverage-editor-heading">3. Update PII-Free <code class="inline-code">public/coverage.json</code></h2>
+          <p class="panel-lead">
+            After confirming 1–3 leads via email/call, update that region's status and slot count here. Output contains zero personal names or emails and is validated by <code class="inline-code">checkCoveragePack()</code>.
+          </p>
+
+          <div class="controls-row controls-row--three">
+            <div class="field">
+              <label for="edit-region-select">Region to update</label>
+              <select id="edit-region-select">
+                <option value="">Load coverage.json first</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="edit-status-select">Coverage status</label>
+              <select id="edit-status-select">
+                <option value="open">open (0 leads)</option>
+                <option value="forming">forming (1–3 leads confirmed)</option>
+                <option value="active">active (chapter live)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="edit-leads-input">Confirmed leads count (0–3)</label>
+              <input type="text" id="edit-leads-input" inputmode="numeric" value="0">
+            </div>
+          </div>
+
+          <div id="edit-roles-row" class="controls-row controls-row--three"></div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="edit-chapter-url-input">Chapter URL (only when status is active)</label>
+              <input type="text" id="edit-chapter-url-input" placeholder="/ca/human-review-first/">
+            </div>
+            <div class="btn-row">
+              <button type="button" id="apply-region-update-btn" class="btn-primary">Apply Region Update</button>
+              <button type="button" id="copy-coverage-btn" class="btn-secondary">Copy coverage.json</button>
+              <button type="button" id="download-coverage-btn" class="btn-secondary">Download coverage.json</button>
+            </div>
+          </div>
+
+          <p id="editor-status" class="status-line" role="status" aria-live="polite"></p>
+
+          <div class="field">
+            <label for="coverage-json-preview">Updated <code class="inline-code">public/coverage.json</code> (PII-free)</label>
+            <textarea id="coverage-json-preview" class="mono-textarea packet-preview" readonly></textarea>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <dialog id="confirm-delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-title">
+      <h1 id="delete-dialog-title">Delete volunteer record?</h1>
+      <p id="delete-dialog-summary">This permanently deletes the selected Firestore document.</p>
+      <form method="dialog" class="confirm-dialog-actions">
+        <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancel</button>
+        <button type="submit" value="delete" class="btn-danger">Delete Record</button>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="site-footer site-footer--tool">
+    <div class="section-container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+            <span class="seal-mark" aria-hidden="true">
+              <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+            </span>
+            <span class="masthead-title">LABOR ETHICS</span>
+          </a>
+          <span class="masthead-sep" aria-hidden="true">/</span>
+          <span class="masthead-sub">LOCAL ORGANIZER TOOL</span>
+        </div>
+        <p class="footer-headline">Local-only volunteer triage and PII-free coverage pack editor.</p>
+        <p class="footer-note">Never deploy <code class="inline-code">tools/</code> to a public host.</p>
+      </div>
+      <nav class="footer-groups" aria-label="Footer">
+        <div class="footer-col">
+          <h2 class="footer-col-title">Local Tools</h2>
+          <ul class="footer-links">
+            <li><a href="./index.html">Organizer Hub</a></li>
+            <li><a href="./manage-submissions.html">Submissions Desk</a></li>
+            <li><a href="./manage-volunteers.html" aria-current="page">Volunteer Desk</a></li>
+            <li><a href="./browse-campaigns.html">Campaign Browser</a></li>
+            <li><a href="../public/index.html">Public Hub Preview</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-col-title">Docs &amp; Code</h2>
+          <ul class="footer-links">
+            <li><a href="../docs/FIREBASE_SETUP.md">Firebase Runbook</a></li>
+            <li><a href="../docs/DEVELOPERS.md">Developers Guide</a></li>
+            <li><a href="../docs/CHAPTER_AGREEMENT.md">Chapter Agreement</a></li>
+            <li><a href="../SECURITY.md">Security Policy</a></li>
+            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="./manage-volunteers.mjs"></script>
+</body>
+</html>

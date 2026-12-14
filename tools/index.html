@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Organizer &amp; Policy Hub — Labor Ethics Local Tools</title>
+  <meta name="theme-color" content="#11161F">
+  <link rel="icon" href="../public/favicon.ico" sizes="32x32">
+  <link rel="icon" href="../public/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../public/favicon-48x48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../public/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../public/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
+  <link rel="preload" href="../public/fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../public/fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../public/fonts.css">
+  <link rel="stylesheet" href="../public/styles.css">
+  <link rel="stylesheet" href="./manage-submissions.css">
+</head>
+<body>
+  <a class="skip-link" href="#tool-heading">Skip to organizer hub</a>
+
+  <header class="masthead masthead--platform">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+          <span class="seal-mark" aria-hidden="true">
+            <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+          </span>
+          <span class="masthead-title">LABOR ETHICS</span>
+        </a>
+        <span class="masthead-sep" aria-hidden="true">/</span>
+        <span class="masthead-sub">LOCAL ORGANIZER HUB</span>
+      </div>
+      <nav class="masthead-nav" aria-label="Organizer hub sections">
+        <a href="#desks-heading">Desks</a>
+        <a href="#policies-heading">Custody &amp; Retention</a>
+        <a href="#verify-heading">Verify 403</a>
+        <a class="masthead-cta" href="#emergency-heading">Emergency Pause</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="poster-hero tool-hero" aria-labelledby="tool-heading">
+      <div class="poster-sheet">
+        <div class="tool-banner">
+          <h1 id="tool-heading" tabindex="-1">Local Organizer &amp; Data Custody Hub (Local Only)</h1>
+          <p>
+            <strong>Never deploy <code class="inline-code">tools/</code> to <code class="inline-code">public/</code>.</strong> Start local triage, screenshot redaction, 30-day privacy erasure, and 12-month volunteer retention cleanup from one loopback workspace.
+          </p>
+          <div class="protocol-warning">
+            <strong>Serve over localhost port 5055:</strong> Run <code class="inline-code">python3 -m http.server 5055 --bind 127.0.0.1</code> from the repository root and open <code class="inline-code">http://localhost:5055/tools/</code>. Cloud Storage CORS (<code class="inline-code">firebase/storage.cors.json</code>) only permits <code class="inline-code">localhost:5055</code> and <code class="inline-code">127.0.0.1:5055</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk-workspace" aria-label="Organizer hub panels">
+      <div class="section-container desk-stack">
+
+        <!-- Panel 1: Local Organizer Desks -->
+        <section class="panel" aria-labelledby="desks-heading">
+          <h2 id="desks-heading">1. Local Organizer Desks</h2>
+          <p class="panel-lead">
+            All three browser desks work offline with local JSON exports or live against your Firebase project with an <code class="inline-code">admin: true</code> organizer account.
+          </p>
+
+          <div class="controls-row controls-row--three">
+            <div class="tool-form-stack">
+              <h3>Submissions, Redaction &amp; Erasure</h3>
+              <p class="panel-lead">
+                Aggregate PII-free district briefing packets, black-bar redact uploaded screenshots into stripped PNGs, and fulfill 30-day deletion requests (including linked <code class="inline-code">followUpOf</code> docs and Storage files).
+              </p>
+              <div class="btn-row">
+                <a class="btn-primary" href="./manage-submissions.html">Open Submissions Desk</a>
+              </div>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>Volunteers, Retention &amp; Coverage</h3>
+              <p class="panel-lead">
+                Review private <code class="inline-code">volunteers</code> applications by state/role, purge records past the 12-month retention window (<code class="inline-code">PAST 12M</code>), fulfill email erasures, and edit PII-free <code class="inline-code">public/coverage.json</code>.
+              </p>
+              <div class="btn-row">
+                <a class="btn-primary" href="./manage-volunteers.html">Open Volunteer Desk</a>
+              </div>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>Campaign Pack Browser</h3>
+              <p class="panel-lead">
+                Search GitHub topics (<code class="inline-code">laborethics-campaign</code>, <code class="inline-code">laborethics-site</code>) and run <code class="inline-code">checkCampaignPack()</code> schema and source checks on local or remote packs.
+              </p>
+              <div class="btn-row">
+                <a class="btn-secondary" href="./browse-campaigns.html">Open Campaign Browser</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            <strong>District Evidence CLI (<code class="inline-code">tools/district-evidence/</code>):</strong> For non-Firebase terminal rollups without names or notes, run <code class="inline-code">node tools/district-evidence/fetch-firestore.mjs --project &lt;YOUR_PROJECT_ID&gt;</code> and <code class="inline-code">node tools/district-evidence/build.mjs .local/exports/&lt;file&gt;.json</code>.
+          </div>
+        </section>
+
+        <!-- Panel 2: Data Custody, Retention & Privacy Policies -->
+        <section class="panel" aria-labelledby="policies-heading">
+          <h2 id="policies-heading">2. Data Custody, Retention &amp; Privacy Policies</h2>
+          <p class="panel-lead">
+            Enforced jointly by <code class="inline-code">firebase/firestore.rules</code>, <code class="inline-code">firebase/storage.rules</code>, local <code class="inline-code">.local/</code> hygiene checks, and scheduled maintainer reviews.
+          </p>
+
+          <ul class="policy-list">
+            <li>
+              <strong>Zero Public PII:</strong> <code class="inline-code">public/coverage.json</code>, <code class="inline-code">public/chapters.json</code>, and district evidence packets publish counts and role states only—never personal names, emails, notes, or unredacted screenshots.
+            </li>
+            <li>
+              <strong>30-Day Erasure SLA (<code class="inline-code">privacy@laborethics.org</code>):</strong> Fulfill deletion requests within 30 days using Panel 4 of <a href="./manage-submissions.html">Submissions Desk</a> (deletes Firestore doc, linked <code class="inline-code">followUpOf</code> records, and Storage screenshots) or the email/name search filter in <a href="./manage-volunteers.html">Volunteer Desk</a>.
+            </li>
+            <li>
+              <strong>Campaign Petition Retention (<code class="inline-code">submissions</code> &amp; <code class="inline-code">evidence/</code>):</strong> Export PII-free district totals and delete all signer names, emails, notes, and original screenshots by the campaign's published close date (New York: <strong>December 31, 2027</strong>). Turn off Storage 7-day soft-delete and keep Firestore PITR and scheduled backups off so deletes are permanent.
+            </li>
+            <li>
+              <strong>Volunteer Retention (<code class="inline-code">volunteers</code>):</strong> Unmatched or inactive volunteer signups older than <strong>12 months (365 days)</strong> are flagged <code class="inline-code">PAST 12M</code> in <a href="./manage-volunteers.html">Volunteer Desk</a> and should be deleted promptly.
+            </li>
+            <li>
+              <strong>Federated Chapter Custody Boundary:</strong> Hub <code class="inline-code">admin: true</code> belongs strictly to core hub maintainers. Affiliated state chapters (<code class="inline-code">&lt;state&gt;.laborethics.org</code>) point <code class="inline-code">&lt;meta name="firebase-config"&gt;</code> at their own Firebase project for state petition <code class="inline-code">submissions</code> and never receive hub admin access.
+            </li>
+            <li>
+              <strong>Local File Discipline (<code class="inline-code">.local/</code>):</strong> Keep raw exports, redacted/unredacted screenshots, and district briefings inside <code class="inline-code">.local/exports/</code>, <code class="inline-code">.local/screenshots/</code>, and <code class="inline-code">.local/briefings/</code>. Run <code class="inline-code">node tests/test_repo_hygiene.mjs</code> before every push.
+            </li>
+            <li>
+              <strong>Spark vs. Blaze Billing:</strong> Uploading screenshots into Cloud Storage requires Firebase Blaze (set budget alerts; alerts notify by email and do not hard-cap spend). Firestore-only forks or volunteer-only deployments without Storage uploads run on the free Spark plan with a $0 hard quota stop.
+            </li>
+          </ul>
+        </section>
+
+        <!-- Panel 3: Post-Deploy 403 Verification & Admin Claim Commands -->
+        <section class="panel" aria-labelledby="verify-heading">
+          <h2 id="verify-heading">3. Post-Deploy 403 Verification &amp; Admin Claim Commands</h2>
+          <p class="panel-lead">
+            Run these checks after every Firebase rules or hosting deploy (replace placeholders with your project ID, bucket, and organizer email).
+          </p>
+
+          <div class="desk-grid-two">
+            <div class="tool-form-stack">
+              <h3>Confirm Public Read Denial (All Must Print 403)</h3>
+              <pre class="code-pre">curl -s -o /dev/null -w "%{http_code}\n" "https://firestore.googleapis.com/v1/projects/&lt;YOUR_PROJECT_ID&gt;/databases/(default)/documents/submissions"
+curl -s -o /dev/null -w "%{http_code}\n" "https://firestore.googleapis.com/v1/projects/&lt;YOUR_PROJECT_ID&gt;/databases/(default)/documents/volunteers"
+curl -s -o /dev/null -w "%{http_code}\n" "https://firebasestorage.googleapis.com/v0/b/&lt;YOUR_BUCKET&gt;/o?prefix=evidence/"</pre>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>Grant, Verify, or Revoke Organizer Admin Claim</h3>
+              <pre class="code-pre">node scripts/set_admin_claim.mjs --project &lt;YOUR_PROJECT_ID&gt; --email organizer@example.org --admin true
+node scripts/set_admin_claim.mjs --project &lt;YOUR_PROJECT_ID&gt; --email organizer@example.org --check
+node scripts/set_admin_claim.mjs --project &lt;YOUR_PROJECT_ID&gt; --email organizer@example.org --admin false</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 4: Emergency Spam / Write-Flood Playbook -->
+        <section class="panel" aria-labelledby="emergency-heading">
+          <h2 id="emergency-heading">4. Emergency Spam / Write-Flood Playbook</h2>
+          <p class="panel-lead">
+            Because public petition and volunteer intake require zero user accounts, use this two-step response if scripted API writes occur on a Blaze project.
+          </p>
+
+          <div class="desk-grid-two">
+            <div class="tool-form-stack">
+              <h3>Step A: Pause Database Intake Immediately</h3>
+              <ol class="policy-list">
+                <li><strong>Keep lawmaker email live:</strong> Switch <code class="inline-code">&lt;meta name="intake-mode" content="static"&gt;</code> on affected campaign/volunteer HTML and redeploy Hosting.</li>
+                <li><strong>Or lock the Firebase write endpoints:</strong> Temporarily set <code class="inline-code">allow create: if false;</code> in rules and deploy only rules.</li>
+              </ol>
+              <pre class="code-pre">npx -y firebase-tools@latest deploy --only hosting --project &lt;YOUR_PROJECT_ID&gt;
+npx -y firebase-tools@latest deploy --only firestore:rules,storage --project &lt;YOUR_PROJECT_ID&gt;</pre>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>Step B: Purge Junk &amp; Evaluate App Check</h3>
+              <ol class="policy-list">
+                <li>Delete junk documents in the local desks or via CLI (<code class="inline-code">firestore:delete</code> / <code class="inline-code">gcloud storage rm</code>).</li>
+                <li>If scripted floods persist, evaluate Firebase App Check as a deliberate tradeoff (requires third-party reCAPTCHA scripts, CSP edits in <code class="inline-code">firebase.json</code>, privacy notice updates, and desk debug tokens).</li>
+              </ol>
+              <pre class="code-pre">node tests/run_all.mjs</pre>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--tool">
+    <div class="section-container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+            <span class="seal-mark" aria-hidden="true">
+              <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+            </span>
+            <span class="masthead-title">LABOR ETHICS</span>
+          </a>
+          <span class="masthead-sep" aria-hidden="true">/</span>
+          <span class="masthead-sub">LOCAL ORGANIZER TOOL</span>
+        </div>
+        <p class="footer-headline">Local-only organizer launchpad, custody rules, and emergency playbook.</p>
+        <p class="footer-note">Never deploy <code class="inline-code">tools/</code> to a public host.</p>
+      </div>
+      <nav class="footer-groups" aria-label="Footer">
+        <div class="footer-col">
+          <h2 class="footer-col-title">Local Tools</h2>
+          <ul class="footer-links">
+            <li><a href="./index.html" aria-current="page">Organizer Hub</a></li>
+            <li><a href="./manage-submissions.html">Submissions Desk</a></li>
+            <li><a href="./manage-volunteers.html">Volunteer Desk</a></li>
+            <li><a href="./browse-campaigns.html">Campaign Browser</a></li>
+            <li><a href="../public/index.html">Public Hub Preview</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-col-title">Docs &amp; Code</h2>
+          <ul class="footer-links">
+            <li><a href="../docs/FIREBASE_SETUP.md">Firebase Runbook</a></li>
+            <li><a href="../docs/DEVELOPERS.md">Developers Guide</a></li>
+            <li><a href="../docs/CHAPTER_AGREEMENT.md">Chapter Agreement</a></li>
+            <li><a href="../SECURITY.md">Security Policy</a></li>
+            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

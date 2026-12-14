@@ -64,6 +64,11 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── hub.js                                # Hub-only ESM: ZIP -> state -> chapter routing (no network beyond ./chapters.json)
 │   ├── chapters.js                           # Pure ESM: ZIP-prefix state table, checkChapterRegistry(), URL allow-list
 │   ├── chapters.json                         # Registry of verified state chapters and their campaign URLs (docs/CHAPTERS.md)
+│   ├── coverage.js                           # Pure ESM: forkable subdivision coverage validator & status helpers
+│   ├── coverage.json                         # Public PII-free coverage pack (status + lead counts only; optional tile grid)
+│   ├── volunteer.js                          # Volunteer signup & coverage board controller (firebase / static / external modes)
+│   ├── volunteer/
+│   │   └── index.html                        # Forkable volunteer signup & state coverage board (/volunteer/)
 │   ├── platform/
 │   │   └── index.html                        # Organizer page (/platform/): building blocks, state chapters vs. forks
 │   ├── styles.css                            # Shared stylesheet & all CSS custom properties
@@ -87,20 +92,24 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │       ├── tokens.json                       # Single-source design tokens & WCAG AA contrast pairs
 │       └── components.json                   # Machine-readable registry of shared UI components
 │
-├── campaigns/                                # One folder per campaign (active & draft)
-│   ├── README.md                             # Campaign Pack format & decentralized sharing guide
+├── campaigns/                                # One folder per campaign (active, draft & scoping)
+│   ├── README.md                             # Campaign Pack format, lifecycle stages & decentralized sharing guide
 │   ├── human-review-first/
-│   │   ├── campaign.json                     # Reference CC0 data-only Campaign Pack
+│   │   ├── campaign.json                     # Reference CC0 data-only Campaign Pack ("status": "active")
 │   │   └── RESEARCH.md                       # Primary-source research dossier for Human Review First NY
+│   ├── honest-pay-ranges/
+│   │   ├── campaign.json                     # First formal "status": "draft" Campaign Pack (open volunteer questions)
+│   │   ├── README.md                         # Draft collaboration guide & promotion gates
+│   │   └── RESEARCH.md                       # Pay-transparency statutes & wide-range/equity research dossier
 │   └── ghost-jobs/
-│       ├── README.md                         # Draft scoping notes for 2nd NY campaign (indefinite/reposted jobs)
+│       ├── README.md                         # Early scoping notes for 2nd NY campaign (indefinite/reposted jobs)
 │       └── RESEARCH.md                       # Background research on NY S8877 / A6292A & ghost-job laws
 │
 ├── regions/
 │   └── us-ny.config.json                     # Hand-written NY input config for build_us_region.py & build_us_bounds.py
 │
 ├── firebase/
-│   ├── firestore.rules                       # Write-only public `submissions` rules; admin-only read/delete
+│   ├── firestore.rules                       # Write-only public `submissions` & `volunteers` rules; admin-only read/delete
 │   ├── firestore.indexes.json                # Firestore composite index definitions
 │   ├── storage.rules                         # Write-only public PNG/JPEG/WebP upload rules; admin-only read/delete
 │   └── storage.cors.json                     # Bucket CORS (GET from the local organizer desk only); applied with gcloud, not by firebase deploy
@@ -127,7 +136,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 ├── .github/
 │   ├── CODEOWNERS                            # Shared engine & per-chapter ownership rules
 │   └── workflows/
-│       └── verify.yml                        # Read-only PR CI: tests/run_all.mjs + build_hosting_config.mjs --check
+│       └── verify.yml                        # Read-only PR CI: tests/run_all.mjs, hosting & token checks, and Firestore/Storage emulator rule suites
 │
 ├── scripts/                                  # Offline Python/Node build, hosting, token-sync, claim & asset helpers
 │   ├── sync_design_tokens.mjs                # Validates tokens.json + contrast pairs; syncs/verifies CSS, DESIGN.md & /style-guide/
@@ -139,13 +148,14 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 9 Node unit/schema suites
+│   ├── run_all.mjs                           # One-command runner for all 10 Node unit/schema suites
 │   ├── test_design_system.mjs                # Node 18+ tests: token parity, contrast, CSS/HTML purity, a11y, components.json
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern sync
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack schema, safety refusals, freshness
 │   ├── test_district_locate.mjs              # Node 18+ tests: point-in-polygon, border accuracy, ZIP mismatch guards
 │   ├── test_email_composer.mjs               # Node 18+ tests: recipient readiness, presets, provider URLs, length caps
 │   ├── test_chapters.mjs                     # Node 18+ tests: ZIP-prefix routing, chapter registry safety, hub link sync
+│   ├── test_coverage.mjs                     # Node 18+ tests: coverage pack schema, chapter sync, waitlist/status helpers
 │   ├── test_submission_packet.mjs            # Node 18+ tests: district packet rollups, PII scrubbing, 30-day erasure
 │   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, postal code→district join (NY + non-US), counts, CSV/HTML, CLI
 │   ├── test_repo_hygiene.mjs                 # Node 18+ tests: no signer data, credentials, private notes or local paths tracked; fixtures synthetic
@@ -156,10 +166,13 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │       └── district-evidence/                # Synthetic region packs (incl. non-US QZ-NR) + example exports (marked "example": true)
 │
 ├── tools/
+│   ├── index.html                            # Local-only organizer hub, retention/custody policies & emergency pause playbook (NEVER deploy)
 │   ├── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
 │   ├── manage-submissions.html               # Local-only organizer desk: district packets, canvas redactor & 30-day erasure (NEVER deploy)
-│   ├── manage-submissions.css                # Scoped styles for manage-submissions.html
+│   ├── manage-submissions.css                # Scoped styles for tools/index.html, manage-submissions.html, and manage-volunteers.html
 │   ├── manage-submissions.mjs                # Browser ES module controller for manage-submissions.html
+│   ├── manage-volunteers.html                # Local-only organizer desk: volunteer triage, 12-month retention, erasure & coverage.json helper (NEVER deploy)
+│   ├── manage-volunteers.mjs                 # Browser ES module controller for manage-volunteers.html
 │   ├── submission-packet.mjs                 # Pure ESM packet rollup, PII scrubber & erasure helper
 │   └── district-evidence/                    # Local-only, region-generic Node CLI: admin export → per-district briefing summary (NEVER deploy)
 │       ├── evidence.mjs                      # Pure ESM: read exports, join postal codes to districts via any region pack, count
@@ -316,7 +329,7 @@ Validated by `checkCampaignPack(pack)` in `public/campaign.js` and tested by `te
 
 - Lives at `campaigns/<slug>/campaign.json` (where `slug` matches `/^[a-z0-9]+(?:-[a-z0-9]+)*$/` and equals the folder name).
 - **Required fields:** `schemaVersion` (`1`), `slug`, `title`, `headline`, `summary`, `license` (recommended `CC0-1.0`), `lastVerified` (`YYYY-MM-DD`), `proposals` (`[{ title, body }]`), `evidence` (`[{ entity, subtitle?, requirement, finePrint, sources: [{ label, url, readDate? }] }]`), `letter` (`{ subject, body }`).
-- **Optional fields:** `recommendedMode` (`"static"` or `"firebase"`), `topics` (lowercase hyphenated tags), `companyOptions` (`[{ value, label }]` matching `/^[a-z0-9][a-z0-9_-]{0,48}$/`, unique values).
+- **Optional fields:** `status` (`"draft"` or `"active"`, defaults to `"active"`), `draft` (allowed only when `status === "draft"`; `{ stage?, targetScope?, openQuestions?, promotionChecklist? }`), `recommendedMode` (`"static"` or `"firebase"`), `topics` (lowercase hyphenated tags), `companyOptions` (`[{ value, label }]` matching `/^[a-z0-9][a-z0-9_-]{0,48}$/`, unique values).
 - **Safety rules enforced by `campaign.js`:**
   - `UNSAFE_MARKUP = /<\s*\/?\s*[a-z][^>]*>|javascript\s*:/i` rejects any HTML tags or `javascript:` strings anywhere in the JSON.
   - Every `evidence` item must include at least one `https://` primary source URL (`safeHttpsUrl()`).
@@ -400,7 +413,7 @@ See [`DESIGN.md`](./DESIGN.md), [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`../p
    - Set `<meta name="region-pack">`, `<meta name="intake-mode">`, `<meta name="region">`, `<meta name="campaign">`, and matching `pattern="..."` on `#zip-code` / `#static-zip-code`.
    - Replace NY copy, local law loopholes, `#statewide-offices`, `#constituent-template`, privacy notice, and organizer attribution.
 5. **If `firebase` mode:** Update `firebase/firestore.rules` (`isValidRegion`, `isValidCampaign`, `isValidPostalCode`, and `company` enum if changed), `firebase/storage.rules` (`isAcceptedRegion`, `isAcceptedCampaign`), `tests/test_firestore_rules.mjs`, `tests/test_storage_rules.mjs`, and `public/firebase-config.js` (if not deploying on Firebase Hosting). If `static` mode, you may delete `firebase.json`, `firebase/`, and `public/firebase-config.js`.
-6. **Scrub NY branding** across `public/index.html`, `public/platform/index.html`, and the campaign HTML (`laborethics.org`, `Labor Ethics`, `@laborethics.org`, and any `.launch-placeholder` elements). The brand also lives outside the pages: `public/hub.js` (visitor-facing sentences), `public/chapters.js` (`ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN`), `scripts/build_hosting_config.mjs` (chapter host names), `tools/*.html` (titles, placeholder and privacy addresses), `SECURITY.md`, and `.github/CODEOWNERS` (every rule names the upstream reviewer). Use the whole-repository `grep` from the `FORKING.md` checklist, and change `ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN` in `public/chapters.js`, or out-of-region visitors are still linked to `laborethics.org`. For an independent fork, also replace `public/chapters.json` with your own registry (or delete `chapters.json`, `chapters.js`, `hub.js`, and the `<meta name="hub-url">` tag). **Exception:** an affiliated Labor Ethics chapter keeps the brand; follow [`CHAPTERS.md`](./CHAPTERS.md) instead of this step.
+6. **Scrub NY branding** across `public/index.html`, `public/platform/index.html`, `public/volunteer/index.html`, `public/coverage.json`, and the campaign HTML (`laborethics.org`, `Labor Ethics`, `@laborethics.org`, and any `.launch-placeholder` elements). The brand also lives outside the pages: `public/hub.js` (visitor-facing sentences), `public/chapters.js` (`ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN`), `scripts/build_hosting_config.mjs` (chapter host names), `tools/*.html` (titles, placeholder and privacy addresses), `SECURITY.md`, and `.github/CODEOWNERS` (every rule names the upstream reviewer). Use the whole-repository `grep` from the `FORKING.md` checklist, and change `ALLOWED_HOST` and `DEFAULT_HUB_ORIGIN` in `public/chapters.js`, or out-of-region visitors are still linked to `laborethics.org`. For an independent fork, also replace `public/chapters.json` with your own registry (or delete `chapters.json`, `chapters.js`, `hub.js`, and the `<meta name="hub-url">` tag). **Exception:** an affiliated Labor Ethics chapter keeps the brand; follow [`CHAPTERS.md`](./CHAPTERS.md) instead of this step.
 7. **Run all verification checks** (Section 9) before handing back.
 
 ### Playbook B: Author a New Portable Campaign Pack
@@ -435,12 +448,12 @@ None of these is built. Do not describe any of them to a user as available. They
    - States that redrew legislative districts after the 2024 Census ZCTA files (AL Senate, MI Senate, MS, ND, WA).
    - Form-only chambers where OpenStates still lists stale/unmonitored emails (CA, NJ, SC, TX, WA).
 3. **Non-US Research & Alphanumeric Postcodes:** `docs/research/WORLD_CHAMBERS.md` has not been researched yet, and `public/app.js` still hardcodes 5-digit numeric postal cleaning (`POSTAL_CODE_DIGITS = 5`).
-4. **Additional Starter Campaign Packs:** [`../campaigns/ghost-jobs/`](../campaigns/ghost-jobs/README.md) holds scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
+4. **Additional Starter Campaign Packs:** [`../campaigns/honest-pay-ranges/`](../campaigns/honest-pay-ranges/README.md) is the first formal `"status": "draft"` pack open for volunteer collaboration across states without pay-range posting laws; [`../campaigns/ghost-jobs/`](../campaigns/ghost-jobs/README.md) holds earlier scoping and preliminary statutory research on indefinite/reposted job listings, not yet turned into a `campaigns/<slug>/campaign.json` pack.
 5. **Hosted Documentation Hub:** Expanding repo docs into a browsable GitHub Pages docs site alongside `/style-guide/`.
-6. **Screenshot Packets & Redaction:** `tools/district-evidence/` counts screenshots per district but does not download, redact, or attach the images. Organizers still pull them from Firebase Storage by hand.
+6. **Screenshot Packets & Redaction:** `tools/district-evidence/` CLI counts screenshots per district without downloading images; interactive `<canvas>` screenshot download and black-bar redaction live in `tools/manage-submissions.html` (which requires applying `firebase/storage.cors.json` to the bucket).
 7. **No App Check or rate limiting on the public intake:** the rules validate shape, not volume. A script can file many valid-looking signatures or 8 MB uploads, and Firestore and Storage have no spending cap. App Check (reCAPTCHA Enterprise) would need reCAPTCHA hosts added to the CSP in `scripts/build_hosting_config.mjs`, a privacy-notice change, and a debug token for the organizer desk, so it is an open maintainer decision. See "Abuse and Cost" in [`FIREBASE_SETUP.md`](./FIREBASE_SETUP.md).
 8. **Scheduled data deletion is manual:** the privacy notice's fixed deletion date and 30-day erasure are organizer tasks (desk erasure tool, then `firestore:delete` and `gcloud storage rm`). Nothing in the repo enforces the date.
-9. **Pinned Firebase JS SDK:** `public/app.js` and `tools/manage-submissions.mjs` import `firebasejs/11.1.0` from `gstatic.com`. Upgrading means changing both files together and re-running the emulator rehearsal.
+9. **Pinned Firebase JS SDK:** `public/app.js`, `public/volunteer.js`, `tools/manage-submissions.mjs`, and `tools/manage-volunteers.mjs` import `firebasejs/11.1.0` from `gstatic.com`. Upgrading means changing all four files together and re-running the emulator rehearsal.
 
 ---
 

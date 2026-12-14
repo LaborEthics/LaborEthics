@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model — one "submissions" collection shared by every region and campaign
+// Assumed Data Model — "submissions" and "volunteers" collections
 // ===============================================================
 //
 // This security rules file enforces the following data structure:
@@ -49,6 +49,36 @@ rules_version = '2';
 // both rules tests. Adding a campaign: add it to isValidCampaign() here and to
 // isAcceptedCampaign() in storage.rules. node scripts/test_region_pack.mjs fails when a
 // campaign page declares a region, campaign or postal pattern these files do not accept.
+//
+// Collection: volunteers
+// Document ID: {volunteerId} (auto-generated Firestore ID)
+// Access Pattern:
+//   - Create: Public write-only volunteer signup intake (no account friction),
+//     subject to strict schema, jurisdiction, enum, length, email, handle,
+//     and server-time checks.
+//   - Read (get, list): Restricted strictly to authenticated organizers with
+//     custom claim `request.auth.token.admin == true` to protect volunteer PII.
+//   - Update: Denied completely (`if false`) so submitted records are immutable.
+//   - Delete: Restricted strictly to authenticated admins (`admin == true`)
+//     for spam/PII remediation; denied to all public/client users.
+//
+// Fields:
+//   - country: string (required, 'US' in upstream laborethics.org; enforced by
+//     isValidVolunteerJurisdiction()) - immutable
+//   - region: string (required, ISO 3166-2 code matching ^US-[A-Z]{2}$ for US states,
+//     D.C., and territories; enforced by isValidVolunteerJurisdiction(), which is the
+//     1-line edit point for independent forks outside the US) - immutable
+//   - volunteerName: string (required, <= 120 chars and >= 2 trimmed chars) - immutable, PII
+//   - volunteerEmail: string (required, <= 160 chars, >= 5 trimmed chars, matches
+//     ^[^@\s]+@[^@\s]+\.[^@\s]+$) - immutable, PII
+//   - role: string (required, enum: 'state_lead' | 'research' | 'tech' |
+//     'general_volunteer') - immutable
+//   - availability: string (optional, enum: '' | '2_4h' | '5_8h' | '8_plus_h' |
+//     'flexible') - immutable
+//   - githubHandle: string (optional, 0..40 chars; empty or matches
+//     ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$) - immutable, PII
+//   - note: string (optional, 0..1000 chars) - immutable
+//   - createdAt: timestamp (required, must equal request.time) - immutable
 //
 // ===============================================================
 
@@ -114,6 +144,17 @@ service cloud.firestore {
         );
     }
 
+    // Jurisdictions this project accepts volunteer signups for.
+    // Upstream laborethics.org recruits for US states, D.C., and territories ('US' / 'US-XX').
+    // Independent forks outside the US: swap 'US' and '^US-[A-Z]{2}$' for your country's ISO 3166-2 codes.
+    function isValidVolunteerJurisdiction(country, region) {
+      return country is string
+        && country == 'US'
+        && region is string
+        && region.size() == 5
+        && region.matches('^US-[A-Z]{2}$');
+    }
+
     function isValidOptionalEmail(data, field, maxLen) {
       return !(field in data)
         || (data[field] is string
@@ -161,6 +202,28 @@ service cloud.firestore {
       return !(field in data)
         || (data[field] is string
             && data[field].matches('^[A-Za-z0-9]{20}$'));
+    }
+
+    function isValidRequiredEmail(data, field, maxLen) {
+      return data[field] is string
+        && data[field].size() <= maxLen
+        && data[field].trim().size() >= 5
+        && data[field].matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidOptionalEnum(data, field, allowedValues, maxLen) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() <= maxLen
+            && data[field] in allowedValues);
+    }
+
+    function isValidOptionalGithubHandle(data, field) {
+      return !(field in data)
+        || (data[field] is string
+            && data[field].size() <= 40
+            && (data[field].size() == 0
+                || data[field].matches('^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$')));
     }
 
     // ===============================================================
@@ -214,6 +277,55 @@ service cloud.firestore {
         && isValidOptionalFollowUp(data, 'followUpOf');
     }
 
+    function isValidVolunteer(data) {
+      let allowedFields = [
+        'country',
+        'region',
+        'volunteerName',
+        'volunteerEmail',
+        'role',
+        'availability',
+        'githubHandle',
+        'note',
+        'createdAt'
+      ];
+      let requiredFields = [
+        'country',
+        'region',
+        'volunteerName',
+        'volunteerEmail',
+        'role',
+        'createdAt'
+      ];
+      let allowedRoles = [
+        'state_lead',
+        'research',
+        'tech',
+        'general_volunteer'
+      ];
+      let allowedAvailability = [
+        '',
+        '2_4h',
+        '5_8h',
+        '8_plus_h',
+        'flexible'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields)
+        && hasRequiredFields(requiredFields)
+        && isValidVolunteerJurisdiction(data.country, data.region)
+        && validTrimmedStringLength(data, 'volunteerName', 2, 120)
+        && isValidRequiredEmail(data, 'volunteerEmail', 160)
+        && data.role is string
+        && data.role.size() <= 32
+        && data.role in allowedRoles
+        && isValidOptionalEnum(data, 'availability', allowedAvailability, 16)
+        && isValidOptionalGithubHandle(data, 'githubHandle')
+        && isValidOptionalString(data, 'note', 0, 1000)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -226,6 +338,18 @@ service cloud.firestore {
       allow read: if isAdmin();
 
       // Submissions are immutable once recorded; only verified admins may purge spam/PII
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /volunteers/{volunteerId} {
+      // Public write-only volunteer intake (no signup friction)
+      allow create: if isValidVolunteer(request.resource.data);
+
+      // Protect volunteer PII: admin organizers only
+      allow read: if isAdmin();
+
+      // Volunteer records are immutable once recorded; only verified admins may purge spam/PII
       allow update: if false;
       allow delete: if isAdmin();
     }

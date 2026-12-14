@@ -13,6 +13,7 @@ const SUITES = [
   'test_district_locate.mjs',
   'test_email_composer.mjs',
   'test_chapters.mjs',
+  'test_coverage.mjs',
   'test_submission_packet.mjs',
   'test_district_evidence.mjs',
   'test_design_system.mjs',

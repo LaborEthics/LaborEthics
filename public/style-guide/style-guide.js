@@ -306,7 +306,7 @@ if ('IntersectionObserver' in window && indexLinks.length) {
         for (const id of visibleRatios.keys()) {
           const el = document.getElementById(id);
           if (!el || el.hidden) continue;
-          const top = Math.abs(el.getBoundingClientRect().top - 100);
+          const top = Math.abs(el.getBoundingClientRect().top - 64);
           if (top < topY) {
             topY = top;
             topId = id;
@@ -317,7 +317,7 @@ if ('IntersectionObserver' in window && indexLinks.length) {
         }
       }
     },
-    { rootMargin: '-10% 0px -65% 0px', threshold: [0, 0.25, 0.6] }
+    { rootMargin: '-64px 0px -65% 0px', threshold: [0, 0.25, 0.6] }
   );
 
   for (const target of spyTargets) {

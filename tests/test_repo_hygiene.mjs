@@ -54,7 +54,9 @@ const PRIVATE_PATHS = [
   [/credentials[^/]*\.json$/i, 'credentials file'],
   [/\.(pem|key|p12|pfx)$/i, 'private key'],
   [/(^|\/)firestore-submissions-[^/]*\.json$/, 'signer data export'],
+  [/(^|\/)firestore-volunteers-[^/]*\.json$/, 'volunteer data export'],
   [/-petition-\d{4}-\d{2}-\d{2}[^/]*\.json$/, 'signer data export'],
+  [/-volunteers-\d{4}-\d{2}-\d{2}[^/]*\.json$/, 'volunteer data export'],
   [/(^|\/)district-evidence-[^/]*\.(html|csv)$/, 'district evidence briefing'],
   [/-district-counts[^/]*\.csv$/, 'organizer desk export'],
   [/-redacted[^/]*\.png$/, 'screenshot from a signer'],
@@ -71,9 +73,22 @@ test('no private, signer-data or credential file is tracked or waiting to be add
 });
 
 test('organizer tools stay out of the deployed public/ folder', () => {
-  const toolNames = new Set(files.filter((rel) => rel.startsWith('tools/')).map((rel) => basename(rel)));
+  const toolNames = new Set(
+    files
+      .filter((rel) => rel.startsWith('tools/'))
+      .map((rel) => basename(rel))
+      .filter((name) => name !== 'index.html' && name !== 'README.md')
+  );
   const found = files
-    .filter((rel) => rel.startsWith('public/') && (toolNames.has(basename(rel)) || /(^|\/)tools\//.test(rel.slice('public/'.length))))
+    .filter((rel) => {
+      if (!rel.startsWith('public/')) return false;
+      if (toolNames.has(basename(rel)) || /(^|\/)tools\//.test(rel.slice('public/'.length))) return true;
+      if (rel.endsWith('.html')) {
+        const html = readFileSync(join(ROOT, rel), 'utf8');
+        if (/manage-submissions\.css|\bdesk-workspace\b/.test(html)) return true;
+      }
+      return false;
+    })
     .map((rel) => `  ${rel}`);
   none(found, 'These look like organizer tools inside public/, which is served to everyone:');
 });

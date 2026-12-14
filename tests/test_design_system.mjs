@@ -381,6 +381,54 @@ export function lintComponentRegistry(registry, stylesCssText, styleGuideHtmlTex
   return errors;
 }
 
+/**
+ * Extract footer column titles and link labels from a page's <footer class="site-footer">.
+ */
+export function extractFooterNav(htmlText) {
+  const stripped = htmlText.replace(/<!--[\s\S]*?-->/g, '');
+  const footerMatch = stripped.match(/<footer\b[^>]*class\s*=\s*["'][^"']*\bsite-footer\b[^"']*["'][^>]*>([\s\S]*?)<\/footer>/i);
+  if (!footerMatch) return null;
+  const cols = [];
+  for (const colMatch of footerMatch[1].matchAll(/<div\b[^>]*class\s*=\s*["'][^"']*\bfooter-col\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)) {
+    const colHtml = colMatch[1];
+    const titleMatch = colHtml.match(/<h[1-6]\b[^>]*class\s*=\s*["'][^"']*\bfooter-col-title\b[^"']*["'][^>]*>([\s\S]*?)<\/h[1-6]>/i);
+    const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
+    const links = [...colHtml.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)]
+      .map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    cols.push({ title, links });
+  }
+  return cols;
+}
+
+/**
+ * Verify that all pages in a group share identical footer column titles and link labels.
+ */
+export function checkFooterNavParity(pages) {
+  const errors = [];
+  if (pages.length < 2) return errors;
+  const [baseline, ...rest] = pages;
+  const baseNav = extractFooterNav(baseline.html);
+  if (!baseNav || baseNav.length === 0) {
+    return [`${baseline.relPath}: missing .site-footer navigation columns.`];
+  }
+  const baseSig = JSON.stringify(baseNav);
+  for (const page of rest) {
+    const nav = extractFooterNav(page.html);
+    if (!nav || nav.length === 0) {
+      errors.push(`${page.relPath}: missing .site-footer navigation columns.`);
+      continue;
+    }
+    if (JSON.stringify(nav) !== baseSig) {
+      errors.push(
+        `${page.relPath}: footer navigation differs from ${baseline.relPath}.\n` +
+        `    expected: ${baseSig}\n` +
+        `    actual:   ${JSON.stringify(nav)}`
+      );
+    }
+  }
+  return errors;
+}
+
 function runSuite() {
   let passed = 0;
   const failures = [];
@@ -498,6 +546,34 @@ function runSuite() {
       lintHtmlText(baseHtml('<input type="text" id="orphan">')).length > 0,
       'expected unlabeled input failure'
     );
+  });
+
+  test('Group 4: footer navigation labels and columns match across all public/ pages and across all tools/*.html pages', () => {
+    const publicHtmlFiles = findFiles(join(ROOT, 'public'), '.html');
+    const hubPath = join(ROOT, 'public', 'index.html');
+    const orderedPublic = [hubPath, ...publicHtmlFiles.filter((f) => f !== hubPath)];
+    const publicPages = orderedPublic.map((file) => ({
+      relPath: relative(ROOT, file).replace(/\\/g, '/'),
+      html: readFileSync(file, 'utf8')
+    }));
+    assert.deepEqual(checkFooterNavParity(publicPages), []);
+
+    const toolHtmlFiles = findFiles(join(ROOT, 'tools'), '.html');
+    const toolPages = toolHtmlFiles.map((file) => ({
+      relPath: relative(ROOT, file).replace(/\\/g, '/'),
+      html: readFileSync(file, 'utf8')
+    }));
+    assert.deepEqual(checkFooterNavParity(toolPages), []);
+  });
+
+  test('Group 4 refusal: checkFooterNavParity() catches drifted link labels or column titles', () => {
+    const pageA = '<footer class="site-footer site-footer--hub"><nav class="footer-groups"><div class="footer-col"><h2 class="footer-col-title">Project</h2><ul class="footer-links"><li><a href="https://github.com/example">GitHub</a></li></ul></div></nav></footer>';
+    const pageB = '<footer class="site-footer site-footer--platform"><nav class="footer-groups"><div class="footer-col"><h2 class="footer-col-title">Project</h2><ul class="footer-links"><li><a href="https://github.com/example">GitHub Repository</a></li></ul></div></nav></footer>';
+    const errs = checkFooterNavParity([
+      { relPath: 'public/index.html', html: pageA },
+      { relPath: 'public/other/index.html', html: pageB }
+    ]);
+    assert.ok(errs.length > 0, 'expected footer parity mismatch to fail');
   });
 
   /* Group 5 — Component Registry Contract */

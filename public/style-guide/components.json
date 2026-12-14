@@ -45,21 +45,23 @@
       "classes": [
         ".campaign-status",
         ".campaign-status--alert",
+        ".campaign-status--draft",
         ".meta-label",
         ".rep-badge"
       ],
       "specimenId": "specimen-status-indicators",
       "summary": "Borderless, typography-driven status indicators and metadata labels using square 8px status indicators rather than pastel pill badges.",
-      "whenToUse": "Use .campaign-status for active session status, .campaign-status--alert for stale-brief warnings (>180 days), .meta-label for compact timing/license notes, and .rep-badge above matched lawmaker headings.",
+      "whenToUse": "Use .campaign-status for active session status, .campaign-status--draft for collaborative draft campaign packs, .campaign-status--alert for stale-brief warnings (>180 days), .meta-label for compact timing/license notes, and .rep-badge above matched lawmaker headings.",
       "whenNotToUse": "Never wrap status labels in rounded pastel boxes, light tinted pills, or decorative emoji badges.",
       "accessibility": "Always convey state in plain text alongside the colored square pseudo-element so status never relies on color alone.",
       "variants": [
         ".campaign-status (green 8px square indicator + uppercase label)",
+        ".campaign-status--draft (safety-yellow 8px square indicator with ink border + civic-blue label)",
         ".campaign-status--alert (alert-red 8px square indicator + alert text)",
         ".meta-label (muted tabular metadata caption)",
         ".rep-badge (uppercase civic-blue chamber/district label)"
       ],
-      "html": "<div class=\"campaign-card-head\">\n  <span class=\"campaign-status\">Specimen · Active Session</span>\n  <span class=\"campaign-status campaign-status--alert\">Specimen · Review &gt;180d</span>\n  <span class=\"meta-label\">CC0 1.0 · Specimen</span>\n  <span class=\"rep-badge\">Specimen Chamber · District 00</span>\n</div>"
+      "html": "<div class=\"campaign-card-head\">\n  <span class=\"campaign-status\">Specimen · Active Session</span>\n  <span class=\"campaign-status campaign-status--draft\">Specimen · Draft Brief</span>\n  <span class=\"campaign-status campaign-status--alert\">Specimen · Review &gt;180d</span>\n  <span class=\"meta-label\">CC0 1.0 · Specimen</span>\n  <span class=\"rep-badge\">Specimen Chamber · District 00</span>\n</div>"
     },
     {
       "id": "masthead",
@@ -102,15 +104,15 @@
         ".footer-groups"
       ],
       "specimenId": "specimen-site-footer",
-      "summary": "Static 2-column ink-black footer with explicit lockup, primary white headline, muted note, and two yellow-link navigation columns.",
-      "whenToUse": "Place at the bottom of every public page and local tool using the appropriate page variant modifier (--hub, --platform, --campaign, or --tool).",
-      "whenNotToUse": "Do not add multi-row mega-footers, newsletter signup forms, or third-party social tracking widgets.",
-      "accessibility": "Wrap .footer-groups in <nav aria-label=\"Footer\">, use heading level <h2> for .footer-col-title on full pages, and keep yellow link contrast against #11161F.",
+      "summary": "Static 2-column ink-black footer with explicit lockup, concise primary headline, optional note, and shared global Campaigns | Project navigation across all public pages.",
+      "whenToUse": "Place at the bottom of every public page (--hub, --platform, --campaign, and --tool on /style-guide/) with the shared Campaigns | Project link columns and aria-current=\"page\" on the active page (plus data-hub-link on campaign pages). Local tools/*.html use --tool with local links.",
+      "whenNotToUse": "Do not add multi-row mega-footers, newsletter signup forms, third-party social widgets, or inconsistent per-page navigation on public pages.",
+      "accessibility": "Wrap .footer-groups in <nav aria-label=\"Footer\">, use heading level <h2> for .footer-col-title on full pages, mark the active page with aria-current=\"page\", and keep yellow/white link contrast against #11161F.",
       "variants": [
-        ".site-footer--hub (root hub footer)",
-        ".site-footer--platform (organizer platform footer)",
-        ".site-footer--campaign (state campaign footer with optional local-export button)",
-        ".site-footer--tool (docs, style guide, and local organizer tools)"
+        ".site-footer--hub (root hub footer with shared global Campaigns | Project links)",
+        ".site-footer--platform (organizer platform footer with shared global Campaigns | Project links)",
+        ".site-footer--campaign (state campaign footer with optional local-export button and data-hub-link global links)",
+        ".site-footer--tool (shared on /style-guide/ with global links, or local tools/*.html with local links; .footer-groups optional)"
       ],
       "html": "<footer class=\"site-footer site-footer--tool\">\n  <div class=\"section-container footer-inner\">\n    <div class=\"footer-brand\">\n      <div class=\"footer-brand-head\">\n        <a class=\"masthead-brand-link\" href=\"../\" aria-label=\"Labor Ethics home\">\n          <span class=\"seal-mark\" aria-hidden=\"true\">\n            <img src=\"../logo.svg\" width=\"25\" height=\"25\" alt=\"\" decoding=\"async\">\n          </span>\n          <span class=\"masthead-title\">LABOR ETHICS</span>\n        </a>\n        <span class=\"masthead-sep\" aria-hidden=\"true\">/</span>\n        <span class=\"masthead-sub\">SPECIMEN TOOL</span>\n      </div>\n      <p class=\"footer-headline\">Specimen primary statement in white.</p>\n      <p class=\"footer-note\">Specimen secondary note in muted slate-on-dark.</p>\n    </div>\n    <nav class=\"footer-groups\" aria-label=\"Footer\">\n      <div class=\"footer-col\">\n        <h2 class=\"footer-col-title\">Column One</h2>\n        <ul class=\"footer-links\">\n          <li><a href=\"#one\">First Link</a></li>\n        </ul>\n      </div>\n      <div class=\"footer-col\">\n        <h2 class=\"footer-col-title\">Column Two</h2>\n        <ul class=\"footer-links\">\n          <li><a href=\"#two\">Second Link</a></li>\n        </ul>\n      </div>\n    </nav>\n  </div>\n</footer>"
     },
@@ -147,6 +149,7 @@
       "status": "stable",
       "cssSection": "Forms, Inputs & Deferred Validation",
       "classes": [
+        ".form-stack",
         ".field",
         ".req-mark",
         ".hint",
@@ -155,17 +158,17 @@
         ".submit-error"
       ],
       "specimenId": "specimen-form-field",
-      "summary": "Vertical label-hint-input-feedback stack supporting live ZIP status states (in-state, unlisted, out-of-state) and deferred :user-invalid / .user-invalid-fallback error messages.",
-      "whenToUse": "Use for every text, email, ZIP, select, file, and textarea control across campaign forms and static lookup panels.",
+      "summary": "Vertical label-hint-input-feedback stack (.field) inside a .form-stack container supporting live ZIP status states and deferred :user-invalid / .user-invalid-fallback error messages.",
+      "whenToUse": "Wrap stacked .field controls and submit actions in <form class=\"form-stack\"> so fields maintain var(--space-lg) vertical separation larger than inner label-to-input spacing. Use .field for every text, email, ZIP, select, file, and textarea control.",
       "whenNotToUse": "Never rely on placeholder text as a substitute for <label> or .hint, and never display validation errors before the user interacts or submits.",
       "accessibility": "Pair every input with a programmatic <label for=\"...\">, connect .hint via aria-describedby, use aria-live=\"polite\" on .zip-status, and keep 48px+ control height.",
       "variants": [
-        "Default idle state",
+        ".form-stack (vertical inter-field rhythm for stacked controls and submit buttons)",
         ".zip-status[data-state=\"in-state\"] (valid-green verification)",
         ".zip-status[data-state=\"out-of-state\"] (alert-red out-of-region notice)",
         ":user-invalid / .user-invalid-fallback + .error-msg + .submit-error"
       ],
-      "html": "<div class=\"field\">\n  <label for=\"specimen-zip\">State ZIP code <span class=\"req-mark\" aria-hidden=\"true\">*</span></label>\n  <span id=\"specimen-zip-hint\" class=\"hint\">5 digits (specimen example: 00000)</span>\n  <input type=\"text\" id=\"specimen-zip\" name=\"zipCode\" required maxlength=\"5\" inputmode=\"numeric\" aria-describedby=\"specimen-zip-hint\">\n  <div class=\"error-msg\">\n    <span>Enter a valid 5-digit ZIP code.</span>\n  </div>\n  <p class=\"zip-status\" data-state=\"in-state\" aria-live=\"polite\">Specimen City, ST — verified range</p>\n</div>"
+      "html": "<div class=\"form-stack\">\n  <div class=\"field\">\n    <label for=\"specimen-zip\">State ZIP code <span class=\"req-mark\" aria-hidden=\"true\">*</span></label>\n    <span id=\"specimen-zip-hint\" class=\"hint\">5 digits (specimen example: 00000)</span>\n    <input type=\"text\" id=\"specimen-zip\" name=\"zipCode\" required maxlength=\"5\" inputmode=\"numeric\" aria-describedby=\"specimen-zip-hint\">\n    <div class=\"error-msg\">\n      <span>Enter a valid 5-digit ZIP code.</span>\n    </div>\n    <p class=\"zip-status\" data-state=\"in-state\" aria-live=\"polite\">Specimen City, ST — verified range</p>\n  </div>\n</div>"
     },
     {
       "id": "screenshot-callout",
@@ -368,6 +371,37 @@
         ".evidence-excerpt--statute (cool-slate surface with ink-black 4px leading rule for statute text)"
       ],
       "html": "<figure class=\"evidence-excerpt\">\n  <blockquote class=\"evidence-quote\">\n    <p>“Illustrative verbatim quote specimen highlighting <mark class=\"evidence-mark\">key disputed fine print</mark> for constituent review.”</p>\n  </blockquote>\n  <figcaption class=\"evidence-citation\">\n    <span>Specimen Terms of Use · Illustrative only</span>\n    <span class=\"evidence-ref\">SPECIMEN-REF-00</span>\n  </figcaption>\n</figure>"
+    },
+    {
+      "id": "coverage-board",
+      "name": "Coverage Tile Board",
+      "category": "civic",
+      "status": "stable",
+      "cssSection": "Coverage Tile Board",
+      "classes": [
+        ".coverage-board",
+        ".coverage-summary",
+        ".coverage-toolbar",
+        ".coverage-legend",
+        ".coverage-grid",
+        ".coverage-tile",
+        ".coverage-selection-bar",
+        ".role-slots-list",
+        ".role-slot-item"
+      ],
+      "specimenId": "specimen-coverage-board",
+      "summary": "Data-driven 0px square tile grid and selection banner displaying subdivision lead coverage (active, forming, open) and per-role seat availability (open, covered temp, filled) without publishing personal volunteer names.",
+      "whenToUse": "Use on /volunteer/ and fork volunteer pages to show honest subdivision coverage and per-role availability so visitors can pick an open or shared role.",
+      "whenNotToUse": "Never render unverified live counts or publish volunteer names/emails on public tiles.",
+      "accessibility": "Render interactive tiles as native <button type=\"button\" aria-pressed=\"...\"> elements with explicit text status slots, high-contrast selected states, and an accessible fallback table.",
+      "variants": [
+        ".coverage-tile[data-status=\"active\"] (valid-green wash)",
+        ".coverage-tile[data-status=\"forming\"] (safety-yellow fill)",
+        ".coverage-tile[data-status=\"open\"] (white/control border)",
+        ".coverage-tile[aria-pressed=\"true\"] (civic-blue selected state)",
+        ".role-slot-item[data-seat=\"filled\" | \"shared\" | \"open\"]"
+      ],
+      "html": "<div class=\"coverage-board\">\n  <div class=\"coverage-grid-wrap\">\n    <div class=\"coverage-grid\" data-cols=\"4\">\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"active\" aria-pressed=\"false\">\n        <span class=\"coverage-tile-abbr\">SP-A</span>\n        <span class=\"coverage-tile-slots\">LIVE</span>\n      </button>\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"forming\" aria-pressed=\"false\">\n        <span class=\"coverage-tile-abbr\">SP-B</span>\n        <span class=\"coverage-tile-slots\">1/3</span>\n      </button>\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"open\" aria-pressed=\"true\">\n        <span class=\"coverage-tile-abbr\">SP-C</span>\n        <span class=\"coverage-tile-slots\">0/3</span>\n      </button>\n    </div>\n  </div>\n  <div class=\"coverage-selection-bar\" data-status=\"open\">\n    <div class=\"coverage-selection-copy\">\n      <h3>Specimen Region C · Needs Leads</h3>\n      <p>0 of 3 co-leads confirmed (illustrative specimen only).</p>\n      <ul class=\"role-slots-list\" aria-label=\"Specimen role availability\">\n        <li class=\"role-slot-item\" data-seat=\"filled\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Lead</span><span class=\"role-slot-state\">Filled</span></li>\n        <li class=\"role-slot-item\" data-seat=\"shared\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Policy</span><span class=\"role-slot-state\">Covered temp · Open</span></li>\n        <li class=\"role-slot-item\" data-seat=\"open\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Tech</span><span class=\"role-slot-state\">Open</span></li>\n      </ul>\n    </div>\n  </div>\n</div>"
     }
   ]
 }

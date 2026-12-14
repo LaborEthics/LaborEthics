@@ -20,7 +20,9 @@ Thumbs.db
 # The patterns carry no brand name, so they still match after a fork renames the project.
 # tests/test_repo_hygiene.mjs holds the same list.
 firestore-submissions-*.json
+firestore-volunteers-*.json
 *-petition-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*.json
+*-volunteers-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*.json
 district-evidence-*.html
 district-evidence-*.csv
 *-district-counts*.csv

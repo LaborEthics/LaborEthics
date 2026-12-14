@@ -209,12 +209,12 @@ All panels, inputs, buttons, callout boxes, and table borders use crisp `0px` sq
   - `.footer-brand-head`: shared brand lockup (root wordmark alone on the Hub so it doesn't repeat the header descriptor above `.footer-headline`; `.masthead-role` on Platform; `BRAND / SUB` breadcrumb on Campaign/Tool pages).
   - `.footer-headline`: one concise, plain-English primary line in `paper-white` (`1rem`, weight `600`, `max-width: 56ch`) stating who runs the page or what it is for—no slogans or marketing jargon.
   - `.footer-note` *(optional)*: quieter secondary line in `ink-on-dark-muted` (`0.9rem`, `max-width: 60ch`) for disclaimers (e.g., government non-affiliation), GitHub/repo notes, or local-tool safety reminders.
-  - `.footer-groups`: two `.footer-col` lists (`<h2 class="footer-col-title">` + `.footer-links`) separating page/campaign links from platform/open-source links.
+  - `.footer-groups`: two `.footer-col` lists (`<h2 class="footer-col-title">` + `.footer-links`). Every public page shares the exact same two global columns (`Campaigns`: Active Campaigns, Find Your State, verified chapter campaigns; `Project`: Volunteer by State, For Organizers, Style Guide, GitHub) with `aria-current="page"` on the current page. Local `tools/*.html` pages share their own consistent two columns (`Local Tools` | `Docs & Code`). Both sets are checked for parity in `tests/test_design_system.mjs`.
 - **Footer Variants:**
-  - `.site-footer--hub` (`public/index.html`): root wordmark + umbrella worker-rights `.footer-headline` (never campaign-specific wording or redundant header role), `Campaigns` | `Organizers` links.
-  - `.site-footer--platform` (`public/platform/index.html`): `BRAND | FOR ORGANIZERS` lockup, organizer/open-source scope, `Campaigns` | `Open Source` links.
-  - `.site-footer--campaign` (`public/<region>/<slug>/index.html`): `BRAND / CAMPAIGN · REGION` lockup, collective organizer attribution in `.footer-headline`, independence disclaimer in `.footer-note`, optional hidden `#export-local-btn`, and `data-hub-link` on links back to the hub/platform so subdomain chapters resolve cleanly.
-  - `.site-footer--tool` (`public/style-guide/`, `tools/*.html`): `BRAND / TOOL` lockup, purpose in `.footer-headline`, repo/deployment note in `.footer-note`.
+  - `.site-footer--hub` (`public/index.html`): root wordmark + umbrella worker-rights `.footer-headline` + shared `Campaigns` | `Project` links.
+  - `.site-footer--platform` (`public/platform/index.html`): `BRAND | FOR ORGANIZERS` lockup, organizer/open-source scope, shared `Campaigns` | `Project` links.
+  - `.site-footer--campaign` (`public/<region>/<slug>/index.html`): `BRAND / CAMPAIGN · REGION` lockup, collective organizer attribution in `.footer-headline`, independence disclaimer in `.footer-note`, optional hidden `#export-local-btn`, and `data-hub-link` on global `Campaigns` | `Project` links so subdomain chapters resolve cleanly back to `laborethics.org`.
+  - `.site-footer--tool` (`public/style-guide/` with shared `Campaigns` | `Project` links; `tools/*.html` with `BRAND / TOOL` lockup, purpose in `.footer-headline`, local safety note in `.footer-note`, and local links).
 - Footers never include personal or founder email links; platform inquiries route to GitHub. Live specimens are published in `public/style-guide/index.html`.
 
 ### Reusable Civic Campaign Components

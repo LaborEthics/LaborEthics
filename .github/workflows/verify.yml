@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Java (for Firebase emulators)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
       - name: Run automated verification suites
         run: node tests/run_all.mjs
 
@@ -28,3 +34,9 @@ jobs:
 
       - name: Check design tokens match public/style-guide/tokens.json
         run: node scripts/sync_design_tokens.mjs --check
+
+      - name: Run Firestore security rules emulator tests
+        run: npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
+
+      - name: Run Storage security rules emulator tests
+        run: npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
