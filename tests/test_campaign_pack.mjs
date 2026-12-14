@@ -19,8 +19,10 @@ const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
 const source = read('public', 'campaign.js');
 const {
   CAMPAIGN_SCHEMA_VERSION,
+  CAMPAIGN_STATUSES,
   RECOMMENDED_MAX_AGE_DAYS,
   campaignFreshness,
+  campaignStatus,
   checkCampaignPack,
   isValidIsoDate,
   safeHttpsUrl
@@ -66,6 +68,25 @@ test('campaignFreshness flags packs older than RECOMMENDED_MAX_AGE_DAYS', () => 
   assert.ok(old.daysOld > RECOMMENDED_MAX_AGE_DAYS);
 });
 
+test('campaignStatus defaults omitted status to active and recognizes draft', () => {
+  assert.deepEqual(CAMPAIGN_STATUSES, ['draft', 'active']);
+  assert.equal(campaignStatus({}), 'active');
+  assert.equal(campaignStatus({ status: 'active' }), 'active');
+  assert.equal(campaignStatus({ status: 'draft' }), 'draft');
+});
+
+test('valid draft campaign pack with collaboration metadata passes validation', () => {
+  const draftPack = cloneStarter();
+  draftPack.status = 'draft';
+  draftPack.draft = {
+    stage: 'Initial Draft — Open for Volunteer Collaboration',
+    targetScope: 'US states without statewide job-posting pay-range laws.',
+    openQuestions: ['Which employer headcount threshold should be the default?'],
+    promotionChecklist: ['Verify target state statutes against official legislature sources.']
+  };
+  assert.deepEqual(checkCampaignPack(draftPack), []);
+});
+
 /* 2. Refusals */
 const refusals = [
   ['wrong schemaVersion', (p) => { p.schemaVersion = CAMPAIGN_SCHEMA_VERSION + 1; }, 'schemaVersion'],
@@ -81,7 +102,18 @@ const refusals = [
   ['javascript: text inside letter body', (p) => { p.letter.body = 'Click javascript:alert(1)'; }, 'plain text'],
   ['invalid recommendedMode', (p) => { p.recommendedMode = 'mysql'; }, 'recommendedMode'],
   ['duplicate companyOptions value', (p) => { p.companyOptions.push({ value: 'mercor', label: 'Mercor 2' }); }, 'duplicated'],
-  ['missing letter object', (p) => { delete p.letter; }, 'letter is missing']
+  ['missing letter object', (p) => { delete p.letter; }, 'letter is missing'],
+  ['invalid status value', (p) => { p.status = 'archived'; }, 'status must be "draft" or "active"'],
+  ['draft metadata on active pack', (p) => { p.status = 'active'; p.draft = { stage: 'Draft' }; }, 'draft metadata is only allowed when status is "draft"'],
+  ['draft metadata when status is omitted', (p) => { delete p.status; p.draft = { stage: 'Draft' }; }, 'draft metadata is only allowed when status is "draft"'],
+  ['non-object draft metadata', (p) => { p.status = 'draft'; p.draft = ['not-an-object']; }, 'draft must be an object'],
+  ['HTML tag in draft.stage', (p) => { p.status = 'draft'; p.draft = { stage: '<b>Draft</b>' }; }, 'plain text'],
+  ['HTML tag in draft.targetScope', (p) => { p.status = 'draft'; p.draft = { targetScope: 'States <script>alert(1)</script>' }; }, 'plain text'],
+  ['non-array draft.openQuestions', (p) => { p.status = 'draft'; p.draft = { openQuestions: 'Question?' }; }, 'list of plain-text items'],
+  ['empty item in draft.openQuestions', (p) => { p.status = 'draft'; p.draft = { openQuestions: ['   '] }; }, 'missing or empty'],
+  ['HTML tag in draft.openQuestions', (p) => { p.status = 'draft'; p.draft = { openQuestions: ['<b>Why?</b>'] }; }, 'plain text'],
+  ['non-array draft.promotionChecklist', (p) => { p.status = 'draft'; p.draft = { promotionChecklist: 'Check' }; }, 'list of plain-text items'],
+  ['javascript: link in draft.promotionChecklist', (p) => { p.status = 'draft'; p.draft = { promotionChecklist: ['Run javascript:alert(1)'] }; }, 'plain text']
 ];
 
 for (const [name, damage, expected] of refusals) {
@@ -129,7 +161,7 @@ for (const dirName of campaignDirs) {
 
   const freshness = campaignFreshness(pack);
   const sourceCount = pack.evidence.reduce((sum, row) => sum + row.sources.length, 0);
-  summaries.push(`${pack.slug}: ${pack.proposals.length} proposals, ${pack.evidence.length} evidence rows (${sourceCount} https sources), ${freshness.label}`);
+  summaries.push(`${pack.slug} [${campaignStatus(pack)}]: ${pack.proposals.length} proposals, ${pack.evidence.length} evidence rows (${sourceCount} https sources), ${freshness.label}`);
 }
 
 for (const line of summaries) console.log(line);

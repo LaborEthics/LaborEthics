@@ -297,6 +297,7 @@
         <span class="masthead-sub">CAMPAIGN BROWSER</span>
       </div>
       <nav class="masthead-nav" aria-label="Tool sections">
+        <a href="./index.html">Organizer Hub</a>
         <a href="#discover-heading">Discover</a>
         <a href="#inspect-heading">Inspect JSON</a>
         <a class="masthead-cta" href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Community Briefs</a>
@@ -423,17 +424,23 @@
       </div>
       <nav class="footer-groups" aria-label="Footer">
         <div class="footer-col">
-          <h2 class="footer-col-title">Local Pages</h2>
+          <h2 class="footer-col-title">Local Tools</h2>
           <ul class="footer-links">
-            <li><a href="../public/index.html">Labor Ethics Home</a></li>
-            <li><a href="../public/style-guide/index.html">Style Guide</a></li>
+            <li><a href="./index.html">Organizer Hub</a></li>
+            <li><a href="./manage-submissions.html">Submissions Desk</a></li>
+            <li><a href="./manage-volunteers.html">Volunteer Desk</a></li>
+            <li><a href="./browse-campaigns.html" aria-current="page">Campaign Browser</a></li>
+            <li><a href="../public/index.html">Public Hub Preview</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h2 class="footer-col-title">Open Source</h2>
+          <h2 class="footer-col-title">Docs &amp; Code</h2>
           <ul class="footer-links">
-            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
-            <li><a href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Community Briefs</a></li>
+            <li><a href="../docs/FIREBASE_SETUP.md">Firebase Runbook</a></li>
+            <li><a href="../docs/DEVELOPERS.md">Developers Guide</a></li>
+            <li><a href="../docs/CHAPTER_AGREEMENT.md">Chapter Agreement</a></li>
+            <li><a href="../SECURITY.md">Security Policy</a></li>
+            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a></li>
           </ul>
         </div>
       </nav>
@@ -444,6 +451,7 @@
     /* Same data-only Campaign Pack checks as public/campaign.js (inlined so this tool works over file:// too). */
     const CAMPAIGN_SCHEMA_VERSION = 1;
     const RECOMMENDED_MAX_AGE_DAYS = 180;
+    const CAMPAIGN_STATUSES = ['draft', 'active'];
     const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
     const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
     const OPTION_VALUE = /^[a-z0-9][a-z0-9_-]{0,48}$/;
@@ -487,6 +495,10 @@
       };
     }
 
+    function campaignStatus(pack) {
+      return pack?.status === 'draft' ? 'draft' : 'active';
+    }
+
     function checkCampaignPack(pack) {
       const problems = [];
       const add = (m) => { if (problems.length < 25) problems.push(m); };
@@ -495,12 +507,32 @@
         if (!isText(val)) { add(`${where} is missing or empty`); return; }
         if (UNSAFE_MARKUP.test(val)) add(`${where} contains HTML or javascript: links (must be plain text)`);
       };
+      const checkPlainTextList = (val, where) => {
+        if (!Array.isArray(val)) { add(`${where} must be a list of plain-text items`); return; }
+        val.forEach((entry, idx) => checkPlainText(entry, `${where}[${idx}]`));
+      };
 
       if (!isRecord(pack)) return ['Campaign pack is not a JSON object.'];
       if (pack.schemaVersion !== CAMPAIGN_SCHEMA_VERSION) {
         return [`schemaVersion is ${JSON.stringify(pack.schemaVersion)}; expected ${CAMPAIGN_SCHEMA_VERSION}.`];
       }
       if (!(typeof pack.slug === 'string' && SLUG.test(pack.slug))) add('slug must be lowercase hyphenated text');
+      if (has(pack, 'status') && !CAMPAIGN_STATUSES.includes(pack.status)) {
+        add('status must be "draft" or "active"');
+      }
+      const status = campaignStatus(pack);
+      if (has(pack, 'draft')) {
+        if (status !== 'draft') {
+          add('draft metadata is only allowed when status is "draft"');
+        } else if (!isRecord(pack.draft)) {
+          add('draft must be an object');
+        } else {
+          checkPlainText(pack.draft.stage, 'draft.stage', false);
+          checkPlainText(pack.draft.targetScope, 'draft.targetScope', false);
+          if (has(pack.draft, 'openQuestions')) checkPlainTextList(pack.draft.openQuestions, 'draft.openQuestions');
+          if (has(pack.draft, 'promotionChecklist')) checkPlainTextList(pack.draft.promotionChecklist, 'draft.promotionChecklist');
+        }
+      }
       checkPlainText(pack.title, 'title');
       checkPlainText(pack.headline, 'headline');
       checkPlainText(pack.summary, 'summary');
@@ -621,14 +653,18 @@
       downloadJsonBtn.hidden = false;
       verdictBox.dataset.status = 'pass';
 
+      const status = campaignStatus(pack);
       const statusRow = el('div', { class: 'status-row' },
+        el('span', { class: status === 'draft' ? 'campaign-status campaign-status--draft' : 'campaign-status' },
+          status === 'draft' ? 'Draft · Not Live Yet' : 'Active Brief'),
         el('span', { class: freshness.stale ? 'campaign-status campaign-status--alert' : 'campaign-status' }, freshness.label),
         el('span', { class: 'meta-label' }, `slug: ${pack.slug}`),
         el('span', { class: 'meta-label' }, `license: ${pack.license}`),
         el('span', { class: 'meta-label' }, `mode: ${pack.recommendedMode || 'static'}`)
       );
       verdictBox.replaceChildren(
-        el('div', { class: 'verdict-title' }, `VALID DATA-ONLY PACK — ${sourceLabel}`),
+        el('div', { class: 'verdict-title' },
+          status === 'draft' ? `VALID DATA-ONLY DRAFT PACK — ${sourceLabel}` : `VALID DATA-ONLY PACK — ${sourceLabel}`),
         statusRow
       );
 
@@ -641,6 +677,36 @@
         el('p', { class: 'verdict-detail' }, pack.summary)
       );
       previewRoot.append(headerBlock);
+
+      if (status === 'draft' && isRecord(pack.draft)) {
+        const hasStage = isText(pack.draft.stage);
+        const hasScope = isText(pack.draft.targetScope);
+        const hasQuestions = Array.isArray(pack.draft.openQuestions) && pack.draft.openQuestions.length > 0;
+        const hasChecklist = Array.isArray(pack.draft.promotionChecklist) && pack.draft.promotionChecklist.length > 0;
+        if (hasStage || hasScope || hasQuestions || hasChecklist) {
+          const draftBlock = el('div', { class: 'preview-block' });
+          draftBlock.append(el('h3', {}, 'Draft Collaboration & Open Questions'));
+          if (hasStage) {
+            draftBlock.append(el('p', { class: 'verdict-detail' }, el('strong', {}, 'Stage: '), document.createTextNode(pack.draft.stage)));
+          }
+          if (hasScope) {
+            draftBlock.append(el('p', { class: 'verdict-detail' }, el('strong', {}, 'Target scope: '), document.createTextNode(pack.draft.targetScope)));
+          }
+          if (hasQuestions) {
+            draftBlock.append(el('strong', {}, `Open Questions (${pack.draft.openQuestions.length})`));
+            const qOl = el('ol', { class: 'preview-list' });
+            for (const q of pack.draft.openQuestions) qOl.append(el('li', {}, q));
+            draftBlock.append(qOl);
+          }
+          if (hasChecklist) {
+            draftBlock.append(el('strong', {}, 'Before Promoting to Active'));
+            const cUl = el('ul', { class: 'preview-list' });
+            for (const item of pack.draft.promotionChecklist) cUl.append(el('li', {}, item));
+            draftBlock.append(cUl);
+          }
+          previewRoot.append(draftBlock);
+        }
+      }
 
       const propBlock = el('div', { class: 'preview-block' });
       propBlock.append(el('h3', {}, `Policy Proposals (${pack.proposals.length})`));

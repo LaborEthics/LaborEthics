@@ -10,6 +10,7 @@
 
 export const CAMPAIGN_SCHEMA_VERSION = 1;
 export const RECOMMENDED_MAX_AGE_DAYS = 180;
+export const CAMPAIGN_STATUSES = ['draft', 'active'];
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -56,6 +57,10 @@ export function campaignFreshness(pack, now = new Date()) {
   };
 }
 
+export function campaignStatus(pack) {
+  return pack?.status === 'draft' ? 'draft' : 'active';
+}
+
 /* Returns an array of problem descriptions. An empty list means the pack is safe and structurally sound. */
 export function checkCampaignPack(pack) {
   const problems = [];
@@ -72,6 +77,15 @@ export function checkCampaignPack(pack) {
       add(`${where} contains HTML markup or javascript: links (packs must be plain text)`);
     }
   };
+  const checkPlainTextList = (value, where) => {
+    if (!Array.isArray(value)) {
+      add(`${where} must be a list of plain-text items`);
+      return;
+    }
+    value.forEach((entry, idx) => {
+      checkPlainText(entry, `${where}[${idx}]`);
+    });
+  };
 
   if (!isRecord(pack)) return ['The campaign pack is not an object.'];
   if (pack.schemaVersion !== CAMPAIGN_SCHEMA_VERSION) {
@@ -80,6 +94,26 @@ export function checkCampaignPack(pack) {
 
   if (!(typeof pack.slug === 'string' && SLUG.test(pack.slug))) {
     add('slug must be lowercase letters, digits, and hyphens (e.g. "human-review-first")');
+  }
+  if (has(pack, 'status') && !CAMPAIGN_STATUSES.includes(pack.status)) {
+    add('status must be "draft" or "active"');
+  }
+  const status = campaignStatus(pack);
+  if (has(pack, 'draft')) {
+    if (status !== 'draft') {
+      add('draft metadata is only allowed when status is "draft"');
+    } else if (!isRecord(pack.draft)) {
+      add('draft must be an object');
+    } else {
+      checkPlainText(pack.draft.stage, 'draft.stage', false);
+      checkPlainText(pack.draft.targetScope, 'draft.targetScope', false);
+      if (has(pack.draft, 'openQuestions')) {
+        checkPlainTextList(pack.draft.openQuestions, 'draft.openQuestions');
+      }
+      if (has(pack.draft, 'promotionChecklist')) {
+        checkPlainTextList(pack.draft.promotionChecklist, 'draft.promotionChecklist');
+      }
+    }
   }
   checkPlainText(pack.title, 'title');
   checkPlainText(pack.headline, 'headline');
