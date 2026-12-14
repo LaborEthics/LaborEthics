@@ -21,11 +21,10 @@
   <!-- Intake mode: "firebase" collects signatures and optional screenshots in your Firebase project;
        "static" hides the database form so the site runs with zero backend, zero PII, and direct ZIP-to-lawmaker email. -->
   <meta name="intake-mode" content="firebase">
-  <!-- Optional (federated chapters in firebase mode): set a same-origin .js/.mjs config file
-       (such as ./firebase-config.js) so submissions go exclusively to your chapter's own Firebase project,
-       disabling fallback to /__/firebase/init.json on shared hosting.
-  <meta name="firebase-config" content="./firebase-config.js">
-  -->
+  <!-- Firebase mode: the same-origin .js config this page saves to (docs/FIREBASE_SETUP.md, step 5).
+       Works on any static host and disables fallback to /__/firebase/init.json. The ../../<st>/<slug>/ form
+       resolves to the same file at /ny/human-review-first/ and at ny.laborethics.org/human-review-first/. -->
+  <meta name="firebase-config" content="../../ny/human-review-first/firebase-config.js">
   <!-- Optional (static mode only): set an https:// link to an external petition (e.g. Action Network or Coworker.org).
   <meta name="external-petition-url" content="https://example.org/petition">
   -->
@@ -726,24 +725,25 @@ Thanks.</textarea>
           <span class="masthead-sub">HUMAN REVIEW FIRST · NY</span>
         </div>
         <p class="footer-headline">Organized by New York job seekers.</p>
-        <p class="footer-note">Independent grassroots campaign—not affiliated with any government agency.</p>
+        <p class="footer-note">Independent grassroots campaign — not affiliated with any government agency.</p>
         <button type="button" id="export-local-btn" class="btn-footer-link" hidden>Export Locally Staged Packet (JSON)</button>
       </div>
       <nav class="footer-groups" aria-label="Footer">
         <div class="footer-col">
-          <h2 class="footer-col-title">This Campaign</h2>
+          <h2 class="footer-col-title">Campaigns</h2>
           <ul class="footer-links">
-            <li><a href="#platforms">Who Does This</a></li>
-            <li><a href="#albany-contacts">Email Lawmakers</a></li>
-            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="../../#campaigns" data-hub-link="#campaigns">Active Campaigns</a></li>
+            <li><a href="../../#find-your-state" data-hub-link="#find-your-state">Find Your State</a></li>
+            <li><a href="./" aria-current="page">Human Review First · NY</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h2 class="footer-col-title">Built on Labor Ethics</h2>
+          <h2 class="footer-col-title">Project</h2>
           <ul class="footer-links">
-            <li><a href="../../" data-hub-link="">All Campaigns</a></li>
+            <li><a href="../../volunteer/" data-hub-link="volunteer/">Volunteer by State</a></li>
             <li><a href="../../platform/" data-hub-link="platform/">For Organizers</a></li>
-            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">Open Source (GitHub)</a></li>
+            <li><a href="../../style-guide/" data-hub-link="style-guide/">Style Guide</a></li>
+            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a></li>
           </ul>
         </div>
       </nav>

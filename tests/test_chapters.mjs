@@ -253,11 +253,17 @@ test('resolveFirebaseConfigSpec refuses cross-origin, protocol-relative, query, 
 test('resolveHubLinkHref resolves Phase 1 relative and Phase 2 cross-subdomain hub links safely', () => {
   const phase1Base = 'http://127.0.0.1:5050/ny/human-review-first/';
   assert.equal(resolveHubLinkHref('../../', '', phase1Base), 'http://127.0.0.1:5050/');
+  assert.equal(resolveHubLinkHref('../../', '#campaigns', phase1Base), 'http://127.0.0.1:5050/#campaigns');
+  assert.equal(resolveHubLinkHref('../../', '#find-your-state', phase1Base), 'http://127.0.0.1:5050/#find-your-state');
   assert.equal(resolveHubLinkHref('../../', 'platform/', phase1Base), 'http://127.0.0.1:5050/platform/');
+  assert.equal(resolveHubLinkHref('../../', 'style-guide/', phase1Base), 'http://127.0.0.1:5050/style-guide/');
 
   const phase2Base = 'https://ny.laborethics.org/human-review-first/';
   assert.equal(resolveHubLinkHref('https://laborethics.org/', '', phase2Base), 'https://laborethics.org/');
+  assert.equal(resolveHubLinkHref('https://laborethics.org/', '#campaigns', phase2Base), 'https://laborethics.org/#campaigns');
+  assert.equal(resolveHubLinkHref('https://laborethics.org/', '#find-your-state', phase2Base), 'https://laborethics.org/#find-your-state');
   assert.equal(resolveHubLinkHref('https://laborethics.org', 'platform/', phase2Base), 'https://laborethics.org/platform/');
+  assert.equal(resolveHubLinkHref('https://laborethics.org', 'style-guide/', phase2Base), 'https://laborethics.org/style-guide/');
 
   assert.equal(resolveHubLinkHref('https://evil.com/', '', phase2Base), 'https://laborethics.org/');
   assert.equal(resolveHubLinkHref('https://laborethics.org/', '../evil', phase2Base), 'https://laborethics.org/');
@@ -297,7 +303,7 @@ test('all HTML files under public/ have no placeholders, inline styles, or inlin
 });
 
 /* 7. Multi-site Firebase Hosting config generator */
-const { buildHostingConfig } = await import(
+const { buildHostingConfig, buildNetlifyHeaders } = await import(
   pathToFileURL(join(ROOT, 'scripts', 'build_hosting_config.mjs')).href
 );
 
@@ -309,6 +315,13 @@ test('committed firebase.json matches buildHostingConfig(public/chapters.json)',
   assert.deepEqual(current, expected);
 });
 
+test('committed public/_headers matches the firebase.json headers (same CSP on Netlify)', () => {
+  assert.equal(read('public', '_headers'), buildNetlifyHeaders());
+  const csp = JSON.parse(read('firebase.json')).hosting.headers[0].headers
+    .find((h) => h.key === 'Content-Security-Policy').value;
+  assert.ok(read('public', '_headers').includes(`  Content-Security-Policy: ${csp}\n`));
+});
+
 test('buildHostingConfig builds multi-site targets cleanly for forceMultisite and Phase 2 registries', () => {
   const baselineHeaders = JSON.parse(read('firebase.json')).hosting.headers;
 
@@ -316,8 +329,8 @@ test('buildHostingConfig builds multi-site targets cleanly for forceMultisite an
   assert.ok(Array.isArray(preview.hosting));
   assert.deepEqual(preview.hosting.map((h) => h.target), ['hub', 'ny']);
   assert.deepEqual(preview.hosting[0].redirects, [
-    { source: '/ny/human-review-first', destination: 'https://ny.laborethics.org/human-review-first', type: 301 },
-    { source: '/ny/human-review-first/**', destination: 'https://ny.laborethics.org/human-review-first', type: 301 }
+    { source: '/ny/human-review-first', destination: 'https://ny.laborethics.org/human-review-first/', type: 301 },
+    { source: '/ny/human-review-first/**', destination: 'https://ny.laborethics.org/human-review-first/', type: 301 }
   ]);
 
   const twoState = {
@@ -351,8 +364,8 @@ test('buildHostingConfig builds multi-site targets cleanly for forceMultisite an
 
   assert.equal(hub.redirects.length, 4);
   assert.deepEqual(hub.redirects.slice(2), [
-    { source: '/ca/human-review-first', destination: 'https://ca.laborethics.org/human-review-first', type: 301 },
-    { source: '/ca/human-review-first/**', destination: 'https://ca.laborethics.org/human-review-first', type: 301 }
+    { source: '/ca/human-review-first', destination: 'https://ca.laborethics.org/human-review-first/', type: 301 },
+    { source: '/ca/human-review-first/**', destination: 'https://ca.laborethics.org/human-review-first/', type: 301 }
   ]);
 
   // NY has hasStateIndex=true -> "/" rewrite to /ny/index.html and no "/" 302 redirect
@@ -363,13 +376,15 @@ test('buildHostingConfig builds multi-site targets cleanly for forceMultisite an
     { source: '/human-review-first/**', destination: '/ny/human-review-first/index.html' }
   ]);
 
-  // CA has hasStateIndex=false -> "/" 302 redirect to /human-review-first + platform/style-guide 301s
+  // CA has hasStateIndex=false -> "/" 302 redirect to /human-review-first/ + platform/volunteer/style-guide 301s
   assert.deepEqual(ca.redirects, [
-    { source: '/platform', destination: 'https://laborethics.org/platform', type: 301 },
-    { source: '/platform/**', destination: 'https://laborethics.org/platform', type: 301 },
-    { source: '/style-guide', destination: 'https://laborethics.org/style-guide', type: 301 },
-    { source: '/style-guide/**', destination: 'https://laborethics.org/style-guide', type: 301 },
-    { source: '/', destination: '/human-review-first', type: 302 }
+    { source: '/platform', destination: 'https://laborethics.org/platform/', type: 301 },
+    { source: '/platform/**', destination: 'https://laborethics.org/platform/', type: 301 },
+    { source: '/volunteer', destination: 'https://laborethics.org/volunteer/', type: 301 },
+    { source: '/volunteer/**', destination: 'https://laborethics.org/volunteer/', type: 301 },
+    { source: '/style-guide', destination: 'https://laborethics.org/style-guide/', type: 301 },
+    { source: '/style-guide/**', destination: 'https://laborethics.org/style-guide/', type: 301 },
+    { source: '/', destination: '/human-review-first/', type: 302 }
   ]);
   assert.deepEqual(ca.rewrites, [
     { source: '/human-review-first', destination: '/ca/human-review-first/index.html' },
@@ -382,6 +397,46 @@ test('buildHostingConfig builds multi-site targets cleanly for forceMultisite an
   assert.throws(() => buildHostingConfig(mismatched), /expected "ca\.laborethics\.org"/);
 });
 
+test('firebase.json sets trailingSlash: true and every relative ./ or ../ asset in public HTML resolves', () => {
+  const current = JSON.parse(read('firebase.json'));
+  assert.equal(current.hosting.trailingSlash, true);
+
+  const preview = buildHostingConfig(shipped(), { forceMultisite: true });
+  for (const target of preview.hosting) {
+    assert.equal(target.trailingSlash, true, `${target.target} must preserve trailingSlash: true`);
+  }
+
+  const publicDir = join(ROOT, 'public');
+  const htmlFiles = findHtmlFiles(publicDir);
+  for (const file of htmlFiles) {
+    const rel = relative(publicDir, file).replace(/\\/g, '/');
+    const dirPath = rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '/')}`;
+    const bases = [{ url: `https://laborethics.org${dirPath}`, slugPath: '' }];
+    if (/^[a-z]{2}\/[^/]+\/index\.html$/.test(rel)) {
+      const st = rel.slice(0, 2);
+      const slugPath = dirPath.slice(3);
+      bases.push({ url: `https://${st}.laborethics.org${slugPath}`, slugPath });
+    }
+
+    const stripped = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const refs = [...stripped.matchAll(/\b(?:href|src|content)\s*=\s*"(\.[^"]*)"/gi)]
+      .map((m) => m[1])
+      .filter(Boolean);
+
+    for (const { url: base, slugPath } of bases) {
+      for (const ref of new Set(refs)) {
+        const resolved = new URL(ref, base).pathname;
+        // On Phase 2 chapter subdomains, ./ resolves to /<slug>/ which Firebase Hosting rewrites to /<st>/<slug>/index.html.
+        const effective = slugPath && resolved === slugPath ? dirPath : resolved;
+        const asFile = join(publicDir, effective.replace(/^\/+/, ''));
+        const asDir = join(publicDir, effective.replace(/^\/+/, '').replace(/\/$/, ''), 'index.html');
+        const exists = effective === '/' ? existsSync(join(publicDir, 'index.html')) : (existsSync(asFile) || existsSync(asDir));
+        assert.ok(exists, `public/${rel} reference "${ref}" resolved to missing path "${resolved}" from ${base}`);
+      }
+    }
+  }
+});
+
 /* 8. Local emulator ports and organizer-desk bucket CORS (docs/FIREBASE_SETUP.md) */
 test('firebase.json emulator ports match the ports the client code connects to', () => {
   const { emulators } = JSON.parse(read('firebase.json'));
@@ -391,19 +446,30 @@ test('firebase.json emulator ports match the ports the client code connects to',
     assert.ok(match, `${rel} no longer contains ${pattern}`);
     return Number(match[1]);
   };
-  for (const rel of ['public/app.js', 'tools/manage-submissions.mjs']) {
+  for (const rel of ['public/app.js', 'public/volunteer.js', 'tools/manage-submissions.mjs', 'tools/manage-volunteers.mjs']) {
     assert.equal(portIn(rel, /connectFirestoreEmulator\(db, '127\.0\.0\.1', (\d+)\)/), emulators.firestore.port, `${rel} Firestore port`);
+  }
+  for (const rel of ['public/app.js', 'tools/manage-submissions.mjs']) {
     assert.equal(portIn(rel, /connectStorageEmulator\(storage, '127\.0\.0\.1', (\d+)\)/), emulators.storage.port, `${rel} Storage port`);
   }
-  assert.equal(
-    portIn('tools/manage-submissions.mjs', /connectAuthEmulator\(auth, 'http:\/\/127\.0\.0\.1:(\d+)'/),
-    emulators.auth.port,
-    'organizer desk Auth port'
-  );
+  for (const rel of ['tools/manage-submissions.mjs', 'tools/manage-volunteers.mjs']) {
+    assert.equal(
+      portIn(rel, /connectAuthEmulator\(auth, 'http:\/\/127\.0\.0\.1:(\d+)'/),
+      emulators.auth.port,
+      `${rel} Auth port`
+    );
+  }
 });
 
 test('committed public/firebase-config.js never points live visitors at the emulators', () => {
   assert.match(read('public/firebase-config.js'), /^export const USE_FIREBASE_EMULATORS = false;$/m);
+  const walk = (dir) => readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
+  const pageConfigs = walk('public').filter((rel) => /(^|\/)firebase-config\.m?js$/.test(rel));
+  assert.ok(pageConfigs.length >= 1);
+  for (const rel of pageConfigs) {
+    assert.doesNotMatch(read(rel), /USE_FIREBASE_EMULATORS\s*=\s*true/, `${rel} must not enable the emulators`);
+  }
 });
 
 test('firebase/storage.cors.json only lets the local organizer desk download screenshots', () => {
