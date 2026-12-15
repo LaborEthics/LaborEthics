@@ -29,7 +29,7 @@ const LOCAL_STORAGE_KEY = `le_volunteers_v1_${location.pathname.replace(/[^a-z0-
 
 const ROLE_LABELS = {
   state_lead: 'Chapter Co-Lead',
-  research: 'Policy & Lawmaker Verification',
+  research: 'Policy, Drafts & Lawmaker Verification',
   tech: 'Technical & Region Pack',
   general_volunteer: 'Backup / General State Volunteer'
 };
@@ -406,9 +406,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const desc = region ? describeRegionCoverage(region, state.pack?.unitLabel, tracks) : null;
     const previousVal = roleSelect.value;
 
-    const options = (desc ? desc.roles : tracks.map((t) => ({ id: t.id, label: t.label, optionSuffix: 'Open' }))).map((r) =>
-      el('option', { value: r.id }, `${r.label} — ${r.optionSuffix}`)
-    );
+    const options = (desc ? desc.roles : tracks.map((t) => ({ id: t.id, label: t.label, optionSuffix: 'Open' }))).map((r) => {
+      const displayLabel = r.id === 'research' && r.label === 'Policy & Lawmaker Verification'
+        ? ROLE_LABELS.research
+        : r.label;
+      return el('option', { value: r.id }, `${displayLabel} — ${r.optionSuffix}`);
+    });
     options.push(el('option', { value: 'general_volunteer' }, 'Backup / General State Volunteer'));
     roleSelect.replaceChildren(...options);
 

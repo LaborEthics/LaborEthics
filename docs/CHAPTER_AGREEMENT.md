@@ -30,27 +30,27 @@ For the full technical and DNS architecture behind chapters, see **[docs/CHAPTER
 
 ## 4. Supporter Privacy & Federated Data Custody
 
-- **Static mode by default:** Every new chapter starts in no-database mode (`<meta name="intake-mode" content="static">`), collecting zero personal data and requiring no privacy officer or cloud backend.
+- **Static mode by default:** Every new chapter starts in no-database mode (`intake.mode: "static"` -> `<meta name="intake-mode" content="static">`), collecting zero personal data and requiring no privacy officer or cloud backend.
 - **Optional private petition mode (`intake-mode="firebase"`):** A chapter that chooses to collect constituent signatures or screenshots must:
-  1. Host its Firestore and Storage database inside **its own Firebase project** (configured via `<meta name="firebase-config">` on its campaign HTML page—isolated from `laborethics.org` and other state chapters).
-  2. Keep `firebase/firestore.rules` and `firebase/storage.rules` strictly write-only (`read`/`update`/`delete` closed to the public), never publish raw user submissions or screenshots on a public web page, and handle organizer exports locally using [tools/manage-submissions.html](../tools/manage-submissions.html) or [tools/district-evidence/](../tools/district-evidence/).
+  1. Host its Firestore and Storage database inside **its own Firebase project** (configured via `public/<st>/<slug>/firebase-config.js` and `<meta name="firebase-config">` on its compiled campaign page—isolated from `laborethics.org` and other state chapters).
+  2. Deploy the isolated write-only rules generated for that chapter (`firebase/chapters/<st>-<slug>.firestore.rules` and `firebase/chapters/<st>-<slug>.storage.rules`, keeping `read`/`update`/`delete` closed to the public), never publish raw user submissions or screenshots on a public web page, and handle organizer exports locally using [tools/manage-submissions.html](../tools/manage-submissions.html) or [tools/district-evidence/](../tools/district-evidence/).
   3. Act as the sole, independent data controller for its own Firebase project and constituent submissions: name the chapter itself as data controller in the page's privacy notice, publish a working chapter contact email, and delete raw personal data on schedule (within 30 days after the targeted legislative session or stated deletion date).
 
-## 5. Shared Repository, Placard Design & Pull-Request Workflow
+## 5. Two-Repository Workflow, Central Hosting & Placard Design
 
-- Chapter campaign pages (`public/<st>/...`) and region configs (`regions/us-<st>.config.json`, `public/regions/us-<st>.json`) live in the shared upstream repository under [`.github/CODEOWNERS`](../.github/CODEOWNERS).
-- Chapters keep the zero-bundler architecture, strict CSP (`script-src 'self'`, `style-src 'self'`), WCAG AA accessibility, and Inverted Labor Compliance Placard design tokens ([DESIGN.md](./DESIGN.md)), and propose engine or copy improvements back to `main` via pull request so all states benefit.
-- Every pull request must pass automated repository checks (`node tests/run_all.mjs` and `node scripts/build_hosting_config.mjs --check`).
+- State statute checks and committee summaries (`campaigns/<slug>/states/us-<st>.json`) live in **`github.com/laborethics/campaigns`**, while state lawmaker configs (`regions/us-<st>.config.json`, `public/regions/us-<st>.json`) and compiled chapter pages (`public/<st>/...`) live in **`github.com/laborethics/LaborEthics`** under [`.github/CODEOWNERS`](../.github/CODEOWNERS) and are hosted centrally by Labor Ethics at `<state>.laborethics.org` (state teams run zero web servers).
+- Chapters keep the zero-bundler architecture, strict CSP (`script-src 'self'`, `style-src 'self'`), WCAG AA accessibility, and Inverted Labor Compliance Placard design tokens ([DESIGN.md](./DESIGN.md)), and propose engine or copy improvements via pull request so all states benefit.
+- Every pull request must pass automated repository checks (`node scripts/validate.mjs` in `laborethics/campaigns`, and `node tests/run_all.mjs`, `node scripts/sync_campaigns.mjs --check`, and `node scripts/build_hosting_config.mjs --check` in `laborethics/LaborEthics`).
 
-## 6. Organizer Contacts
+## 6. Organizer Contacts (1 to 3 Local Volunteers)
 
-- Each chapter maintains at least **two named organizer contacts** (names and reachable email addresses) privately on file with the Labor Ethics maintainers so ownership never stalls on a single person.
+- Each chapter is formed by **1 to 3 local volunteers** and keeps at least **one verified organizer contact** (name and reachable email address) privately on file with the Labor Ethics maintainers to launch, adding a backup co-lead contact as others join so stewardship never stalls on a single person.
 - Public attribution on the campaign page may remain collective (for example, *"Organized by California job seekers"*) so individual job seekers do not risk employer retaliation.
 
 ## 7. Ending Affiliation & Subdomain Safety
 
 - Either the chapter organizers or the Labor Ethics maintainers may end the chapter affiliation at any time with notice in a GitHub issue or by email.
-- If a chapter winds down or stops maintaining its pages, organizers must notify the maintainers **before** deleting any external Firebase project or hosting resource.
+- If a chapter winds down or pauses petition intake, organizers must notify the maintainers **before** disabling or deleting any chapter-owned Firebase project.
 - Upon termination or prolonged unresponsiveness on stale/broken legal data, the maintainers may remove the chapter's entry from `public/chapters.json`, take down or redirect `<state>.laborethics.org`, and remove any chapter DNS records immediately to prevent subdomain takeover or stale constituent routing.
 - All MIT-licensed code and CC0-1.0 campaign copy remain free for the former chapter to continue hosting under its own brand and domain.
 
@@ -63,13 +63,13 @@ When opening a `Chapter: [State]` issue on GitHub to request an affiliated chapt
 ```markdown
 ### State Chapter Request: [State Name] (`US-[XX]`)
 
-- **Primary & backup organizer contacts (GitHub handles; private emails sent to maintainers):** @handle1, @handle2
+- **Verified organizer contact(s) (1–3 local volunteers; GitHub handle(s) + private email(s) sent to maintainers):** @handle1 (optional co-leads: @handle2, @handle3)
 - **Target campaign(s):** e.g., `human-review-first`
-- **Intake mode:** `static` (recommended default) | `firebase` (own Firebase project ID: `...`)
-- **Chapter contact email for public privacy/press inquiries (if using Firebase):** ...
+- **Intake mode:** `static` (recommended default — zero database) | `firebase` (chapter-owned Firebase project ID: `...`)
+- **Chapter contact email for public privacy/press inquiries (required if using Firebase):** ...
 - **Verification checklist:**
-  - [ ] Hand-verified `regions/us-<xx>.config.json` and `public/regions/us-<xx>.json` against official legislature sites
-  - [ ] Updated `docs/research/README.md` ledger row from preliminary to verified
-  - [ ] Added `public/<xx>/<slug>/index.html` passing `node tests/run_all.mjs`
+  - [ ] Signed up on `https://laborethics.org/volunteer/` so maintainers can confirm coverage
+  - [ ] Authored `campaigns/<slug>/states/us-<xx>.json` in `laborethics/campaigns` passing `node scripts/validate.mjs`
+  - [ ] Hand-verified `regions/us-<xx>.config.json` and `public/regions/us-<xx>.json` against official legislature `.gov` sites (`regions/AGENTS.md`) and updated `docs/research/README.md` from preliminary to verified
   - [ ] Reviewed and agreed to `docs/CHAPTER_AGREEMENT.md`
 ```

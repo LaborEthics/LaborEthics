@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Volunteer &amp; State Coverage — Labor Ethics</title>
-  <meta name="description" content="Join a 1–3 person state chapter team for Labor Ethics across organizing, policy verification, or technical setup, and view current US state coverage.">
+  <meta name="description" content="Join a 1 to 3 person state chapter team at &lt;state&gt;.laborethics.org with zero web hosting to manage, and view current US state coverage.">
   <meta name="theme-color" content="#11161F">
   <!-- Fork configuration:
        - coverage-pack: JSON file of subdivisions, target lead bounds, and optional tile grid.
@@ -61,28 +61,32 @@
               <h1 id="main-heading" tabindex="-1">Help Launch a State Chapter.</h1>
 
               <p class="hero-lead">
-                Labor laws differ from state to state, so each Labor Ethics chapter is a small team of <strong>1 to 3 local volunteers</strong>.
+                Each chapter runs at <code class="inline-code">&lt;state&gt;.laborethics.org</code> (starting with <code class="inline-code">ny.laborethics.org</code>) with <strong>1 to 3 local volunteers</strong>—and zero web hosting to manage.
               </p>
 
-              <!-- copy:subdomain — chapters live at /<st>/<slug>/ today; update at Phase 2 subdomain cutover -->
               <p class="hero-sub">
-                One person can cover two roles to start and hand one off when someone else joins. A state page goes live on laborethics.org once its lawmaker contacts and legal citations are checked by hand.
+                You never buy a domain, run a server, manage a database, or edit HTML. One person can launch a state solo and welcome co-leads as others sign up, with step-by-step <code class="inline-code">AGENTS.md</code> guides for every role.
               </p>
 
               <ol class="proposal-list" aria-label="Three core roles in each state">
                 <li>
                   <strong>Chapter Co-Lead.</strong>
-                  <span>Coordinate launch milestones, keep the state page current each legislative session, and steer local outreach.</span>
+                  <span>Coordinate your state's launch, keep committee contacts current each legislative session, and steer local outreach.</span>
                 </li>
                 <li>
-                  <strong>Policy &amp; Lawmaker Verification.</strong>
-                  <span>Check state labor statutes, committee assignments, and official lawmaker contacts against primary sources.</span>
+                  <strong>Policy, Drafts &amp; Lawmaker Verification.</strong>
+                  <span>Confirm your state's current law gap and key committees in plain text (no coding), or help settle open questions on draft proposals.</span>
                 </li>
                 <li>
                   <strong>Technical &amp; Region Pack.</strong>
-                  <span>Build the ZIP-to-district lawmaker directory and submit page updates in the shared repository.</span>
+                  <span>Run the region script to map 5-digit ZIP codes to state lawmakers and spot-check 5 ZIPs against your legislature's official <code class="inline-code">.gov</code> lookup.</span>
                 </li>
               </ol>
+
+              <!-- copy:fork — replace upstream campaigns repo link on independent forks -->
+              <p class="hero-sub">
+                Want to see the four launch steps or help research cross-state proposals right away? Read <a href="../platform/">For Organizers</a>, browse <a href="../drafts/">Draft Proposals</a>, or join <a href="https://github.com/laborethics/campaigns" target="_blank" rel="noopener noreferrer">laborethics/campaigns on GitHub</a>.
+              </p>
 
               <!-- copy:fork — replace or remove non-US fork note on independent forks -->
               <p class="loophole-note">
@@ -131,7 +135,7 @@
                 <span id="volunteer-role-hint" class="hint">Willing to cover a second open role temporarily? Mention it in your note.</span>
                 <select id="volunteer-role" name="role" required data-error="volunteer-role-error" aria-describedby="volunteer-role-hint">
                   <option value="state_lead">Chapter Co-Lead</option>
-                  <option value="research">Policy &amp; Lawmaker Verification</option>
+                  <option value="research">Policy, Drafts &amp; Lawmaker Verification</option>
                   <option value="tech">Technical &amp; Region Pack</option>
                   <option value="general_volunteer">Backup / General State Volunteer</option>
                 </select>

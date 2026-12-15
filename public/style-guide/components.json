@@ -431,6 +431,38 @@
         "1-column mobile stack (<= 560px)"
       ],
       "html": "<div class=\"campaign-flow\">\n  <ol class=\"campaign-flow-steps\" aria-label=\"Specimen campaign flow\">\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">01</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step One</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the first stage.</p>\n    </li>\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">02</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step Two</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the second stage.</p>\n    </li>\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">03</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step Three</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the third stage.</p>\n    </li>\n    <li class=\"campaign-flow-step\">\n      <span class=\"campaign-flow-num\">04</span>\n      <h3 class=\"campaign-flow-title\">Specimen Step Four</h3>\n      <p class=\"campaign-flow-desc\">Placeholder summary of the fourth stage.</p>\n    </li>\n  </ol>\n  <div class=\"campaign-flow-notes\">\n    <p class=\"campaign-flow-note\"><strong>Specimen status note:</strong> Placeholder summary for local chapter status.</p>\n    <p class=\"campaign-flow-note\"><strong>Specimen fork note:</strong> Placeholder summary for independent reuse.</p>\n  </div>\n</div>"
+    },
+    {
+      "id": "campaign-pipeline",
+      "name": "Campaign Pipeline & State Filter",
+      "category": "civic",
+      "status": "stable",
+      "cssSection": "Campaign Pipeline & State Filter (/drafts/)",
+      "classes": [
+        ".pipeline-filter-bar",
+        ".pipeline-filter-status",
+        ".pipeline-ledger",
+        ".pipeline-group",
+        ".pipeline-group-head",
+        ".pipeline-state-banner",
+        ".pipeline-disclosure",
+        ".pipeline-questions-list",
+        ".pipeline-card-actions",
+        ".pipeline-community-box"
+      ],
+      "specimenId": "specimen-campaign-pipeline",
+      "summary": "State eligibility filter bar, three-tier pipeline group headers, per-card state status banners (live, verifying, ready, draft, excluded), and collapsible open-question disclosures for /drafts/.",
+      "whenToUse": "Use on /drafts/ to let contributors filter campaign maturity stages by state and inspect open policy questions or state-specific launch readiness.",
+      "whenNotToUse": "Do not embed unverified counts or HTML injected from JSON inside .pipeline-state-banner.",
+      "accessibility": "Pair the state <select> with an explicit <label for=\"...\">, announce filter changes in an aria-live=\"polite\" .pipeline-filter-status region, and keep <summary> free of headings.",
+      "variants": [
+        ".pipeline-state-banner[data-state=\"live\"] (valid-green wash)",
+        ".pipeline-state-banner[data-state=\"verifying\"] (safety-yellow highlight)",
+        ".pipeline-state-banner[data-state=\"ready\"] (civic-blue wash)",
+        ".pipeline-state-banner[data-state=\"draft\"] (cool-slate ledger)",
+        ".pipeline-state-banner[data-state=\"excluded\"] (alert-red left rule)"
+      ],
+      "html": "<div class=\"pipeline-filter-bar\">\n  <div class=\"field\">\n    <label for=\"specimen-state-filter\">Check status for a state</label>\n    <select id=\"specimen-state-filter\">\n      <option value=\"\">All states (overview)</option>\n      <option value=\"US-ST\">Specimen State (ST)</option>\n    </select>\n  </div>\n  <p class=\"pipeline-filter-status\" aria-live=\"polite\">Showing specimen pipeline status.</p>\n</div>\n<div class=\"pipeline-ledger\">\n  <section class=\"pipeline-group\" aria-label=\"Specimen pipeline group\">\n    <div class=\"pipeline-group-head\">\n      <h2>Specimen Stage</h2>\n      <p class=\"pipeline-group-sub\">Illustrative stage summary</p>\n    </div>\n    <ul class=\"campaign-list\">\n      <li class=\"campaign-card\">\n        <div class=\"campaign-card-head\">\n          <h3>Specimen Policy Brief</h3>\n          <span class=\"campaign-status campaign-status--draft\">Draft · Specimen</span>\n        </div>\n        <div class=\"pipeline-state-banner\" data-state=\"ready\">\n          <strong>Ready for a Specimen State Team</strong>\n          <p>Illustrative state-eligibility banner using textContent only.</p>\n        </div>\n        <details class=\"pipeline-disclosure\">\n          <summary>Specimen open questions</summary>\n          <ol class=\"pipeline-questions-list\">\n            <li>Specimen open question one.</li>\n          </ol>\n        </details>\n        <div class=\"pipeline-card-actions\">\n          <a class=\"btn-primary\" href=\"#specimen\"><span>Specimen Action</span></a>\n        </div>\n      </li>\n    </ul>\n  </section>\n</div>"
     }
   ]
 }

@@ -309,6 +309,61 @@ function rulesPostalPattern(rules, regionCode) {
   return line?.[1]?.replace(/\\\\/g, '\\');
 }
 
+function extractProjectId(jsText) {
+  return jsText.match(/\bprojectId\s*:\s*["']([^"']+)["']/)?.[1]?.trim() || '';
+}
+
+function resolveCampaignOperator(chaptersRegistry, { relPath, region, campaign }) {
+  if (!chaptersRegistry || !Array.isArray(chaptersRegistry.chapters)) return 'official';
+  const matchRel = relPath.replace(/\\/g, '/').match(/^public\/([a-z]{2})\/([^/]+)\/index\.html$/);
+  const pathSuffix = matchRel ? `/${matchRel[1]}/${matchRel[2]}/` : '';
+  const ch = chaptersRegistry.chapters.find((c) => c.region === region);
+  if (ch && ch.campaigns?.some((entry) => entry.campaign === campaign || (pathSuffix && entry.url.endsWith(pathSuffix)))) {
+    return ch.operator || 'official';
+  }
+  return 'official';
+}
+
+export function validateFirebasePageRules({
+  relPath,
+  declaredRegion,
+  declaredCampaign,
+  pattern,
+  operator,
+  firestoreRules,
+  storageRules,
+  firebaseConfigMeta,
+  chapterProjectId,
+  officialProjectId,
+  rootFirestoreRules
+}) {
+  if (operator === 'chapter') {
+    assert.ok(firebaseConfigMeta !== undefined,
+      `${relPath} is an operator:"chapter" firebase page and must declare <meta name="firebase-config">`);
+    assert.ok(chapterProjectId, `${relPath}: chapter firebase-config must declare a non-empty projectId`);
+    if (officialProjectId) {
+      assert.notEqual(chapterProjectId, officialProjectId,
+        `${relPath}: chapter firebase-config projectId "${chapterProjectId}" must differ from official hub projectId`);
+    }
+    if (rootFirestoreRules) {
+      const rootRegions = rulesList(rootFirestoreRules, 'isValidRegion') || [];
+      assert.ok(!rootRegions.includes(declaredRegion),
+        `root firebase/firestore.rules must not accept outside chapter region ${declaredRegion}`);
+    }
+  }
+
+  assert.ok(rulesList(firestoreRules, 'isValidRegion')?.includes(declaredRegion),
+    `isValidRegion() does not accept ${declaredRegion} for ${relPath}`);
+  assert.ok(rulesList(firestoreRules, 'isValidCampaign')?.includes(declaredCampaign),
+    `isValidCampaign() does not accept ${declaredCampaign} for ${relPath}`);
+  assert.ok(rulesList(storageRules, 'isAcceptedRegion')?.includes(declaredRegion),
+    `isAcceptedRegion() does not accept ${declaredRegion} for ${relPath}`);
+  assert.ok(rulesList(storageRules, 'isAcceptedCampaign')?.includes(declaredCampaign),
+    `isAcceptedCampaign() does not accept ${declaredCampaign} for ${relPath}`);
+  assert.equal(rulesPostalPattern(firestoreRules, declaredRegion), pattern,
+    `postal pattern for ${declaredRegion} in firestore.rules, for ${relPath}`);
+}
+
 // A fork that runs without Firebase may delete the firebase/ rules files; then there is nothing to keep in step.
 const haveRules = existsSync(join(ROOT, 'firebase', 'firestore.rules')) && existsSync(join(ROOT, 'firebase', 'storage.rules'));
 if (haveRules) {
@@ -334,6 +389,79 @@ const campaignPages = findHtmlFiles(publicDir)
 
 test('at least one campaign HTML page declares a region pack', () => {
   assert.ok(campaignPages.length > 0, 'no HTML file under public/ has <meta name="region-pack">');
+});
+
+const chaptersRegistry = existsSync(join(ROOT, 'public', 'chapters.json'))
+  ? JSON.parse(read('public', 'chapters.json'))
+  : null;
+const officialCfgPath = join(ROOT, 'public', 'ny', 'human-review-first', 'firebase-config.js');
+const officialProjectId = existsSync(officialCfgPath) ? extractProjectId(readFileSync(officialCfgPath, 'utf8')) : '';
+
+test('federated chapter rules helper validates isolated chapter rules and refuses projectId collisions', () => {
+  const sampleFs = `
+    function isValidRegion(region) {
+      return region is string && region in ['US-OH'];
+    }
+    function isValidCampaign(campaign) {
+      return campaign is string && campaign in ['human-review-first'];
+    }
+    function isValidPostalCode(region, code) {
+      return code is string && (
+        (region == 'US-OH' && code.matches('^4[3-5][0-9]{3}$'))
+      );
+    }
+  `;
+  const sampleSt = `
+    function isAcceptedRegion(region) {
+      return region in ['US-OH'];
+    }
+    function isAcceptedCampaign(campaign) {
+      return campaign in ['human-review-first'];
+    }
+  `;
+  const rootFs = read('firebase', 'firestore.rules');
+
+  validateFirebasePageRules({
+    relPath: 'public/oh/human-review-first/index.html',
+    declaredRegion: 'US-OH',
+    declaredCampaign: 'human-review-first',
+    pattern: '^4[3-5][0-9]{3}$',
+    operator: 'chapter',
+    firestoreRules: sampleFs,
+    storageRules: sampleSt,
+    firebaseConfigMeta: '../../oh/human-review-first/firebase-config.js',
+    chapterProjectId: 'ohio-chapter-proj',
+    officialProjectId: 'official-hub-proj',
+    rootFirestoreRules: rootFs
+  });
+
+  assert.throws(() => validateFirebasePageRules({
+    relPath: 'public/oh/human-review-first/index.html',
+    declaredRegion: 'US-OH',
+    declaredCampaign: 'human-review-first',
+    pattern: '^4[3-5][0-9]{3}$',
+    operator: 'chapter',
+    firestoreRules: sampleFs,
+    storageRules: sampleSt,
+    firebaseConfigMeta: '../../oh/human-review-first/firebase-config.js',
+    chapterProjectId: 'official-hub-proj',
+    officialProjectId: 'official-hub-proj',
+    rootFirestoreRules: rootFs
+  }), /must differ from official hub projectId/);
+
+  assert.throws(() => validateFirebasePageRules({
+    relPath: 'public/oh/human-review-first/index.html',
+    declaredRegion: 'US-OH',
+    declaredCampaign: 'human-review-first',
+    pattern: '^4[3-5][0-9]{3}$',
+    operator: 'chapter',
+    firestoreRules: sampleFs,
+    storageRules: sampleSt,
+    firebaseConfigMeta: undefined,
+    chapterProjectId: 'ohio-chapter-proj',
+    officialProjectId: 'official-hub-proj',
+    rootFirestoreRules: rootFs
+  }), /must declare <meta name="firebase-config">/);
 });
 
 for (const { fullPath, relPath, html } of campaignPages) {
@@ -376,29 +504,9 @@ for (const { fullPath, relPath, html } of campaignPages) {
       }
     }
 
-    if (mode === 'firebase') {
-      const zipField = html.match(/<input\b[^>]*\bid="zip-code"[^>]*>/)?.[0] || '';
-      assert.ok(zipField, `${relPath} is in firebase mode but has no #zip-code input`);
-      assert.ok(declaredRegion, `${relPath} is in firebase mode but has no <meta name="region">`);
-      assert.match(declaredCampaign || '', /^[a-z][a-z0-9-]{0,31}$/,
-        `${relPath} is in firebase mode and needs <meta name="campaign"> (lower-case letters, digits and hyphens)`);
-
-      const firestoreRules = read('firebase', 'firestore.rules');
-      const storageRules = read('firebase', 'storage.rules');
-      assert.ok(rulesList(firestoreRules, 'isValidRegion')?.includes(declaredRegion),
-        `isValidRegion() in firestore.rules does not accept ${declaredRegion}, so ${relPath} could not save a signature`);
-      assert.ok(rulesList(firestoreRules, 'isValidCampaign')?.includes(declaredCampaign),
-        `isValidCampaign() in firestore.rules does not accept ${declaredCampaign}, so ${relPath} could not save a signature`);
-      assert.ok(rulesList(storageRules, 'isAcceptedRegion')?.includes(declaredRegion),
-        `isAcceptedRegion() in storage.rules does not accept ${declaredRegion}, so ${relPath} could not save a screenshot`);
-      assert.ok(rulesList(storageRules, 'isAcceptedCampaign')?.includes(declaredCampaign),
-        `isAcceptedCampaign() in storage.rules does not accept ${declaredCampaign}, so ${relPath} could not save a screenshot`);
-      assert.equal(rulesPostalPattern(firestoreRules, declaredRegion), pattern,
-        `postal pattern for ${declaredRegion} in firestore.rules, for ${relPath}`);
-    }
-
     const activeHtml = html.replace(/<!--[\s\S]*?-->/g, '');
     const firebaseConfigMeta = activeHtml.match(/<meta\s+name="firebase-config"\s+content="([^"]+)"/)?.[1];
+    let chapterProjectId = '';
     if (firebaseConfigMeta !== undefined) {
       assert.ok(!/^[a-z][a-z0-9+.-]*:/i.test(firebaseConfigMeta) && !firebaseConfigMeta.startsWith('//'),
         `${relPath}: <meta name="firebase-config"> must be a relative or root-relative path inside public/`);
@@ -410,8 +518,53 @@ for (const { fullPath, relPath, html } of campaignPages) {
       assert.ok(cfgFile.startsWith(publicDir + '/') || cfgFile === publicDir,
         `${relPath}: <meta name="firebase-config"> escapes public/`);
       assert.ok(existsSync(cfgFile), `${firebaseConfigMeta} (resolved from ${relPath}) does not exist under public/`);
-      assert.ok(/\bFIREBASE_CONFIG\b/.test(readFileSync(cfgFile, 'utf8')),
+      const cfgText = readFileSync(cfgFile, 'utf8');
+      assert.ok(/\bFIREBASE_CONFIG\b/.test(cfgText),
         `${firebaseConfigMeta} must export FIREBASE_CONFIG`);
+      chapterProjectId = extractProjectId(cfgText);
+    }
+
+    if (mode === 'firebase') {
+      const zipField = html.match(/<input\b[^>]*\bid="zip-code"[^>]*>/)?.[0] || '';
+      assert.ok(zipField, `${relPath} is in firebase mode but has no #zip-code input`);
+      assert.ok(declaredRegion, `${relPath} is in firebase mode but has no <meta name="region">`);
+      assert.match(declaredCampaign || '', /^[a-z][a-z0-9-]{0,31}$/,
+        `${relPath} is in firebase mode and needs <meta name="campaign"> (lower-case letters, digits and hyphens)`);
+
+      const operator = resolveCampaignOperator(chaptersRegistry, {
+        relPath,
+        region: declaredRegion,
+        campaign: declaredCampaign
+      });
+      const rootFs = read('firebase', 'firestore.rules');
+      let firestoreRules = rootFs;
+      let storageRules = read('firebase', 'storage.rules');
+
+      if (operator === 'chapter') {
+        const pathMatch = relPath.replace(/\\/g, '/').match(/^public\/([a-z]{2})\/([^/]+)\/index\.html$/);
+        assert.ok(pathMatch, `${relPath} must live under public/<st>/<slug>/index.html`);
+        const chapterPrefix = `${pathMatch[1]}-${pathMatch[2]}`;
+        const chapterFsPath = join(ROOT, 'firebase', 'chapters', `${chapterPrefix}.firestore.rules`);
+        const chapterStPath = join(ROOT, 'firebase', 'chapters', `${chapterPrefix}.storage.rules`);
+        assert.ok(existsSync(chapterFsPath), `Missing federated rules file firebase/chapters/${chapterPrefix}.firestore.rules`);
+        assert.ok(existsSync(chapterStPath), `Missing federated rules file firebase/chapters/${chapterPrefix}.storage.rules`);
+        firestoreRules = readFileSync(chapterFsPath, 'utf8');
+        storageRules = readFileSync(chapterStPath, 'utf8');
+      }
+
+      validateFirebasePageRules({
+        relPath,
+        declaredRegion,
+        declaredCampaign,
+        pattern,
+        operator,
+        firestoreRules,
+        storageRules,
+        firebaseConfigMeta,
+        chapterProjectId,
+        officialProjectId,
+        rootFirestoreRules: rootFs
+      });
     }
   });
 }

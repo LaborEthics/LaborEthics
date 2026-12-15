@@ -29,6 +29,9 @@ jobs:
       - name: Run automated verification suites
         run: node tests/run_all.mjs
 
+      - name: Check synced campaigns match snapshot and generated files
+        run: node scripts/sync_campaigns.mjs --check
+
       - name: Check firebase.json matches public/chapters.json
         run: node scripts/build_hosting_config.mjs --check
 

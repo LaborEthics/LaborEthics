@@ -5,29 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Human Review First NY — Labor Ethics</title>
   <meta name="description" content="Sign the New York petition to stop companies from forcing job applicants to record AI or one-way video interviews just to apply.">
-  <!-- The region this page serves. The file holds the region's name, postal codes, chambers and offices.
-       Its postal pattern must match the pattern on #zip-code below and the region's line in
-       isValidPostalCode() in firestore.rules. -->
   <meta name="region-pack" content="../../regions/us-ny.json">
-  <!-- Optional companion geometry pack for client-side split-ZIP district matching (lazy-loaded only on click). -->
   <meta name="region-bounds" content="../../regions/us-ny.bounds.json">
-  <!-- Where this page's signatures and screenshots are filed (firebase mode). The region must be the code of the
-       pack above, and firestore.rules and storage.rules must list both values or nothing is saved. -->
   <meta name="region" content="US-NY">
   <meta name="campaign" content="video-gates">
-  <!-- Where out-of-state visitors are sent to find their own state's campaign (docs/CHAPTERS.md).
-       Phase 1: relative path to the hub on this same site. Phase 2 (ny.laborethics.org): https://laborethics.org/ -->
   <meta name="hub-url" content="../../">
-  <!-- Intake mode: "firebase" collects signatures and optional screenshots in your Firebase project;
-       "static" hides the database form so the site runs with zero backend, zero PII, and direct ZIP-to-lawmaker email. -->
   <meta name="intake-mode" content="firebase">
-  <!-- Firebase mode: the same-origin .js config this page saves to (docs/FIREBASE_SETUP.md, step 5).
-       Works on any static host and disables fallback to /__/firebase/init.json. The ../../<st>/<slug>/ form
-       resolves to the same file at /ny/human-review-first/ and at ny.laborethics.org/human-review-first/. -->
   <meta name="firebase-config" content="../../ny/human-review-first/firebase-config.js">
-  <!-- Optional (static mode only): set an https:// link to an external petition (e.g. Action Network or Coworker.org).
-  <meta name="external-petition-url" content="https://example.org/petition">
-  -->
   <meta name="theme-color" content="#11161F">
   <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
@@ -71,14 +55,10 @@
           <div class="hero-argument">
             <h1 id="hero-heading" tabindex="-1">Stop Companies From Demanding Video Interviews Just to Apply.</h1>
 
-            <p class="hero-lead">
-              Job hunting already means filling out dozens or hundreds of applications on your own time—late at night, on the couch, or even in the bathtub. Yet some hiring platforms block the <strong>Submit</strong> button until you record a 20-to-40-minute AI video interview on the spot, and many large employers automatically send one-way video interview links shortly after you apply—before a human has reviewed your resume.
-            </p>
+            <p class="hero-lead">Job hunting already means filling out dozens or hundreds of applications on your own time—late at night, on the couch, or even in the bathtub. Yet some hiring platforms block the Submit button until you record a 20-to-40-minute AI video interview on the spot, and many large employers automatically send one-way video interview links shortly after you apply—before a human has reviewed your resume.</p>
 
             <!-- copy:session — legislative session timing; update each session -->
-            <p class="hero-sub">
-              Employers cite AI resume spam as the reason, then shift early screening onto unpaid job seekers—requiring applicants to perform on camera before anyone on the hiring team has shortlisted them. We are asking New York lawmakers to pass a straightforward standard in the January 2027 session:
-            </p>
+            <p class="hero-sub">Employers cite AI resume spam as the reason, then shift early screening onto unpaid job seekers—requiring applicants to perform on camera before anyone on the hiring team has shortlisted them. We are asking New York lawmakers to pass a straightforward standard in the January 2027 session:</p>
 
             <ol class="proposal-list" aria-label="Three-part Human Review First NY proposal">
               <li>
@@ -96,7 +76,7 @@
             </ol>
 
             <p class="loophole-note">
-              <strong>Why current NY law doesn't solve this:</strong> NYC Local Law 144 applies only when software scores or ranks candidates for a job tied to New York City. It requires a bias audit within the past year and advance notice to candidates who live in the city. It does not stop employers from requiring a video interview upfront or make them offer an alternative, it never mentions independent contractors, and it does not reach jobs with no New York City tie.
+              <strong>Why current NY law doesn&#39;t solve this:</strong> NYC Local Law 144 applies only when software scores or ranks candidates for a job tied to New York City. It requires a bias audit within the past year and advance notice to candidates who live in the city. It does not stop employers from requiring a video interview upfront or make them offer an alternative, it never mentions independent contractors, and it does not reach jobs with no New York City tie.
             </p>
           </div>
 
@@ -213,9 +193,7 @@
               <div class="screenshot-callout">
                 <div class="field">
                   <label for="screenshot">Add a screenshot (optional)</label>
-                  <p class="callout-why">
-                    Redacted screenshots of blocked Submit buttons or automated video-interview emails give Albany legislative offices concrete proof alongside district totals.
-                  </p>
+                  <p class="callout-why">Redacted screenshots of blocked Submit buttons or automated video-interview emails give Albany legislative offices concrete proof alongside district totals.</p>
                   <span id="screenshot-hint" class="hint">PNG, JPG, or WebP up to 8 MB. Crop out your name, email, applicant IDs and open tabs.</span>
                   <input
                     type="file"
@@ -263,7 +241,7 @@
             <div id="submission-receipt" class="submission-receipt" role="status" aria-live="polite" hidden>
               <div class="receipt-head">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15"/><path d="M6 10.2l2.6 2.6L14.2 7"/></svg>
-                <h3 id="receipt-heading" tabindex="-1">You're on the NY Petition</h3>
+                <h3 id="receipt-heading" tabindex="-1">You&#39;re on the NY Petition</h3>
               </div>
               <p class="receipt-status-flag"><strong>Signature saved; email not sent yet.</strong></p>
               <p id="receipt-summary"></p>
@@ -282,9 +260,7 @@
                 <div class="petition-header-top">
                   <h2 id="static-action-heading">Email Your NY Lawmakers</h2>
                 </div>
-                <p class="petition-sub">
-                  Nothing you type here is stored on our server. Enter your New York ZIP code to match your lawmakers and prepare a draft to open in your email app or webmail service.
-                </p>
+                <p class="petition-sub">Nothing you type here is stored on our server. Enter your New York ZIP code to match your lawmakers and prepare a draft to open in your email app or webmail service.</p>
               </div>
 
               <form id="static-action-form" class="static-action-form" novalidate>
@@ -358,24 +334,24 @@
                   <strong>Mercor</strong>
                   <span class="table-sub">1099 AI &amp; expert marketplace</span>
                 </th>
-                <td data-label="What They Require">A ~20-minute AI-conducted video interview based on your résumé and the job description as an initial screening step for many roles.</td>
-                <td data-label="What Their Fine Print Says">Mercor's help pages say interview data will not be used to train AI models, apart from its own internal recommendation models. Separately, Section 3.1 of its Terms of Service grants an <em>“irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free”</em> license over “User Content” (content <em>“in any form or medium”</em> received from you through the service) for purposes that include <em>“training models.”</em> The terms do not single out interview recordings.</td>
+                <td data-label="What They Require">A ~20-minute AI-conducted video interview based on your resume and the job description as an initial screening step for many roles.</td>
+                <td data-label="What Their Fine Print Says">Mercor&#39;s help pages say interview data will not be used to train AI models, apart from its own internal recommendation models. Separately, Section 3.1 of its Terms of Service grants an &quot;irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free&quot; license over &quot;User Content&quot; (content &quot;in any form or medium&quot; received from you through the service) for purposes that include &quot;training models.&quot; The terms do not single out interview recordings.</td>
               </tr>
               <tr>
                 <th scope="row">
                   <strong>Alignerr</strong>
                   <span class="table-sub">Powered by Labelbox · 1099 AI training</span>
                 </th>
-                <td data-label="What They Require">A camera-on AI video interview (“Zara”) for some jobs; Alignerr's help center says the interview is marked “Failed” if the camera is not enabled.</td>
-                <td data-label="What Their Fine Print Says">Published Terms of Use include an <em>“unlimited, irrevocable… sublicenseable through multiple tiers, perpetual right”</em> to use interview video, audio, and likeness <em>“to train or improve artificial intelligence technology”</em> with no compensation or guarantee of work.</td>
+                <td data-label="What They Require">A camera-on AI video interview (&quot;Zara&quot;) for some jobs; Alignerr&#39;s help center says the interview is marked &quot;Failed&quot; if the camera is not enabled.</td>
+                <td data-label="What Their Fine Print Says">Published Terms of Use include an &quot;unlimited, irrevocable... sublicenseable through multiple tiers, perpetual right&quot; to use interview video, audio, and likeness &quot;to train or improve artificial intelligence technology&quot; with no compensation or guarantee of work.</td>
               </tr>
               <tr>
                 <th scope="row">
                   <strong>Micro1</strong>
-                  <span class="table-sub">Talent platform · its AI interviewer is also named “Zara”</span>
+                  <span class="table-sub">Talent platform · its AI interviewer is also named &quot;Zara&quot;</span>
                 </th>
                 <td data-label="What They Require">A 20–40 minute proctored AI video interview during initial vetting; technical assessments also record your screen.</td>
-                <td data-label="What Their Fine Print Says">The Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to train Micro1's own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.</td>
+                <td data-label="What Their Fine Print Says">The Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to train Micro1&#39;s own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.</td>
               </tr>
               <tr>
                 <th scope="row">
@@ -383,7 +359,7 @@
                   <span class="table-sub">1099 AI training &amp; annotation platform</span>
                 </th>
                 <td data-label="What They Require">Onboarding of 30 to 90 minutes with skill screenings and identity verification before paid project work begins. Its Aether projects add a roughly 20-minute online interview with camera, microphone, and screen sharing.</td>
-                <td data-label="What Their Fine Print Says">Outlier's FAQ for its Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.</td>
+                <td data-label="What Their Fine Print Says">Outlier&#39;s FAQ for its Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.</td>
               </tr>
               <tr>
                 <th scope="row">
@@ -396,7 +372,7 @@
             </tbody>
           </table>
         </div>
-        <p class="table-footnote">Sources, read December 11, 2026: Mercor <a href="https://www.mercor.com/terms-of-service/" target="_blank" rel="noopener noreferrer">Terms of Service § 3.1</a> (updated Aug. 26, 2026) and help pages on <a href="https://talent.docs.mercor.com/support/ai-interview" target="_blank" rel="noopener noreferrer">AI interviews</a> and <a href="https://talent.docs.mercor.com/policies/data-ai-usage" target="_blank" rel="noopener noreferrer">data use</a>; Alignerr <a href="https://www.alignerr.com/privacy" target="_blank" rel="noopener noreferrer">Terms of Use, “Interview; Release”</a> (effective Sept. 11, 2025), <a href="https://www.alignerr.com/en/process" target="_blank" rel="noopener noreferrer">process page</a> and <a href="https://intercom.help/alignerr/en/articles/10288644-alignerr-interview-faqs" target="_blank" rel="noopener noreferrer">interview FAQs</a>; Micro1 <a href="https://www.micro1.ai/legal/privacy-notice-candidates" target="_blank" rel="noopener noreferrer">Candidate Privacy Policy</a> (updated July 21, 2026), <a href="https://talent.micro1.ai/delete-account" target="_blank" rel="noopener noreferrer">opt-out page</a> and <a href="https://www.micro1.ai/research/zara-an-llm-based-candidate-interview-feedback-system" target="_blank" rel="noopener noreferrer">Zara research note</a>; Outlier <a href="https://outlier.ai/aether-faq" target="_blank" rel="noopener noreferrer">Aether Onboarding FAQs</a> and <a href="https://outlier.ai/faq" target="_blank" rel="noopener noreferrer">general FAQ</a>; HireVue <a href="https://www.hirevue.com/candidates/faq" target="_blank" rel="noopener noreferrer">candidate FAQ</a>.</p>
+        <p class="table-footnote">Sources, read December 11, 2026: Mercor: <a href="https://www.mercor.com/terms-of-service/" target="_blank" rel="noopener noreferrer">Mercor Terms of Service § 3.1 (updated Aug. 26, 2026)</a>, <a href="https://talent.docs.mercor.com/support/ai-interview" target="_blank" rel="noopener noreferrer">Mercor Help — AI Interviews</a>, <a href="https://talent.docs.mercor.com/policies/data-ai-usage" target="_blank" rel="noopener noreferrer">Mercor Help — Data &amp; AI Usage</a>; Alignerr: <a href="https://www.alignerr.com/privacy" target="_blank" rel="noopener noreferrer">Alignerr Terms of Use, &quot;Interview; Release&quot; (effective Sept. 11, 2025)</a>, <a href="https://www.alignerr.com/en/process" target="_blank" rel="noopener noreferrer">Alignerr Process Page</a>, <a href="https://intercom.help/alignerr/en/articles/10288644-alignerr-interview-faqs" target="_blank" rel="noopener noreferrer">Alignerr Interview FAQs</a>; Micro1: <a href="https://www.micro1.ai/legal/privacy-notice-candidates" target="_blank" rel="noopener noreferrer">Micro1 Candidate Privacy Policy (updated July 21, 2026)</a>, <a href="https://talent.micro1.ai/delete-account" target="_blank" rel="noopener noreferrer">Micro1 Account / Opt-Out Page</a>, <a href="https://www.micro1.ai/research/zara-an-llm-based-candidate-interview-feedback-system" target="_blank" rel="noopener noreferrer">Micro1 Zara Research Note</a>; Outlier (Scale AI): <a href="https://outlier.ai/aether-faq" target="_blank" rel="noopener noreferrer">Outlier Aether Onboarding FAQs</a>, <a href="https://outlier.ai/faq" target="_blank" rel="noopener noreferrer">Outlier General FAQ</a>; One-Way Video Platforms: <a href="https://www.hirevue.com/candidates/faq" target="_blank" rel="noopener noreferrer">HireVue Candidate FAQ</a>.</p>
         <p class="table-footnote">Note: Summaries reflect publicly available terms and candidate documentation as of December 2026. Hiring workflows and legal terms vary by role and are subject to change; if any company updates its policy, we will update this table.</p>
       </div>
     </section>
@@ -407,7 +383,7 @@
           <p class="contacts-signed-note" id="contacts-signed-note" tabindex="-1" hidden></p>
           <!-- copy:session — legislative session timing; update each session -->
           <h2 id="contacts-heading" tabindex="-1">Email Your NY Lawmakers (Jan 2027 Session)</h2>
-          <p>New York's legislative session opens in January 2027. Enter your 5-digit NY ZIP code to match your State Senator and Assemblymember, confirm who receives your email, and open your draft in your preferred email service.</p>
+          <p>New York&#39;s legislative session opens in January 2027. Enter your 5-digit NY ZIP code to match your State Senator and Assemblymember, confirm who receives your email, and open your draft in your preferred email service.</p>
         </div>
 
         <div class="contacts-layout">
@@ -502,11 +478,11 @@
               <!-- copy:session — legislative session timing; update each session -->
               <textarea id="constituent-template" class="template-box" rows="12">Hello,
 
-I'm a New York State resident writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.
+I&#39;m a New York State resident writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.
 
 Too many hiring platforms and employers require 20-to-40-minute AI or one-way video interviews just to apply, or send automated video links before a human reviews a resume. That shifts heavy unpaid screening work onto job seekers, and some fine print claims perpetual AI-training rights over recordings.
 
-New York should pass a "Human Review First" rule for W-2 jobs and 1099 platforms:
+New York should pass a &quot;Human Review First&quot; rule for W-2 jobs and 1099 platforms:
 1. Let people apply first—no video or audio interview required just to apply (narrow exception only for core on-camera or vocal performance roles).
 2. Require individualized human review before recorded or AI video interviews, limited to shortlisted candidates for an active open role.
 3. Void fine-print AI-training or sublicensing clauses on interview recordings, with deletion within 30 days unless another law requires a restricted copy to be kept.
@@ -598,14 +574,11 @@ Thanks.</textarea>
             </div>
           </div>
 
-          <!-- Statewide offices. Each committee is listed as an office with its official page; the chair's
-               name, email and phones are optional and go in only while someone is confirmed in the role.
-               A mailto link marked data-fallback-recipient provides the optional committee CC and explicit
-               "Email the committee instead" alternative (app.js reads this list generically). -->
           <div class="statewide-band">
             <h3 class="chairs-subheading">Key Albany Committees &amp; Official Street Lookups</h3>
             <ul class="rep-list" id="statewide-offices">
               <li>
+                <!-- copy:session — committee chair status for upcoming session -->
                 <div class="rep-head">
                   <strong>NYS Senate Internet &amp; Technology Committee</strong>
                   <span>Chair: Sen. Kristen Gonzalez</span>
@@ -619,7 +592,7 @@ Thanks.</textarea>
                     data-committee-purpose="Sends a copy to the Senate tech committee staff in addition to your district lawmakers."
                   >gonzalez@nysenate.gov</a>
                   <span>NYC: 718-765-6674 · Albany: 518-455-3250</span>
-                  <a href="https://www.nysenate.gov/committees/internet-and-technology" target="_blank" rel="noopener noreferrer" aria-label="Official committee page: NYS Senate Internet &amp; Technology Committee (opens in a new tab)">Official committee page</a>
+                  <a href="https://www.nysenate.gov/committees/internet-and-technology" target="_blank" rel="noopener noreferrer">Official committee page</a>
                 </div>
               </li>
               <li>
@@ -629,17 +602,18 @@ Thanks.</textarea>
                   <span>2027 chair not yet named</span>
                 </div>
                 <div class="rep-links">
-                  <a href="https://www.nysenate.gov/committees/labor" target="_blank" rel="noopener noreferrer" aria-label="Official committee page: NYS Senate Labor Committee (opens in a new tab)">Official committee page</a>
+                  <a href="https://www.nysenate.gov/committees/labor" target="_blank" rel="noopener noreferrer">Official committee page</a>
                 </div>
               </li>
               <li>
+                <!-- copy:session — committee chair status for upcoming session -->
                 <div class="rep-head">
                   <strong>Official Street-Level District Lookups</strong>
                   <span>Check your exact block on the official Senate or Assembly site if your ZIP crosses district lines</span>
                 </div>
                 <div class="rep-links">
-                  <a href="https://www.nysenate.gov/find-my-senator" target="_blank" rel="noopener noreferrer">Check on the official NY Senate site <span class="visually-hidden">(opens in a new tab)</span></a>
-                  <a href="https://nyassembly.gov/mem/search/" target="_blank" rel="noopener noreferrer">Check on the official NY Assembly site <span class="visually-hidden">(opens in a new tab)</span></a>
+                  <a href="https://www.nysenate.gov/find-my-senator" target="_blank" rel="noopener noreferrer">Check on the official NY Senate site</a>
+                  <a href="https://nyassembly.gov/mem/search/" target="_blank" rel="noopener noreferrer">Check on the official NY Assembly site</a>
                 </div>
               </li>
             </ul>
@@ -681,20 +655,17 @@ Thanks.</textarea>
       </dialog>
     </section>
 
-    <!-- Privacy notice. Wording reviewed December 12, 2026. It makes promises (who sees data,
-         the December 31, 2027 deletion date, 30-day removal, and external email/lookup handoffs), so change the
-         text only with the organizer's approval. -->
     <section class="privacy-section" id="privacy" aria-labelledby="privacy-heading">
       <div class="section-container">
         <h2 id="privacy-heading">Your Privacy</h2>
         <dl class="privacy-ledger" id="privacy-ledger-firebase">
           <div class="privacy-row">
             <dt>What we collect</dt>
-            <dd>When you sign: your name, your NY ZIP code, and the date and time. If you choose to add them: your email, the company involved, a note, and a screenshot. This site has no accounts, no advertising and no analytics trackers. Google hosts it and, like any web host, receives your IP address when you load the page. The letter to your lawmakers opens in your chosen email app or webmail service (such as Gmail, Outlook, or Yahoo), which receives the draft fields needed to open it. We never see or send your email.</dd>
+            <dd>When you sign: your name, your NY ZIP code, and the date and time. If you choose to add them: your email, the company involved, a note, and a screenshot. This site has no accounts, no advertising and no analytics trackers. The letter to your lawmakers opens in your chosen email app or webmail service (such as Gmail, Outlook, or Yahoo), which receives the draft fields needed to open it. We never see or send your email.</dd>
           </div>
           <div class="privacy-row">
             <dt>Who sees it</dt>
-            <dd>Only the campaign's organizers can read what you submit. Your name, email and original screenshot are not shown on this site and are not given to lawmakers' offices. Those offices get counts of signers by district and company, screenshots with personal details blacked out, and notes with names and contact details removed. We do not sell your information or give it to anyone else unless a court orders us to.</dd>
+            <dd>Only the campaign&#39;s organizers can read what you submit. Your name, email and original screenshot are not shown on this site and are not given to lawmakers&#39; offices. Those offices get counts of signers by district and company, screenshots with personal details blacked out, and notes with names and contact details removed. We do not sell your information or give it to anyone else unless a court orders us to.</dd>
           </div>
           <div class="privacy-row">
             <dt>Your email</dt>
@@ -703,7 +674,7 @@ Thanks.</textarea>
           <!-- copy:session — legislative session timing; update each session -->
           <div class="privacy-row">
             <dt>How long we keep it</dt>
-            <dd>We delete names, emails, notes and original screenshots by December 31, 2027. Totals with no names attached are kept. Redacted copies already given to lawmakers' offices cannot be recalled.</dd>
+            <dd>We delete names, emails, notes and original screenshots by December 31, 2027. Totals with no names attached are kept. Redacted copies already given to lawmakers&#39; offices cannot be recalled.</dd>
           </div>
           <!-- copy:fork — replace contact email on independent forks -->
           <div class="privacy-row">

@@ -363,15 +363,15 @@
         </section>
 
         <section class="panel" aria-labelledby="inspect-heading">
-          <h2 id="inspect-heading">2. Validate &amp; Preview a Campaign Pack</h2>
+          <h2 id="inspect-heading">2. Validate &amp; Preview a Campaign or Scoping Pack</h2>
           <p class="panel-lead">
-            Load a local <code class="inline-code">campaign.json</code> file, fetch one from any GitHub repo, or paste raw JSON. All text renders as plain text and every evidence row requires <code class="inline-code">https://</code> sources and a verification date.
+            Load a local <code class="inline-code">campaign.json</code> or <code class="inline-code">scoping.json</code> file, fetch one from any GitHub repo, or paste raw JSON. All text renders as plain text and every evidence or scoping source requires <code class="inline-code">https://</code> URLs and a verification date.
           </p>
 
           <div class="controls-row">
             <div class="field">
               <label for="repo-fetch-input">GitHub repo (<code class="inline-code">owner/repo</code>)</label>
-              <input type="text" id="repo-fetch-input" placeholder="e.g. laborethics/laborethics">
+              <input type="text" id="repo-fetch-input" placeholder="e.g. laborethics/campaigns">
             </div>
             <div class="field">
               <label for="repo-path-input">Path inside repo</label>
@@ -384,12 +384,12 @@
           </div>
 
           <div class="field">
-            <label for="local-file-input">Or choose a local <code class="inline-code">campaign.json</code> file</label>
+            <label for="local-file-input">Or choose a local <code class="inline-code">campaign.json</code> or <code class="inline-code">scoping.json</code> file</label>
             <input type="file" id="local-file-input" accept="application/json,.json">
           </div>
 
           <div class="field">
-            <label for="raw-json-input">Or paste <code class="inline-code">campaign.json</code> directly</label>
+            <label for="raw-json-input">Or paste <code class="inline-code">campaign.json</code> / <code class="inline-code">scoping.json</code> directly</label>
             <textarea id="raw-json-input" placeholder='{"schemaVersion": 1, "slug": "..."}'></textarea>
           </div>
 
@@ -448,14 +448,17 @@
   </footer>
 
   <script>
-    /* Same data-only Campaign Pack checks as public/campaign.js (inlined so this tool works over file:// too). */
+    /* Same data-only Campaign & Scoping Pack checks as public/campaign.js (inlined so this tool works over file:// too). */
     const CAMPAIGN_SCHEMA_VERSION = 1;
     const RECOMMENDED_MAX_AGE_DAYS = 180;
     const CAMPAIGN_STATUSES = ['draft', 'active'];
+    const TARGETING_ELIGIBILITIES = ['target', 'open', 'excluded'];
     const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
     const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
     const OPTION_VALUE = /^[a-z0-9][a-z0-9_-]{0,48}$/;
+    const REGION_CODE = /^[A-Z]{2}-[A-Z0-9]{1,3}$/;
     const UNSAFE_MARKUP = /<\s*\/?\s*[a-z][^>]*>|javascript\s*:/i;
+    const DOXXING_URL = /linkedin\.com\/in\/|mailto:/i;
 
     const has = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key);
     const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -496,10 +499,19 @@
     }
 
     function campaignStatus(pack) {
+      if (pack?.stage === 'draft') return 'draft';
+      if (pack?.stage === 'ready') return 'active';
       return pack?.status === 'draft' ? 'draft' : 'active';
     }
 
-    function checkCampaignPack(pack) {
+    function campaignStage(pack) {
+      if (pack?.stage === 'scoping') return 'scoping';
+      if (pack?.stage === 'draft') return 'draft';
+      if (pack?.stage === 'ready') return 'ready';
+      return pack?.status === 'draft' ? 'draft' : 'ready';
+    }
+
+    function makeChecker() {
       const problems = [];
       const add = (m) => { if (problems.length < 25) problems.push(m); };
       const checkPlainText = (val, where, required = true) => {
@@ -507,26 +519,91 @@
         if (!isText(val)) { add(`${where} is missing or empty`); return; }
         if (UNSAFE_MARKUP.test(val)) add(`${where} contains HTML or javascript: links (must be plain text)`);
       };
-      const checkPlainTextList = (val, where) => {
+      const checkPlainTextList = (val, where, minItems = 0) => {
         if (!Array.isArray(val)) { add(`${where} must be a list of plain-text items`); return; }
+        if (val.length < minItems) { add(`${where} must include at least ${minItems} item(s)`); return; }
         val.forEach((entry, idx) => checkPlainText(entry, `${where}[${idx}]`));
       };
+      const checkSourceUrl = (url, where) => {
+        if (typeof url === 'string' && DOXXING_URL.test(url)) {
+          add(`${where} must not link to personal profiles (linkedin.com/in/) or mailto: addresses`);
+          return;
+        }
+        if (!safeHttpsUrl(url)) add(`${where} must be a valid https:// URL`);
+      };
+      const checkSources = (sources, where, requireReadDate = false) => {
+        if (!Array.isArray(sources) || sources.length === 0) {
+          add(`${where} must include at least one https:// URL`);
+          return;
+        }
+        sources.forEach((s, sIdx) => {
+          if (!isRecord(s)) { add(`${where}[${sIdx}] is not an object`); return; }
+          checkPlainText(s.label, `${where}[${sIdx}].label`);
+          checkSourceUrl(s.url, `${where}[${sIdx}].url`);
+          if (requireReadDate || has(s, 'readDate')) {
+            if (!isValidIsoDate(s.readDate)) add(`${where}[${sIdx}].readDate is invalid`);
+          }
+        });
+      };
+      const checkTargeting = (targeting, where = 'targeting') => {
+        if (!isRecord(targeting)) { add(`${where} must be an object`); return; }
+        if (targeting.defaultEligibility !== 'open' && targeting.defaultEligibility !== 'listed_only') {
+          add(`${where}.defaultEligibility must be "open" or "listed_only"`);
+        }
+        checkPlainText(targeting.scopeSummary, `${where}.scopeSummary`);
+        if (!isRecord(targeting.states)) { add(`${where}.states must be an object`); return; }
+        for (const [code, entry] of Object.entries(targeting.states)) {
+          const rWhere = `${where}.states.${code}`;
+          if (!REGION_CODE.test(code)) add(`${rWhere} key must be an ISO 3166-2 region code`);
+          if (!isRecord(entry)) { add(`${rWhere} must be an object`); continue; }
+          if (!TARGETING_ELIGIBILITIES.includes(entry.eligibility)) add(`${rWhere}.eligibility must be "target", "open", or "excluded"`);
+          checkPlainText(entry.reason, `${rWhere}.reason`, entry.eligibility === 'excluded');
+          if (has(entry, 'sourceUrl') && entry.sourceUrl !== undefined && entry.sourceUrl !== '') {
+            checkSourceUrl(entry.sourceUrl, `${rWhere}.sourceUrl`);
+            checkPlainText(entry.sourceLabel, `${rWhere}.sourceLabel`, true);
+            if (!isValidIsoDate(entry.readDate)) add(`${rWhere}.readDate must be a valid YYYY-MM-DD date`);
+          } else {
+            checkPlainText(entry.sourceLabel, `${rWhere}.sourceLabel`, false);
+            if (has(entry, 'readDate') && entry.readDate !== undefined && entry.readDate !== '' && !isValidIsoDate(entry.readDate)) {
+              add(`${rWhere}.readDate must be a valid YYYY-MM-DD date`);
+            }
+          }
+        }
+      };
+      const checkCommunity = (community, where = 'community') => {
+        if (!isRecord(community)) { add(`${where} must be an object`); return; }
+        if (!safeHttpsUrl(community.repoUrl)) add(`${where}.repoUrl must be a valid https:// URL`);
+        checkPlainText(community.folderPath, `${where}.folderPath`);
+        if (isText(community.folderPath) && (community.folderPath.startsWith('/') || community.folderPath.includes('..') || community.folderPath.includes('\\'))) {
+          add(`${where}.folderPath must be a clean relative path`);
+        }
+        for (const key of ['discussionUrl', 'issuesUrl']) {
+          if (has(community, key) && community[key] !== undefined && community[key] !== '' && !safeHttpsUrl(community[key])) {
+            add(`${where}.${key} must be a valid https:// URL`);
+          }
+        }
+      };
+      return { problems, add, checkPlainText, checkPlainTextList, checkSources, checkTargeting, checkCommunity };
+    }
 
+    function checkCampaignPack(pack) {
       if (!isRecord(pack)) return ['Campaign pack is not a JSON object.'];
       if (pack.schemaVersion !== CAMPAIGN_SCHEMA_VERSION) {
         return [`schemaVersion is ${JSON.stringify(pack.schemaVersion)}; expected ${CAMPAIGN_SCHEMA_VERSION}.`];
       }
+      const { problems, add, checkPlainText, checkPlainTextList, checkSources, checkTargeting, checkCommunity } = makeChecker();
       if (!(typeof pack.slug === 'string' && SLUG.test(pack.slug))) add('slug must be lowercase hyphenated text');
-      if (has(pack, 'status') && !CAMPAIGN_STATUSES.includes(pack.status)) {
-        add('status must be "draft" or "active"');
+      if (has(pack, 'status') && !CAMPAIGN_STATUSES.includes(pack.status)) add('status must be "draft" or "active"');
+      if (has(pack, 'stage') && pack.stage !== 'draft' && pack.stage !== 'ready') add('stage must be "draft" or "ready" in campaign.json');
+      if (has(pack, 'stage') && has(pack, 'status')) {
+        if (pack.stage === 'draft' && pack.status !== 'draft') add(`stage "draft" conflicts with status "${pack.status}"`);
+        if (pack.stage === 'ready' && pack.status !== 'active') add(`stage "ready" conflicts with status "${pack.status}"`);
       }
       const status = campaignStatus(pack);
       if (has(pack, 'draft')) {
-        if (status !== 'draft') {
-          add('draft metadata is only allowed when status is "draft"');
-        } else if (!isRecord(pack.draft)) {
-          add('draft must be an object');
-        } else {
+        if (status !== 'draft') add('draft metadata is only allowed when status is "draft"');
+        else if (!isRecord(pack.draft)) add('draft must be an object');
+        else {
           checkPlainText(pack.draft.stage, 'draft.stage', false);
           checkPlainText(pack.draft.targetScope, 'draft.targetScope', false);
           if (has(pack.draft, 'openQuestions')) checkPlainTextList(pack.draft.openQuestions, 'draft.openQuestions');
@@ -544,6 +621,27 @@
       if (!isValidIsoDate(pack.lastVerified)) add('lastVerified must be a valid YYYY-MM-DD date');
       if (has(pack, 'topics') && (!Array.isArray(pack.topics) || !pack.topics.every((t) => typeof t === 'string' && SLUG.test(t)))) {
         add('topics must be a list of lowercase hyphenated tags');
+      }
+      if (has(pack, 'targeting')) checkTargeting(pack.targeting, 'targeting');
+      if (has(pack, 'community')) checkCommunity(pack.community, 'community');
+      if (has(pack, 'companyField')) {
+        if (!isRecord(pack.companyField)) add('companyField must be an object');
+        else {
+          checkPlainText(pack.companyField.label, 'companyField.label', true);
+          checkPlainText(pack.companyField.placeholder, 'companyField.placeholder', false);
+          checkPlainText(pack.companyField.defaultLetterLine, 'companyField.defaultLetterLine', false);
+          if (has(pack.companyField, 'allowOtherFor') && (!Array.isArray(pack.companyField.allowOtherFor) || !pack.companyField.allowOtherFor.every((v) => typeof v === 'string' && OPTION_VALUE.test(v)))) {
+            add('companyField.allowOtherFor must be a list of option keys');
+          }
+        }
+      }
+      if (has(pack, 'evidenceSection')) {
+        if (!isRecord(pack.evidenceSection)) add('evidenceSection must be an object');
+        else {
+          checkPlainText(pack.evidenceSection.heading, 'evidenceSection.heading', true);
+          checkPlainText(pack.evidenceSection.lead, 'evidenceSection.lead', false);
+          checkPlainText(pack.evidenceSection.disclaimer, 'evidenceSection.disclaimer', false);
+        }
       }
       if (!Array.isArray(pack.proposals) || pack.proposals.length === 0) {
         add('proposals must contain at least one policy demand');
@@ -563,16 +661,7 @@
           checkPlainText(row.subtitle, `evidence[${idx}].subtitle`, false);
           checkPlainText(row.requirement, `evidence[${idx}].requirement`);
           checkPlainText(row.finePrint, `evidence[${idx}].finePrint`);
-          if (!Array.isArray(row.sources) || row.sources.length === 0) {
-            add(`evidence[${idx}].sources must include at least one https:// URL`);
-          } else {
-            row.sources.forEach((s, sIdx) => {
-              if (!isRecord(s)) { add(`evidence[${idx}].sources[${sIdx}] is not an object`); return; }
-              checkPlainText(s.label, `evidence[${idx}].sources[${sIdx}].label`);
-              if (!safeHttpsUrl(s.url)) add(`evidence[${idx}].sources[${sIdx}].url must be a valid https:// URL`);
-              if (has(s, 'readDate') && !isValidIsoDate(s.readDate)) add(`evidence[${idx}].sources[${sIdx}].readDate is invalid`);
-            });
-          }
+          checkSources(row.sources, `evidence[${idx}].sources`, false);
         });
       }
       if (!isRecord(pack.letter)) add('letter object is missing');
@@ -590,9 +679,31 @@
             else if (seen.has(opt.value)) add(`companyOptions[${idx}].value "${opt.value}" is duplicated`);
             else seen.add(opt.value);
             checkPlainText(opt.label, `companyOptions[${idx}].label`);
+            checkPlainText(opt.letterLine, `companyOptions[${idx}].letterLine`, false);
           });
         }
       }
+      return problems;
+    }
+
+    function checkScopingPack(pack) {
+      if (!isRecord(pack)) return ['Scoping pack is not a JSON object.'];
+      if (pack.schemaVersion !== CAMPAIGN_SCHEMA_VERSION) {
+        return [`schemaVersion is ${JSON.stringify(pack.schemaVersion)}; expected ${CAMPAIGN_SCHEMA_VERSION}.`];
+      }
+      const { problems, add, checkPlainText, checkPlainTextList, checkSources, checkTargeting, checkCommunity } = makeChecker();
+      if (!(typeof pack.slug === 'string' && SLUG.test(pack.slug))) add('slug must be lowercase hyphenated text');
+      if (pack.stage !== 'scoping') add('stage must be "scoping"');
+      checkPlainText(pack.title, 'title');
+      checkPlainText(pack.headline, 'headline');
+      checkPlainText(pack.summary, 'summary');
+      checkPlainText(pack.license, 'license');
+      if (!isValidIsoDate(pack.lastVerified)) add('lastVerified must be a valid YYYY-MM-DD date');
+      checkPlainText(pack.targetScope, 'targetScope');
+      checkPlainTextList(pack.openQuestions, 'openQuestions', 1);
+      checkSources(pack.sources, 'sources', true);
+      checkCommunity(pack.community, 'community');
+      if (has(pack, 'targeting')) checkTargeting(pack.targeting, 'targeting');
       return problems;
     }
 
@@ -631,7 +742,8 @@
     });
 
     function renderPackInspection(pack, sourceLabel) {
-      const problems = checkCampaignPack(pack);
+      const isScoping = isRecord(pack) && pack.stage === 'scoping';
+      const problems = isScoping ? checkScopingPack(pack) : checkCampaignPack(pack);
       const freshness = campaignFreshness(pack);
       verdictBox.hidden = false;
 
@@ -653,18 +765,22 @@
       downloadJsonBtn.hidden = false;
       verdictBox.dataset.status = 'pass';
 
-      const status = campaignStatus(pack);
+      const stage = campaignStage(pack);
+      const stageBadgeLabel = stage === 'scoping'
+        ? 'Scoping · Gathering Receipts'
+        : (stage === 'draft' ? 'Draft · Not Live Yet' : 'Ready Brief');
       const statusRow = el('div', { class: 'status-row' },
-        el('span', { class: status === 'draft' ? 'campaign-status campaign-status--draft' : 'campaign-status' },
-          status === 'draft' ? 'Draft · Not Live Yet' : 'Active Brief'),
+        el('span', { class: stage === 'ready' ? 'campaign-status' : 'campaign-status campaign-status--draft' }, stageBadgeLabel),
         el('span', { class: freshness.stale ? 'campaign-status campaign-status--alert' : 'campaign-status' }, freshness.label),
         el('span', { class: 'meta-label' }, `slug: ${pack.slug}`),
         el('span', { class: 'meta-label' }, `license: ${pack.license}`),
-        el('span', { class: 'meta-label' }, `mode: ${pack.recommendedMode || 'static'}`)
+        ...(isScoping ? [] : [el('span', { class: 'meta-label' }, `mode: ${pack.recommendedMode || 'static'}`)])
       );
       verdictBox.replaceChildren(
         el('div', { class: 'verdict-title' },
-          status === 'draft' ? `VALID DATA-ONLY DRAFT PACK — ${sourceLabel}` : `VALID DATA-ONLY PACK — ${sourceLabel}`),
+          isScoping
+            ? `VALID DATA-ONLY SCOPING PACK — ${sourceLabel}`
+            : (stage === 'draft' ? `VALID DATA-ONLY DRAFT PACK — ${sourceLabel}` : `VALID DATA-ONLY PACK — ${sourceLabel}`)),
         statusRow
       );
 
@@ -678,7 +794,56 @@
       );
       previewRoot.append(headerBlock);
 
-      if (status === 'draft' && isRecord(pack.draft)) {
+      if (isRecord(pack.targeting)) {
+        const targetBlock = el('div', { class: 'preview-block' });
+        targetBlock.append(
+          el('h3', {}, 'State Targeting'),
+          el('p', { class: 'verdict-detail' }, el('strong', {}, `Default (${pack.targeting.defaultEligibility}): `), document.createTextNode(pack.targeting.scopeSummary))
+        );
+        const stateEntries = Object.entries(pack.targeting.states || {});
+        if (stateEntries.length) {
+          const sUl = el('ul', { class: 'preview-list' });
+          for (const [code, info] of stateEntries) {
+            const li = el('li', {}, el('strong', {}, `${code} (${info.eligibility}): `), document.createTextNode(info.reason || ''));
+            const srcHref = safeHttpsUrl(info.sourceUrl);
+            if (srcHref) {
+              li.append(document.createTextNode(' — '), el('a', { href: srcHref, target: '_blank', rel: 'noopener noreferrer' }, info.sourceLabel));
+              if (info.readDate) li.append(document.createTextNode(` (read ${info.readDate})`));
+            }
+            sUl.append(li);
+          }
+          targetBlock.append(sUl);
+        }
+        previewRoot.append(targetBlock);
+      }
+
+      if (isScoping) {
+        const scopeBlock = el('div', { class: 'preview-block' },
+          el('h3', {}, 'Scoping Scope & Open Questions'),
+          el('p', { class: 'verdict-detail' }, el('strong', {}, 'Target scope: '), document.createTextNode(pack.targetScope))
+        );
+        const qOl = el('ol', { class: 'preview-list' });
+        for (const q of pack.openQuestions) qOl.append(el('li', {}, q));
+        scopeBlock.append(qOl);
+        previewRoot.append(scopeBlock);
+
+        const srcBlock = el('div', { class: 'preview-block' }, el('h3', {}, `Primary Sources (${pack.sources.length})`));
+        const ul = el('ul', { class: 'source-list' });
+        for (const src of pack.sources) {
+          const href = safeHttpsUrl(src.url);
+          const li = el('li');
+          if (href) {
+            li.append(el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, src.label));
+            if (src.readDate) li.append(document.createTextNode(` (read ${src.readDate})`));
+          }
+          ul.append(li);
+        }
+        srcBlock.append(ul);
+        previewRoot.append(srcBlock);
+        return;
+      }
+
+      if (stage === 'draft' && isRecord(pack.draft)) {
         const hasStage = isText(pack.draft.stage);
         const hasScope = isText(pack.draft.targetScope);
         const hasQuestions = Array.isArray(pack.draft.openQuestions) && pack.draft.openQuestions.length > 0;
@@ -718,7 +883,7 @@
       previewRoot.append(propBlock);
 
       const evBlock = el('div', { class: 'preview-block' });
-      evBlock.append(el('h3', {}, `Cited Evidence (${pack.evidence.length})`));
+      evBlock.append(el('h3', {}, `${pack.evidenceSection?.heading || 'Cited Evidence'} (${pack.evidence.length})`));
       for (const row of pack.evidence) {
         const card = el('div', { class: 'evidence-card' });
         const head = row.subtitle ? `${row.entity} — ${row.subtitle}` : row.entity;
@@ -767,7 +932,7 @@
     async function fetchCampaignFromGithub(ownerRepo, pathHint) {
       const cleanedRepo = ownerRepo.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
       if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(cleanedRepo)) {
-        inspectStatus.textContent = 'Enter a GitHub repository in owner/repo format (e.g. laborethics/laborethics).';
+        inspectStatus.textContent = 'Enter a GitHub repository in owner/repo format (e.g. laborethics/campaigns).';
         return;
       }
 
@@ -776,6 +941,7 @@
       const customPath = pathHint.trim().replace(/^\/+/, '');
       if (customPath) candidates.push(customPath);
       if (!candidates.includes('campaign.json')) candidates.push('campaign.json');
+      if (!candidates.includes('scoping.json')) candidates.push('scoping.json');
 
       try {
         for (const candidate of candidates) {
@@ -790,28 +956,30 @@
           }
         }
 
-        // Fall back to listing campaigns/ subdirectories if campaign.json wasn't at root.
+        // Fall back to listing campaigns/ subdirectories if campaign.json/scoping.json wasn't at root.
         const dirRes = await fetch(`https://api.github.com/repos/${cleanedRepo}/contents/campaigns`);
         if (dirRes.ok) {
           const entries = await dirRes.json();
           const dirs = Array.isArray(entries) ? entries.filter((e) => e.type === 'dir') : [];
           for (const dir of dirs) {
-            const subPath = `campaigns/${dir.name}/campaign.json`;
-            const subRes = await fetch(`https://api.github.com/repos/${cleanedRepo}/contents/${subPath.split('/').map(encodeURIComponent).join('/')}`, {
-              headers: { Accept: 'application/vnd.github.raw+json' }
-            });
-            if (subRes.ok) {
-              const text = await subRes.text();
-              repoPathInput.value = subPath;
-              rawJsonInput.value = text;
-              inspectRawText(text, `${cleanedRepo}/${subPath}`);
-              inspectStatus.textContent = `Loaded ${cleanedRepo}/${subPath}. Inspect all sources before reusing.`;
-              return;
+            for (const fileName of ['campaign.json', 'scoping.json']) {
+              const subPath = `campaigns/${dir.name}/${fileName}`;
+              const subRes = await fetch(`https://api.github.com/repos/${cleanedRepo}/contents/${subPath.split('/').map(encodeURIComponent).join('/')}`, {
+                headers: { Accept: 'application/vnd.github.raw+json' }
+              });
+              if (subRes.ok) {
+                const text = await subRes.text();
+                repoPathInput.value = subPath;
+                rawJsonInput.value = text;
+                inspectRawText(text, `${cleanedRepo}/${subPath}`);
+                inspectStatus.textContent = `Loaded ${cleanedRepo}/${subPath}. Inspect all sources before reusing.`;
+                return;
+              }
             }
           }
         }
 
-        inspectStatus.textContent = `No campaign.json found in ${cleanedRepo} (checked ${candidates.join(', ')} and campaigns/*/campaign.json).`;
+        inspectStatus.textContent = `No campaign.json or scoping.json found in ${cleanedRepo} (checked ${candidates.join(', ')} and campaigns/*/).`;
       } catch (err) {
         inspectStatus.textContent = `Could not reach GitHub API (${err.message}). Download campaign.json manually and load it locally.`;
       }
@@ -903,7 +1071,8 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${lastValidPack.slug}-campaign.json`;
+      const kind = lastValidPack.stage === 'scoping' ? 'scoping' : 'campaign';
+      a.download = `${lastValidPack.slug}-${kind}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });

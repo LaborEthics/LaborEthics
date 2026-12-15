@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "slug": "honest-pay-ranges",
   "status": "draft",
+  "stage": "draft",
   "title": "Honest Pay Ranges",
   "headline": "Require Real, Clear Pay Ranges on Every Job Posting.",
   "summary": "A draft proposal asking lawmakers in U.S. states without a statewide job-posting pay-range mandate to go farther than New York's baseline law by curbing uselessly wide spreads (for example, an $80,000–$270,000 band) and separating base cash salary from startup equity, bonuses, and commissions.",
@@ -15,6 +16,37 @@
     "salary-ranges",
     "labor-rights"
   ],
+  "targeting": {
+    "defaultEligibility": "open",
+    "scopeSummary": "Priority: U.S. states without a statewide job-posting pay-range mandate.",
+    "states": {
+      "US-NY": {
+        "eligibility": "excluded",
+        "reason": "New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure.",
+        "sourceLabel": "NYS Labor Law § 194-b",
+        "sourceUrl": "https://www.nysenate.gov/legislation/laws/LAB/194-B",
+        "readDate": "2026-12-13"
+      }
+    }
+  },
+  "community": {
+    "repoUrl": "https://github.com/laborethics/campaigns",
+    "folderPath": "campaigns/honest-pay-ranges",
+    "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+    "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges"
+  },
+  "companyField": {
+    "label": "Issue encountered (optional)",
+    "placeholder": "Optional — select an issue",
+    "defaultLetterLine": "I ran into this pay-transparency gap myself: {{company}}.",
+    "allowOtherFor": [
+      "other"
+    ]
+  },
+  "evidenceSection": {
+    "heading": "Existing Laws & Loopholes",
+    "lead": "Early pay-transparency statutes established baseline disclosure rules, while subsequent reforms highlight remaining spread and equity gaps."
+  },
   "draft": {
     "stage": "Initial Draft — Open for Volunteer Collaboration",
     "targetScope": "Priority: U.S. states that do not yet have a statewide job-posting pay-range law. New York already mandates pay ranges under Labor Law § 194-b, so NY is not an initial launch target, though a later NY follow-on could target overly wide ranges and equity/bonus clarity.",
@@ -28,8 +60,8 @@
     "promotionChecklist": [
       "Settle the open policy guardrails (spread cap vs. single-level rule, equity disclosure detail, and employer-size threshold) with contributing volunteers.",
       "Verify the target state's existing wage-disclosure statutes and pending bills against live official legislature sources.",
-      "Build and hand-verify the target state's Region Pack (public/regions/us-[state].json) and update docs/research/README.md from preliminary to verified.",
-      "Re-verify all https:// sources in campaign.json, update lastVerified, remove the draft block, and flip status to \"active\"."
+      "Build and hand-verify the target state's Region Pack in laborethics/LaborEthics and update its research status from preliminary to verified.",
+      "Re-verify all https:// sources in campaign.json, update lastVerified, remove the draft block, and promote stage to \"ready\" (status \"active\")."
     ]
   },
   "proposals": [
@@ -152,10 +184,25 @@
     "body": "Hi [Lawmaker]'s team,\n\nI live in [Locality, Postal Code] and I'm writing to ask your office to support pay-transparency legislation requiring employers to include clear, reasonable compensation ranges on job postings.\n\nRight now, job seekers spend hours applying for roles without knowing whether the job pays enough to live on—and in states with weak baseline rules, some employers post absurdly wide ranges like \"$80,000 to $270,000\" or blur guaranteed base salary together with speculative startup equity and bonuses.\n\n[Region] can pass a practical \"Honest Pay Ranges\" standard that learns from both New York's baseline law and stronger recent models in California, Washington, Colorado, and Ontario:\n1. Require a good-faith \"upon hire\" base salary or hourly wage range on every public and internal job posting (including remote roles), with no open-ended \"and up\" estimates.\n2. Curb uselessly wide spreads by tying each range to a single job level and setting an objective spread limit.\n3. Require employers to separate guaranteed base cash pay from startup equity, bonuses, commissions, and benefits so applicants know what is guaranteed versus variable.\n4. Apply the rule to third-party job boards and recruiters, protect workers from retaliation, and enforce violations with meaningful state penalties.\n\nCould I share examples with your staff or schedule a brief 15-minute call?\n\nThanks,\n[Your Name]\n[Your Address & Postal Code]"
   },
   "companyOptions": [
-    { "value": "missing_range", "label": "Job posting lists no salary or hourly wage range" },
-    { "value": "wide_range", "label": "Overly wide range (e.g. $80k–$270k or multi-level bundle)" },
-    { "value": "unclear_equity_ote", "label": "Unclear split between base salary, startup equity, OTE, or bonuses" },
-    { "value": "aggregator_stripped", "label": "Third-party job board stripped or altered the posted pay range" },
-    { "value": "other", "label": "Other pay-transparency gap" }
+    {
+      "value": "missing_range",
+      "label": "Job posting lists no salary or hourly wage range"
+    },
+    {
+      "value": "wide_range",
+      "label": "Overly wide range (e.g. $80k–$270k or multi-level bundle)"
+    },
+    {
+      "value": "unclear_equity_ote",
+      "label": "Unclear split between base salary, startup equity, OTE, or bonuses"
+    },
+    {
+      "value": "aggregator_stripped",
+      "label": "Third-party job board stripped or altered the posted pay range"
+    },
+    {
+      "value": "other",
+      "label": "Other pay-transparency gap"
+    }
   ]
 }

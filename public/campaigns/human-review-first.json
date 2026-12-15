@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "slug": "human-review-first",
   "status": "active",
+  "stage": "ready",
   "title": "Human Review First",
   "headline": "Stop Companies From Demanding Video Interviews Just to Apply.",
   "summary": "A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.",
@@ -14,6 +15,29 @@
     "ai-interviews",
     "labor-rights"
   ],
+  "targeting": {
+    "defaultEligibility": "open",
+    "scopeSummary": "All 50 U.S. states and D.C.",
+    "states": {}
+  },
+  "community": {
+    "repoUrl": "https://github.com/laborethics/campaigns",
+    "folderPath": "campaigns/human-review-first",
+    "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+    "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first"
+  },
+  "companyField": {
+    "label": "Company that required a video (optional)",
+    "placeholder": "Optional — select a company",
+    "defaultLetterLine": "I ran into a required video interview myself when I applied with {{company}}.",
+    "allowOtherFor": [
+      "other"
+    ]
+  },
+  "evidenceSection": {
+    "heading": "Who Does This & What Their Fine Print Says",
+    "lead": "Pre-application AI interviews and automated one-way video screens already appear across remote contractor platforms and high-volume corporate hiring."
+  },
   "proposals": [
     {
       "title": "Let people apply first (with a narrow performance exception).",
@@ -135,11 +159,30 @@
     "body": "Hi [Lawmaker]'s team,\n\nI live in [Locality, Postal Code] and I'm writing to ask your office to support legislation curbing mandatory pre-application and mass-triggered video interviews.\n\nSome remote hiring platforms (such as Mercor and Alignerr) require applicants to complete a 20-to-40-minute AI video interview before human review or even before submitting an application, and large employers frequently send automated one-way video interview links to broad pools of applicants before a recruiter reviews their resume. This shifts heavy unpaid screening work onto job seekers—and in some cases the fine print claims perpetual AI-training rights over interview recordings.\n\n[Region] should pass a straightforward \"Human Review First\" standard covering both employees and independent contractors:\n1. Let people apply first—no video or audio interview required to submit an application, with a narrow exception only for roles where on-camera or vocal performance is the core work itself.\n2. Require individualized human review before requesting recorded or AI video interviews, limited to shortlisted candidates for an active open role.\n3. Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.\n\nCould I schedule 15 minutes with your staff to share examples from local job seekers?\n\nThanks,\n[Your Name]\n[Your Address & Postal Code]"
   },
   "companyOptions": [
-    { "value": "mercor", "label": "Mercor" },
-    { "value": "alignerr", "label": "Alignerr / Labelbox" },
-    { "value": "outlier_scale", "label": "Outlier / Scale AI" },
-    { "value": "micro1", "label": "Micro1" },
-    { "value": "hirevue_corporate", "label": "One-way video interview link (HireVue, Spark Hire, VidCruiter, etc.)" },
-    { "value": "other", "label": "Other company" }
+    {
+      "value": "mercor",
+      "label": "Mercor"
+    },
+    {
+      "value": "alignerr",
+      "label": "Alignerr / Labelbox"
+    },
+    {
+      "value": "outlier_scale",
+      "label": "Outlier / Scale AI"
+    },
+    {
+      "value": "micro1",
+      "label": "Micro1"
+    },
+    {
+      "value": "hirevue_corporate",
+      "label": "One-way video interview link (HireVue, Spark Hire, VidCruiter, etc.)",
+      "letterLine": "I was sent a one-way video interview link myself when I applied for a job."
+    },
+    {
+      "value": "other",
+      "label": "Other company"
+    }
   ]
 }

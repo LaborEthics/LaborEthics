@@ -1,0 +1,686 @@
+/* End-to-end tests for scripts/sync_campaigns.mjs (two-repo compiler, gates, routing,
+   footer graduation, federated chapter Firebase rules, and offline snapshot verification).
+
+   Run from the project root, no emulator or install needed:
+       node tests/test_campaign_sync.mjs */
+
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import {
+  copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
+
+const { CANONICAL_CAMPAIGNS_REPO_URL, syncCampaigns } = await import(
+  pathToFileURL(join(ROOT, 'scripts', 'sync_campaigns.mjs')).href
+);
+const { checkCampaignCatalog } = await import(
+  pathToFileURL(join(ROOT, 'public', 'campaign.js')).href
+);
+const { checkChapterRegistry } = await import(
+  pathToFileURL(join(ROOT, 'public', 'chapters.js')).href
+);
+const { checkCoverageAgainstChapters, checkCoveragePack, formatHubCoverageLine } = await import(
+  pathToFileURL(join(ROOT, 'public', 'coverage.js')).href
+);
+const { checkFooterNavParity, lintHtmlText } = await import(
+  pathToFileURL(join(ROOT, 'tests', 'test_design_system.mjs')).href
+);
+const { validateFirebasePageRules } = await import(
+  pathToFileURL(join(ROOT, 'tests', 'test_region_pack.mjs')).href
+);
+const { buildHostingConfig } = await import(
+  pathToFileURL(join(ROOT, 'scripts', 'build_hosting_config.mjs')).href
+);
+
+let passed = 0;
+const failures = [];
+async function test(name, fn) {
+  try {
+    await fn();
+    passed += 1;
+  } catch (err) {
+    failures.push(`${name}\n      ${String(err.message).split('\n').join('\n      ')}`);
+  }
+}
+
+function makeTempWorkspace() {
+  const base = mkdtempSync(join(tmpdir(), 'le-sync-test-'));
+  const platformRoot = join(base, 'platform');
+  const campaignsRepo = join(base, 'campaigns-repo');
+
+  mkdirSync(join(platformRoot, 'public', 'regions'), { recursive: true });
+  mkdirSync(join(platformRoot, 'public', 'drafts'), { recursive: true });
+  mkdirSync(join(platformRoot, 'public', 'platform'), { recursive: true });
+  mkdirSync(join(platformRoot, 'public', 'volunteer'), { recursive: true });
+  mkdirSync(join(platformRoot, 'public', 'style-guide'), { recursive: true });
+  mkdirSync(join(platformRoot, 'public', 'ny', 'human-review-first'), { recursive: true });
+  mkdirSync(join(platformRoot, 'scripts'), { recursive: true });
+  mkdirSync(join(platformRoot, 'firebase'), { recursive: true });
+
+  for (const mod of ['campaign.js', 'region.js', 'chapters.js', 'coverage.js', 'firebase-config.js']) {
+    copyFileSync(join(ROOT, 'public', mod), join(platformRoot, 'public', mod));
+  }
+  copyFileSync(
+    join(ROOT, 'public', 'ny', 'human-review-first', 'firebase-config.js'),
+    join(platformRoot, 'public', 'ny', 'human-review-first', 'firebase-config.js')
+  );
+  copyFileSync(join(ROOT, 'public', 'regions', 'us-ny.json'), join(platformRoot, 'public', 'regions', 'us-ny.json'));
+  copyFileSync(join(ROOT, 'firebase', 'firestore.rules'), join(platformRoot, 'firebase', 'firestore.rules'));
+  copyFileSync(join(ROOT, 'firebase', 'storage.rules'), join(platformRoot, 'firebase', 'storage.rules'));
+
+  // Minimal Ohio region pack fixture (synthesized, zero real personal contacts)
+  const ohRegion = {
+    schemaVersion: 3,
+    generatedAt: '2026-12-14',
+    region: { code: 'US-OH', country: 'US', name: 'Ohio', longName: 'Ohio', abbr: 'OH' },
+    postal: {
+      name: 'ZIP',
+      pattern: '^4[3-5][0-9]{3}$',
+      unlistedReason: 'Test ZIP note.',
+      localities: [{ prefixes: ['432'], name: 'Columbus, OH' }]
+    },
+    chambers: [
+      {
+        key: 'senate',
+        name: 'Ohio Senate',
+        shortName: 'Senate',
+        memberTitle: 'Senator',
+        lookupUrl: 'https://www.ohiosenate.gov/members',
+        offices: {
+          '15': {
+            officeUrl: 'https://www.ohiosenate.gov/districts/15',
+            holders: [{ name: 'Alex Taylor', party: 'D', email: 'sen15@ohio.example' }]
+          }
+        }
+      },
+      {
+        key: 'house',
+        name: 'Ohio House',
+        shortName: 'House',
+        memberTitle: 'Representative',
+        lookupUrl: 'https://ohiohouse.gov/members',
+        offices: {
+          '1': {
+            officeUrl: 'https://ohiohouse.gov/districts/1',
+            holders: [{ name: 'Jordan Lee', party: 'R', email: 'rep1@ohio.example' }]
+          }
+        }
+      }
+    ],
+    postalCodes: {
+      '43215': { senate: ['15'], house: ['1'] }
+    }
+  };
+  writeFileSync(join(platformRoot, 'public', 'regions', 'us-oh.json'), `${JSON.stringify(ohRegion, null, 2)}\n`);
+
+  const coverage = JSON.parse(read('public', 'coverage.json'));
+  writeFileSync(join(platformRoot, 'public', 'coverage.json'), `${JSON.stringify(coverage, null, 2)}\n`);
+
+  const hubTemplate = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Hub</title></head>
+<body>
+  <a class="skip-link" href="#main">Skip</a>
+  <header class="masthead masthead--platform"></header>
+  <main id="main">
+    <h1>Worker Rights</h1>
+    <section id="campaigns">
+      <!-- sync:active-campaigns:start -->
+      <ul class="campaign-list"></ul>
+      <!-- sync:active-campaigns:end -->
+      <span id="hub-coverage-counts" class="hub-coverage-counts">placeholder</span>
+    </section>
+  </main>
+  <footer class="site-footer site-footer--hub">
+    <nav class="footer-groups" aria-label="Footer"></nav>
+  </footer>
+</body>
+</html>
+`;
+  writeFileSync(join(platformRoot, 'public', 'index.html'), hubTemplate);
+
+  const draftsTemplate = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Drafts</title></head>
+<body>
+  <a class="skip-link" href="#main">Skip</a>
+  <header class="masthead masthead--platform"></header>
+  <main id="main">
+    <h1>Drafts &amp; Campaign Pipeline</h1>
+    <section id="proposals">
+      <!-- sync:drafts-ledger:start -->
+      <!-- sync:drafts-ledger:end -->
+    </section>
+  </main>
+  <footer class="site-footer site-footer--platform">
+    <nav class="footer-groups" aria-label="Footer"></nav>
+  </footer>
+</body>
+</html>
+`;
+  writeFileSync(join(platformRoot, 'public', 'drafts', 'index.html'), draftsTemplate);
+
+  for (const sub of ['platform', 'volunteer', 'style-guide']) {
+    const modClass = sub === 'style-guide' ? 'site-footer--tool' : 'site-footer--platform';
+    writeFileSync(
+      join(platformRoot, 'public', sub, 'index.html'),
+      `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${sub}</title></head>
+<body>
+  <a class="skip-link" href="#main">Skip</a>
+  <header class="masthead masthead--platform"></header>
+  <main id="main"><h1>${sub}</h1></main>
+  <footer class="site-footer ${modClass}">
+    <nav class="footer-groups" aria-label="Footer"></nav>
+  </footer>
+</body>
+</html>
+`
+    );
+  }
+
+  // Build synthetic campaigns-repo
+  mkdirSync(join(campaignsRepo, 'campaigns', 'human-review-first', 'states'), { recursive: true });
+  mkdirSync(join(campaignsRepo, 'campaigns', 'honest-pay-ranges'), { recursive: true });
+  mkdirSync(join(campaignsRepo, 'campaigns', 'ghost-jobs'), { recursive: true });
+
+  const starterPath = existsSync(join(ROOT, 'public', 'campaigns', 'human-review-first.json'))
+    ? join(ROOT, 'public', 'campaigns', 'human-review-first.json')
+    : join(ROOT, 'campaigns', 'human-review-first', 'campaign.json');
+  const hrf = JSON.parse(readFileSync(starterPath, 'utf8'));
+  hrf.stage = 'ready';
+  hrf.status = 'active';
+  hrf.targeting = { defaultEligibility: 'open', scopeSummary: 'All 50 U.S. states and D.C.', states: {} };
+  hrf.community = {
+    repoUrl: 'https://github.com/laborethics/campaigns',
+    folderPath: 'campaigns/human-review-first',
+    discussionUrl: 'https://github.com/laborethics/campaigns/discussions'
+  };
+  hrf.companyField = {
+    label: 'Company that required a video (optional)',
+    placeholder: 'Optional — select a company',
+    defaultLetterLine: 'I ran into a required video interview myself when I applied with {{company}}.',
+    allowOtherFor: ['hirevue_corporate', 'other']
+  };
+  const hirevueOpt = hrf.companyOptions.find((o) => o.value === 'hirevue_corporate');
+  if (hirevueOpt) {
+    hirevueOpt.letterLine = 'I was sent a one-way video interview link myself when I applied for a job.';
+  }
+  writeFileSync(join(campaignsRepo, 'campaigns', 'human-review-first', 'campaign.json'), `${JSON.stringify(hrf, null, 2)}\n`);
+
+  const nyOverlay = {
+    schemaVersion: 1,
+    campaignSlug: 'human-review-first',
+    intakeCampaignId: 'video-gates',
+    region: 'US-NY',
+    rolloutStatus: 'live',
+    operator: 'official',
+    lastVerified: '2026-12-11',
+    session: {
+      badge: 'Active · Jan 2027 Session',
+      shortLabel: 'Jan 2027'
+    },
+    loophole: {
+      heading: "Why current NY law doesn't solve this:",
+      body: 'NYC Local Law 144 applies only when software scores candidates for a job tied to New York City.',
+      sources: [
+        { label: 'NYC Local Law 144', url: 'https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page', readDate: '2026-12-11' }
+      ]
+    },
+    organizerCredit: 'Organized by New York job seekers.',
+    statewideOfficesHeading: 'Key Albany Committees & Official Street Lookups',
+    statewideOffices: [
+      {
+        name: 'NYS Senate Internet & Technology Committee',
+        subtitle: 'Chair: Sen. Kristen Gonzalez',
+        email: 'gonzalez@nysenate.gov',
+        phones: 'NYC: 718-765-6674 · Albany: 518-455-3250',
+        fallbackRecipient: {
+          committeeName: 'NYS Senate Internet & Technology Committee',
+          committeeGreeting: 'Hello Senate Internet & Technology Committee staff,',
+          committeePurpose: 'Sends a copy to the Senate tech committee staff in addition to your district lawmakers.'
+        },
+        links: [
+          { label: 'Official committee page', url: 'https://www.nysenate.gov/committees/internet-and-technology' }
+        ]
+      }
+    ],
+    intake: { mode: 'firebase', zipExamples: '10001 or 14202' },
+    privacy: {
+      lastUpdated: 'December 2026',
+      deletionDate: 'December 31, 2027',
+      contactEmail: 'privacy@laborethics.org',
+      emailPurpose: 'We use it only to send you updates on this bill. Reply “stop” to any update and we will take you off the list.'
+    }
+  };
+  writeFileSync(
+    join(campaignsRepo, 'campaigns', 'human-review-first', 'states', 'us-ny.json'),
+    `${JSON.stringify(nyOverlay, null, 2)}\n`
+  );
+
+  const payRanges = {
+    schemaVersion: 1,
+    slug: 'honest-pay-ranges',
+    status: 'draft',
+    stage: 'draft',
+    title: 'Honest Pay Ranges',
+    headline: 'Require Real, Clear Pay Ranges on Every Job Posting.',
+    summary: 'Draft proposal for states without a statewide pay-range mandate.',
+    license: 'CC0-1.0',
+    lastVerified: '2026-12-13',
+    recommendedMode: 'static',
+    targeting: {
+      defaultEligibility: 'open',
+      scopeSummary: 'Priority: U.S. states without a statewide job-posting pay-range mandate.',
+      states: {
+        'US-NY': {
+          eligibility: 'excluded',
+          reason: 'New York already requires base pay ranges under Labor Law § 194-b.',
+          sourceLabel: 'NYS Labor Law § 194-b',
+          sourceUrl: 'https://www.nysenate.gov/legislation/laws/LAB/194-B',
+          readDate: '2026-12-13'
+        }
+      }
+    },
+    community: {
+      repoUrl: 'https://github.com/laborethics/campaigns',
+      folderPath: 'campaigns/honest-pay-ranges',
+      discussionUrl: 'https://github.com/laborethics/campaigns/discussions'
+    },
+    draft: {
+      stage: 'Initial Draft — Open for Volunteer Collaboration',
+      openQuestions: ['What spread cap works best?'],
+      promotionChecklist: ['Verify statutes.']
+    },
+    proposals: [{ title: 'Post a real base pay range.', body: 'Include minimum and maximum base salary.' }],
+    evidence: [
+      {
+        entity: 'New York State (Labor Law § 194-b)',
+        requirement: 'Employers with 4+ staff must post pay ranges.',
+        finePrint: 'No numeric width ceiling.',
+        sources: [{ label: 'NYS Labor Law § 194-b', url: 'https://www.nysenate.gov/legislation/laws/LAB/194-B', readDate: '2026-12-13' }]
+      }
+    ],
+    letter: {
+      subject: 'Constituent request: Honest pay ranges',
+      body: 'Hi [Lawmaker],\nPlease require clear pay ranges.'
+    },
+    companyOptions: [{ value: 'other', label: 'Other gap' }]
+  };
+  writeFileSync(join(campaignsRepo, 'campaigns', 'honest-pay-ranges', 'campaign.json'), `${JSON.stringify(payRanges, null, 2)}\n`);
+
+  const ghostJobs = {
+    schemaVersion: 1,
+    slug: 'ghost-jobs',
+    stage: 'scoping',
+    title: 'Ghost Jobs & Auto-Reposted Listings',
+    headline: 'Curb Indefinite & Auto-Reposted Job Listings With No Active Hire.',
+    summary: 'Early statutory research tracking NY S8877 / A6292A.',
+    license: 'CC0-1.0',
+    lastVerified: '2026-12-13',
+    targetScope: 'Initial research focused on NY S8877 / A6292A.',
+    openQuestions: ['How to distinguish abandoned listings from genuine searches?'],
+    sources: [{ label: 'NY S8877', url: 'https://www.nysenate.gov/legislation/bills/2025/S8877', readDate: '2026-12-13' }],
+    community: {
+      repoUrl: 'https://github.com/laborethics/campaigns',
+      folderPath: 'campaigns/ghost-jobs',
+      discussionUrl: 'https://github.com/laborethics/campaigns/discussions'
+    }
+  };
+  writeFileSync(join(campaignsRepo, 'campaigns', 'ghost-jobs', 'scoping.json'), `${JSON.stringify(ghostJobs, null, 2)}\n`);
+
+  return { base, platformRoot, campaignsRepo };
+}
+
+function collectPublicHtmlPages(platformRoot) {
+  const pub = join(platformRoot, 'public');
+  const found = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.html')) {
+        found.push({
+          relPath: relative(platformRoot, full).replace(/\\/g, '/'),
+          html: readFileSync(full, 'utf8')
+        });
+      }
+    }
+  };
+  walk(pub);
+  return found.sort((a, b) => a.relPath.localeCompare(b.relPath));
+}
+
+/* 1. Verify live repo if snapshot is already committed */
+if (existsSync(join(ROOT, 'scripts', 'campaigns-snapshot.json'))) {
+  await test('committed scripts/campaigns-snapshot.json passes offline --check CLI', () => {
+    const res = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sync_campaigns.mjs'), '--check'], {
+      cwd: ROOT,
+      encoding: 'utf8'
+    });
+    assert.equal(res.status, 0, res.stderr || res.stdout);
+  });
+}
+
+/* 2. End-to-end single-state (N=1) sync, offline --check, --from --check, and zero local path check */
+await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML, footer parity, and zero local paths', async () => {
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    const res = await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'path' });
+    assert.equal(res.ok, true);
+    assert.equal(res.catalogCount, 3);
+    assert.equal(res.liveCount, 1);
+
+    // Offline --check and --from --check both pass
+    const offlineCheck = await syncCampaigns({ rootDir: platformRoot, write: false });
+    assert.equal(offlineCheck.ok, true, `Offline check drifted: ${JSON.stringify(offlineCheck.drifted)}`);
+    const fromCheck = await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: false });
+    assert.equal(fromCheck.ok, true, `From check drifted: ${JSON.stringify(fromCheck.drifted)}`);
+
+    // Snapshot & catalog contain zero local filesystem paths
+    const snapText = readFileSync(join(platformRoot, 'scripts', 'campaigns-snapshot.json'), 'utf8');
+    const snap = JSON.parse(snapText);
+    assert.equal(snap.sourceRepo, CANONICAL_CAMPAIGNS_REPO_URL);
+    assert.ok(!snapText.includes(campaignsRepo), 'snapshot must not embed --from local directory path');
+    assert.doesNotMatch(snapText, /(\/Users\/|\/home\/|\/Volumes\/|\\Users\\)/);
+
+    // Pure packs & catalog
+    assert.equal(existsSync(join(platformRoot, 'public', 'campaigns', 'human-review-first.json')), true);
+    assert.equal(existsSync(join(platformRoot, 'public', 'campaigns', 'honest-pay-ranges.json')), true);
+    assert.equal(existsSync(join(platformRoot, 'public', 'campaigns', 'ghost-jobs.json')), false);
+
+    const catalog = JSON.parse(readFileSync(join(platformRoot, 'public', 'catalog.json'), 'utf8'));
+    assert.deepEqual(checkCampaignCatalog(catalog), []);
+    assert.deepEqual(catalog.items.map((i) => `${i.stage}:${i.slug}`), [
+      'ready:human-review-first',
+      'draft:honest-pay-ranges',
+      'scoping:ghost-jobs'
+    ]);
+
+    const chapters = JSON.parse(readFileSync(join(platformRoot, 'public', 'chapters.json'), 'utf8'));
+    assert.deepEqual(checkChapterRegistry(chapters), []);
+    assert.equal(chapters.chapters[0].campaigns[0].campaign, 'video-gates');
+    assert.equal(chapters.chapters[0].campaigns[0].url, '/ny/human-review-first/');
+
+    const coverage = JSON.parse(readFileSync(join(platformRoot, 'public', 'coverage.json'), 'utf8'));
+    assert.deepEqual(checkCoveragePack(coverage), []);
+    assert.deepEqual(checkCoverageAgainstChapters(coverage, chapters), []);
+
+    // Compiled NY HTML passes lintHtmlText and preserves key markers/meta/presets
+    const nyHtml = readFileSync(join(platformRoot, 'public', 'ny', 'human-review-first', 'index.html'), 'utf8');
+    assert.deepEqual(lintHtmlText(nyHtml, { relPath: 'public/ny/human-review-first/index.html' }), []);
+    assert.match(nyHtml, /<meta name="campaign" content="video-gates">/);
+    assert.match(nyHtml, /<meta name="hub-url" content="\.\.\/\.\.\/">/);
+    assert.match(nyHtml, /<input[^>]*id="zip-code"[^>]*pattern="\^\(06390\|1\[0-4\]\[0-9\]\{3\}\)\$"/);
+    assert.match(nyHtml, /<!-- copy:session/);
+    assert.match(nyHtml, /<!-- copy:fork/);
+    assert.match(nyHtml, /data-fallback-recipient/);
+    assert.match(nyHtml, /December 31, 2027/);
+
+    // Synced hub & drafts blocks + N=1 footer parity
+    const hubHtml = readFileSync(join(platformRoot, 'public', 'index.html'), 'utf8');
+    assert.match(hubHtml, /href="\.\/ny\/human-review-first\/"/);
+    assert.ok(hubHtml.includes(formatHubCoverageLine(coverage)));
+
+    const draftsHtml = readFileSync(join(platformRoot, 'public', 'drafts', 'index.html'), 'utf8');
+    assert.match(draftsHtml, /data-campaign-slug="honest-pay-ranges" data-campaign-stage="draft"/);
+    assert.match(draftsHtml, /<div class="pipeline-state-banner" data-state-banner hidden><\/div>/);
+    assert.match(draftsHtml, /data-campaign-slug="ghost-jobs" data-campaign-stage="scoping"/);
+
+    const pages = collectPublicHtmlPages(platformRoot);
+    assert.deepEqual(checkFooterNavParity(pages), []);
+    assert.ok(hubHtml.includes('Human Review First · NY'));
+
+    // Tampering is detected by offline --check
+    writeFileSync(join(platformRoot, 'public', 'catalog.json'), '{"tampered":true}\n');
+    const tampered = await syncCampaigns({ rootDir: platformRoot, write: false });
+    assert.equal(tampered.ok, false);
+    assert.ok(tampered.drifted.includes('public/catalog.json'));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+/* 3. Phase 2 subdomain routing */
+await test('routingMode "subdomain" flips chapters.json, hub-url, and buildHostingConfig targets', async () => {
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    const res = await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'subdomain' });
+    assert.equal(res.ok, true);
+
+    const chapters = JSON.parse(readFileSync(join(platformRoot, 'public', 'chapters.json'), 'utf8'));
+    assert.equal(chapters.chapters[0].campaigns[0].url, 'https://ny.laborethics.org/human-review-first/');
+
+    const nyHtml = readFileSync(join(platformRoot, 'public', 'ny', 'human-review-first', 'index.html'), 'utf8');
+    assert.match(nyHtml, /<meta name="hub-url" content="https:\/\/laborethics\.org\/">/);
+
+    const hubHtml = readFileSync(join(platformRoot, 'public', 'index.html'), 'utf8');
+    assert.match(hubHtml, /href="https:\/\/ny\.laborethics\.org\/human-review-first\/"/);
+
+    const hosting = buildHostingConfig(chapters);
+    assert.ok(Array.isArray(hosting.hosting));
+    assert.deepEqual(hosting.hosting.map((t) => t.target), ['hub', 'ny']);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+/* 4. N >= 2 scaling: Ohio chapter firebase isolation, federated rules, and footer graduation */
+await test('second live chapter (OH firebase) generates isolated chapter rules and graduates all footers to State Coverage', async () => {
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    // Human-confirm Ohio lead in coverage.json (prerequisite gate)
+    const covPath = join(platformRoot, 'public', 'coverage.json');
+    const cov = JSON.parse(readFileSync(covPath, 'utf8'));
+    const oh = cov.regions.find((r) => r.code === 'US-OH');
+    oh.status = 'active';
+    oh.leadsCount = 1;
+    oh.roles = { state_lead: 'filled', research: 'open', tech: 'open' };
+    writeFileSync(covPath, `${JSON.stringify(cov, null, 2)}\n`);
+
+    // Add isolated Ohio firebase-config.js
+    mkdirSync(join(platformRoot, 'public', 'oh', 'human-review-first'), { recursive: true });
+    writeFileSync(
+      join(platformRoot, 'public', 'oh', 'human-review-first', 'firebase-config.js'),
+      'export const FIREBASE_CONFIG = { projectId: "ohio-chapter-test-123", apiKey: "placeholder-key" };\nexport const USE_FIREBASE_EMULATORS = false;\n'
+    );
+
+    const ohOverlay = {
+      schemaVersion: 1,
+      campaignSlug: 'human-review-first',
+      region: 'US-OH',
+      rolloutStatus: 'live',
+      operator: 'chapter',
+      lastVerified: '2027-02-01',
+      session: { badge: 'Active · 2027 Session', shortLabel: '2027' },
+      loophole: {
+        heading: "Why current Ohio law doesn't solve this:",
+        body: 'Ohio has no statewide statute restricting mandatory pre-application video interviews.',
+        sources: [{ label: 'ORC Ch. 4112', url: 'https://codes.ohio.gov/ohio-revised-code/chapter-4112', readDate: '2027-02-01' }]
+      },
+      organizerCredit: 'Organized by Ohio job seekers.',
+      statewideOffices: [
+        {
+          name: 'Ohio Senate Workforce Committee',
+          links: [{ label: 'Official committee page', url: 'https://www.ohiosenate.gov/committees/workforce-and-higher-education' }]
+        }
+      ],
+      intake: { mode: 'firebase', zipExamples: '43215 or 44114' },
+      privacy: {
+        lastUpdated: 'February 2027',
+        deletionDate: 'December 31, 2027',
+        contactEmail: 'ohio-privacy@example.org',
+        emailPurpose: 'We use it only for Ohio campaign updates.'
+      }
+    };
+    writeFileSync(
+      join(campaignsRepo, 'campaigns', 'human-review-first', 'states', 'us-oh.json'),
+      `${JSON.stringify(ohOverlay, null, 2)}\n`
+    );
+
+    const res = await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true });
+    assert.equal(res.liveCount, 2);
+
+    // Federated rules generated for Ohio only; root rules untouched
+    const ohFsPath = join(platformRoot, 'firebase', 'chapters', 'oh-human-review-first.firestore.rules');
+    const ohStPath = join(platformRoot, 'firebase', 'chapters', 'oh-human-review-first.storage.rules');
+    assert.equal(existsSync(ohFsPath), true);
+    assert.equal(existsSync(ohStPath), true);
+
+    const ohHtml = readFileSync(join(platformRoot, 'public', 'oh', 'human-review-first', 'index.html'), 'utf8');
+    assert.deepEqual(lintHtmlText(ohHtml, { relPath: 'public/oh/human-review-first/index.html' }), []);
+    assert.match(ohHtml, /<meta name="firebase-config" content="\.\.\/\.\.\/oh\/human-review-first\/firebase-config\.js">/);
+
+    validateFirebasePageRules({
+      relPath: 'public/oh/human-review-first/index.html',
+      declaredRegion: 'US-OH',
+      declaredCampaign: 'human-review-first',
+      pattern: '^4[3-5][0-9]{3}$',
+      operator: 'chapter',
+      firestoreRules: readFileSync(ohFsPath, 'utf8'),
+      storageRules: readFileSync(ohStPath, 'utf8'),
+      firebaseConfigMeta: '../../oh/human-review-first/firebase-config.js',
+      chapterProjectId: 'ohio-chapter-test-123',
+      officialProjectId: 'jezebel-be8c3',
+      rootFirestoreRules: readFileSync(join(platformRoot, 'firebase', 'firestore.rules'), 'utf8')
+    });
+
+    // Global footer graduated to "State Coverage" across ALL pages
+    const pages = collectPublicHtmlPages(platformRoot);
+    assert.deepEqual(checkFooterNavParity(pages), []);
+    for (const p of pages) {
+      assert.ok(p.html.includes('State Coverage'), `${p.relPath} should graduate footer to State Coverage`);
+      assert.ok(!p.html.includes('<li><a href="./" aria-current="page">Human Review First · NY</a></li>'),
+        `${p.relPath} footer should no longer list a single state campaign`);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+/* 5. Compiler gatekeeper refusals */
+await test('refuses missing coverage confirmation, excluded state, missing region pack, projectId collision, and unsafe HTML', async () => {
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    const ohOverlayBase = {
+      schemaVersion: 1,
+      campaignSlug: 'human-review-first',
+      region: 'US-OH',
+      rolloutStatus: 'live',
+      operator: 'chapter',
+      lastVerified: '2027-02-01',
+      session: { badge: 'Active · 2027 Session', shortLabel: '2027' },
+      loophole: {
+        heading: 'Why Ohio law needs this:',
+        body: 'No statewide ban.',
+        sources: [{ label: 'ORC', url: 'https://codes.ohio.gov/', readDate: '2027-02-01' }]
+      },
+      organizerCredit: 'Organized by Ohio job seekers.',
+      statewideOffices: [],
+      intake: { mode: 'static' }
+    };
+
+    // (a) Refuses live OH when coverage.json still has leadsCount === 0
+    writeFileSync(
+      join(campaignsRepo, 'campaigns', 'human-review-first', 'states', 'us-oh.json'),
+      `${JSON.stringify(ohOverlayBase, null, 2)}\n`
+    );
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /coverage\.json must already have human-confirmed status "active" and leadsCount >= 1/
+    );
+
+    // (b) Refuses chapter firebase config colliding with official NY projectId
+    const covPath = join(platformRoot, 'public', 'coverage.json');
+    const cov = JSON.parse(readFileSync(covPath, 'utf8'));
+    const oh = cov.regions.find((r) => r.code === 'US-OH');
+    oh.status = 'active';
+    oh.leadsCount = 1;
+    oh.roles = { state_lead: 'filled', research: 'open', tech: 'open' };
+    writeFileSync(covPath, `${JSON.stringify(cov, null, 2)}\n`);
+
+    mkdirSync(join(platformRoot, 'public', 'oh', 'human-review-first'), { recursive: true });
+    copyFileSync(
+      join(platformRoot, 'public', 'ny', 'human-review-first', 'firebase-config.js'),
+      join(platformRoot, 'public', 'oh', 'human-review-first', 'firebase-config.js')
+    );
+    const collidingOh = structuredClone(ohOverlayBase);
+    collidingOh.intake = { mode: 'firebase' };
+    collidingOh.privacy = {
+      lastUpdated: 'February 2027',
+      deletionDate: 'December 31, 2027',
+      contactEmail: 'ohio@example.org',
+      emailPurpose: 'Updates only.'
+    };
+    writeFileSync(
+      join(campaignsRepo, 'campaigns', 'human-review-first', 'states', 'us-oh.json'),
+      `${JSON.stringify(collidingOh, null, 2)}\n`
+    );
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /collides with official hub\/NY Firebase project/
+    );
+    rmSync(join(campaignsRepo, 'campaigns', 'human-review-first', 'states', 'us-oh.json'));
+
+    // (c) Refuses missing Region Pack for live CA
+    const caOverlay = structuredClone(ohOverlayBase);
+    caOverlay.region = 'US-CA';
+    writeFileSync(
+      join(campaignsRepo, 'campaigns', 'human-review-first', 'states', 'us-ca.json'),
+      `${JSON.stringify(caOverlay, null, 2)}\n`
+    );
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /missing public\/regions\/us-ca\.json/
+    );
+    rmSync(join(campaignsRepo, 'campaigns', 'human-review-first', 'states', 'us-ca.json'));
+
+    // (d) Refuses live/verifying overlay on excluded state (US-NY on honest-pay-ranges)
+    const payPath = join(campaignsRepo, 'campaigns', 'honest-pay-ranges', 'campaign.json');
+    const payPack = JSON.parse(readFileSync(payPath, 'utf8'));
+    payPack.stage = 'ready';
+    payPack.status = 'active';
+    delete payPack.draft;
+    writeFileSync(payPath, `${JSON.stringify(payPack, null, 2)}\n`);
+    mkdirSync(join(campaignsRepo, 'campaigns', 'honest-pay-ranges', 'states'), { recursive: true });
+    const excludedOverlay = structuredClone(ohOverlayBase);
+    excludedOverlay.campaignSlug = 'honest-pay-ranges';
+    excludedOverlay.region = 'US-NY';
+    excludedOverlay.rolloutStatus = 'verifying';
+    writeFileSync(
+      join(campaignsRepo, 'campaigns', 'honest-pay-ranges', 'states', 'us-ny.json'),
+      `${JSON.stringify(excludedOverlay, null, 2)}\n`
+    );
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /excluded state US-NY/
+    );
+    rmSync(join(campaignsRepo, 'campaigns', 'honest-pay-ranges', 'states', 'us-ny.json'));
+
+    // (e) Refuses HTML/script injection in scoping pack
+    const ghostPath = join(campaignsRepo, 'campaigns', 'ghost-jobs', 'scoping.json');
+    const ghost = JSON.parse(readFileSync(ghostPath, 'utf8'));
+    ghost.summary = 'Watch <script>alert(1)</script> listings';
+    writeFileSync(ghostPath, `${JSON.stringify(ghost, null, 2)}\n`);
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /HTML markup or javascript: links/
+    );
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+if (failures.length) {
+  console.error(`\n${failures.length} campaign sync test(s) FAILED:\n  - ${failures.join('\n  - ')}`);
+  console.error(`\n${passed} passed, ${failures.length} failed.`);
+  process.exit(1);
+}
+console.log(`All ${passed} campaign sync tests passed.`);

@@ -8,65 +8,792 @@
     "max": 3
   },
   "roleTracks": [
-    { "id": "state_lead", "label": "Chapter Co-Lead", "shortLabel": "Lead" },
-    { "id": "research", "label": "Policy & Lawmaker Verification", "shortLabel": "Policy" },
-    { "id": "tech", "label": "Technical & Region Pack", "shortLabel": "Tech" }
+    {
+      "id": "state_lead",
+      "label": "Chapter Co-Lead",
+      "shortLabel": "Lead"
+    },
+    {
+      "id": "research",
+      "label": "Policy & Lawmaker Verification",
+      "shortLabel": "Policy"
+    },
+    {
+      "id": "tech",
+      "label": "Technical & Region Pack",
+      "shortLabel": "Tech"
+    }
   ],
   "grid": {
     "cols": 12,
     "rows": 8
   },
   "regions": [
-    { "code": "US-AL", "abbr": "AL", "name": "Alabama", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 7, "col": 8 },
-    { "code": "US-AK", "abbr": "AK", "name": "Alaska", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 1, "col": 1 },
-    { "code": "US-AZ", "abbr": "AZ", "name": "Arizona", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 3 },
-    { "code": "US-AR", "abbr": "AR", "name": "Arkansas", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 6 },
-    { "code": "US-CA", "abbr": "CA", "name": "California", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 2 },
-    { "code": "US-CO", "abbr": "CO", "name": "Colorado", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 4 },
-    { "code": "US-CT", "abbr": "CT", "name": "Connecticut", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 12 },
-    { "code": "US-DE", "abbr": "DE", "name": "Delaware", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 11 },
-    { "code": "US-DC", "abbr": "DC", "name": "Washington, D.C.", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 10 },
-    { "code": "US-FL", "abbr": "FL", "name": "Florida", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 8, "col": 10 },
-    { "code": "US-GA", "abbr": "GA", "name": "Georgia", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 7, "col": 9 },
-    { "code": "US-HI", "abbr": "HI", "name": "Hawaii", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 8, "col": 1 },
-    { "code": "US-ID", "abbr": "ID", "name": "Idaho", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 3 },
-    { "code": "US-IL", "abbr": "IL", "name": "Illinois", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 7 },
-    { "code": "US-IN", "abbr": "IN", "name": "Indiana", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 8 },
-    { "code": "US-IA", "abbr": "IA", "name": "Iowa", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 6 },
-    { "code": "US-KS", "abbr": "KS", "name": "Kansas", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 5 },
-    { "code": "US-KY", "abbr": "KY", "name": "Kentucky", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 7 },
-    { "code": "US-LA", "abbr": "LA", "name": "Louisiana", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 7, "col": 6 },
-    { "code": "US-ME", "abbr": "ME", "name": "Maine", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 1, "col": 12 },
-    { "code": "US-MD", "abbr": "MD", "name": "Maryland", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 10 },
-    { "code": "US-MA", "abbr": "MA", "name": "Massachusetts", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 11 },
-    { "code": "US-MI", "abbr": "MI", "name": "Michigan", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 8 },
-    { "code": "US-MN", "abbr": "MN", "name": "Minnesota", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 6 },
-    { "code": "US-MS", "abbr": "MS", "name": "Mississippi", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 7, "col": 7 },
-    { "code": "US-MO", "abbr": "MO", "name": "Missouri", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 6 },
-    { "code": "US-MT", "abbr": "MT", "name": "Montana", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 4 },
-    { "code": "US-NE", "abbr": "NE", "name": "Nebraska", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 5 },
-    { "code": "US-NV", "abbr": "NV", "name": "Nevada", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 3 },
-    { "code": "US-NH", "abbr": "NH", "name": "New Hampshire", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 2, "col": 11 },
-    { "code": "US-NJ", "abbr": "NJ", "name": "New Jersey", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 11 },
-    { "code": "US-NM", "abbr": "NM", "name": "New Mexico", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 4 },
-    { "code": "US-NY", "abbr": "NY", "name": "New York", "status": "active", "leadsCount": 1, "targetMax": 3, "roles": { "state_lead": "filled", "research": "shared", "tech": "shared" }, "row": 3, "col": 10, "chapterUrl": "/ny/human-review-first/" },
-    { "code": "US-NC", "abbr": "NC", "name": "North Carolina", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 8 },
-    { "code": "US-ND", "abbr": "ND", "name": "North Dakota", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 5 },
-    { "code": "US-OH", "abbr": "OH", "name": "Ohio", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 9 },
-    { "code": "US-OK", "abbr": "OK", "name": "Oklahoma", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 7, "col": 5 },
-    { "code": "US-OR", "abbr": "OR", "name": "Oregon", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 2 },
-    { "code": "US-PA", "abbr": "PA", "name": "Pennsylvania", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 10 },
-    { "code": "US-RI", "abbr": "RI", "name": "Rhode Island", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 12 },
-    { "code": "US-SC", "abbr": "SC", "name": "South Carolina", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 9 },
-    { "code": "US-SD", "abbr": "SD", "name": "South Dakota", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 5 },
-    { "code": "US-TN", "abbr": "TN", "name": "Tennessee", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 6, "col": 7 },
-    { "code": "US-TX", "abbr": "TX", "name": "Texas", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 8, "col": 5 },
-    { "code": "US-UT", "abbr": "UT", "name": "Utah", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 3 },
-    { "code": "US-VT", "abbr": "VT", "name": "Vermont", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 2, "col": 10 },
-    { "code": "US-VA", "abbr": "VA", "name": "Virginia", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 9 },
-    { "code": "US-WA", "abbr": "WA", "name": "Washington", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 2 },
-    { "code": "US-WV", "abbr": "WV", "name": "West Virginia", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 5, "col": 8 },
-    { "code": "US-WI", "abbr": "WI", "name": "Wisconsin", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 3, "col": 7 },
-    { "code": "US-WY", "abbr": "WY", "name": "Wyoming", "status": "open", "leadsCount": 0, "targetMax": 3, "roles": { "state_lead": "open", "research": "open", "tech": "open" }, "row": 4, "col": 4 }
+    {
+      "code": "US-AL",
+      "abbr": "AL",
+      "name": "Alabama",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 7,
+      "col": 8
+    },
+    {
+      "code": "US-AK",
+      "abbr": "AK",
+      "name": "Alaska",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 1,
+      "col": 1
+    },
+    {
+      "code": "US-AZ",
+      "abbr": "AZ",
+      "name": "Arizona",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 3
+    },
+    {
+      "code": "US-AR",
+      "abbr": "AR",
+      "name": "Arkansas",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 6
+    },
+    {
+      "code": "US-CA",
+      "abbr": "CA",
+      "name": "California",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 2
+    },
+    {
+      "code": "US-CO",
+      "abbr": "CO",
+      "name": "Colorado",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 4
+    },
+    {
+      "code": "US-CT",
+      "abbr": "CT",
+      "name": "Connecticut",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 12
+    },
+    {
+      "code": "US-DE",
+      "abbr": "DE",
+      "name": "Delaware",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 11
+    },
+    {
+      "code": "US-DC",
+      "abbr": "DC",
+      "name": "Washington, D.C.",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 10
+    },
+    {
+      "code": "US-FL",
+      "abbr": "FL",
+      "name": "Florida",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 8,
+      "col": 10
+    },
+    {
+      "code": "US-GA",
+      "abbr": "GA",
+      "name": "Georgia",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 7,
+      "col": 9
+    },
+    {
+      "code": "US-HI",
+      "abbr": "HI",
+      "name": "Hawaii",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 8,
+      "col": 1
+    },
+    {
+      "code": "US-ID",
+      "abbr": "ID",
+      "name": "Idaho",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 3
+    },
+    {
+      "code": "US-IL",
+      "abbr": "IL",
+      "name": "Illinois",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 7
+    },
+    {
+      "code": "US-IN",
+      "abbr": "IN",
+      "name": "Indiana",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 8
+    },
+    {
+      "code": "US-IA",
+      "abbr": "IA",
+      "name": "Iowa",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 6
+    },
+    {
+      "code": "US-KS",
+      "abbr": "KS",
+      "name": "Kansas",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 5
+    },
+    {
+      "code": "US-KY",
+      "abbr": "KY",
+      "name": "Kentucky",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 7
+    },
+    {
+      "code": "US-LA",
+      "abbr": "LA",
+      "name": "Louisiana",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 7,
+      "col": 6
+    },
+    {
+      "code": "US-ME",
+      "abbr": "ME",
+      "name": "Maine",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 1,
+      "col": 12
+    },
+    {
+      "code": "US-MD",
+      "abbr": "MD",
+      "name": "Maryland",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 10
+    },
+    {
+      "code": "US-MA",
+      "abbr": "MA",
+      "name": "Massachusetts",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 11
+    },
+    {
+      "code": "US-MI",
+      "abbr": "MI",
+      "name": "Michigan",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 8
+    },
+    {
+      "code": "US-MN",
+      "abbr": "MN",
+      "name": "Minnesota",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 6
+    },
+    {
+      "code": "US-MS",
+      "abbr": "MS",
+      "name": "Mississippi",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 7,
+      "col": 7
+    },
+    {
+      "code": "US-MO",
+      "abbr": "MO",
+      "name": "Missouri",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 6
+    },
+    {
+      "code": "US-MT",
+      "abbr": "MT",
+      "name": "Montana",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 4
+    },
+    {
+      "code": "US-NE",
+      "abbr": "NE",
+      "name": "Nebraska",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 5
+    },
+    {
+      "code": "US-NV",
+      "abbr": "NV",
+      "name": "Nevada",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 3
+    },
+    {
+      "code": "US-NH",
+      "abbr": "NH",
+      "name": "New Hampshire",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 2,
+      "col": 11
+    },
+    {
+      "code": "US-NJ",
+      "abbr": "NJ",
+      "name": "New Jersey",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 11
+    },
+    {
+      "code": "US-NM",
+      "abbr": "NM",
+      "name": "New Mexico",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 4
+    },
+    {
+      "code": "US-NY",
+      "abbr": "NY",
+      "name": "New York",
+      "status": "active",
+      "leadsCount": 1,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "filled",
+        "research": "shared",
+        "tech": "shared"
+      },
+      "row": 3,
+      "col": 10,
+      "chapterUrl": "/ny/human-review-first/"
+    },
+    {
+      "code": "US-NC",
+      "abbr": "NC",
+      "name": "North Carolina",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 8
+    },
+    {
+      "code": "US-ND",
+      "abbr": "ND",
+      "name": "North Dakota",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 5
+    },
+    {
+      "code": "US-OH",
+      "abbr": "OH",
+      "name": "Ohio",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 9
+    },
+    {
+      "code": "US-OK",
+      "abbr": "OK",
+      "name": "Oklahoma",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 7,
+      "col": 5
+    },
+    {
+      "code": "US-OR",
+      "abbr": "OR",
+      "name": "Oregon",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 2
+    },
+    {
+      "code": "US-PA",
+      "abbr": "PA",
+      "name": "Pennsylvania",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 10
+    },
+    {
+      "code": "US-RI",
+      "abbr": "RI",
+      "name": "Rhode Island",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 12
+    },
+    {
+      "code": "US-SC",
+      "abbr": "SC",
+      "name": "South Carolina",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 9
+    },
+    {
+      "code": "US-SD",
+      "abbr": "SD",
+      "name": "South Dakota",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 5
+    },
+    {
+      "code": "US-TN",
+      "abbr": "TN",
+      "name": "Tennessee",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 6,
+      "col": 7
+    },
+    {
+      "code": "US-TX",
+      "abbr": "TX",
+      "name": "Texas",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 8,
+      "col": 5
+    },
+    {
+      "code": "US-UT",
+      "abbr": "UT",
+      "name": "Utah",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 3
+    },
+    {
+      "code": "US-VT",
+      "abbr": "VT",
+      "name": "Vermont",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 2,
+      "col": 10
+    },
+    {
+      "code": "US-VA",
+      "abbr": "VA",
+      "name": "Virginia",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 9
+    },
+    {
+      "code": "US-WA",
+      "abbr": "WA",
+      "name": "Washington",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 2
+    },
+    {
+      "code": "US-WV",
+      "abbr": "WV",
+      "name": "West Virginia",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 5,
+      "col": 8
+    },
+    {
+      "code": "US-WI",
+      "abbr": "WI",
+      "name": "Wisconsin",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 3,
+      "col": 7
+    },
+    {
+      "code": "US-WY",
+      "abbr": "WY",
+      "name": "Wyoming",
+      "status": "open",
+      "leadsCount": 0,
+      "targetMax": 3,
+      "roles": {
+        "state_lead": "open",
+        "research": "open",
+        "tech": "open"
+      },
+      "row": 4,
+      "col": 4
+    }
   ]
 }

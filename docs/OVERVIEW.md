@@ -15,7 +15,7 @@ Many hiring and workplace abuses—like automated one-way video interviews used 
 This repository gives any community group or organizer two reusable pieces:
 
 1. **The Website Platform (`public/`):** Clean, accessible, plain-English web pages with zero advertising, zero tracking cookies, and strict supporter privacy guardrails.
-2. **Shareable Campaign Briefs (`campaigns/` + `regions/`):** Portable JSON files containing a jurisdiction's representative lookup links, issue summary, legal citations, and constituent talking points.
+2. **Shareable Campaign Briefs & Region Packs (`github.com/laborethics/campaigns` -> `public/campaigns/` + `regions/`):** Portable JSON files containing a jurisdiction's representative lookup links, issue summary, legal citations, and constituent talking points.
 
 ---
 
@@ -38,7 +38,7 @@ You do **not** have to collect anyone's personal data to use this software. Choo
 
 | Path | Where | Who it's for |
 | :--- | :--- | :--- |
-| **US State Chapter** | `<state>.laborethics.org` | US organizers who want to run their state's campaign under the Labor Ethics banner, under a short chapter agreement, without buying a domain |
+| **US State Chapter** | `<state>.laborethics.org` | 1–3 local US volunteers who want to run their state's campaign under the Labor Ethics banner, under a short chapter agreement, without buying a domain or hosting a website |
 | **Independent Fork** | Your own domain and brand | Anyone, anywhere, including every campaign outside the US and groups using their own brand |
 
 See **[CHAPTERS.md](./CHAPTERS.md)** for how state chapters and cross-state ZIP routing work, or **[FORKING.md](./FORKING.md)** to launch independently.
@@ -60,16 +60,16 @@ New York was verified first—complete with NYS Senate and NYS Assembly lookup g
 ## 5. What Anyone Can Do Right Now
 
 - **Read or share the New York campaign:** Inspect [public/ny/human-review-first/index.html](../public/ny/human-review-first/index.html) or preview the site locally (see [Developers](./DEVELOPERS.md)).
-- **Borrow the plain-language campaign copy:** All campaign briefs under `campaigns/` are dedicated to the public domain (`CC0 1.0`). Adapt the issue text, emails, and talking points for your state or union without asking permission.
-- **Launch a campaign with AI help:** Point an AI coding assistant at [AGENTS.md](../AGENTS.md) and [FORKING.md](./FORKING.md) to adapt the lookup directory and copy to your jurisdiction.
-- **Help research another state:** See [docs/research/README.md](./research/README.md) to help verify legislator lookup directories and state rules outside New York.
+- **Borrow or help research plain-language campaign copy:** All campaign briefs in `github.com/laborethics/campaigns` (and synced into `public/campaigns/`) are dedicated to the public domain (`CC0 1.0`). Adapt the issue text, emails, and talking points for your state or union without asking permission, or discuss draft proposals on `/drafts/`.
+- **Launch an independent fork with AI help:** Point an AI coding assistant at [AGENTS.md](../AGENTS.md), [FORK_AGENT.md](./FORK_AGENT.md), and [FORKING.md](./FORKING.md) to adapt the lookup directory and copy to your jurisdiction.
+- **Help research or launch a US state chapter:** See [docs/research/README.md](./research/README.md) and [regions/AGENTS.md](../regions/AGENTS.md) to help verify legislator lookup directories and state rules outside New York.
 
 ---
 
 ## 6. Trust & Open-Source Boundaries
 
 - **Software License (`MIT`):** Website code, styles, build tests, and region lookup packs are free to reuse, modify, and self-host with attribution. See [LICENSE](../LICENSE).
-- **Campaign Copy (`CC0 1.0`):** Issue briefs and constituent templates in `campaigns/` are public domain.
+- **Campaign Copy (`CC0 1.0`):** Issue briefs and constituent templates in `github.com/laborethics/campaigns` (synced to `public/campaigns/`) are public domain.
 - **Independence:** Independent forks must not use the `laborethics.org` domain name or imply official endorsement by the upstream maintainers. Affiliated US state chapters listed in `public/chapters.json` are the only exception (see [CHAPTERS.md](./CHAPTERS.md)). Keep contact and coordination on GitHub rather than listing founder email addresses on forked campaign pages.
 
 ---

@@ -63,7 +63,7 @@ For anyone looking to launch a campaign elsewhere, there are **two organizer pat
 
 | Organizer Path | Where it lives | Brand | Who runs it | Who holds supporter data | How it joins |
 |---|---|---|---|---|---|
-| **US State Chapter** | `<st>.laborethics.org` | "Labor Ethics · \<State\> Chapter" | Local state organizers | The chapter itself, if it collects anything (static mode collects nothing) | Written chapter agreement (§8) + listing in `public/chapters.json` + DNS record |
+| **US State Chapter** | `<st>.laborethics.org` | "Labor Ethics · \<State\> Chapter" | 1–3 local state volunteers (zero web hosting) | The chapter itself, if it collects anything (static mode collects nothing) | Written chapter agreement (§8) + listing in `public/chapters.json` + DNS record |
 | **Independent Fork** | Fork owner's own domain | Fork owner's own brand (Labor Ethics name scrubbed) | Anyone, anywhere | Fork owner | No permission needed (MIT + CC0) |
 
 Rules that follow from this:
@@ -90,6 +90,8 @@ Rules that follow from this:
 Public same-origin JSON data endpoints served from `public/`:
 - `laborethics.org/chapters.json` (verified chapter registry)
 - `laborethics.org/coverage.json` (PII-free 50-state/DC volunteer coverage & role states)
+- `laborethics.org/catalog.json` (synced campaign pipeline manifest: ready, draft, and scoping status + per-state targeting, read by `hub.js` and `drafts.js`)
+- `laborethics.org/campaigns/<slug>.json` (synced pure CC0-1.0 Campaign Packs compiled from `github.com/laborethics/campaigns`)
 - `laborethics.org/style-guide/tokens.json` & `laborethics.org/style-guide/components.json` (design tokens & component registry)
 
 ### 4.2 Phase 2 — State Chapter Subdomains (Post-Launch Cutover)
@@ -140,7 +142,7 @@ Some visitor-facing text is only true for the current phase or for this deployme
 | `copy:session` | Legislative session dates and deadlines (for example "Jan 2027 Session") | Each new session | `grep -rn "copy:session" public/` |
 | `copy:fork` | Text and links an independent fork must replace beyond the brand name: the source repository link, US-state framing, the volunteer issue URL | When forking (see [FORKING.md](./FORKING.md)) | `grep -rn "copy:fork" public/` |
 
-Rules: until Phase 2 is live, copy never presents `<st>.laborethics.org` as a working address (say "a state page on laborethics.org" or mark it as planned). Add the marker in the same change that adds the text. Markers are HTML comments, so they never reach visitors and are ignored by the CSP and placeholder checks.
+Rules: onboarding prose describes `<state>.laborethics.org` (starting with `ny.laborethics.org`) as the standard chapter setup, while clickable campaign links (`href="./ny/human-review-first/"`) match `public/chapters.json` until `scripts/sync_campaigns.mjs --routing-mode subdomain` flips them atomically at DNS cutover. Mark any path-dependent passage with `copy:subdomain`. Markers are HTML comments, so they never reach visitors and are ignored by the CSP and placeholder checks.
 
 ---
 
@@ -148,13 +150,15 @@ Rules: until Phase 2 is live, copy never presents `<st>.laborethics.org` as a wo
 
 When a stranger's page appears at `ca.laborethics.org`, visitors, reporters, and legislative staff will treat it as Labor Ethics speaking. Whatever model we pick has to answer: **can the maintainer see and stop a bad change before it goes live?**
 
-### Model 1 — Single shared repository with PR review (recommended)
+### Model 1 — Two-repo separation + single platform repo with PR review (recommended)
 
-- Every chapter's pages live in the upstream repository (for example `public/ca/human-review-first/`, plus `regions/us-ca.config.json` and `public/regions/us-ca.json`).
-- A `CODEOWNERS` file gives each chapter's organizers ownership of their own folders, so they review routine edits to their state, while changes to shared engine files (`public/*.js`, `public/styles.css`, `firebase/`) need maintainer review.
-- Deploys happen from `main` only, after review and after `node tests/run_all.mjs` passes in CI.
-- **Pros:** the maintainer keeps final say over everything on the domain; every chapter actually works on the same codebase; fixes to the email composer, accessibility, or lookup logic reach all states at once; state data (region packs, research ledgers) accumulates in one place.
-- **Cons:** chapter organizers need GitHub accounts and must work through pull requests; the maintainer (or delegated reviewers) must review shared-code PRs promptly.
+- **Policy content lives in `github.com/laborethics/campaigns` (CC0):** Policy briefs (`campaigns/<slug>/campaign.json` or `scoping.json`), `RESEARCH.md` dossiers, open questions, and ~30-line per-state chapter overlays (`states/us-<st>.json`) are drafted and discussed there without touching HTML, CSS, or Firebase rules.
+- **Website engine, region packs, and hosting live in `laborethics/LaborEthics` (MIT):** State technical volunteers build `regions/us-<st>.config.json` -> `public/regions/us-<st>.json` (guided by [regions/AGENTS.md](../regions/AGENTS.md)). Running `node scripts/sync_campaigns.mjs --from <campaigns-dir> --write` compiles `public/<st>/<slug>/index.html`, `public/catalog.json`, `public/campaigns/<slug>.json`, `public/chapters.json`, synced lists in `public/index.html` and `public/drafts/index.html`, `scripts/campaigns-snapshot.json` (the offline CI lockfile), and—when an outside chapter uses Firebase—isolated per-chapter rules in `firebase/chapters/<st>-<slug>.{firestore,storage}.rules`.
+- **Two-axis rollout gating:** Brief maturity (`scoping` -> `draft` -> `ready`) and per-state rollout (`open` / `excluded` / `verifying` / `live`) stay independent, and `sync_campaigns.mjs` refuses `rolloutStatus: "live"` unless `public/coverage.json` has human-confirmed `leadsCount >= 1`, `status === "active"`, and a verified `public/regions/us-<st>.json`.
+- A `CODEOWNERS` file gives each chapter's organizers ownership of their own region/page folders, while changes to shared engine files (`public/*.js`, `public/styles.css`, `firebase/`) need maintainer review.
+- Deploys happen from `main` only, after review and after `node tests/run_all.mjs` and `node scripts/sync_campaigns.mjs --check` pass in CI.
+- **Pros:** the maintainer keeps final say over everything on the domain; non-technical policy contributors never collide with platform code; fixes to the email composer, accessibility, or lookup logic reach all states at once; state data accumulates cleanly.
+- **Cons:** chapter PRs span `laborethics/campaigns` (overlay) and `laborethics/LaborEthics` (region pack + sync); the maintainer (or delegated reviewers) must review shared-code PRs and run `sync_campaigns.mjs` promptly.
 
 ### Model 2 — Pure DNS delegation
 
@@ -172,9 +176,9 @@ When a stranger's page appears at `ca.laborethics.org`, visitors, reporters, and
 
 - One Firebase project owned by the maintainer, with **multiple Hosting sites**: `laborethics-hub` (apex domain), `laborethics-ny`, later `laborethics-ca`, and so on. Firebase Hosting supports many sites per project, each with its own custom domain.
 - `scripts/build_hosting_config.mjs` deterministically generates `firebase.json` from `public/chapters.json`. While NY lives at `/ny/human-review-first/`, it emits a single-site config; once any chapter URL switches to `https://<st>.laborethics.org/...`, it emits a `hosting` targets array (`hub`, `ny`, `ca`, …) with rewrites (`/human-review-first/**` → `/<st>/human-review-first/index.html`), permanent `301` redirects from old paths, and identical strict CSP headers on every target.
-- A GitHub Actions workflow (`.github/workflows/verify.yml`) checks all 10 test suites, design-token sync, hosting config sync, and both Firebase emulator rules suites on every pull request and push to `main`.
+- A GitHub Actions workflow (`.github/workflows/verify.yml`) checks all 11 test suites (`tests/run_all.mjs`), campaign sync parity (`scripts/sync_campaigns.mjs --check`), design-token sync, hosting config sync, and both Firebase emulator rules suites on every pull request and push to `main`.
 - **Static hosting is effectively free** at this scale, and chapters never need a hosting account.
-- Chapter petitions (if a chapter chooses `intake-mode="firebase"`) write to **the chapter's own Firebase project**, not the maintainer's. Each chapter page declares `<meta name="firebase-config" content="../../<st>/<slug>/firebase-config.js">` (for example `../../ca/human-review-first/firebase-config.js`, a same-origin `.js`/`.mjs` module resolved by `resolveFirebaseConfigSpec()` in `public/chapters.js`), which climbs `../../` to the site root so it resolves to `public/<st>/<slug>/firebase-config.js` at both `/<st>/<slug>/` (Phase 1) and `https://<st>.laborethics.org/<slug>/` (Phase 2) without colliding with the `/<slug>/**` HTML rewrite, and explicitly disables fallback to `/__/firebase/init.json` on shared Hosting. Central `volunteers` intake (`/volunteer/`) remains on the hub Firebase project overseen by core hub maintainers, so state chapter organizers only manage their own state's petition `submissions`.
+- Chapter petitions (if a chapter chooses `intake-mode="firebase"`) write to **the chapter's own Firebase project**, never the maintainer's. Each chapter page declares `<meta name="firebase-config" content="../../<st>/<slug>/firebase-config.js">` (for example `../../ca/human-review-first/firebase-config.js`, a same-origin `.js`/`.mjs` module resolved by `resolveFirebaseConfigSpec()` in `public/chapters.js`) whose `projectId` must differ from the official NY/hub project, and deploys its own isolated rules bundle generated at `firebase/chapters/<st>-<slug>.{firestore,storage}.rules` (root `firebase/firestore.rules` and `firebase/storage.rules` stay restricted to `operator: "official"` regions so outside-chapter PII can never enter the maintainer's database). Resolving `../../` climbs to the site root cleanly at both `/<st>/<slug>/` (Phase 1) and `https://<st>.laborethics.org/<slug>/` (Phase 2) without colliding with the `/<slug>/**` HTML rewrite, and explicitly disables fallback to `/__/firebase/init.json` on shared Hosting. Central `volunteers` intake (`/volunteer/`) remains on the hub Firebase project overseen by core hub maintainers, so state chapter organizers only manage their own state's petition `submissions`.
 
 ### 6.2 Option H2 — Chapter-owned hosting behind a `CNAME`
 
@@ -260,7 +264,7 @@ The plain-language chapter agreement lives in **[docs/CHAPTER_AGREEMENT.md](./CH
 3. **Verification:** state lawmaker data and legal analysis must be hand-verified before launch and re-verified at least every 180 days (the same freshness window the campaign-pack validator flags).
 4. **Data custody:** chapters start in `intake-mode="static"`. A chapter that collects signatures does so in **its own** Firebase project via `<meta name="firebase-config">`, names itself as data controller in its privacy notice, publishes a working contact address, and deletes raw personal data after the campaign.
 5. **Design and code:** use the shared engine and placard design system; propose engine changes upstream under `.github/CODEOWNERS`.
-6. **Contact:** at least two named organizer contacts known to the maintainer (they need not appear publicly).
+6. **Contact:** 1 to 3 local volunteers, with at least one verified organizer contact privately on file with the maintainer to launch (adding a backup co-lead contact as others join; names need not appear publicly).
 7. **Exit:** either side can end the affiliation; the chapter gives notice before shutting down hosting; the maintainer removes the DNS record and the `chapters.json` entry.
 
 ---
@@ -296,16 +300,16 @@ Post-January-2027 cloud & DNS cutover (external maintainer actions):
   npx -y firebase-tools@latest target:apply hosting hub <HUB_SITE_ID> --project <YOUR_PROJECT_ID>
   npx -y firebase-tools@latest target:apply hosting ny laborethics-ny --project <YOUR_PROJECT_ID>
   ```
-- [ ] Flip NY's URL in `public/chapters.json` to `https://ny.laborethics.org/human-review-first/` and `<meta name="hub-url" content="https://laborethics.org/">` in `public/ny/human-review-first/index.html`, regenerate `firebase.json` (`node scripts/build_hosting_config.mjs --write`), attach `ny.laborethics.org` custom domain DNS, and deploy both targets.
+- [ ] Flip the sync compiler routing mode (`node scripts/sync_campaigns.mjs --from <campaigns-dir> --write --routing-mode subdomain`) so `public/chapters.json` moves NY to `https://ny.laborethics.org/human-review-first/`, `<meta name="hub-url">` flips to `https://laborethics.org/`, and `public/index.html` updates atomically; regenerate `firebase.json` (`node scripts/build_hosting_config.mjs --write`), attach `ny.laborethics.org` custom domain DNS, and deploy both targets.
 - [ ] Update every passage marked `copy:subdomain` (§4.5) so it describes the live subdomains.
 - [ ] Verify `laborethics.org` in GitHub organization Pages settings (takeover protection).
 
 ### Phase 3 — First outside chapter (when a real organizer appears)
 
-- [ ] Chapter agreement signed; two organizer contacts on file.
-- [ ] `regions/us-<st>.config.json` built and hand-verified; research ledger updated from "preliminary" to "verified" for that state.
-- [ ] Chapter campaign page added under `public/<st>/<campaign>/` in static mode.
-- [ ] Hosting site, DNS record, and `chapters.json` entry added in the same PR or release.
+- [ ] Chapter agreement signed; at least one verified organizer contact on file; `public/coverage.json` updated with real volunteer leads (`leadsCount >= 1`, `status: "active"`).
+- [ ] `regions/us-<st>.config.json` built and hand-verified per [regions/AGENTS.md](../regions/AGENTS.md); research ledger updated from "preliminary" to "verified" for that state.
+- [ ] Per-state overlay `campaigns/<slug>/states/us-<st>.json` authored in `laborethics/campaigns` (`intake.mode: "static"` default, or chapter-owned `firebase` with `public/<st>/<slug>/firebase-config.js` and generated `firebase/chapters/<st>-<slug>.{firestore,storage}.rules`).
+- [ ] Synced with `node scripts/sync_campaigns.mjs --from <campaigns-dir> --write`, hosting target + DNS record added, and `chapters.json` entry published in the same release.
 
 ---
 

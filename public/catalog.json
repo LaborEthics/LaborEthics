@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "campaignsRepoUrl": "https://github.com/laborethics/campaigns",
+  "items": [
+    {
+      "slug": "human-review-first",
+      "stage": "ready",
+      "title": "Human Review First",
+      "headline": "Stop Companies From Demanding Video Interviews Just to Apply.",
+      "summary": "A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.",
+      "lastVerified": "2026-12-11",
+      "license": "CC0-1.0",
+      "proposals": [
+        {
+          "title": "Let people apply first (with a narrow performance exception).",
+          "body": "No video or audio interview required just to submit a job or independent contractor application—except for roles where on-camera or vocal performance is the core job itself (such as actors, broadcasters, voiceover artists, or on-camera creators). Ordinary remote work, video meetings, or general \"communication skills\" would not qualify."
+        },
+        {
+          "title": "Require human review before video interviews.",
+          "body": "Prohibit automated mass video-interview requests after submission; limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role."
+        },
+        {
+          "title": "Stop training AI on job interviews.",
+          "body": "Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept."
+        }
+      ],
+      "openQuestions": [],
+      "targeting": {
+        "defaultEligibility": "open",
+        "scopeSummary": "All 50 U.S. states and D.C.",
+        "states": {}
+      },
+      "rollout": {
+        "liveStates": [
+          {
+            "region": "US-NY",
+            "name": "New York",
+            "abbr": "NY",
+            "title": "Human Review First · NY",
+            "url": "/ny/human-review-first/",
+            "sessionBadge": "Active · Jan 2027 Session",
+            "operator": "official"
+          }
+        ],
+        "verifyingStates": []
+      },
+      "community": {
+        "folderUrl": "https://github.com/laborethics/campaigns/tree/main/campaigns/human-review-first",
+        "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first",
+        "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
+        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml"
+      }
+    },
+    {
+      "slug": "honest-pay-ranges",
+      "stage": "draft",
+      "title": "Honest Pay Ranges",
+      "headline": "Require Real, Clear Pay Ranges on Every Job Posting.",
+      "summary": "A draft proposal asking lawmakers in U.S. states without a statewide job-posting pay-range mandate to go farther than New York's baseline law by curbing uselessly wide spreads (for example, an $80,000–$270,000 band) and separating base cash salary from startup equity, bonuses, and commissions.",
+      "lastVerified": "2026-12-13",
+      "license": "CC0-1.0",
+      "proposals": [
+        {
+          "title": "Post a real \"upon hire\" base pay range on every job listing.",
+          "body": "Require covered employers to publish the minimum and maximum base annual salary or hourly wage they reasonably expect to pay upon hire for every public and internal job, promotion, or transfer posting—including remote roles open to state residents. Prohibit open-ended ranges (\"$60,000 and up\" or \"up to $120,000\") and require a fixed rate when no range exists."
+        },
+        {
+          "title": "Curb uselessly wide \"$80k–$270k\" salary ranges.",
+          "body": "Close the wide-spread loophole seen under early pay-transparency laws: although guidance such as NYSDOL Fact Sheet P687 already calls for separate ranges per seniority level, it sets no numeric spread limit. Require each posting to cover one specific job level (or list separate ranges per level), backed by an objective spread guardrail—such as Ontario's CAD $50,000 cap without Ontario's high-pay exemption loophole, or a statutory percentage ceiling."
+        },
+        {
+          "title": "Separate base cash pay from startup equity, bonuses, and commissions.",
+          "body": "Require postings to label guaranteed base salary or hourly wages separately from variable or non-cash compensation, and include a plain-English disclosure of benefits and non-base pay—including whether startup equity (stock options, RSUs, or profit-sharing), bonuses, commissions, or tips are part of the offer—without inflating the base pay range with speculative equity values."
+        },
+        {
+          "title": "Keep pay ranges intact on job boards and enforce compliance.",
+          "body": "Apply the disclosure rule to recruiters and third-party job boards so aggregators cannot strip pay ranges from reposted listings, prohibit retaliation against applicants or employees who ask about pay, and enforce violations through state labor-agency penalties rather than cure-only warnings that let repeat offenders post bad-faith ranges risk-free."
+        }
+      ],
+      "openQuestions": [
+        "Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario's CAD $50,000 cap—without copying Ontario's loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?",
+        "Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?",
+        "Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC's Human Rights Law already covers independent contractors, whereas NY State's Labor Law § 194-b does not)?",
+        "First target states: Which states without job-posting pay-range laws (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) have local volunteers ready to verify state statutes and lawmaker directories?",
+        "Future New York follow-on: Once multi-state drafting stabilizes, should a separate NY amendment campaign focus specifically on capping absurdly wide ranges and requiring equity, bonus, and benefits disclosure under Labor Law § 194-b?"
+      ],
+      "targeting": {
+        "defaultEligibility": "open",
+        "scopeSummary": "Priority: U.S. states without a statewide job-posting pay-range mandate.",
+        "states": {
+          "US-NY": {
+            "eligibility": "excluded",
+            "reason": "New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure.",
+            "sourceLabel": "NYS Labor Law § 194-b",
+            "sourceUrl": "https://www.nysenate.gov/legislation/laws/LAB/194-B",
+            "readDate": "2026-12-13"
+          }
+        }
+      },
+      "rollout": {
+        "liveStates": [],
+        "verifyingStates": []
+      },
+      "community": {
+        "folderUrl": "https://github.com/laborethics/campaigns/tree/main/campaigns/honest-pay-ranges",
+        "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges",
+        "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
+        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml"
+      }
+    },
+    {
+      "slug": "ghost-jobs",
+      "stage": "scoping",
+      "title": "Ghost Jobs & Auto-Reposted Listings",
+      "headline": "Curb Indefinite & Auto-Reposted Job Listings With No Active Hire.",
+      "summary": "Early statutory research into listings kept open or auto-reposted for months without active hiring, tracking New York bill S8877 / A6292A and evaluating verification guardrails that respect genuine hard-to-fill roles.",
+      "lastVerified": "2026-12-13",
+      "license": "CC0-1.0",
+      "proposals": [],
+      "openQuestions": [
+        "How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?",
+        "What executive action occurs on NY S8877 / A6292A, and which 1099 or Bucket #3 loopholes remain afterward?",
+        "Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?",
+        "What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?"
+      ],
+      "targeting": {
+        "defaultEligibility": "open",
+        "scopeSummary": "Initial statutory research focused on New York (monitoring S8877 / A6292A) and portable multi-state disclosure rules.",
+        "states": {}
+      },
+      "rollout": {
+        "liveStates": [],
+        "verifyingStates": []
+      },
+      "community": {
+        "folderUrl": "https://github.com/laborethics/campaigns/tree/main/campaigns/ghost-jobs",
+        "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Aghost-jobs",
+        "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
+        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml"
+      }
+    }
+  ]
+}

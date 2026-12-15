@@ -1,0 +1,610 @@
+{
+  "schemaVersion": 1,
+  "sourceRepo": "https://github.com/laborethics/campaigns",
+  "sourceCommit": "4cded022b27380761dcc6be827f09cbc308642bc",
+  "routingMode": "path",
+  "subdomainRegions": [],
+  "campaigns": {
+    "honest-pay-ranges": {
+      "schemaVersion": 1,
+      "slug": "honest-pay-ranges",
+      "status": "draft",
+      "stage": "draft",
+      "title": "Honest Pay Ranges",
+      "headline": "Require Real, Clear Pay Ranges on Every Job Posting.",
+      "summary": "A draft proposal asking lawmakers in U.S. states without a statewide job-posting pay-range mandate to go farther than New York's baseline law by curbing uselessly wide spreads (for example, an $80,000–$270,000 band) and separating base cash salary from startup equity, bonuses, and commissions.",
+      "license": "CC0-1.0",
+      "lastVerified": "2026-12-13",
+      "recommendedMode": "static",
+      "topics": [
+        "laborethics-campaign",
+        "hiring",
+        "pay-transparency",
+        "salary-ranges",
+        "labor-rights"
+      ],
+      "targeting": {
+        "defaultEligibility": "open",
+        "scopeSummary": "Priority: U.S. states without a statewide job-posting pay-range mandate.",
+        "states": {
+          "US-NY": {
+            "eligibility": "excluded",
+            "reason": "New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure.",
+            "sourceLabel": "NYS Labor Law § 194-b",
+            "sourceUrl": "https://www.nysenate.gov/legislation/laws/LAB/194-B",
+            "readDate": "2026-12-13"
+          }
+        }
+      },
+      "community": {
+        "repoUrl": "https://github.com/laborethics/campaigns",
+        "folderPath": "campaigns/honest-pay-ranges",
+        "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges"
+      },
+      "companyField": {
+        "label": "Issue encountered (optional)",
+        "placeholder": "Optional — select an issue",
+        "defaultLetterLine": "I ran into this pay-transparency gap myself: {{company}}.",
+        "allowOtherFor": [
+          "other"
+        ]
+      },
+      "evidenceSection": {
+        "heading": "Existing Laws & Loopholes",
+        "lead": "Early pay-transparency statutes established baseline disclosure rules, while subsequent reforms highlight remaining spread and equity gaps."
+      },
+      "draft": {
+        "stage": "Initial Draft — Open for Volunteer Collaboration",
+        "targetScope": "Priority: U.S. states that do not yet have a statewide job-posting pay-range law. New York already mandates pay ranges under Labor Law § 194-b, so NY is not an initial launch target, though a later NY follow-on could target overly wide ranges and equity/bonus clarity.",
+        "openQuestions": [
+          "Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario's CAD $50,000 cap—without copying Ontario's loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?",
+          "Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?",
+          "Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC's Human Rights Law already covers independent contractors, whereas NY State's Labor Law § 194-b does not)?",
+          "First target states: Which states without job-posting pay-range laws (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) have local volunteers ready to verify state statutes and lawmaker directories?",
+          "Future New York follow-on: Once multi-state drafting stabilizes, should a separate NY amendment campaign focus specifically on capping absurdly wide ranges and requiring equity, bonus, and benefits disclosure under Labor Law § 194-b?"
+        ],
+        "promotionChecklist": [
+          "Settle the open policy guardrails (spread cap vs. single-level rule, equity disclosure detail, and employer-size threshold) with contributing volunteers.",
+          "Verify the target state's existing wage-disclosure statutes and pending bills against live official legislature sources.",
+          "Build and hand-verify the target state's Region Pack in laborethics/LaborEthics and update its research status from preliminary to verified.",
+          "Re-verify all https:// sources in campaign.json, update lastVerified, remove the draft block, and promote stage to \"ready\" (status \"active\")."
+        ]
+      },
+      "proposals": [
+        {
+          "title": "Post a real \"upon hire\" base pay range on every job listing.",
+          "body": "Require covered employers to publish the minimum and maximum base annual salary or hourly wage they reasonably expect to pay upon hire for every public and internal job, promotion, or transfer posting—including remote roles open to state residents. Prohibit open-ended ranges (\"$60,000 and up\" or \"up to $120,000\") and require a fixed rate when no range exists."
+        },
+        {
+          "title": "Curb uselessly wide \"$80k–$270k\" salary ranges.",
+          "body": "Close the wide-spread loophole seen under early pay-transparency laws: although guidance such as NYSDOL Fact Sheet P687 already calls for separate ranges per seniority level, it sets no numeric spread limit. Require each posting to cover one specific job level (or list separate ranges per level), backed by an objective spread guardrail—such as Ontario's CAD $50,000 cap without Ontario's high-pay exemption loophole, or a statutory percentage ceiling."
+        },
+        {
+          "title": "Separate base cash pay from startup equity, bonuses, and commissions.",
+          "body": "Require postings to label guaranteed base salary or hourly wages separately from variable or non-cash compensation, and include a plain-English disclosure of benefits and non-base pay—including whether startup equity (stock options, RSUs, or profit-sharing), bonuses, commissions, or tips are part of the offer—without inflating the base pay range with speculative equity values."
+        },
+        {
+          "title": "Keep pay ranges intact on job boards and enforce compliance.",
+          "body": "Apply the disclosure rule to recruiters and third-party job boards so aggregators cannot strip pay ranges from reposted listings, prohibit retaliation against applicants or employees who ask about pay, and enforce violations through state labor-agency penalties rather than cure-only warnings that let repeat offenders post bad-faith ranges risk-free."
+        }
+      ],
+      "evidence": [
+        {
+          "entity": "New York State (Labor Law § 194-b)",
+          "subtitle": "Statewide baseline enacted Dec. 2022, effective Sept. 17, 2023",
+          "requirement": "Private employers with four or more employees must list a good-faith annual salary or hourly wage range (and a job description, if one exists) in advertisements for jobs, promotions, or transfers performed at least in part in New York, including remote roles reporting to a NY supervisor or office.",
+          "finePrint": "NYSDOL Fact Sheet P687 clarifies that a range of pay cannot include benefits or other compensation and only encourages disclosing them separately (equity, bonuses, and benefits are not required disclosures). While P687 instructs employers to post separate ranges per seniority level or location, the statute sets no numeric width ceiling on a single range—and P687 states employers are not responsible for postings re-posted or \"scraped\" by a third-party website without consent.",
+          "sources": [
+            {
+              "label": "NYSDOL Pay Transparency Guidance",
+              "url": "https://dol.ny.gov/pay-transparency",
+              "readDate": "2026-12-13"
+            },
+            {
+              "label": "NYSDOL Fact Sheet P687 (Employers)",
+              "url": "https://dol.ny.gov/pay-transparency-law-employers-p687",
+              "readDate": "2026-12-13"
+            },
+            {
+              "label": "NYSDOL Fact Sheet P688 (Employees & Applicants)",
+              "url": "https://dol.ny.gov/pay-transparency-law-employeesapplicants-p688",
+              "readDate": "2026-12-13"
+            },
+            {
+              "label": "NYS Labor Law § 194-b Statute Text",
+              "url": "https://www.nysenate.gov/legislation/laws/LAB/194-B",
+              "readDate": "2026-12-13"
+            }
+          ]
+        },
+        {
+          "entity": "New York City (Admin. Code § 8-107(32))",
+          "subtitle": "Local Law 32 & Local Law 59 of 2022, effective Nov. 1, 2022",
+          "requirement": "Employers with four or more employees (with at least one in NYC) must state the minimum and maximum base salary or hourly wage they in good faith believe at the time of posting they are willing to pay for jobs, promotions, or transfers performable in NYC—covering postings for full- or part-time employees, interns, domestic workers, and independent contractors.",
+          "finePrint": "NYC Commission on Human Rights guidance notes the law covers base pay only and does not require disclosing bonuses, tips, stock options, equity, or benefits—and first-time violations carry a 30-day cure period with $0 penalty if corrected.",
+          "sources": [
+            {
+              "label": "NYC CCHR Salary Transparency Fact Sheet",
+              "url": "https://www.nyc.gov/assets/cchr/downloads/pdf/publications/Salary-Transparency-Factsheet.pdf",
+              "readDate": "2026-12-13"
+            }
+          ]
+        },
+        {
+          "entity": "Ontario, Canada (O. Reg. 476/24)",
+          "subtitle": "Employment Standards Act, 2000 — effective Jan. 1, 2026",
+          "requirement": "Employers with 25 or more employees must disclose expected compensation (or a range) in publicly advertised job postings.",
+          "finePrint": "Sets a concrete ceiling against wide spreads: where a range is posted, the difference between minimum and maximum cannot exceed CAD $50,000 per year. However, Ontario's regulation exempts postings whose expected pay or range ceiling exceeds CAD $200,000 per year from disclosing pay at all—a loophole U.S. state bills should avoid so employers cannot skip pay disclosure by setting a ceiling above $200,000.",
+          "sources": [
+            {
+              "label": "Ontario ESA Guide: Publicly Advertised Job Postings",
+              "url": "https://www.ontario.ca/document/your-guide-employment-standards-act-0/requirements-related-publicly-advertised-job",
+              "readDate": "2026-12-13"
+            },
+            {
+              "label": "Ontario Regulation 476/24",
+              "url": "https://www.ontario.ca/laws/regulation/240476",
+              "readDate": "2026-12-13"
+            }
+          ]
+        },
+        {
+          "entity": "California (Lab. Code § 432.3 & SB 642)",
+          "subtitle": "Original posting mandate (2023) tightened by SB 642, effective Jan. 1, 2026",
+          "requirement": "Employers with 15 or more employees must include a pay scale in job postings, including remote positions that can be filled in California.",
+          "finePrint": "SB 642 tightened \"pay scale\" to mean a \"good faith estimate of the salary or hourly wage range that the employer reasonably expects to pay for the position upon hire\"—blocking lifetime career-ladder spreads. An earlier introduced draft of SB 642 proposed capping spreads at +/- 10% of the mean rate before that cap was dropped in the enacted bill.",
+          "sources": [
+            {
+              "label": "California DIR Equal Pay Act Portal",
+              "url": "https://www.dir.ca.gov/dlse/california_equal_pay_act.htm",
+              "readDate": "2026-12-13"
+            },
+            {
+              "label": "California SB 642 (2025–2026) Official Bill Record",
+              "url": "https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB642",
+              "readDate": "2026-12-13"
+            }
+          ]
+        },
+        {
+          "entity": "Washington (RCW 49.58.110) & Colorado (C.R.S. § 8-5-201)",
+          "subtitle": "Pay range + benefits and non-salary compensation disclosure models",
+          "requirement": "Both states require covered employers to disclose not only the wage scale or salary range in job postings, but also a general description of all benefits and other compensation (such as bonuses, commissions, tips, or equity) offered for the role.",
+          "finePrint": "Demonstrates a tested statutory path beyond base-pay-only rules: applicants see guaranteed base cash separately from benefits and variable incentives before spending hours applying.",
+          "sources": [
+            {
+              "label": "Washington L&I Equal Pay and Opportunities Act",
+              "url": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+              "readDate": "2026-12-13"
+            },
+            {
+              "label": "Colorado CDLE Equal Pay Transparency Guidance",
+              "url": "https://cdle.colorado.gov/equalpaytransparency",
+              "readDate": "2026-12-13"
+            }
+          ]
+        }
+      ],
+      "letter": {
+        "subject": "Constituent request: Require honest, clearly structured pay ranges in job postings",
+        "body": "Hi [Lawmaker]'s team,\n\nI live in [Locality, Postal Code] and I'm writing to ask your office to support pay-transparency legislation requiring employers to include clear, reasonable compensation ranges on job postings.\n\nRight now, job seekers spend hours applying for roles without knowing whether the job pays enough to live on—and in states with weak baseline rules, some employers post absurdly wide ranges like \"$80,000 to $270,000\" or blur guaranteed base salary together with speculative startup equity and bonuses.\n\n[Region] can pass a practical \"Honest Pay Ranges\" standard that learns from both New York's baseline law and stronger recent models in California, Washington, Colorado, and Ontario:\n1. Require a good-faith \"upon hire\" base salary or hourly wage range on every public and internal job posting (including remote roles), with no open-ended \"and up\" estimates.\n2. Curb uselessly wide spreads by tying each range to a single job level and setting an objective spread limit.\n3. Require employers to separate guaranteed base cash pay from startup equity, bonuses, commissions, and benefits so applicants know what is guaranteed versus variable.\n4. Apply the rule to third-party job boards and recruiters, protect workers from retaliation, and enforce violations with meaningful state penalties.\n\nCould I share examples with your staff or schedule a brief 15-minute call?\n\nThanks,\n[Your Name]\n[Your Address & Postal Code]"
+      },
+      "companyOptions": [
+        {
+          "value": "missing_range",
+          "label": "Job posting lists no salary or hourly wage range"
+        },
+        {
+          "value": "wide_range",
+          "label": "Overly wide range (e.g. $80k–$270k or multi-level bundle)"
+        },
+        {
+          "value": "unclear_equity_ote",
+          "label": "Unclear split between base salary, startup equity, OTE, or bonuses"
+        },
+        {
+          "value": "aggregator_stripped",
+          "label": "Third-party job board stripped or altered the posted pay range"
+        },
+        {
+          "value": "other",
+          "label": "Other pay-transparency gap"
+        }
+      ]
+    },
+    "human-review-first": {
+      "schemaVersion": 1,
+      "slug": "human-review-first",
+      "status": "active",
+      "stage": "ready",
+      "title": "Human Review First",
+      "headline": "Stop Companies From Demanding Video Interviews Just to Apply.",
+      "summary": "A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.",
+      "license": "CC0-1.0",
+      "lastVerified": "2026-12-11",
+      "recommendedMode": "static",
+      "topics": [
+        "laborethics-campaign",
+        "hiring",
+        "ai-interviews",
+        "labor-rights"
+      ],
+      "targeting": {
+        "defaultEligibility": "open",
+        "scopeSummary": "All 50 U.S. states and D.C.",
+        "states": {}
+      },
+      "community": {
+        "repoUrl": "https://github.com/laborethics/campaigns",
+        "folderPath": "campaigns/human-review-first",
+        "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first"
+      },
+      "companyField": {
+        "label": "Company that required a video (optional)",
+        "placeholder": "Optional — select a company",
+        "defaultLetterLine": "I ran into a required video interview myself when I applied with {{company}}.",
+        "allowOtherFor": [
+          "other"
+        ]
+      },
+      "evidenceSection": {
+        "heading": "Who Does This & What Their Fine Print Says",
+        "lead": "Pre-application AI interviews and automated one-way video screens already appear across remote contractor platforms and high-volume corporate hiring."
+      },
+      "proposals": [
+        {
+          "title": "Let people apply first (with a narrow performance exception).",
+          "body": "No video or audio interview required just to submit a job or independent contractor application—except for roles where on-camera or vocal performance is the core job itself (such as actors, broadcasters, voiceover artists, or on-camera creators). Ordinary remote work, video meetings, or general \"communication skills\" would not qualify."
+        },
+        {
+          "title": "Require human review before video interviews.",
+          "body": "Prohibit automated mass video-interview requests after submission; limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role."
+        },
+        {
+          "title": "Stop training AI on job interviews.",
+          "body": "Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept."
+        }
+      ],
+      "evidence": [
+        {
+          "entity": "Mercor",
+          "subtitle": "1099 AI & expert marketplace",
+          "requirement": "A ~20-minute AI-conducted video interview based on your resume and the job description as an initial screening step for many roles.",
+          "finePrint": "Mercor's help pages say interview data will not be used to train AI models, apart from its own internal recommendation models. Separately, Section 3.1 of its Terms of Service grants an \"irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free\" license over \"User Content\" (content \"in any form or medium\" received from you through the service) for purposes that include \"training models.\" The terms do not single out interview recordings.",
+          "sources": [
+            {
+              "label": "Mercor Terms of Service § 3.1 (updated Aug. 26, 2026)",
+              "url": "https://www.mercor.com/terms-of-service/",
+              "readDate": "2026-12-11"
+            },
+            {
+              "label": "Mercor Help — AI Interviews",
+              "url": "https://talent.docs.mercor.com/support/ai-interview",
+              "readDate": "2026-12-11"
+            },
+            {
+              "label": "Mercor Help — Data & AI Usage",
+              "url": "https://talent.docs.mercor.com/policies/data-ai-usage",
+              "readDate": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "entity": "Alignerr",
+          "subtitle": "Powered by Labelbox · 1099 AI training",
+          "requirement": "A camera-on AI video interview (\"Zara\") for some jobs; Alignerr's help center says the interview is marked \"Failed\" if the camera is not enabled.",
+          "finePrint": "Published Terms of Use include an \"unlimited, irrevocable... sublicenseable through multiple tiers, perpetual right\" to use interview video, audio, and likeness \"to train or improve artificial intelligence technology\" with no compensation or guarantee of work.",
+          "sources": [
+            {
+              "label": "Alignerr Terms of Use, \"Interview; Release\" (effective Sept. 11, 2025)",
+              "url": "https://www.alignerr.com/privacy",
+              "readDate": "2026-12-11"
+            },
+            {
+              "label": "Alignerr Process Page",
+              "url": "https://www.alignerr.com/en/process",
+              "readDate": "2026-12-11"
+            },
+            {
+              "label": "Alignerr Interview FAQs",
+              "url": "https://intercom.help/alignerr/en/articles/10288644-alignerr-interview-faqs",
+              "readDate": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "entity": "Micro1",
+          "subtitle": "Talent platform · its AI interviewer is also named \"Zara\"",
+          "requirement": "A 20–40 minute proctored AI video interview during initial vetting; technical assessments also record your screen.",
+          "finePrint": "The Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to train Micro1's own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.",
+          "sources": [
+            {
+              "label": "Micro1 Candidate Privacy Policy (updated July 21, 2026)",
+              "url": "https://www.micro1.ai/legal/privacy-notice-candidates",
+              "readDate": "2026-12-11"
+            },
+            {
+              "label": "Micro1 Account / Opt-Out Page",
+              "url": "https://talent.micro1.ai/delete-account",
+              "readDate": "2026-12-11"
+            },
+            {
+              "label": "Micro1 Zara Research Note",
+              "url": "https://www.micro1.ai/research/zara-an-llm-based-candidate-interview-feedback-system",
+              "readDate": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "entity": "Outlier (Scale AI)",
+          "subtitle": "1099 AI training & annotation platform",
+          "requirement": "Onboarding of 30 to 90 minutes with skill screenings and identity verification before paid project work begins. Its Aether projects add a roughly 20-minute online interview with camera, microphone, and screen sharing.",
+          "finePrint": "Outlier's FAQ for its Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.",
+          "sources": [
+            {
+              "label": "Outlier Aether Onboarding FAQs",
+              "url": "https://outlier.ai/aether-faq",
+              "readDate": "2026-12-11"
+            },
+            {
+              "label": "Outlier General FAQ",
+              "url": "https://outlier.ai/faq",
+              "readDate": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "entity": "One-Way Video Platforms",
+          "subtitle": "HireVue, Spark Hire, VidCruiter — used by large employers",
+          "requirement": "Automated 15–30 minute one-way recorded video responses frequently sent shortly after applying for high-volume or early-career roles, before a live conversation with a recruiter.",
+          "finePrint": "Data practices vary by employer and vendor; the core issue is shifting initial interview effort onto large pools of unshortlisted applicants before human resume review.",
+          "sources": [
+            {
+              "label": "HireVue Candidate FAQ",
+              "url": "https://www.hirevue.com/candidates/faq",
+              "readDate": "2026-12-11"
+            }
+          ]
+        }
+      ],
+      "letter": {
+        "subject": "Constituent request: Restrict mandatory pre-application video interviews",
+        "body": "Hi [Lawmaker]'s team,\n\nI live in [Locality, Postal Code] and I'm writing to ask your office to support legislation curbing mandatory pre-application and mass-triggered video interviews.\n\nSome remote hiring platforms (such as Mercor and Alignerr) require applicants to complete a 20-to-40-minute AI video interview before human review or even before submitting an application, and large employers frequently send automated one-way video interview links to broad pools of applicants before a recruiter reviews their resume. This shifts heavy unpaid screening work onto job seekers—and in some cases the fine print claims perpetual AI-training rights over interview recordings.\n\n[Region] should pass a straightforward \"Human Review First\" standard covering both employees and independent contractors:\n1. Let people apply first—no video or audio interview required to submit an application, with a narrow exception only for roles where on-camera or vocal performance is the core work itself.\n2. Require individualized human review before requesting recorded or AI video interviews, limited to shortlisted candidates for an active open role.\n3. Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.\n\nCould I schedule 15 minutes with your staff to share examples from local job seekers?\n\nThanks,\n[Your Name]\n[Your Address & Postal Code]"
+      },
+      "companyOptions": [
+        {
+          "value": "mercor",
+          "label": "Mercor"
+        },
+        {
+          "value": "alignerr",
+          "label": "Alignerr / Labelbox"
+        },
+        {
+          "value": "outlier_scale",
+          "label": "Outlier / Scale AI"
+        },
+        {
+          "value": "micro1",
+          "label": "Micro1"
+        },
+        {
+          "value": "hirevue_corporate",
+          "label": "One-way video interview link (HireVue, Spark Hire, VidCruiter, etc.)",
+          "letterLine": "I was sent a one-way video interview link myself when I applied for a job."
+        },
+        {
+          "value": "other",
+          "label": "Other company"
+        }
+      ]
+    }
+  },
+  "scoping": {
+    "ghost-jobs": {
+      "schemaVersion": 1,
+      "slug": "ghost-jobs",
+      "stage": "scoping",
+      "title": "Ghost Jobs & Auto-Reposted Listings",
+      "headline": "Curb Indefinite & Auto-Reposted Job Listings With No Active Hire.",
+      "summary": "Early statutory research into listings kept open or auto-reposted for months without active hiring, tracking New York bill S8877 / A6292A and evaluating verification guardrails that respect genuine hard-to-fill roles.",
+      "license": "CC0-1.0",
+      "lastVerified": "2026-12-13",
+      "targetScope": "Initial statutory research focused on New York (monitoring S8877 / A6292A) and portable multi-state disclosure rules.",
+      "openQuestions": [
+        "How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?",
+        "What executive action occurs on NY S8877 / A6292A, and which 1099 or Bucket #3 loopholes remain afterward?",
+        "Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?",
+        "What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?"
+      ],
+      "sources": [
+        {
+          "label": "NY State Senate Bill S8877 (2025–2026)",
+          "url": "https://www.nysenate.gov/legislation/bills/2025/S8877",
+          "readDate": "2026-12-13"
+        }
+      ],
+      "community": {
+        "repoUrl": "https://github.com/laborethics/campaigns",
+        "folderPath": "campaigns/ghost-jobs",
+        "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Aghost-jobs"
+      }
+    }
+  },
+  "stateOverlays": {
+    "human-review-first": {
+      "US-NY": {
+        "schemaVersion": 1,
+        "campaignSlug": "human-review-first",
+        "region": "US-NY",
+        "rolloutStatus": "live",
+        "operator": "official",
+        "intakeCampaignId": "video-gates",
+        "lastVerified": "2026-12-12",
+        "session": {
+          "badge": "Active · Jan 2027 Session",
+          "shortLabel": "Jan 2027"
+        },
+        "loophole": {
+          "heading": "Why current NY law doesn't solve this:",
+          "body": "NYC Local Law 144 applies only when software scores or ranks candidates for a job tied to New York City. It requires a bias audit within the past year and advance notice to candidates who live in the city. It does not stop employers from requiring a video interview upfront or make them offer an alternative, it never mentions independent contractors, and it does not reach jobs with no New York City tie."
+        },
+        "organizerCredit": "Organized by New York job seekers.",
+        "statewideOfficesHeading": "Key Albany Committees & Official Street Lookups",
+        "statewideOffices": [
+          {
+            "name": "NYS Senate Internet & Technology Committee",
+            "subtitle": "Chair: Sen. Kristen Gonzalez",
+            "email": "gonzalez@nysenate.gov",
+            "committeeName": "NYS Senate Internet & Technology Committee",
+            "committeeGreeting": "Hello Senate Internet & Technology Committee staff,",
+            "committeePurpose": "Sends a copy to the Senate tech committee staff in addition to your district lawmakers.",
+            "phones": "NYC: 718-765-6674 · Albany: 518-455-3250",
+            "links": [
+              {
+                "label": "Official committee page",
+                "url": "https://www.nysenate.gov/committees/internet-and-technology"
+              }
+            ]
+          },
+          {
+            "name": "NYS Senate Labor Committee",
+            "subtitle": "2027 chair not yet named",
+            "links": [
+              {
+                "label": "Official committee page",
+                "url": "https://www.nysenate.gov/committees/labor"
+              }
+            ]
+          },
+          {
+            "name": "Official Street-Level District Lookups",
+            "subtitle": "Check your exact block on the official Senate or Assembly site if your ZIP crosses district lines",
+            "links": [
+              {
+                "label": "Check on the official NY Senate site",
+                "url": "https://www.nysenate.gov/find-my-senator"
+              },
+              {
+                "label": "Check on the official NY Assembly site",
+                "url": "https://nyassembly.gov/mem/search/"
+              }
+            ]
+          }
+        ],
+        "intake": {
+          "mode": "firebase",
+          "zipExamples": "10001 or 14202",
+          "firebaseConfig": "../../ny/human-review-first/firebase-config.js"
+        },
+        "page": {
+          "title": "Human Review First NY",
+          "documentTitle": "Human Review First NY — Labor Ethics",
+          "metaDescription": "Sign the New York petition to stop companies from forcing job applicants to record AI or one-way video interviews just to apply.",
+          "skipLinkText": "Skip to the NY Petition",
+          "mastheadSub": "HUMAN REVIEW FIRST · NY",
+          "mastheadCta": "Sign Petition",
+          "headline": "Stop Companies From Demanding Video Interviews Just to Apply.",
+          "heroLead": "Job hunting already means filling out dozens or hundreds of applications on your own time—late at night, on the couch, or even in the bathtub. Yet some hiring platforms block the Submit button until you record a 20-to-40-minute AI video interview on the spot, and many large employers automatically send one-way video interview links shortly after you apply—before a human has reviewed your resume.",
+          "heroSub": "Employers cite AI resume spam as the reason, then shift early screening onto unpaid job seekers—requiring applicants to perform on camera before anyone on the hiring team has shortlisted them. We are asking New York lawmakers to pass a straightforward standard in the January 2027 session:",
+          "proposalsAriaLabel": "Three-part Human Review First NY proposal",
+          "proposals": [
+            {
+              "title": "Let people apply first (with a narrow performance exception).",
+              "body": "No video or audio interview required just to submit a job or 1099 contractor application—except for roles where on-camera or vocal performance is the core job itself (such as actors, broadcasters, voiceover artists, or on-camera creators). Ordinary remote work, Zoom meetings, or general “communication skills” would not qualify."
+            },
+            {
+              "title": "Require human review before video interviews.",
+              "body": "Prohibit automated mass video-interview requests after submission; limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role."
+            },
+            {
+              "title": "Stop training AI on job interviews.",
+              "body": "Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept."
+            }
+          ]
+        },
+        "formCopy": {
+          "heading": "Sign the NY Petition",
+          "sub": "Tell New York lawmakers to ban mandatory pre-application video interviews. Your name and email are never published. Albany staffers get totals, redacted screenshots, and notes with names removed.",
+          "zipLabel": "New York ZIP code",
+          "zipHint": "5 digits (like 10001 or 14202)",
+          "zipError": "Enter a 5-digit New York ZIP code (like 10001 or 14202).",
+          "nameLabel": "Your name",
+          "nameHint": "Not shown on this site or shared with employers",
+          "nameError": "Enter your name (at least 2 characters) to sign the NY constituent petition.",
+          "emailLabel": "Email (optional)",
+          "emailHint": "Use a personal address, not a work one — for NY bill updates only, never sold or published",
+          "emailError": "Enter a valid email address like you@example.com, or leave it blank.",
+          "companyLabel": "Company that required a video (optional)",
+          "companyPlaceholder": "Optional — select a company",
+          "companyLetterLine": "I ran into a required video interview myself when I applied with {{company}}.",
+          "companyOtherLabel": "Which company? (optional)",
+          "screenshotLabel": "Add a screenshot (optional)",
+          "screenshotWhy": "Redacted screenshots of blocked Submit buttons or automated video-interview emails give Albany legislative offices concrete proof alongside district totals.",
+          "screenshotHint": "PNG, JPG, or WebP up to 8 MB. Crop out your name, email, applicant IDs and open tabs.",
+          "screenshotError": "Choose a PNG, JPG, or WebP image under 8 MB.",
+          "noteLabel": "Anything else you want NY lawmakers to know? (optional)",
+          "submitLabel": "Sign the NY Petition",
+          "receiptHeading": "You're on the NY Petition",
+          "receiptStatusFlag": "Signature saved; email not sent yet.",
+          "receiptEmailCta": "Email Your NY Lawmakers",
+          "staticHeading": "Email Your NY Lawmakers",
+          "staticSub": "Nothing you type here is stored on our server. Enter your New York ZIP code to match your lawmakers and prepare a draft to open in your email app or webmail service.",
+          "staticZipLabel": "New York ZIP code",
+          "staticZipHint": "5 digits (like 10001 or 14202) — matched in your browser",
+          "staticNameLabel": "Your name (optional, for the email signature)",
+          "staticSubmitLabel": "Find My Lawmakers & Email"
+        },
+        "evidenceSectionOverride": {
+          "heading": "Who Does This & What Their Fine Print Says",
+          "lead": "Pre-application AI interviews and automated one-way video screens already appear across remote contractor platforms and high-volume corporate hiring.",
+          "sourcesReadDate": "December 11, 2026",
+          "note": "Note: Summaries reflect publicly available terms and candidate documentation as of December 2026. Hiring workflows and legal terms vary by role and are subject to change; if any company updates its policy, we will update this table."
+        },
+        "contacts": {
+          "navLabel": "Email Lawmakers",
+          "heading": "Email Your NY Lawmakers (Jan 2027 Session)",
+          "intro": "New York's legislative session opens in January 2027. Enter your 5-digit NY ZIP code to match your State Senator and Assemblymember, confirm who receives your email, and open your draft in your preferred email service.",
+          "lookupLabel": "Your NY Lawmakers by ZIP",
+          "emptyPrompt": "Your State Senator and Assemblymember appear here once you enter a NY ZIP code.",
+          "defaultEmail": "gonzalez@nysenate.gov",
+          "defaultSubject": "Constituent request (Jan 2027): Restrict mandatory pre-application video interviews",
+          "defaultBody": "Hello,\n\nI'm a New York State resident writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.\n\nToo many hiring platforms and employers require 20-to-40-minute AI or one-way video interviews just to apply, or send automated video links before a human reviews a resume. That shifts heavy unpaid screening work onto job seekers, and some fine print claims perpetual AI-training rights over recordings.\n\nNew York should pass a \"Human Review First\" rule for W-2 jobs and 1099 platforms:\n1. Let people apply first—no video or audio interview required just to apply (narrow exception only for core on-camera or vocal performance roles).\n2. Require individualized human review before recorded or AI video interviews, limited to shortlisted candidates for an active open role.\n3. Void fine-print AI-training or sublicensing clauses on interview recordings, with deletion within 30 days unless another law requires a restricted copy to be kept.\n\nThanks.",
+          "shortLabel": "Short request",
+          "shortDescription": "Concise support email with no meeting request.",
+          "detailedLabel": "Detailed policy + meeting request",
+          "detailedDescription": "Includes company fine print, Local Law 144 gaps, and a 15-minute staff briefing offer."
+        },
+        "letterPresets": {
+          "short": {
+            "id": "short",
+            "label": "Short request",
+            "subject": "Constituent request (Jan 2027): Restrict mandatory pre-application video interviews",
+            "openerWithLocation": "I live in {{location}} and I'm writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.",
+            "openerWithoutLocation": "I'm a New York State resident writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.",
+            "middle": "Too many hiring platforms and employers require 20-to-40-minute AI or one-way video interviews just to apply, or send automated video links before a human reviews a resume. That shifts heavy unpaid screening work onto job seekers, and some fine print claims perpetual AI-training rights over recordings.\n\nNew York should pass a \"Human Review First\" rule for W-2 jobs and 1099 platforms:\n1. Let people apply first—no video or audio interview required just to apply (narrow exception only for core on-camera or vocal performance roles).\n2. Require individualized human review before recorded or AI video interviews, limited to shortlisted candidates for an active open role.\n3. Void fine-print AI-training or sublicensing clauses on interview recordings, with deletion within 30 days unless another law requires a restricted copy to be kept.",
+            "signoff": "Thanks"
+          },
+          "detailed": {
+            "id": "detailed",
+            "label": "Detailed policy + meeting request",
+            "subject": "Constituent request (Jan 2027): Restrict mandatory pre-application video interviews",
+            "openerWithLocation": "I live in {{location}} and I'm writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.",
+            "openerWithoutLocation": "I'm a New York State resident writing to ask your office to support legislation in January 2027 curbing mandatory pre-application and mass-triggered video interviews.",
+            "middle": "Some remote hiring platforms (such as Mercor and Alignerr) require applicants to complete a 20-to-40-minute AI video interview before human review or even before submitting an application, and large employers frequently send automated one-way video interview links to broad pools of applicants before a recruiter reviews their resume. This shifts heavy unpaid screening work onto job seekers who already submit dozens or hundreds of applications—and in some cases the fine print goes further. Alignerr's Terms of Use claim a perpetual, sublicensable right to use interview recordings to train AI; Section 3 of Mercor's Terms of Service grants a similar license over user content generally. NYC Local Law 144 requires bias audits and notice when software scores candidates for New York City jobs, but it does not restrict upfront video interviews, never mentions independent contractors, and does not reach jobs with no New York City tie.\n\nNew York should pass a straightforward \"Human Review First\" rule covering both W-2 employers and 1099 platforms recruiting NY residents:\n1. Let people apply first—no video or audio interview required to submit an application, with a narrow exception only for roles where on-camera or vocal performance is the core work itself (such as acting, broadcasting, voiceover, or on-camera creator roles—not ordinary remote work or Zoom meetings).\n2. Require individualized human review before requesting recorded or AI video interviews, limited to shortlisted candidates for an active open role.\n3. Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.\n\nCould I schedule 15 minutes with your Legislative Director to share examples from New York job seekers?",
+            "signoff": "Thanks"
+          }
+        },
+        "privacy": {
+          "lastUpdated": "December 2026",
+          "deletionDate": "December 31, 2027",
+          "contactEmail": "privacy@laborethics.org",
+          "emailPurpose": "We use it only to send you updates on this bill. Reply “stop” to any update and we will take you off the list."
+        }
+      }
+    }
+  }
+}

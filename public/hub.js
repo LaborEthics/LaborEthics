@@ -35,6 +35,26 @@ const loadRegistry = () => {
   return registryPromise;
 };
 
+let catalogPromise = null;
+const loadCatalog = () => {
+  catalogPromise ??= fetch('./catalog.json', { cache: 'no-cache' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => (data && data.schemaVersion === 1 && Array.isArray(data.items) ? data : null))
+    .catch(() => null);
+  return catalogPromise;
+};
+
+const isEligibleForRegion = (item, region) => {
+  if (!region) return true;
+  const targeting = item?.targeting;
+  if (!targeting) return true;
+  const states = targeting.states;
+  if (states && Object.prototype.hasOwnProperty.call(states, region)) {
+    return states[region]?.eligibility !== 'excluded';
+  }
+  return targeting.defaultEligibility !== 'listed_only';
+};
+
 /* Root-relative registry paths are made relative to this page so local previews work too. */
 const hrefFor = (url) => (url.startsWith('/') ? `.${url}` : url);
 
@@ -73,7 +93,7 @@ async function lookup(raw) {
     return;
   }
 
-  const registry = await loadRegistry();
+  const [registry, catalog] = await Promise.all([loadRegistry(), loadCatalog()]);
   const chapter = registry ? chapterForRegion(registry, place.region) : null;
   const campaigns = (chapter?.campaigns || []).filter((c) => isAllowedChapterUrl(c.url));
 
@@ -91,14 +111,37 @@ async function lookup(raw) {
 
   const nodes = [
     el('strong', `No chapter yet for ${place.name} · ZIP ${zip}`),
-    el('p', 'Labor Ethics campaigns run state by state, and there is no campaign here yet. You can still read the New York campaign to see what it asks for.'),
+    el('p', 'No live chapter here yet—1 to 3 local volunteers can launch one with zero web hosting required. You can also read the New York campaign to see what it asks for.'),
     el('p', NEAR_LINE_NOTE)
   ];
-  if (!registry) nodes.push(el('p', 'We could not load the chapter list just now. The campaigns above are always current.'));
+
   const volunteerHref = place.region ? `./volunteer/?region=${encodeURIComponent(place.region)}` : './volunteer/';
+  const draftsHref = place.region ? `./drafts/?region=${encodeURIComponent(place.region)}` : './drafts/';
+
+  if (catalog && place.region) {
+    const eligible = catalog.items.filter(
+      (item) => (item.stage === 'ready' || item.stage === 'draft') && isEligibleForRegion(item, place.region)
+    );
+    for (const item of eligible) {
+      const isVerifying = Boolean(item.rollout?.verifyingStates?.some((s) => s.region === place.region));
+      const p = el('p');
+      if (isVerifying) {
+        p.append(`Verifying in ${place.name}: `, el('a', item.title, { href: volunteerHref }));
+      } else if (item.stage === 'ready') {
+        p.append(`Ready for ${place.name} launch: `, el('a', item.title, { href: volunteerHref }));
+      } else {
+        p.append(`In draft for ${place.name}: `, el('a', item.title, { href: draftsHref }));
+      }
+      nodes.push(p);
+    }
+  }
+
+  if (!registry) nodes.push(el('p', 'We could not load the chapter list just now. The campaigns above are always current.'));
   const p = el('p');
   p.append(
     el('a', `Volunteer to help launch a ${place.name} chapter`, { href: volunteerHref }),
+    ' · ',
+    el('a', `See draft proposals for ${place.name}`, { href: draftsHref }),
     ' · ',
     el('a', 'How chapters work', { href: './platform/#chapters' })
   );

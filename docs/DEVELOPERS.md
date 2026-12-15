@@ -14,9 +14,9 @@ The repository separates software from jurisdiction data and issue copy so group
 
 | Layer | Purpose | Location | License |
 | :--- | :--- | :--- | :--- |
-| **01 · Platform Engine** | Accessible UI, privacy guardrails, lookup logic, email composer, and optional Firebase backend rules. | `public/`, `firebase/` | `MIT` |
+| **01 · Platform Engine** | Accessible UI, privacy guardrails, lookup logic, email composer, campaign sync compiler, and optional Firebase rules. | `public/`, `firebase/` | `MIT` |
 | **02 · Region Pack** | State or municipal legislative metadata, official lookup portals, and district boundary checks. | `regions/`, `public/regions/` | `MIT` |
-| **03 · Campaign Brief** | Public-domain issue explanation, policy ask, legal citations, and constituent letter copy. | `campaigns/` | `CC0 1.0` |
+| **03 · Campaign Brief** | Public-domain issue explanation, policy ask, legal citations, constituent letter copy, and per-state overlays. | `github.com/laborethics/campaigns` (synced into `public/campaigns/` & `public/catalog.json`) | `CC0 1.0` |
 
 Campaign HTML pages declare `<meta name="region-pack">`, `<meta name="region">`, `<meta name="campaign">`, and `<meta name="intake-mode">` (plus optional `<meta name="region-bounds">`), validated by [public/region.js](../public/region.js), [public/district-locate.js](../public/district-locate.js), and [tests/test_region_pack.mjs](../tests/test_region_pack.mjs).
 
@@ -85,17 +85,18 @@ gcloud storage buckets update gs://<YOUR_BUCKET> --cors-file=firebase/storage.co
 
 ### Node Unit & Schema Tests (No Emulator Needed)
 
-Run all ten suites in one command from the repository root:
+Run all eleven suites in one command from the repository root:
 
 ```bash
 node tests/run_all.mjs
 ```
 
-*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_coverage.mjs`, `test_submission_packet.mjs`, `test_district_evidence.mjs`, `test_design_system.mjs`, `test_repo_hygiene.mjs`.)*
+*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_campaign_sync.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_coverage.mjs`, `test_submission_packet.mjs`, `test_district_evidence.mjs`, `test_design_system.mjs`, `test_repo_hygiene.mjs`.)*
 
-Also verify design tokens, generated hosting config, and that no unresolved fork placeholders remain inside `public/`:
+Also verify synced campaigns, design tokens, generated hosting config, and that no unresolved fork placeholders remain inside `public/`:
 
 ```bash
+node scripts/sync_campaigns.mjs --check
 node scripts/sync_design_tokens.mjs --check
 node scripts/build_hosting_config.mjs --check
 grep -rn "launch-placeholder" public/ --include="*.html"
@@ -110,8 +111,9 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 
 To try the whole intake on your own computer, organizer sign-in included, see [Rehearse Locally With the Emulators](./FIREBASE_SETUP.md#rehearse-locally-with-the-emulators-no-cloud-project). `firebase.json` pins the emulator ports the client code connects to.
 
-### Region, Icon, Admin & SVG Helpers (`scripts/`)
+### Region, Sync, Icon, Admin & SVG Helpers (`scripts/`)
 
+- Compile `laborethics/campaigns` packs, scoping briefs, and state overlays into `public/`, `firebase/chapters/`, and `scripts/campaigns-snapshot.json`: `scripts/sync_campaigns.mjs` (`--from <dir> --write`, `--check`, `--routing-mode path|subdomain`).
 - Build or refresh US region pack and boundary artifacts: [scripts/build_us_region.py](../scripts/build_us_region.py) and [scripts/build_us_bounds.py](../scripts/build_us_bounds.py).
 - Validate and sync/verify design tokens across CSS, docs, and `/style-guide/`: [scripts/sync_design_tokens.mjs](../scripts/sync_design_tokens.mjs).
 - Generate or verify single-site / multi-site `firebase.json` from `public/chapters.json`: [scripts/build_hosting_config.mjs](../scripts/build_hosting_config.mjs).
@@ -190,17 +192,35 @@ Labor Ethics has no central registry server or lock-in directory:
 
 ---
 
-## 7. Complete Documentation Map
+## 7. Complete Documentation & Repository Map
+
+### Top-Level Repository Layout
+
+Matches [AGENTS.md §2](../AGENTS.md#2-repository-structure):
+
+- `public/` — Deployable static web root (`index.html`, `drafts/` + `drafts.js`, `catalog.json`, `campaigns/*.json`, `platform/`, `volunteer/` + `coverage.json` + `coverage.js` + `volunteer.js`, `ny/human-review-first/`, `style-guide/`, `chapters.json`, `chapters.js`, `hub.js`, `regions/`, `styles.css`, `fonts/`)
+- `regions/` — Source configs (`us-ny.config.json`) + [regions/AGENTS.md](../regions/AGENTS.md)
+- `firebase/` — Optional write-only root `firestore.rules`, `firestore.indexes.json`, `storage.rules`, `storage.cors.json`, plus `chapters/` (isolated per-chapter rules bundles)
+- `docs/` — Guides, specs, generated `assets/`, and `research/`
+- `scripts/` & `tests/` — Offline Python/Node builders (`sync_campaigns.mjs` + `campaigns-snapshot.json`, `build_us_region.py`, `build_us_bounds.py`, `sync_design_tokens.mjs`, `build_hosting_config.mjs`, `set_admin_claim.mjs`, `build_docs_svgs.py`, `export_icons.py`) and 11 Node test suites (`tests/run_all.mjs` including `test_campaign_sync.mjs`) + 2 Firebase emulator rule suites
+- `tools/` — Local-only organizer utilities (`index.html`, `browse-campaigns.html`, `manage-submissions.html`, `manage-volunteers.html`, `district-evidence/`; never deployed)
+- `.github/` — `CODEOWNERS` and `workflows/verify.yml`
+- Root files — `firebase.json`, `README.md`, `LICENSE`, `SECURITY.md`, `AGENTS.md`, `.gitignore`
+- `.local/` — Gitignored private notes, handoffs, exports, and briefings
+
+### Documentation Index
 
 | File | Audience & Purpose |
 | :--- | :--- |
 | [README.md](../README.md) | Concise visual entry point and routing across all audiences |
-| [AGENTS.md](../AGENTS.md) | Auto-loaded AI coding assistant instructions |
+| [AGENTS.md](../AGENTS.md) | Auto-loaded AI role router & platform maintainer contract |
+| [regions/AGENTS.md](../regions/AGENTS.md) | AI guide for US state chapter volunteers (`US-XX`) |
 | [SECURITY.md](../SECURITY.md) | Supporter privacy architecture and responsible vulnerability disclosure |
 | [docs/OVERVIEW.md](./OVERVIEW.md) | Plain-English guide for workers, advocates, and organizers |
 | [docs/DEVELOPERS.md](./DEVELOPERS.md) | This file — architecture, local run, deployment, tests, and district evidence summaries |
 | [docs/FIREBASE_SETUP.md](./FIREBASE_SETUP.md) | Step-by-step Firebase project setup, retention duties, and emulator rehearsal (Firebase mode only) |
-| [docs/FORKING.md](./FORKING.md) | Five-question customization workflow for human or AI-assisted forks |
+| [docs/FORKING.md](./FORKING.md) | Five-question customization workflow for independent forks |
+| [docs/FORK_AGENT.md](./FORK_AGENT.md) | Opt-in AI guide for independent and non-US forks |
 | [docs/CHAPTERS.md](./CHAPTERS.md) | Hub + US state chapter architecture (`<state>.laborethics.org`) and phased plan |
 | [docs/CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md) | Plain-language affiliate chapter agreement and onboarding checklist |
 | [docs/ROADMAP.md](./ROADMAP.md) | Post-launch roadmap and feature status (work in progress) |
@@ -209,5 +229,6 @@ Labor Ethics has no central registry server or lock-in directory:
 | [docs/DESIGN.md](./DESIGN.md) | Inverted Labor Compliance Placard visual design system (`#F4C430` / `#184A66` / `#11161F`) |
 | [docs/DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) | Design system architecture, token sync, component registry & graduation rules |
 | [docs/research/README.md](./research/README.md) | State-by-state legislative directory verification status |
-| [campaigns/README.md](../campaigns/README.md) | Active, draft & scoping campaigns (`human-review-first/`, `honest-pay-ranges/`, `ghost-jobs/`) and JSON schema |
 | [LICENSE](../LICENSE) | Dual `MIT` + `CC0 1.0` license terms and brand boundaries |
+
+*(Portable campaign briefs, scoping packs, research dossiers, and per-state overlays live in the companion **`github.com/laborethics/campaigns`** repository.)*
