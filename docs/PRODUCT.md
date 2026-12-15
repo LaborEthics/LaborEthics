@@ -52,7 +52,7 @@ Unlike generic online petitions that collect unverified global clicks Albany off
 
 ## Evidence on Hand
 
-- Verified research dossier in `campaigns/human-review-first/RESEARCH.md`:
+- Verified research dossier in `github.com/laborethics/campaigns` (`campaigns/human-review-first/RESEARCH.md`, synced into `public/campaigns/human-review-first.json`):
   - **Alignerr (Labelbox)** Terms of Use clause claiming an *"unlimited, irrevocable, worldwide, royalty-free, sublicenseable through multiple tiers, perpetual right"* to use applicant interview video, audio, and likeness *"to train or improve artificial intelligence technology"* for zero compensation.
   - **Mercor** Terms of Service (Section 3.1, "User Content") granting an *"irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free, and worldwide right and license"* over User Content for purposes that include *"training models."* The terms do not single out interview recordings, and Mercor's help pages say interview data will not be used to train AI models, apart from its own internal recommendation models.
   - **Micro1** Candidate Privacy Policy (updated July 21, 2026) saying de-identified interview audio, video, and transcripts may be used to train Micro1's own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.

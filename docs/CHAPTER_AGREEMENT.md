@@ -20,13 +20,13 @@ For the full technical and DNS architecture behind chapters, see **[docs/CHAPTER
 - Every chapter must follow [PRODUCT.md](./PRODUCT.md)'s confirmed-absence and primary-source rules:
   - **Never invent** signature counts, organizational endorsements, legislative sponsorships, bill numbers, or constituent quotes.
   - Every factual claim about a company, platform, or statute must cite a live, dated, **publicly accessible `https://` primary source** requiring no account login or NDA/clickwrap agreement (published terms of service, privacy policy, public help documentation, official legislative text, or agency guidance). Never publish behind-login portal screenshots or confidential assessment prompts on public pages.
-  - Quote non-adjacent sentences separately (never joined with an ellipsis), note any countervailing public company policy statement accurately alongside contract text, keep framing free of absolutes or exaggeration, and never name or target individual non-executive employees, recruiters, or interviewers.
+  - Quote non-adjacent sentences separately (never joined with an ellipsis), note any countervailing public company policy statement accurately alongside contract text, keep framing free of absolutes or exaggeration, and never name or target individual non-executive employees, recruiters, or interviewers or link personal `linkedin.com/in/` profile URLs.
   - **Good-faith updates:** If a named company or agency updates its published terms or guidance and shares the live public URL, verify the change and update the citation promptly.
 
 ## 3. Hand-Verified Lawmaker Data & 180-Day Review
 
 - Preliminary notes in [docs/research/](./research/README.md) are **never** ready to publish on their own. Before a chapter page goes live, the chapter must hand-verify its state legislative chambers, district offices, contact forms, and statewide committees against official legislature websites.
-- The chapter must re-verify its lawmaker pack and `campaigns/<slug>/campaign.json` citations (`lastVerified`) at least once every **180 days** (or promptly after an election, redistricting, or legislative session turnover).
+- The chapter must re-verify its lawmaker pack, state file (`campaigns/<slug>/states/us-<st>.json` in `laborethics/campaigns`), and campaign citations (`lastVerified`) at least once every **180 days** (or promptly after an election, redistricting, or legislative session turnover).
 
 ## 4. Supporter Privacy & Federated Data Custody
 
