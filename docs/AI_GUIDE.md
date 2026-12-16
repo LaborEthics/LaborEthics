@@ -72,7 +72,8 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   │   └── index.html                        # Forkable volunteer signup & state coverage board (/volunteer/)
 │   ├── drafts.js                             # Drafts pipeline state-filter & status-banner controller (reads catalog.json & coverage.json)
 │   ├── drafts/
-│   │   └── index.html                        # Drafts & campaign pipeline ledger (/drafts/)
+│   │   ├── index.html                        # Drafts & campaign pipeline ledger (/drafts/)
+│   │   └── <slug>/index.html                 # Generated Brief Dossier per campaign (never hand-edit; docs/PARTICIPATION.md §9)
 │   ├── platform/
 │   │   └── index.html                        # US state onboarding & open-source page (/platform/)
 │   ├── campaigns/
@@ -117,6 +118,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── FORK_AGENT.md                         # Role 4 opt-in AI Guide for independent & non-US forks
 │   ├── CHAPTERS.md                           # Hub + US state chapter architecture & phased plan
 │   ├── CHAPTER_AGREEMENT.md                  # Plain-language affiliate chapter agreement & onboarding checklist
+│   ├── PARTICIPATION.md                      # Proposed: participation rings, decision types, consent process, dossiers, Option A → B plan
 │   ├── AI_GUIDE.md                           # This file — verbose technical blueprint for AI assistants
 │   ├── PRODUCT.md                            # Product truth, users, voice, evidence, confirmed absences
 │   ├── DESIGN.md                             # Visual design system spec & tokens

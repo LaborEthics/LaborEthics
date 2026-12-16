@@ -82,6 +82,7 @@ Rules that follow from this:
 |---|---|---|
 | `laborethics.org/` | Voters, job seekers | What Labor Ethics does, active chapters, "find your state" ZIP lookup, state campaign flow, and draft-proposals link (`public/index.html`) |
 | `laborethics.org/drafts/` | Volunteers, job seekers | Draft proposals in research before asking state lawmakers to act (`public/drafts/index.html`) |
+| `laborethics.org/drafts/<slug>/` | Volunteers, job seekers, reporters | Generated Brief Dossier for each campaign: asks, sources, open questions, and status by state (`public/drafts/<slug>/index.html`, compiled by `scripts/sync_campaigns.mjs`; see [PARTICIPATION.md](./PARTICIPATION.md)) |
 | `laborethics.org/ny/human-review-first/` | NY constituents | **Unchanged** live NY campaign (`public/ny/human-review-first/index.html`, no link breakage) |
 | `laborethics.org/volunteer/` | Prospective state leads & contributors | State coverage board (`1–3` co-leads per state, `?region=US-XX` prefill) & private volunteer signup (`public/volunteer/index.html`) |
 | `laborethics.org/platform/` | Organizers, developers | Open-source building blocks, US state chapters vs. independent forks (`public/platform/index.html`) |
@@ -167,6 +168,8 @@ When a stranger's page appears at `ca.laborethics.org`, visitors, reporters, and
 - **Cons:** the maintainer cannot see or stop content before it goes live under the brand; forks drift away from upstream; subdomain-takeover risk (§6.3) is higher because the maintainer does not control the host.
 
 **Recommendation:** Model 1. It is the only model that matches the goal of "we'll all actually be working on the whole thing," and it protects the brand. Model 2 can remain an exception for a long-established partner organization.
+
+**Who decides what launches:** Model 1 settles *where* changes are reviewed. *Who* approves which kind of change—state-only launches, national promotion from `draft` to `ready`, pauses, and governance changes—is proposed in [PARTICIPATION.md](./PARTICIPATION.md) (decision types D0–D6 and the chapter-seat consent process). That plan is not adopted or built yet.
 
 ---
 

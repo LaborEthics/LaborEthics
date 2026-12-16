@@ -223,6 +223,7 @@ Matches [AGENTS.md §2](../AGENTS.md#2-repository-structure):
 | [docs/FORK_AGENT.md](./FORK_AGENT.md) | Opt-in AI guide for independent and non-US forks |
 | [docs/CHAPTERS.md](./CHAPTERS.md) | Hub + US state chapter architecture (`<state>.laborethics.org`) and phased plan |
 | [docs/CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md) | Plain-language affiliate chapter agreement and onboarding checklist |
+| [docs/PARTICIPATION.md](./PARTICIPATION.md) | Proposed participation, discussion & decision-making plan (rings, decision types, consent process, Brief Dossiers, Option A → B) |
 | [docs/ROADMAP.md](./ROADMAP.md) | Post-launch roadmap and feature status (work in progress) |
 | [docs/AI_GUIDE.md](./AI_GUIDE.md) | Comprehensive technical blueprint for AI coding assistants |
 | [docs/PRODUCT.md](./PRODUCT.md) | Voice, ethics, and non-negotiable supporter privacy rules |
