@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const chaptersSource = readFileSync(join(ROOT, 'public', 'chapters.js'), 'utf8');
-const { checkChapterRegistry } = await import(
+const { checkChapterRegistry, TRUSTED_HUB_DOMAIN } = await import(
   `data:text/javascript;base64,${Buffer.from(chaptersSource).toString('base64')}`
 );
 
@@ -148,7 +148,7 @@ const SLUG_RE = /^[a-z0-9-]+$/;
 
 function parseChapterSite(chapter, { forceMultisite }) {
   const st = chapter.region.slice(3).toLowerCase();
-  const expectedHost = `${st}.laborethics.org`;
+  const expectedHost = `${st}.${TRUSTED_HUB_DOMAIN}`;
   let usesSubdomain = false;
   const campaigns = [];
 
@@ -246,15 +246,16 @@ export function buildHostingConfig(registry, {
 
   const chapterTargets = subdomainChapters.map((ch) => {
     const stateIndexPresent = Boolean(hasStateIndex(ch.st));
+    const hub = `https://${TRUSTED_HUB_DOMAIN}`;
     const redirects = [
-      { source: '/drafts', destination: 'https://laborethics.org/drafts/', type: 301 },
-      { source: '/drafts/**', destination: 'https://laborethics.org/drafts/', type: 301 },
-      { source: '/platform', destination: 'https://laborethics.org/platform/', type: 301 },
-      { source: '/platform/**', destination: 'https://laborethics.org/platform/', type: 301 },
-      { source: '/volunteer', destination: 'https://laborethics.org/volunteer/', type: 301 },
-      { source: '/volunteer/**', destination: 'https://laborethics.org/volunteer/', type: 301 },
-      { source: '/style-guide', destination: 'https://laborethics.org/style-guide/', type: 301 },
-      { source: '/style-guide/**', destination: 'https://laborethics.org/style-guide/', type: 301 }
+      { source: '/drafts', destination: `${hub}/drafts/`, type: 301 },
+      { source: '/drafts/**', destination: `${hub}/drafts/`, type: 301 },
+      { source: '/platform', destination: `${hub}/platform/`, type: 301 },
+      { source: '/platform/**', destination: `${hub}/platform/`, type: 301 },
+      { source: '/volunteer', destination: `${hub}/volunteer/`, type: 301 },
+      { source: '/volunteer/**', destination: `${hub}/volunteer/`, type: 301 },
+      { source: '/style-guide', destination: `${hub}/style-guide/`, type: 301 },
+      { source: '/style-guide/**', destination: `${hub}/style-guide/`, type: 301 }
     ];
     if (!stateIndexPresent) {
       redirects.push({ source: '/', destination: `/${ch.campaigns[0].slug}/`, type: 302 });

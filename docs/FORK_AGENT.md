@@ -108,7 +108,7 @@ The upstream engine defaults to 5-digit numeric US ZIP codes. For non-US postcod
      2. Campaign HTML -> `pattern="..."` and `maxlength="..."` on `#zip-code` and `#static-zip-code`
      3. `firebase/firestore.rules` -> `isValidPostalCode()` *(if using `firebase` mode)*
 3. **`public/chapters.js` & `public/hub.js`:**
-   - Replace `ALLOWED_HOST` (`/^(?:[a-z0-9-]+\.)?laborethics\.org$/`) and `DEFAULT_HUB_ORIGIN` (`'https://laborethics.org/'`) in `public/chapters.js` with **your own domain**! *(Warning: simply deleting `<meta name="hub-url">` without changing `DEFAULT_HUB_ORIGIN` causes out-of-region visitors to be sent back to `https://laborethics.org/`!)*
+   - Set `TRUSTED_HUB_DOMAIN` in `public/chapters.js` to **your own domain** (lowercase ASCII; punycode for a non-ASCII name). It is the one hub setting: hub links, `chapters.json` and `coverage.json` URL checks, `public/nav.js`, and `scripts/build_hosting_config.mjs` all read it. A campaign page without a trusted `<meta name="hub-url">` shows a plain out-of-region message with no link, so a page never sends visitors to `laborethics.org` by default.
    - Update `placeForPostalCode()` in `public/chapters.js` for your country's province/region prefixes (or remove multi-region ZIP routing if your fork serves a single jurisdiction).
 
 ---
@@ -148,7 +148,7 @@ Per [LICENSE §3](../LICENSE), independent forks must scrub all `Labor Ethics` b
    ```
 2. **Check every file in this list:**
    - `public/index.html`, `public/drafts/index.html`, `public/platform/index.html`, `public/volunteer/index.html`, `public/<region>/<slug>/index.html`, `public/style-guide/index.html`, `public/site.webmanifest`, `public/logo.svg` & favicons (`python3 scripts/export_icons.py`)
-   - `public/chapters.js` (`ALLOWED_HOST`, `DEFAULT_HUB_ORIGIN`), `public/chapters.json`, `public/coverage.json`, `public/catalog.json`
+   - `public/chapters.js` (`TRUSTED_HUB_DOMAIN`), `public/chapters.json`, `public/coverage.json`, `public/catalog.json`
    - `public/hub.js`, `public/drafts.js`, `public/volunteer.js`
    - `scripts/sync_campaigns.mjs`, `scripts/campaigns-snapshot.json`, `scripts/build_hosting_config.mjs`
    - `tools/*.html` (titles, privacy/contact emails)

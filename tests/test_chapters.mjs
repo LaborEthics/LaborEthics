@@ -23,8 +23,16 @@ const {
   isAllowedChapterUrl,
   placeForPostalCode,
   resolveFirebaseConfigSpec,
-  resolveHubLinkHref
+  resolveHubLinkHref,
+  TRUSTED_HUB_DOMAIN,
+  upgradeHubLinkHref,
+  usPlaceForPage
 } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+
+/* The same module as an independent fork would ship it: only TRUSTED_HUB_DOMAIN changed. */
+const HUB_LINE = "export const TRUSTED_HUB_DOMAIN = 'laborethics.org';";
+const forkSource = source.replace(HUB_LINE, "export const TRUSTED_HUB_DOMAIN = 'workers-hub.example';");
+const fork = await import(`data:text/javascript;base64,${Buffer.from(forkSource).toString('base64')}`);
 
 let passed = 0;
 const failures = [];
@@ -117,10 +125,32 @@ test('refused chapter URLs', () => {
   ]) assert.ok(!isAllowedChapterUrl(bad), String(bad));
 });
 
-test('hubLookupUrl pre-fills the ZIP and anchors the lookup', () => {
-  assert.equal(hubLookupUrl('https://laborethics.org/', '90210'), 'https://laborethics.org/?zip=90210#find-your-state');
-  assert.equal(hubLookupUrl('https://evil.com/', '90210'), 'https://laborethics.org/?zip=90210#find-your-state');
-  assert.equal(hubLookupUrl('https://laborethics.org/', 'x"><'), 'https://laborethics.org/#find-your-state');
+test('hubLookupUrl pre-fills the ZIP on the page\'s hub, and gives no link without a trusted hub', () => {
+  const phase1 = 'http://127.0.0.1:5050/ny/human-review-first/';
+  const phase2 = 'https://ny.laborethics.org/human-review-first/';
+  assert.equal(hubLookupUrl('../../', '90210', phase1), 'http://127.0.0.1:5050/?zip=90210#find-your-state');
+  assert.equal(hubLookupUrl('https://laborethics.org/', '90210', phase2), 'https://laborethics.org/?zip=90210#find-your-state');
+  assert.equal(hubLookupUrl('https://laborethics.org/', 'x"><', phase2), 'https://laborethics.org/#find-your-state');
+  assert.equal(hubLookupUrl('', '90210', phase2), null, 'no hub-url meta gives no link, not the official one');
+  assert.equal(hubLookupUrl('https://evil.com/', '90210', phase2), null);
+  assert.equal(hubLookupUrl('javascript:alert(1)', '90210', phase2), null);
+});
+
+test('upgradeHubLinkHref keeps a nav link\'s own href when there is no trusted hub', () => {
+  const phase2 = 'https://ny.laborethics.org/human-review-first/';
+  const own = 'https://ny.laborethics.org/';
+  assert.equal(upgradeHubLinkHref(own, 'https://laborethics.org/', 'platform/', phase2), 'https://laborethics.org/platform/');
+  for (const meta of ['', '   ', 'https://evil.com/', 'http://[bad', 'javascript:alert(1)']) {
+    assert.equal(upgradeHubLinkHref(own, meta, 'platform/', phase2), own, JSON.stringify(meta));
+  }
+});
+
+test('usPlaceForPage only guesses a US state on US pages', () => {
+  assert.equal(usPlaceForPage('US-NY', '90210')?.region, 'US-CA');
+  assert.equal(usPlaceForPage('US-NY', '10001')?.region, 'US-NY');
+  for (const region of ['DE-BE', 'FR-IDF', 'MX-CMX', '', undefined, 'us-ny']) {
+    assert.equal(usPlaceForPage(region, '90210'), null, String(region));
+  }
 });
 
 /* 3. Registry validator */
@@ -267,9 +297,52 @@ test('resolveHubLinkHref resolves Phase 1 relative and Phase 2 cross-subdomain h
   assert.equal(resolveHubLinkHref('https://laborethics.org', 'platform/', phase2Base), 'https://laborethics.org/platform/');
   assert.equal(resolveHubLinkHref('https://laborethics.org', 'style-guide/', phase2Base), 'https://laborethics.org/style-guide/');
 
-  assert.equal(resolveHubLinkHref('https://evil.com/', '', phase2Base), 'https://laborethics.org/');
+  assert.equal(resolveHubLinkHref('https://evil.com/', '', phase2Base), null);
+  assert.equal(resolveHubLinkHref('', '', phase2Base), null, 'no hub-url meta gives no link');
+  assert.equal(resolveHubLinkHref('   ', 'platform/', phase1Base), null);
+  assert.equal(resolveHubLinkHref('http://[bad', '', phase2Base), null);
   assert.equal(resolveHubLinkHref('https://laborethics.org/', '../evil', phase2Base), 'https://laborethics.org/');
   assert.equal(resolveHubLinkHref('https://laborethics.org/', 'https://evil.com', phase2Base), 'https://laborethics.org/');
+});
+
+test('TRUSTED_HUB_DOMAIN is the one hub setting, and the official value is unchanged', () => {
+  assert.equal(TRUSTED_HUB_DOMAIN, 'laborethics.org');
+  // Browsers report hostnames in lowercase ASCII, so any other spelling would silently trust nothing.
+  assert.match(TRUSTED_HUB_DOMAIN, /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/,
+    'TRUSTED_HUB_DOMAIN must be a lowercase ASCII domain (use punycode for a non-ASCII name)');
+  assert.equal(source.split(HUB_LINE).length, 2, `public/chapters.js must contain exactly one line: ${HUB_LINE}`);
+  assert.ok(!/['"`/]laborethics\.org|laborethics\\\.org/.test(source.replace(HUB_LINE, '')),
+    'public/chapters.js names laborethics.org outside TRUSTED_HUB_DOMAIN');
+});
+
+test('a fork that sets TRUSTED_HUB_DOMAIN trusts its own hub and no longer trusts laborethics.org', () => {
+  assert.equal(fork.TRUSTED_HUB_DOMAIN, 'workers-hub.example');
+  assert.ok(fork.isAllowedChapterUrl('https://workers-hub.example/'));
+  assert.ok(fork.isAllowedChapterUrl('https://ca.workers-hub.example/human-review-first/'));
+  assert.ok(!fork.isAllowedChapterUrl('https://laborethics.org/'));
+  assert.ok(!fork.isAllowedChapterUrl('https://workers-hubXexample/'), 'the dot is literal');
+  assert.ok(!fork.isAllowedChapterUrl('https://workers-hub.example.evil.com/'));
+
+  const reg = shipped();
+  reg.hub = 'https://workers-hub.example/';
+  assert.deepEqual(fork.checkChapterRegistry(reg), []);
+  assert.ok(checkChapterRegistry(reg).length > 0, 'the official build still refuses a foreign hub');
+
+  const base = 'https://ny.workers-hub.example/human-review-first/';
+  assert.equal(fork.resolveHubLinkHref('https://workers-hub.example/', 'platform/', base), 'https://workers-hub.example/platform/');
+  assert.equal(fork.resolveHubLinkHref('https://laborethics.org/', '', base), null);
+  assert.equal(fork.resolveHubLinkHref('', '', base), null);
+  assert.equal(fork.hubLookupUrl('https://workers-hub.example/', '90210', base), 'https://workers-hub.example/?zip=90210#find-your-state');
+  assert.equal(fork.hubLookupUrl('https://laborethics.org/', '90210', base), null);
+});
+
+test('campaign pages route hub links only through the tested helpers', () => {
+  const app = read('public', 'app.js');
+  const nav = read('public', 'nav.js');
+  assert.ok(/import \{ TRUSTED_HUB_DOMAIN \} from '\.\/chapters\.js';/.test(nav) && !/laborethics/i.test(nav),
+    'public/nav.js must take the hub domain from TRUSTED_HUB_DOMAIN');
+  assert.ok(!/\b(?:resolveHubLinkHref|placeForPostalCode)\b/.test(app), 'public/app.js must use hubLookupUrl, upgradeHubLinkHref and usPlaceForPage instead');
+  assert.ok(!/laborethics/i.test(app.replace(/a\.download = `laborethics-/, '')), 'public/app.js names the brand outside the export file name');
 });
 
 /* 6. Public HTML CSP & placeholder guardrails */

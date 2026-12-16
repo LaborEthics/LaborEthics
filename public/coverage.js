@@ -9,7 +9,7 @@
    public/coverage.json with its own subdivisions, target lead bounds, optional role tracks,
    and optional tile grid. */
 
-import { isAllowedChapterUrl } from './chapters.js';
+import { isAllowedChapterUrl, TRUSTED_HUB_DOMAIN } from './chapters.js';
 
 export const COVERAGE_SCHEMA_VERSION = 1;
 export const COVERAGE_STATUSES = ['active', 'forming', 'open'];
@@ -201,7 +201,7 @@ export function checkCoveragePack(pack) {
         add(`${at}.chapterUrl may only be set when status is "active"`);
       }
       if (!isAllowedChapterUrl(region.chapterUrl)) {
-        add(`${at}.chapterUrl must be a root-relative path or an https:// laborethics.org URL`);
+        add(`${at}.chapterUrl must be a root-relative path or an https:// ${TRUSTED_HUB_DOMAIN} URL`);
       }
     }
 

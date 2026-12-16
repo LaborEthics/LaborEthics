@@ -5,10 +5,12 @@
       hash jumps close the overlay cleanly.
    Zero storage, zero cookies, pure DOM/URL logic. */
 
+import { TRUSTED_HUB_DOMAIN } from './chapters.js';
+
 export const VALID_NAV_REGION = /^US-[A-Z]{2}$/;
 const HUB_REGION_PATH_RE = /\/(?:drafts(?:\/[^/]+)?|volunteer|platform)\/$/;
 
-export function applyRegionToHref(rawHref, regionCode, baseUri = 'https://laborethics.org/') {
+export function applyRegionToHref(rawHref, regionCode, baseUri = `https://${TRUSTED_HUB_DOMAIN}/`) {
   if (typeof rawHref !== 'string') return rawHref;
   const trimmed = rawHref.trim();
   if (!trimmed || trimmed.startsWith('#') || /^(?:mailto|tel|javascript):/i.test(trimmed)) {
@@ -25,7 +27,7 @@ export function applyRegionToHref(rawHref, regionCode, baseUri = 'https://labore
   }
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return rawHref;
-  const isHubHost = url.origin === base.origin || url.hostname === 'laborethics.org';
+  const isHubHost = url.origin === base.origin || url.hostname === TRUSTED_HUB_DOMAIN;
   if (!isHubHost || !HUB_REGION_PATH_RE.test(url.pathname)) return rawHref;
 
   const clean = typeof regionCode === 'string' ? regionCode.trim().toUpperCase() : '';

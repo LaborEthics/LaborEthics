@@ -1,14 +1,18 @@
 /* Chapter registry + US ZIP-prefix routing. Pure ES module: no DOM, no network.
 
    Used by:
-     - public/hub.js (laborethics.org "find your state" lookup)
+     - public/hub.js (the hub's "find your state" lookup)
      - public/app.js (campaign pages: tell out-of-state visitors where to go)
      - tests/test_chapters.mjs
 
    Two separate facts live here:
      1. Which US state a ZIP code most likely belongs to (the first three digits). Some ZIP codes
         near state lines are imperfect matches, so callers must say "looks like", never "is".
-     2. How to check public/chapters.json, the list of verified Labor Ethics state chapters.
+     2. How to check public/chapters.json, the list of verified state chapters.
+
+   TRUSTED_HUB_DOMAIN is the one setting a fork changes: the domain of the hub that runs the
+   "find your state" lookup. The hub and its chapter subdomains are the only absolute URLs the
+   registry and hub links accept. scripts/build_hosting_config.mjs reads the same value.
 
    The routing table never decides who a visitor's lawmakers are. That stays with each chapter's
    own verified region pack. See docs/CHAPTERS.md. */
@@ -23,7 +27,12 @@ const CAMPAIGN_REGEX = /^[a-z][a-z0-9-]{0,31}$/;
 const ROOT_RELATIVE_PATH = /^\/(?!\/)[A-Za-z0-9\-._~/]*$/;
 const STATUSES = new Set(['active']);
 const OPERATORS = new Set(['official', 'chapter']);
-const ALLOWED_HOST = /^(?:[a-z0-9-]+\.)?laborethics\.org$/;
+/* The official hub. An independent fork sets its own domain here (see docs/FORKING.md): lowercase
+   ASCII, with punycode (xn--...) for a non-ASCII domain. tests/test_chapters.mjs checks the format. */
+export const TRUSTED_HUB_DOMAIN = 'laborethics.org';
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ALLOWED_HOST = new RegExp(`^(?:[a-z0-9-]+\\.)?${escapeRegExp(TRUSTED_HUB_DOMAIN)}$`);
+const DEFAULT_HUB_ORIGIN = `https://${TRUSTED_HUB_DOMAIN}/`;
 
 /* USPS code -> display name and kind. 'MIL' and 'PACIFIC' are not regions with legislatures. */
 const PLACES = {
@@ -100,8 +109,8 @@ export function placeForPostalCode(value) {
   return null;
 }
 
-/* True for root-relative paths ("/ny/human-review-first/") and https:// URLs on laborethics.org or
-   one of its subdomains. Anything else is refused so the registry cannot send visitors off-platform. */
+/* True for root-relative paths ("/ny/human-review-first/") and https:// URLs on TRUSTED_HUB_DOMAIN
+   or one of its subdomains. Anything else is refused so the registry cannot send visitors off-platform. */
 export function isAllowedChapterUrl(value) {
   if (typeof value !== 'string' || !value) return false;
   if (ROOT_RELATIVE_PATH.test(value)) return !value.includes('..');
@@ -135,7 +144,7 @@ export function checkChapterRegistry(registry) {
     return [`schemaVersion is ${JSON.stringify(registry.schemaVersion)}; expected ${CHAPTER_SCHEMA_VERSION}.`];
   }
   if (!isAllowedChapterUrl(registry.hub) || !/^https:/.test(registry.hub)) {
-    add('hub must be an https:// URL on laborethics.org');
+    add(`hub must be an https:// URL on ${TRUSTED_HUB_DOMAIN}`);
   }
   if (!Array.isArray(registry.chapters)) {
     add('chapters must be an array');
@@ -172,7 +181,7 @@ export function checkChapterRegistry(registry) {
       }
       if (typeof c.campaign !== 'string' || !CAMPAIGN_REGEX.test(c.campaign)) add(`${cat}.campaign has an invalid name`);
       plain(c.title, `${cat}.title`);
-      if (!isAllowedChapterUrl(c.url)) add(`${cat}.url must be a root-relative path or an https:// laborethics.org URL`);
+      if (!isAllowedChapterUrl(c.url)) add(`${cat}.url must be a root-relative path or an https:// ${TRUSTED_HUB_DOMAIN} URL`);
     });
   });
   return problems;
@@ -184,17 +193,29 @@ export function chapterForRegion(registry, region) {
   return registry.chapters.find((c) => c?.region === region && c.status === 'active') || null;
 }
 
-/* Hub link that opens the "find your state" lookup pre-filled with a ZIP code. */
-export function hubLookupUrl(hub, zip) {
-  const base = isAllowedChapterUrl(hub) && /^https:/.test(hub) ? hub : 'https://laborethics.org/';
-  const url = new URL(base);
-  url.pathname = '/';
+/* The "find your state" lookup on the page's hub, pre-filled with a ZIP code, or null when the page
+   names no trusted hub (see resolveHubLinkHref). Campaign pages call this for out-of-region visitors. */
+export function hubLookupUrl(hubMetaContent, zip, baseUri) {
+  const hub = resolveHubLinkHref(hubMetaContent, '', baseUri);
+  if (!hub) return null;
+  const url = new URL(hub);
   if (POSTAL_CODE_REGEX.test(String(zip ?? ''))) url.searchParams.set('zip', zip);
   url.hash = 'find-your-state';
   return url.href;
 }
 
-const DEFAULT_HUB_ORIGIN = 'https://laborethics.org/';
+/* The href for a nav link marked data-hub-link: the resolved hub link, or the link's own static
+   href when the page names no trusted hub. Never returns null. */
+export function upgradeHubLinkHref(currentHref, hubMetaContent, subpath, baseUri) {
+  return resolveHubLinkHref(hubMetaContent, subpath, baseUri) ?? currentHref;
+}
+
+/* The US place a postal code most likely belongs to, for a page in region pageRegion ("US-NY").
+   The ZIP-prefix table only knows the US, so pages anywhere else get null. */
+export function usPlaceForPage(pageRegion, value) {
+  return /^US-/.test(String(pageRegion ?? '')) ? placeForPostalCode(value) : null;
+}
+
 const FIREBASE_CONFIG_ERROR =
   'Invalid <meta name="firebase-config">: must be a same-origin .js or .mjs path without query or hash.';
 
@@ -227,7 +248,9 @@ export function resolveFirebaseConfigSpec(metaContent, baseUri, defaultModuleUrl
 }
 
 /* Resolves <meta name="hub-url"> plus an optional clean relative subpath (such as "platform/")
-   against baseUri, falling back to https://laborethics.org/ when missing or untrusted. */
+   against baseUri. The hub must be on the page's own site or on TRUSTED_HUB_DOMAIN. Returns null
+   when the meta is missing, unparseable or untrusted: the caller then shows no hub link at all,
+   so a page never sends visitors to a hub it did not name. */
 export function resolveHubLinkHref(hubMetaContent, subpath, baseUri) {
   const rawHub = typeof hubMetaContent === 'string' ? hubMetaContent.trim() : '';
   let base = null;
@@ -241,9 +264,7 @@ export function resolveHubLinkHref(hubMetaContent, subpath, baseUri) {
   const sameOrigin = Boolean(
     hubUrl && base && (base.protocol === 'file:' ? hubUrl.protocol === 'file:' : hubUrl.origin === base.origin)
   );
-  if (!hubUrl || (!sameOrigin && !isAllowedChapterUrl(hubUrl.href))) {
-    hubUrl = new URL(DEFAULT_HUB_ORIGIN);
-  }
+  if (!hubUrl || (!sameOrigin && !isAllowedChapterUrl(hubUrl.href))) return null;
   hubUrl.search = '';
   hubUrl.hash = '';
   if (!hubUrl.pathname.endsWith('/')) hubUrl.pathname += '/';

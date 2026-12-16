@@ -6,7 +6,7 @@ import {
   resolveRecipientPlan, updateGreetingLine
 } from './email-composer.js';
 import { checkBoundsPack, locateDistricts } from './district-locate.js';
-import { placeForPostalCode, resolveFirebaseConfigSpec, resolveHubLinkHref } from './chapters.js';
+import { hubLookupUrl, resolveFirebaseConfigSpec, upgradeHubLinkHref, usPlaceForPage } from './chapters.js';
 import { syncMastheadLayouts, syncNavRegionLinks } from './nav.js';
 
 /* This file holds no facts about a place. Everything the page knows about its region (name, postal
@@ -49,17 +49,11 @@ function readIntakeTags() {
 }
 const INTAKE_TAGS = readIntakeTags();
 
-/* Where to send visitors who type a ZIP code from another state: the hub's "find your state" lookup
-   (docs/CHAPTERS.md). <meta name="hub-url"> may be a relative path while the campaign shares the hub's
-   origin (Phase 1: "../../") or an https://laborethics.org URL once it moves to a subdomain (Phase 2).
-   Anything that is neither on this site nor on laborethics.org is ignored. */
-function hubLookupHref(zip) {
-  const rawHubMeta = (document.querySelector('meta[name="hub-url"]')?.content || '').trim();
-  const url = new URL(resolveHubLinkHref(rawHubMeta, '', document.baseURI));
-  url.searchParams.set('zip', zip);
-  url.hash = 'find-your-state';
-  return url.href;
-}
+/* <meta name="hub-url">: where to send visitors who type a ZIP code from another state (the hub's
+   "find your state" lookup, docs/CHAPTERS.md). It may be a relative path while the campaign shares the
+   hub's origin (Phase 1: "../../") or an https:// URL on TRUSTED_HUB_DOMAIN (public/chapters.js) once
+   it moves to a subdomain (Phase 2). The helpers in chapters.js ignore any other hub. */
+const readHubMeta = () => (document.querySelector('meta[name="hub-url"]')?.content || '').trim();
 
 /* The region pack. Only a file on this site is loaded, and a pack that fails its checks is refused,
    so nothing is shown from data the page would misread. Resolves to null when there is no usable pack. */
@@ -589,12 +583,10 @@ function buildChamberGroup({ chamber, items, pickedId, code }) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const rawHubMeta = (document.querySelector('meta[name="hub-url"]')?.content || '').trim();
-  if (rawHubMeta) {
-    document.querySelectorAll('a[data-hub-link]').forEach((a) => {
-      a.href = resolveHubLinkHref(rawHubMeta, a.getAttribute('data-hub-link') || '', document.baseURI);
-    });
-  }
+  const rawHubMeta = readHubMeta();
+  document.querySelectorAll('a[data-hub-link]').forEach((a) => {
+    a.href = upgradeHubLinkHref(a.href, rawHubMeta, a.getAttribute('data-hub-link') || '', document.baseURI);
+  });
   syncNavRegionLinks();
 
   const petitionPanel = document.getElementById('petition');
@@ -1513,15 +1505,17 @@ document.addEventListener('DOMContentLoaded', () => {
     el.hidden = false;
     if (!region.accepts(cleaned)) {
       el.dataset.state = 'out-of-state';
-      const place = placeForPostalCode(cleaned);
       const pageRegion = INTAKE_TAGS?.region || region.code;
+      // Pages outside the US, and pages that name no trusted hub, get the plain message below.
+      const place = usPlaceForPage(pageRegion, cleaned);
+      const hubHref = place ? hubLookupUrl(readHubMeta(), cleaned, document.baseURI) : null;
       if (place?.kind === 'military') {
         el.textContent = `${region.postalName} ${cleaned} is a ${place.name} ${region.postalName}. Use the ${region.abbr} ${region.postalName} where you are registered to vote.`;
-      } else if (place && place.region !== pageRegion) {
+      } else if (place && place.region !== pageRegion && hubHref) {
         // Another state: say so plainly and point to the hub, which knows which states have a chapter.
         el.replaceChildren(`${region.postalName} ${cleaned} looks like it is for ${place.name}, outside ${region.longName}. This page can only reach ${region.abbr} lawmakers. `);
         const link = document.createElement('a');
-        link.href = hubLookupHref(cleaned);
+        link.href = hubHref;
         link.textContent = `Find the campaign for ${place.name}`;
         el.append(link);
       } else {
