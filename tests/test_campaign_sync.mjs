@@ -16,10 +16,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
 
-const { CANONICAL_CAMPAIGNS_REPO_URL, syncCampaigns } = await import(
+const { CANONICAL_CAMPAIGNS_REPO_URL, computePromotionChecklist, syncCampaigns } = await import(
   pathToFileURL(join(ROOT, 'scripts', 'sync_campaigns.mjs')).href
 );
-const { checkCampaignCatalog } = await import(
+const { checkCampaignCatalog, parseDecisionRecordPath } = await import(
   pathToFileURL(join(ROOT, 'public', 'campaign.js')).href
 );
 const { checkChapterRegistry } = await import(
@@ -431,7 +431,11 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
 
     const draftsHtml = readFileSync(join(platformRoot, 'public', 'drafts', 'index.html'), 'utf8');
     assert.match(draftsHtml, /data-campaign-slug="honest-pay-ranges" data-campaign-stage="draft"/);
-    assert.match(draftsHtml, /<div class="pipeline-state-banner" data-state-banner hidden><\/div>/);
+    // The ledger is flat rows: each row carries an empty state line that drafts.js fills, and no boxed card
+    assert.match(draftsHtml, /<li class="ledger-row" data-campaign-slug="human-review-first" data-campaign-stage="ready">/);
+    assert.match(draftsHtml, /<p class="ledger-state-line" data-state-line hidden><\/p>/);
+    assert.doesNotMatch(draftsHtml, /campaign-card|pipeline-state-banner/);
+    assert.match(draftsHtml, /<summary>1 open question to settle before launch<\/summary>/);
     assert.match(draftsHtml, /data-campaign-slug="ghost-jobs" data-campaign-stage="scoping"/);
 
     const pages = collectPublicHtmlPages(platformRoot);
@@ -443,7 +447,24 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
       const rel = `public/drafts/${slug}/index.html`;
       const dossier = readFileSync(join(platformRoot, rel), 'utf8');
       assert.deepEqual(lintHtmlText(dossier, { relPath: rel }), [], `${rel} must pass the HTML linter`);
-      assert.doesNotMatch(dossier, /<script\b/i, `${rel} must ship zero scripts`);
+      // One module script and one inert JSON data block; nothing executable is written inline
+      const scripts = dossier.match(/<script\b[^>]*>/gi) || [];
+      assert.deepEqual(scripts.sort(), [
+        '<script type="application/json" id="dossier-data">',
+        '<script type="module" src="../../dossier.js">'
+      ], `${rel} must ship only the dossier module and its data block`);
+      const dataBlock = /<script type="application\/json" id="dossier-data">([\s\S]*?)<\/script>/.exec(dossier);
+      assert.equal(JSON.parse(dataBlock[1]).slug, slug, `${rel} data block must describe its own brief`);
+      assert.match(dossier, /<meta name="discussion-provider" content="none">/);
+      // Flat bands alternate white and ledger in rendered order, with no boxed cards
+      const tones = [...dossier.matchAll(/<section[^>]*class="band band--(white|ledger)/g)].map((m) => m[1]);
+      assert.ok(tones.length >= 4, `${rel} must be laid out as bands`);
+      assert.ok(tones.every((tone, idx) => tone === (idx % 2 === 0 ? 'white' : 'ledger')), `${rel} bands must alternate`);
+      assert.doesNotMatch(dossier, /campaign-card|ledger-section|pipeline-state-banner/);
+      // The state picker stays hidden until dossier.js runs; the readout is complete without it
+      assert.match(dossier, /<div class="state-picker" id="dossier-state-picker" hidden>/);
+      assert.match(dossier, /<div id="dossier-state-readout" class="state-readout" data-status="open">\s*<h3>Status by State<\/h3>/);
+      assert.match(dossier, /<p class="footer-note">CC0 1\.0 · <a href="https:\/\/github\.com\/laborethics\/campaigns\/tree\/main\/campaigns\//);
       assert.match(dossier, new RegExp(`<meta name="campaign-slug" content="${slug}">`));
       assert.match(dossier, /<ol class="dossier-stages" aria-label="Path to launch">/);
       assert.match(dossier, /aria-current="step"|data-state="done"/);
@@ -453,7 +474,21 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
     const readyDossier = readFileSync(join(platformRoot, 'public', 'drafts', 'human-review-first', 'index.html'), 'utf8');
     assert.match(readyDossier, /href="\.\.\/\.\.\/ny\/human-review-first\/"/);
     assert.match(readyDossier, /Live in NY/);
+    // The launch checklist is worked out from the brief's data (docs/PARTICIPATION.md §9.3)
+    assert.match(readyDossier, /<summary>Launch checklist · 4 of 5 checks complete<\/summary>/);
+    assert.match(readyDossier, /<span class="check-done">Done · Live in NY<\/span>/);
+    assert.match(readyDossier, /<span class="check-open">Open · No decision record on file<\/span>/);
+    assert.match(readyDossier, /data-single="true"/);
+    assert.doesNotMatch(readyDossier, /Decision History/);
+    assert.match(readyDossier, /All policy questions were settled before launch\./);
+    const draftDossier = readFileSync(join(platformRoot, 'public', 'drafts', 'honest-pay-ranges', 'index.html'), 'utf8');
+    assert.match(draftDossier, /<span class="check-open">Open · 1 of 3<\/span>/, 'one dated source is short of three');
+    assert.match(draftDossier, /<span class="check-open">Open · 1 still open<\/span>/);
+    assert.match(draftDossier, /See the 1 state with an existing law on file/);
+    assert.match(draftDossier, /No discussion thread has been opened for this brief yet\./);
+    assert.match(draftDossier, /issues\/new\?template=01-share-receipt\.yml&amp;campaign=Honest\+Pay\+Ranges"/);
     const scopingDossier = readFileSync(join(platformRoot, 'public', 'drafts', 'ghost-jobs', 'index.html'), 'utf8');
+    assert.doesNotMatch(scopingDossier, /dossier-asks/, 'a scoping brief has no asks band yet');
     assert.match(scopingDossier, /data-state="current" aria-current="step">\s*<span class="dossier-stage-num">01 · Now/);
 
     // A dossier left behind by a removed campaign is reported stale and deleted on --write
@@ -725,7 +760,11 @@ await test('community.discussionNumber and openQuestionDiscussions link dossiers
 
     const dossier = readFileSync(join(platformRoot, 'public', 'drafts', 'honest-pay-ranges', 'index.html'), 'utf8');
     assert.match(dossier, /href="https:\/\/github\.com\/laborethics\/campaigns\/discussions\/42"/);
-    assert.match(dossier, /href="https:\/\/github\.com\/laborethics\/campaigns\/discussions\/43"[^>]*>Discuss question 1/);
+    assert.match(dossier, /href="https:\/\/github\.com\/laborethics\/campaigns\/discussions\/43"[^>]*>Discuss question 1 \(#43\) on GitHub/);
+    assert.match(dossier, /This brief has one thread, #42, in laborethics\/campaigns on GitHub\./);
+    assert.doesNotMatch(dossier, /No discussion thread has been opened/);
+    const ledger = readFileSync(join(platformRoot, 'public', 'drafts', 'index.html'), 'utf8');
+    assert.match(ledger, /href="https:\/\/github\.com\/laborethics\/campaigns\/discussions\/43"[^>]*>Discuss #43 on GitHub/);
     const ghostDossier = readFileSync(join(platformRoot, 'public', 'drafts', 'ghost-jobs', 'index.html'), 'utf8');
     assert.doesNotMatch(ghostDossier, /\/discussions\/\d+/, 'campaigns without thread numbers fall back to the Discussions index');
 
@@ -744,6 +783,111 @@ await test('community.discussionNumber and openQuestionDiscussions link dossiers
     await assert.rejects(
       () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
       /discussionNumber must be a positive whole number/
+    );
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+/* Decision records (campaigns decisions/README.md) flow into catalog.json and the dossier checklist */
+await test('community.decisions feeds the decision history and the computed launch checklist, and rejects bad paths', async () => {
+  assert.deepEqual(parseDecisionRecordPath('decisions/2026-11-20-honest-pay-ranges-draft.md'), {
+    path: 'decisions/2026-11-20-honest-pay-ranges-draft.md',
+    date: '2026-11-20',
+    type: 'draft'
+  });
+  assert.equal(parseDecisionRecordPath('decisions/2026-11-20-ghost-jobs-state-launch.md').type, 'state-launch');
+  for (const bad of [
+    'decisions/2026-13-01-ghost-jobs-draft.md',
+    'decisions/2026-11-20-ghost-jobs-rumor.md',
+    'decisions/README.md',
+    '../decisions/2026-11-20-ghost-jobs-draft.md',
+    'https://example.org/decisions/2026-11-20-ghost-jobs-draft.md',
+    42
+  ]) {
+    assert.equal(parseDecisionRecordPath(bad), null, `${bad} must not parse as a decision record`);
+  }
+
+  // The checklist is a pure function of the brief's data
+  const baseItem = {
+    stage: 'draft',
+    openQuestions: [],
+    targeting: { scopeSummary: 'Specimen scope', states: {} },
+    rollout: { liveStates: [], verifyingStates: [{ region: 'US-OH', name: 'Ohio' }] }
+  };
+  const src = (n) => ({ label: `Source ${n}`, url: `https://example.org/${n}`, readDate: '2026-12-01' });
+  const thin = computePromotionChecklist({ item: baseItem, pack: { evidence: [{ sources: [src(1), src(2)] }] } });
+  assert.deepEqual(thin.checks.map((c) => c.done), [false, true, true, false, false]);
+  assert.equal(thin.checks[0].status, 'Open · 2 of 3');
+  assert.equal(thin.checks[3].status, 'Open · 1 of 2 state teams');
+  assert.equal(thin.doneCount, 2);
+  const full = computePromotionChecklist({
+    item: {
+      ...baseItem,
+      targeting: {
+        scopeSummary: 'Specimen scope',
+        states: { 'US-CA': { eligibility: 'excluded', reason: 'Specimen', sourceLabel: 'Specimen', sourceUrl: 'https://example.org/law', readDate: '2026-12-01' } }
+      },
+      rollout: { liveStates: [], verifyingStates: [{ region: 'US-OH', name: 'Ohio' }, { region: 'US-PA', name: 'Pennsylvania' }] }
+    },
+    pack: { sources: [src(1), src(2), src(3)] },
+    decisions: [{ path: 'decisions/2026-12-01-specimen-promotion.md', date: '2026-12-01', type: 'promotion' }]
+  });
+  assert.deepEqual(full.checks.map((c) => c.done), [true, true, true, true, true]);
+  assert.equal(full.checks[4].status, 'Done · Recorded December 1, 2026');
+  const uncited = computePromotionChecklist({
+    item: { ...baseItem, targeting: { scopeSummary: 'Specimen scope', states: { 'US-CA': { eligibility: 'excluded', reason: 'Specimen' } } } },
+    pack: {}
+  });
+  assert.equal(uncited.checks[1].done, false);
+  assert.equal(uncited.checks[1].status, 'Open · 0 of 1 have a source');
+
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    const payPath = join(campaignsRepo, 'campaigns', 'honest-pay-ranges', 'campaign.json');
+    const pay = JSON.parse(readFileSync(payPath, 'utf8'));
+    pay.community.decisions = [
+      'decisions/2026-11-20-honest-pay-ranges-draft.md',
+      'decisions/2026-12-02-honest-pay-ranges-correction.md'
+    ];
+    writeFileSync(payPath, `${JSON.stringify(pay, null, 2)}\n`);
+
+    await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'path' });
+    const catalog = JSON.parse(readFileSync(join(platformRoot, 'public', 'catalog.json'), 'utf8'));
+    assert.deepEqual(catalog.items.find((i) => i.slug === 'honest-pay-ranges').community.decisions, pay.community.decisions);
+    assert.deepEqual(checkCampaignCatalog(catalog), []);
+    assert.equal(catalog.items.find((i) => i.slug === 'ghost-jobs').community.decisions, undefined);
+
+    const dossier = readFileSync(join(platformRoot, 'public', 'drafts', 'honest-pay-ranges', 'index.html'), 'utf8');
+    assert.match(dossier, /<summary>Launch checklist &amp; past decisions · 1 of 5 checks complete<\/summary>/);
+    assert.match(dossier, /data-single="false"/);
+    // Newest first, each linking to the record file in the campaigns repository
+    const history = [...dossier.matchAll(/blob\/main\/(decisions\/[^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(history, [
+      'decisions/2026-12-02-honest-pay-ranges-correction.md',
+      'decisions/2026-11-20-honest-pay-ranges-draft.md'
+    ]);
+    assert.match(dossier, /<span class="check-open">Open · No decision record yet<\/span>/, 'a draft record is not a promotion record');
+
+    // A promotion record completes the public-comment check
+    pay.community.decisions.push('decisions/2026-12-10-honest-pay-ranges-promotion.md');
+    writeFileSync(payPath, `${JSON.stringify(pay, null, 2)}\n`);
+    await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'path' });
+    const promoted = readFileSync(join(platformRoot, 'public', 'drafts', 'honest-pay-ranges', 'index.html'), 'utf8');
+    assert.match(promoted, /<span class="check-done">Done · Recorded December 10, 2026<\/span>/);
+
+    // Repeated and malformed records are refused
+    pay.community.decisions = ['decisions/2026-11-20-honest-pay-ranges-draft.md', 'decisions/2026-11-20-honest-pay-ranges-draft.md'];
+    writeFileSync(payPath, `${JSON.stringify(pay, null, 2)}\n`);
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /community\.decisions/
+    );
+    pay.community.decisions = ['https://example.org/decisions/2026-11-20-honest-pay-ranges-draft.md'];
+    writeFileSync(payPath, `${JSON.stringify(pay, null, 2)}\n`);
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /community\.decisions/
     );
   } finally {
     rmSync(base, { recursive: true, force: true });

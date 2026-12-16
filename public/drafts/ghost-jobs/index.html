@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#11161F">
   <meta name="campaign-slug" content="ghost-jobs">
   <meta name="campaign-stage" content="scoping">
+  <meta name="discussion-provider" content="none">
   <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
   <link rel="icon" href="../../favicon-48x48.png" type="image/png" sizes="48x48">
@@ -20,6 +21,7 @@
   <link rel="preload" href="../../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../fonts.css">
   <link rel="stylesheet" href="../../styles.css">
+  <script type="module" src="../../dossier.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-heading">Skip to main content</a>
@@ -44,91 +46,214 @@
   </header>
 
   <main id="main-content">
-    <section class="ledger-section" aria-labelledby="main-heading">
+    <section class="band band--white dossier-header" aria-labelledby="main-heading">
       <div class="section-container">
-        <div class="section-header-split">
+        <div class="band-title-wrap">
           <h1 id="main-heading" tabindex="-1">Ghost Jobs &amp; Auto-Reposted Listings</h1>
-          <p>Curb Indefinite &amp; Auto-Reposted Job Listings With No Active Hire.</p>
+          <p class="band-subtitle">Curb Indefinite &amp; Auto-Reposted Job Listings With No Active Hire.</p>
+          <div class="dossier-badges">
+            <span class="campaign-status campaign-status--draft">Scoping · 4 Open Questions</span>
+            <span class="meta-label">Last verified December 13, 2026</span>
+          </div>
+          <p class="dossier-lead">Early statutory research into listings kept open or auto-reposted for months without active hiring, tracking New York bill S8877 / A6292A and evaluating verification guardrails that respect genuine hard-to-fill roles.</p>
+          <p class="dossier-note">Early scoping. Volunteers are gathering real examples and checking existing law before drafting a proposal.</p>
+          <div class="band-action-row">
+            <a class="quiet-jump-link" href="#your-state">Check your state &amp; weigh in<span aria-hidden="true"> ↓</span></a>
+          </div>
         </div>
-        <div class="dossier-badges">
-          <span class="campaign-status campaign-status--draft">Scoping · 4 Open Questions</span>
-          <span class="meta-label">Last verified December 13, 2026</span>
-          <span class="meta-label">CC0 1.0 · Free to reuse</span>
-        </div>
-        <p class="dossier-lead">Early statutory research into listings kept open or auto-reposted for months without active hiring, tracking New York bill S8877 / A6292A and evaluating verification guardrails that respect genuine hard-to-fill roles.</p>
-        <p class="dossier-note">Early scoping. Volunteers are gathering real examples and checking existing law before drafting a proposal.</p>
         <ol class="dossier-stages" aria-label="Path to launch">
-            <li class="dossier-stage" data-state="current" aria-current="step">
-              <span class="dossier-stage-num">01 · Now</span>
-              <span class="dossier-stage-label">Scoping</span>
-              <span class="dossier-stage-desc">Gathering examples and checking existing law</span>
-            </li>
-            <li class="dossier-stage" data-state="upcoming">
-              <span class="dossier-stage-num">02 · Upcoming</span>
-              <span class="dossier-stage-label">Draft</span>
-              <span class="dossier-stage-desc">Settling open policy questions</span>
-            </li>
-            <li class="dossier-stage" data-state="upcoming">
-              <span class="dossier-stage-num">03 · Upcoming</span>
-              <span class="dossier-stage-label">Ready</span>
-              <span class="dossier-stage-desc">Verified brief for state teams</span>
-            </li>
-            <li class="dossier-stage" data-state="upcoming">
-              <span class="dossier-stage-num">04 · Upcoming</span>
-              <span class="dossier-stage-label">Live in a state</span>
-              <span class="dossier-stage-desc">Asking lawmakers to act</span>
-            </li>
+          <li class="dossier-stage" data-state="current" aria-current="step">
+            <span class="dossier-stage-num">01 · Now</span>
+            <span class="dossier-stage-label">Scoping</span>
+            <span class="dossier-stage-desc">Gathering examples and checking existing law</span>
+          </li>
+          <li class="dossier-stage" data-state="upcoming">
+            <span class="dossier-stage-num">02 · Upcoming</span>
+            <span class="dossier-stage-label">Draft</span>
+            <span class="dossier-stage-desc">Settling open policy questions</span>
+          </li>
+          <li class="dossier-stage" data-state="upcoming">
+            <span class="dossier-stage-num">03 · Upcoming</span>
+            <span class="dossier-stage-label">Ready</span>
+            <span class="dossier-stage-desc">Verified brief for state teams</span>
+          </li>
+          <li class="dossier-stage" data-state="upcoming">
+            <span class="dossier-stage-num">04 · Upcoming</span>
+            <span class="dossier-stage-label">Live in a state</span>
+            <span class="dossier-stage-desc">Asking lawmakers to act</span>
+          </li>
         </ol>
       </div>
     </section>
 
-    <section class="ledger-section" aria-labelledby="dossier-questions-heading">
+    <section id="your-state" class="band band--ledger" aria-labelledby="dossier-state-heading">
       <div class="section-container">
-        <h2 id="dossier-questions-heading">Open Questions</h2>
-        <p class="dossier-lead">These need answers before this proposal moves forward. Anyone can weigh in on GitHub.</p>
-        <ol class="pipeline-questions-list">
-          <li>How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?</li>
-          <li>What executive action occurs on NY S8877 / A6292A, and which loopholes remain afterward—such as the uncovered 1099 contractor postings and the open-ended &quot;seeking resumes to review in the future&quot; listings the bill allows with no time limit?</li>
-          <li>Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?</li>
-          <li>What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?</li>
-        </ol>
+        <div class="band-head">
+          <h2 id="dossier-state-heading">Does This Apply in Your State?</h2>
+          <p class="band-sub"><strong>Scope:</strong> Initial statutory research focused on New York (monitoring S8877 / A6292A) and portable multi-state disclosure rules.</p>
+        </div>
+        <div class="state-picker" id="dossier-state-picker" hidden>
+          <ul id="dossier-state-legend" class="state-legend-inline" aria-label="State status key"></ul>
+          <p id="dossier-ribbon-keys" class="visually-hidden">Use the arrow keys to move between states, then press Enter or Space to choose one.</p>
+          <div id="dossier-state-ribbon" class="state-ribbon" role="toolbar" aria-labelledby="dossier-state-heading" aria-describedby="dossier-ribbon-keys"></div>
+          <div class="state-mobile-picker">
+            <div class="field">
+              <label for="dossier-state-select">Choose your state</label>
+              <select id="dossier-state-select" name="region">
+                  <option value="">Choose a state</option>
+                  <option value="US-AL">Alabama (AL)</option>
+                  <option value="US-AK">Alaska (AK)</option>
+                  <option value="US-AZ">Arizona (AZ)</option>
+                  <option value="US-AR">Arkansas (AR)</option>
+                  <option value="US-CA">California (CA)</option>
+                  <option value="US-CO">Colorado (CO)</option>
+                  <option value="US-CT">Connecticut (CT)</option>
+                  <option value="US-DE">Delaware (DE)</option>
+                  <option value="US-FL">Florida (FL)</option>
+                  <option value="US-GA">Georgia (GA)</option>
+                  <option value="US-HI">Hawaii (HI)</option>
+                  <option value="US-ID">Idaho (ID)</option>
+                  <option value="US-IL">Illinois (IL)</option>
+                  <option value="US-IN">Indiana (IN)</option>
+                  <option value="US-IA">Iowa (IA)</option>
+                  <option value="US-KS">Kansas (KS)</option>
+                  <option value="US-KY">Kentucky (KY)</option>
+                  <option value="US-LA">Louisiana (LA)</option>
+                  <option value="US-ME">Maine (ME)</option>
+                  <option value="US-MD">Maryland (MD)</option>
+                  <option value="US-MA">Massachusetts (MA)</option>
+                  <option value="US-MI">Michigan (MI)</option>
+                  <option value="US-MN">Minnesota (MN)</option>
+                  <option value="US-MS">Mississippi (MS)</option>
+                  <option value="US-MO">Missouri (MO)</option>
+                  <option value="US-MT">Montana (MT)</option>
+                  <option value="US-NE">Nebraska (NE)</option>
+                  <option value="US-NV">Nevada (NV)</option>
+                  <option value="US-NH">New Hampshire (NH)</option>
+                  <option value="US-NJ">New Jersey (NJ)</option>
+                  <option value="US-NM">New Mexico (NM)</option>
+                  <option value="US-NY">New York (NY)</option>
+                  <option value="US-NC">North Carolina (NC)</option>
+                  <option value="US-ND">North Dakota (ND)</option>
+                  <option value="US-OH">Ohio (OH)</option>
+                  <option value="US-OK">Oklahoma (OK)</option>
+                  <option value="US-OR">Oregon (OR)</option>
+                  <option value="US-PA">Pennsylvania (PA)</option>
+                  <option value="US-RI">Rhode Island (RI)</option>
+                  <option value="US-SC">South Carolina (SC)</option>
+                  <option value="US-SD">South Dakota (SD)</option>
+                  <option value="US-TN">Tennessee (TN)</option>
+                  <option value="US-TX">Texas (TX)</option>
+                  <option value="US-UT">Utah (UT)</option>
+                  <option value="US-VT">Vermont (VT)</option>
+                  <option value="US-VA">Virginia (VA)</option>
+                  <option value="US-WA">Washington (WA)</option>
+                  <option value="US-DC">Washington, D.C. (DC)</option>
+                  <option value="US-WV">West Virginia (WV)</option>
+                  <option value="US-WI">Wisconsin (WI)</option>
+                  <option value="US-WY">Wyoming (WY)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="state-signal-split">
+          <div>
+            <div id="dossier-state-readout" class="state-readout" data-status="open">
+              <h3>Status by State</h3>
+              <p>Every state is open: volunteers there can help check existing law and answer the open questions. <a class="quiet-jump-link" href="../../volunteer/">Volunteer in your state</a></p>
+            </div>
+          </div>
+          <aside id="dossier-signal-sheet" class="signal-sheet" aria-labelledby="dossier-signal-heading">
+            <h3 id="dossier-signal-heading">Hit This in Your State?</h3>
+            <p id="dossier-signal-note" class="signal-privacy-note">This site stores nothing you type. Sharing opens a GitHub form: it needs a GitHub account, and what you post there is public under your GitHub username.</p>
+            <p id="dossier-signal-desc" class="signal-state-echo">The form asks for the company or platform name, a public https:// link, and the exact wording you saw. This proposal is already filled in.</p>
+            <a id="dossier-signal-link" class="btn-primary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml&amp;campaign=Ghost+Jobs+%26+Auto-Reposted+Listings" target="_blank" rel="noopener noreferrer"><span>Share a Public Example on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
+          </aside>
+        </div>
+        <script type="application/json" id="dossier-data">
+{
+  "slug": "ghost-jobs",
+  "title": "Ghost Jobs \u0026 Auto-Reposted Listings",
+  "stage": "scoping",
+  "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
+  "live": [],
+  "verifying": [],
+  "excluded": {}
+}
+        </script>
       </div>
     </section>
 
-    <section class="ledger-section" aria-labelledby="dossier-evidence-heading">
+    <section class="band band--white" aria-labelledby="dossier-evidence-heading">
       <div class="section-container">
-        <h2 id="dossier-evidence-heading">Evidence &amp; Primary Sources</h2>
-        <ul class="dossier-sources">
-          <li><a href="https://www.nysenate.gov/legislation/bills/2025/S8877" target="_blank" rel="noopener noreferrer">NY State Senate Bill S8877 (2025–2026)</a> <span class="dossier-source-date">read December 13, 2026</span></li>
+        <div class="band-head">
+          <h2 id="dossier-evidence-heading">Evidence &amp; Primary Sources</h2>
+          <p class="band-sub">Every claim links to a dated public law, agency guidance page, or published company terms.</p>
+        </div>
+        <ul class="evidence-row-sources">
+          <li><a href="https://www.nysenate.gov/legislation/bills/2025/S8877" target="_blank" rel="noopener noreferrer">NY State Senate Bill S8877 (2025–2026)</a> <span class="dossier-source-date">· read December 13, 2026</span></li>
         </ul>
       </div>
     </section>
 
-    <section class="ledger-section" aria-labelledby="dossier-states-heading">
+    <section class="band band--ledger" aria-labelledby="dossier-questions-heading">
       <div class="section-container">
-        <h2 id="dossier-states-heading">Status by State</h2>
-        <p class="dossier-lead"><strong>Scope:</strong> Initial statutory research focused on New York (monitoring S8877 / A6292A) and portable multi-state disclosure rules.</p>
-        <div class="dossier-states">
-          <div class="pipeline-state-banner" data-state="draft">
-            <strong>Other States: Open for Research</strong>
-            <p>Volunteers in any state can help check existing law and answer the open questions.</p>
-            <div class="pipeline-state-links"><a href="../">Check a state's status</a> · <a href="../../volunteer/">Volunteer in your state</a></div>
-          </div>
+        <div class="band-head">
+          <h2 id="dossier-questions-heading">Open Questions</h2>
+          <p class="band-sub">Volunteers are gathering public examples and answering these before drafting proposals. Threads for these questions have not been opened yet. <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Browse discussions on GitHub<span aria-hidden="true"> ↗</span></a></p>
         </div>
+        <ol class="questions-rows" role="list">
+          <li class="question-row">
+            <span class="mono-index" aria-hidden="true">01</span>
+            <div class="question-row-body">
+              <p>How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?</p>
+            </div>
+          </li>
+          <li class="question-row">
+            <span class="mono-index" aria-hidden="true">02</span>
+            <div class="question-row-body">
+              <p>What executive action occurs on NY S8877 / A6292A, and which loopholes remain afterward—such as the uncovered 1099 contractor postings and the open-ended &quot;seeking resumes to review in the future&quot; listings the bill allows with no time limit?</p>
+            </div>
+          </li>
+          <li class="question-row">
+            <span class="mono-index" aria-hidden="true">03</span>
+            <div class="question-row-body">
+              <p>Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?</p>
+            </div>
+          </li>
+          <li class="question-row">
+            <span class="mono-index" aria-hidden="true">04</span>
+            <div class="question-row-body">
+              <p>What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?</p>
+            </div>
+          </li>
+        </ol>
+        <details class="quiet-disclosure quiet-disclosure--wide">
+          <summary>Launch checklist · 1 of 5 checks complete</summary>
+          <div class="quiet-disclosure-body">
+            <div class="checklist-split" data-single="true">
+              <div>
+                <h3>Promotion Checklist</h3>
+                <ul class="plain-check-list">
+                  <li><span><span aria-hidden="true">◻ </span>At least 3 dated public sources</span><span class="check-open">Open · 1 of 3</span></li>
+                  <li><span><span aria-hidden="true">✓ </span>Existing state laws checked and listed with a source</span><span class="check-done">Done · No state excluded</span></li>
+                  <li><span><span aria-hidden="true">◻ </span>Open questions settled</span><span class="check-open">Open · 4 still open</span></li>
+                  <li><span><span aria-hidden="true">◻ </span>Wanted in more than one state</span><span class="check-open">Open · 0 of 2 state teams</span></li>
+                  <li><span><span aria-hidden="true">◻ </span>14-day public comment period</span><span class="check-open">Open · No decision record yet</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
-    <section class="fork-band" id="take-part" aria-labelledby="take-part-heading">
+    <section class="band band--white" aria-labelledby="dossier-discussion-heading">
       <div class="section-container">
-        <div class="pipeline-community-box">
-          <h2 id="take-part-heading">Take Part</h2>
-          <p>Share a public example such as a job posting or published terms, or help check what your state already requires.</p>
-          <div class="fork-cta-row">
-            <a class="btn-primary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml" target="_blank" rel="noopener noreferrer"><span>Share an Example on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
-            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Join the Discussion</a>
-            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/tree/main/campaigns/ghost-jobs" target="_blank" rel="noopener noreferrer">Research Files on GitHub</a>
-          </div>
+        <div class="band-head">
+          <h2 id="dossier-discussion-heading">Discussion</h2>
         </div>
+        <p class="discussion-none">No discussion thread has been opened for this brief yet. <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Browse all discussions on GitHub<span aria-hidden="true"> ↗</span></a></p>
       </div>
     </section>
   </main>
@@ -146,6 +271,7 @@
           <span class="masthead-role">Campaign Brief</span>
         </div>
         <p class="footer-headline">Researched in the open before asking state lawmakers to act.</p>
+        <p class="footer-note">CC0 1.0 · <a href="https://github.com/laborethics/campaigns/tree/main/campaigns/ghost-jobs" target="_blank" rel="noopener noreferrer">View brief files on GitHub</a></p>
       </div>
       <nav class="footer-groups" aria-label="Footer">
         <div class="footer-col">

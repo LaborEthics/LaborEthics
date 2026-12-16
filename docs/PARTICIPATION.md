@@ -437,7 +437,7 @@ New shared components need entries in `public/styles.css`, `public/style-guide/c
 
 All use `0px` corners and the placard palette ([DESIGN.md](./DESIGN.md)).
 
-**Built so far:** one combined `brief-dossier` component covers the path-to-launch tracker, stage and meta badges (reusing `campaign-status` and `meta-label`), numbered asks, evidence cards, and the state list (reusing `pipeline-state-banner`). `signal-form`, `discussion-panel`, `decision-log`, and a 50-state grid arrive with Phases A2–A4.
+**Built so far:** one combined `brief-dossier` component, laid out with the `flat-bands` layout component, covers the path-to-launch tracker, stage and meta badges (reusing `campaign-status` and `meta-label`), numbered asks, the state readout (with the shared `state-ribbon` picker), evidence rows, open questions, the computed promotion checklist, and the decision history. The share panel hands off to the public receipt form on GitHub and the discussion band links to the thread; the zero-login `signal-form` and the embedded `discussion-panel` arrive with Phases A2–A4.
 
 ---
 
@@ -564,7 +564,7 @@ A workflow in `laborethics/campaigns`, for example `.github/workflows/consent-ga
 **`laborethics/LaborEthics` (this repository):**
 - `scripts/sync_campaigns.mjs`: emit `public/drafts/<slug>/index.html`; link ledger cards to dossiers; include new `community` fields in `public/catalog.json`.
 - `public/campaign.js`: validate new `community` fields.
-- `public/drafts-dossier.js` (or extend `public/drafts.js`): state filter, checklist rendering from catalog data, signal form, click-to-load panel.
+- `public/dossier.js` (with the picker it shares with `public/drafts.js` in `public/state-ribbon.js`): state filter, signal form, click-to-load panel. The checklist is rendered at compile time by `scripts/sync_campaigns.mjs`.
 - `public/discussion-embed.js`: self-hosted giscus loader.
 - `public/giscus/placard.css`: custom giscus theme.
 - `scripts/build_hosting_config.mjs`: path-scoped CSP for `/drafts/**`, CORS header for the theme file.
@@ -741,7 +741,7 @@ Repository files (prepared in a `laborethics/campaigns` working copy, awaiting r
 - [x] `giscus.json` restricting embeds to `https://laborethics.org` and local development origins.
 - [x] `campaigns/README.md` lifecycle points at decision types D0–D6 and documents the optional thread-number fields.
 - [x] `CODEOWNERS` examples switched from personal handles to team references.
-- [x] `scripts/validate.mjs` accepts and validates `community.discussionNumber` and `community.openQuestionDiscussions`.
+- [x] `scripts/validate.mjs` accepts and validates `community.discussionNumber`, `community.openQuestionDiscussions`, and `community.decisions` (each listed record must exist under `decisions/`).
 
 GitHub settings (organization admin, in the GitHub web UI):
 
@@ -752,10 +752,10 @@ GitHub settings (organization admin, in the GitHub web UI):
 
 ### Phase A1 — Brief Dossier pages
 
-- [x] Schema: `community.discussionNumber` and `community.openQuestionDiscussions` validated in `public/campaign.js` (packs and catalog) and passed through to `public/catalog.json`; more thread numbers than open questions is refused. (`community.decisions` waits until the first decision record exists.)
-- [x] `sync_campaigns.mjs` emits `public/drafts/<slug>/index.html` for every campaign (ready, draft, scoping), links each ledger card to it, skips the pages in the footer pass, and reports or removes stale dossiers.
+- [x] Schema: `community.discussionNumber` and `community.openQuestionDiscussions` validated in `public/campaign.js` (packs and catalog) and passed through to `public/catalog.json`; more thread numbers than open questions is refused. `community.decisions` lists decision record paths (`decisions/YYYY-MM-DD-<slug>-<type>.md`), validated the same way.
+- [x] `sync_campaigns.mjs` emits `public/drafts/<slug>/index.html` for every campaign (ready, draft, scoping), links each ledger row to it, skips the pages in the footer pass, and reports or removes stale dossiers.
 - [x] `brief-dossier` design-system component (`public/styles.css`, `components.json`, `/style-guide/` specimen).
-- [x] Path-to-launch tracker, proposals, open questions (with per-question thread links when numbers are set), authored promotion checklist, evidence and sources, and status by state. A computed promotion checklist and decision history wait for decision data.
+- [x] Path-to-launch tracker, proposals, status by state (state picker in `public/dossier.js`; the page is complete without scripts), evidence and sources, open questions (with per-question thread links when numbers are set), a promotion checklist computed from the brief's data, and a decision history built from `community.decisions`. Each page declares `<meta name="discussion-provider" content="none">` until the embedded panel ships.
 - [x] Tests in `tests/test_campaign_sync.mjs`; `node tests/run_all.mjs` and all sync, token, and hosting checks pass.
 
 ### Phase A2 — Ring 3 zero-login input

@@ -18,6 +18,8 @@ export const CAMPAIGN_STAGES = ['scoping', 'draft', 'ready'];
 export const TARGETING_ELIGIBILITIES = ['target', 'open', 'excluded'];
 export const OVERLAY_ROLLOUT_STATUSES = ['verifying', 'live'];
 export const OVERLAY_OPERATORS = ['official', 'chapter'];
+/* Decision record types, as they end a record's file name (decisions/README.md in the campaigns repository). */
+export const DECISION_RECORD_TYPES = ['correction', 'scoping', 'draft', 'state-launch', 'promotion', 'pause', 'governance'];
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -53,6 +55,40 @@ function checkDiscussionNumbers(community, where, add) {
       });
     }
   }
+}
+
+/* Optional decision history (docs/PARTICIPATION.md §5.6): community.decisions lists the campaign's
+   decision records as repository-relative paths, decisions/YYYY-MM-DD-<slug>-<type>.md. A path is
+   data, never a URL: pages build the link from the campaigns repository address themselves. */
+const DECISION_RECORD_PATH = /^decisions\/(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
+
+/* Returns { path, date, type } for a well-formed record path, or null. */
+export function parseDecisionRecordPath(value) {
+  if (typeof value !== 'string') return null;
+  const match = DECISION_RECORD_PATH.exec(value);
+  if (!match || !isValidIsoDate(match[1])) return null;
+  // Longest type first, so "state-launch" is not read as a slug ending in "state" plus "launch".
+  const type = [...DECISION_RECORD_TYPES]
+    .sort((a, b) => b.length - a.length)
+    .find((candidate) => match[2].endsWith(`-${candidate}`));
+  return type ? { path: value, date: match[1], type } : null;
+}
+
+function checkDecisionRecords(community, where, add) {
+  if (!has(community, 'decisions') || community.decisions === undefined) return;
+  if (!Array.isArray(community.decisions)) {
+    add(`${where}.decisions must be a list of decision record paths`);
+    return;
+  }
+  const seen = new Set();
+  community.decisions.forEach((value, idx) => {
+    if (!parseDecisionRecordPath(value)) {
+      add(`${where}.decisions[${idx}] must look like "decisions/YYYY-MM-DD-<slug>-<type>.md" with a real date and a known decision type`);
+    } else if (seen.has(value)) {
+      add(`${where}.decisions[${idx}] repeats "${value}"`);
+    }
+    seen.add(value);
+  });
 }
 
 export function safeHttpsUrl(value) {
@@ -220,6 +256,7 @@ function createValidatorContext() {
       add(`${where}.issuesUrl must be a valid https:// URL`);
     }
     checkDiscussionNumbers(community, where, add);
+    checkDecisionRecords(community, where, add);
   };
   const checkPlainRecord = (obj, where) => {
     if (!isRecord(obj)) {
@@ -802,6 +839,7 @@ export function checkCampaignCatalog(catalog) {
         }
       }
       checkDiscussionNumbers(item.community, `${where}.community`, add);
+      checkDecisionRecords(item.community, `${where}.community`, add);
     }
   });
 

@@ -197,7 +197,7 @@ node tools/district-evidence/build.mjs tests/fixtures/district-evidence/example-
 
 Matches [AGENTS.md §2](../AGENTS.md#2-repository-structure):
 
-- `public/` — Deployable static web root (`index.html`, `drafts/` + `drafts.js`, `catalog.json`, `campaigns/*.json`, `platform/`, `volunteer/` + `coverage.json` + `coverage.js` + `volunteer.js`, `ny/human-review-first/`, `style-guide/`, `chapters.json`, `chapters.js`, `hub.js`, `regions/`, `styles.css`, `fonts/`)
+- `public/` — Deployable static web root (`index.html`, `drafts/` + `drafts.js` + `dossier.js` + `state-ribbon.js`, `receipt-checks.js`, `catalog.json`, `campaigns/*.json`, `platform/`, `volunteer/` + `coverage.json` + `coverage.js` + `volunteer.js`, `ny/human-review-first/`, `style-guide/`, `chapters.json`, `chapters.js`, `hub.js`, `regions/`, `styles.css`, `fonts/`)
 - `regions/` — Source configs (`us-ny.config.json`) + [regions/AGENTS.md](../regions/AGENTS.md)
 - `firebase/` — Optional write-only root `firestore.rules`, `firestore.indexes.json`, `storage.rules`, `storage.cors.json`, plus `chapters/` (isolated per-chapter rules bundles)
 - `docs/` — Guides, specs, generated `assets/`, and `research/`

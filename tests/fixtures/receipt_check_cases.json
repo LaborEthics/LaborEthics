@@ -1,0 +1,524 @@
+{
+  "about": [
+    "Shared case table for the receipt checks. Every person, company, address and number here is made up.",
+    "The platform repository keeps it at tests/fixtures/receipt_check_cases.json and runs public/receipt-checks.js against it.",
+    "The campaigns repository keeps a byte-for-byte copy at scripts/fixtures/receipt_check_cases.json and runs scripts/triage_issue.mjs against it.",
+    "Change both copies together. Each test prints the SHA-256 of its copy so the two can be compared.",
+    "In inspect cases, a list left out of expect is expected to be empty. A note explains an outcome that may surprise."
+  ],
+  "shortenerHosts": [
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "buff.ly",
+    "shorturl.at",
+    "rb.gy"
+  ],
+  "inspect": [
+    {
+      "name": "one https source passes",
+      "text": "Candidate terms, section 4: https://terms.example.org/candidate-terms",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "punctuation around links is not part of the link",
+      "text": "See https://terms.example.org/candidate-terms, the FAQ (https://help.example.org/faq) and https://statute.example.org/bill/S1234; all read today!",
+      "expect": {
+        "ok": true,
+        "codes": [],
+        "httpsUrls": [
+          "https://terms.example.org/candidate-terms",
+          "https://help.example.org/faq",
+          "https://statute.example.org/bill/S1234"
+        ]
+      }
+    },
+    {
+      "name": "complete receipt with a countervailing note",
+      "text": "Example Talent Platform (Illustrative specimen) https://terms.example.org/candidate-terms By submitting an interview recording, you grant Company a worldwide, perpetual, royalty-free license to evaluate your submission and improve automated screening workflows. Public candidate FAQ dated 2026-12-10 states recordings are retained for 30 days and excluded from third-party foundation-model training.",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "no link, link required by default",
+      "text": "The posting said interviews are recorded and scored by software.",
+      "expect": { "ok": false, "codes": ["needs-https"] }
+    },
+    {
+      "name": "no link, link optional",
+      "text": "The posting said interviews are recorded and scored by software.",
+      "options": { "requireLink": false },
+      "expect": { "ok": true, "codes": [] }
+    },
+    {
+      "name": "empty text",
+      "text": "",
+      "expect": { "ok": false, "codes": ["needs-https"] }
+    },
+    {
+      "name": "missing text",
+      "text": null,
+      "expect": { "ok": false, "codes": ["needs-https"] }
+    },
+    {
+      "name": "http link only",
+      "text": "Posted at http://jobs.example.org/posting/1842",
+      "expect": {
+        "ok": false,
+        "codes": ["needs-https", "http-only"],
+        "httpOnlyUrls": ["http://jobs.example.org/posting/1842"]
+      }
+    },
+    {
+      "name": "http link only, link optional",
+      "text": "Posted at http://jobs.example.org/posting/1842",
+      "options": { "requireLink": false },
+      "expect": { "ok": false, "codes": ["http-only"], "httpOnlyUrls": ["http://jobs.example.org/posting/1842"] }
+    },
+    {
+      "name": "http link beside an https source",
+      "note": "An http:// link is a problem only when no https:// source stands beside it.",
+      "text": "Old address http://jobs.example.org/posting/1842, now https://jobs.example.org/posting/1842",
+      "expect": {
+        "ok": true,
+        "codes": [],
+        "httpsUrls": ["https://jobs.example.org/posting/1842"],
+        "httpOnlyUrls": ["http://jobs.example.org/posting/1842"]
+      }
+    },
+    {
+      "name": "scheme typed in capitals",
+      "note": "inspect() reads the scheme in any letter case. safeHttpsUrl() does not: see its own cases.",
+      "text": "HTTPS://terms.example.org/candidate-terms",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["HTTPS://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "shortened link only",
+      "text": "https://bit.ly/3specimen",
+      "expect": { "ok": false, "codes": ["needs-https", "shortener"], "shortenerUrls": ["https://bit.ly/3specimen"] }
+    },
+    {
+      "name": "shortened link beside a full source",
+      "text": "Short https://t.co/specimen1 and full https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["shortener"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "shortenerUrls": ["https://t.co/specimen1"]
+      }
+    },
+    {
+      "name": "shortened link over http",
+      "note": "Counted once, as a shortened link, not also as an http:// link.",
+      "text": "http://tinyurl.com/specimen-short",
+      "expect": {
+        "ok": false,
+        "codes": ["needs-https", "shortener"],
+        "shortenerUrls": ["http://tinyurl.com/specimen-short"]
+      }
+    },
+    {
+      "name": "shortener host typed in capitals",
+      "text": "https://BIT.LY/Specimen and https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["shortener"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "shortenerUrls": ["https://BIT.LY/Specimen"]
+      }
+    },
+    {
+      "name": "shortener name inside another address",
+      "text": "https://bit.ly.example.org/terms and https://archive.example.org/saved/bit.ly/specimen",
+      "expect": {
+        "ok": true,
+        "codes": [],
+        "httpsUrls": ["https://bit.ly.example.org/terms", "https://archive.example.org/saved/bit.ly/specimen"]
+      }
+    },
+    {
+      "name": "www in front of a shortener host",
+      "note": "Known gap: hosts are compared exactly, so a www. prefix hides a shortener.",
+      "text": "https://www.bit.ly/specimen",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://www.bit.ly/specimen"] }
+    },
+    {
+      "name": "personal profile link beside a source",
+      "text": "Recruiter profile https://www.linkedin.com/in/specimen-recruiter and terms https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["linkedin"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "linkedinUrls": ["https://www.linkedin.com/in/specimen-recruiter"]
+      }
+    },
+    {
+      "name": "personal profile link is not a source",
+      "text": "https://www.linkedin.com/in/specimen-recruiter",
+      "expect": {
+        "ok": false,
+        "codes": ["needs-https", "linkedin"],
+        "linkedinUrls": ["https://www.linkedin.com/in/specimen-recruiter"]
+      }
+    },
+    {
+      "name": "personal profile link variants",
+      "text": "https://linkedin.com/in/specimen-one http://www.linkedin.com/in/specimen-two https://uk.linkedin.com/in/specimen-three/ https://www.LinkedIn.com/IN/Specimen-Four https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["linkedin"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "linkedinUrls": [
+          "https://linkedin.com/in/specimen-one",
+          "http://www.linkedin.com/in/specimen-two",
+          "https://uk.linkedin.com/in/specimen-three/",
+          "https://www.LinkedIn.com/IN/Specimen-Four"
+        ]
+      }
+    },
+    {
+      "name": "personal profile link wrapped in an archive address",
+      "text": "https://archive.example.org/web/2026/https://www.linkedin.com/in/specimen-recruiter",
+      "expect": {
+        "ok": false,
+        "codes": ["needs-https", "linkedin"],
+        "linkedinUrls": ["https://archive.example.org/web/2026/https://www.linkedin.com/in/specimen-recruiter"]
+      }
+    },
+    {
+      "name": "company page and job posting are fine",
+      "text": "https://www.linkedin.com/company/example-talent-platform/ and https://www.linkedin.com/jobs/view/1234567890",
+      "expect": {
+        "ok": true,
+        "codes": [],
+        "httpsUrls": [
+          "https://www.linkedin.com/company/example-talent-platform/",
+          "https://www.linkedin.com/jobs/view/1234567890"
+        ]
+      }
+    },
+    {
+      "name": "address that only resembles a profile link",
+      "text": "https://archive.example.org/notlinkedin.com/in/specimen",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://archive.example.org/notlinkedin.com/in/specimen"] }
+    },
+    {
+      "name": "profile address typed without a scheme",
+      "note": "Stricter than issue triage, which sees a profile link only when it has a scheme.",
+      "text": "Ask linkedin.com/in/specimen-recruiter about pay. Terms: https://terms.example.org/candidate-terms",
+      "expect": { "ok": false, "codes": ["linkedin"], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "www profile address typed without a scheme",
+      "note": "Stricter than issue triage, which sees a profile link only when it has a scheme.",
+      "text": "www.linkedin.com/in/specimen-recruiter",
+      "expect": { "ok": false, "codes": ["needs-https", "linkedin"] }
+    },
+    {
+      "name": "profile address without a scheme inside another address",
+      "note": "Stricter than issue triage, which sees a profile link only when it has a scheme.",
+      "text": "https://archive.example.org/saved/linkedin.com/in/specimen-recruiter",
+      "expect": {
+        "ok": false,
+        "codes": ["linkedin"],
+        "httpsUrls": ["https://archive.example.org/saved/linkedin.com/in/specimen-recruiter"]
+      }
+    },
+    {
+      "name": "personal email address",
+      "text": "Write to recruiter@staffing.example for details. Terms: https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "emails": ["recruiter@staffing.example"]
+      }
+    },
+    {
+      "name": "email address in capitals with a tag at the end of a sentence",
+      "text": "Terms: https://terms.example.org/candidate-terms Contact Hiring.Desk+jobs@Staffing.Example.",
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "emails": ["Hiring.Desk+jobs@Staffing.Example"]
+      }
+    },
+    {
+      "name": "email address inside a link",
+      "text": "https://terms.example.org/contact?to=recruiter@staffing.example",
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/contact?to=recruiter@staffing.example"],
+        "emails": ["recruiter@staffing.example"]
+      }
+    },
+    {
+      "name": "placeholder address on example.org is exempt",
+      "text": "Template wording: organizer@example.org. Terms: https://terms.example.org/candidate-terms",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "subdomain of example.org is not exempt",
+      "text": "Write to desk@mail.example.org. Terms: https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "emails": ["desk@mail.example.org"]
+      }
+    },
+    {
+      "name": "caller exempts its own published contact domain",
+      "text": "Chapter desk: desk@chapter.example. Terms: https://terms.example.org/candidate-terms",
+      "options": { "exemptEmailDomains": ["chapter.example"] },
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "an exempt domain does not cover other addresses",
+      "text": "desk@chapter.example and recruiter@staffing.example. Terms: https://terms.example.org/candidate-terms",
+      "options": { "exemptEmailDomains": ["@Chapter.Example"] },
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "emails": ["recruiter@staffing.example"]
+      }
+    },
+    {
+      "name": "social handle is not an email address",
+      "text": "Posted by @example_recruiting on the company feed. Terms: https://terms.example.org/candidate-terms",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "phone number",
+      "text": "Call 555-555-0142 for the range. Terms: https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "phones": ["555-555-0142"]
+      }
+    },
+    {
+      "name": "phone number formats",
+      "note": "A match starts at the first digit, so an opening bracket or a plus sign is left out of it.",
+      "text": "(555) 555-0143, 555.555.0144, +1 555 555 0145 or 1-555-555-0146. Terms: https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "phones": ["555) 555-0143", "555.555.0144", "1 555 555 0145", "1-555-555-0146"]
+      }
+    },
+    {
+      "name": "dates, pay ranges and reference numbers are not phone numbers",
+      "text": "Posted 2026-12-14. Pay range $85,000-$120,000 for 40 hours. Requisition 4471-2209-18, order 447-1220918, section 201-d. Terms: https://terms.example.org/candidate-terms",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "phone number without separators",
+      "note": "Known gap: ten digits with no separators, and a seven-digit number, are not recognised.",
+      "text": "Text 5555550147 or 555-0148. Terms: https://terms.example.org/candidate-terms",
+      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
+    },
+    {
+      "name": "everything wrong at once",
+      "text": "Example Staffing Co (Contact: recruiter@staffing.example) http://bit.ly/specimen-short-link Salary depends on experience... Contact 555-019-2834 or https://www.linkedin.com/in/specimen-recruiter for compensation details.",
+      "expect": {
+        "ok": false,
+        "codes": ["needs-https", "shortener", "linkedin", "contact"],
+        "shortenerUrls": ["http://bit.ly/specimen-short-link"],
+        "linkedinUrls": ["https://www.linkedin.com/in/specimen-recruiter"],
+        "emails": ["recruiter@staffing.example"],
+        "phones": ["555-019-2834"]
+      }
+    },
+    {
+      "name": "everything wrong at once, link optional",
+      "text": "Example Staffing Co (Contact: recruiter@staffing.example) http://bit.ly/specimen-short-link Salary depends on experience... Contact 555-019-2834 or https://www.linkedin.com/in/specimen-recruiter for compensation details.",
+      "options": { "requireLink": false },
+      "expect": {
+        "ok": false,
+        "codes": ["shortener", "linkedin", "contact"],
+        "shortenerUrls": ["http://bit.ly/specimen-short-link"],
+        "linkedinUrls": ["https://www.linkedin.com/in/specimen-recruiter"],
+        "emails": ["recruiter@staffing.example"],
+        "phones": ["555-019-2834"]
+      }
+    }
+  ],
+  "safeHttpsUrl": [
+    { "name": "full https address", "value": "https://terms.example.org/candidate-terms", "expect": "https://terms.example.org/candidate-terms" },
+    { "name": "bare host gains a trailing slash", "value": "https://example.org", "expect": "https://example.org/" },
+    { "name": "host is lower-cased and the path is kept", "value": "https://Terms.Example.org/Candidate-Terms", "expect": "https://terms.example.org/Candidate-Terms" },
+    { "name": "space in the path is encoded", "value": "https://terms.example.org/candidate terms", "expect": "https://terms.example.org/candidate%20terms" },
+    {
+      "name": "shortened link still has a safe form",
+      "note": "safeHttpsUrl() checks the form of one address. inspect() is what reports shorteners and profile links.",
+      "value": "https://bit.ly/specimen",
+      "expect": "https://bit.ly/specimen"
+    },
+    { "name": "http address", "value": "http://terms.example.org/candidate-terms", "expect": "" },
+    {
+      "name": "scheme typed in capitals",
+      "note": "Stricter than inspect(), which reads the scheme in any letter case.",
+      "value": "HTTPS://terms.example.org/candidate-terms",
+      "expect": ""
+    },
+    { "name": "leading space", "note": "Trim a form field before checking it.", "value": " https://terms.example.org/candidate-terms", "expect": "" },
+    { "name": "no scheme", "value": "terms.example.org/candidate-terms", "expect": "" },
+    { "name": "scheme-relative address", "value": "//terms.example.org/candidate-terms", "expect": "" },
+    { "name": "scheme with no host", "value": "https://", "expect": "" },
+    { "name": "javascript link", "value": "javascript:alert(1)", "expect": "" },
+    { "name": "ftp address", "value": "ftp://files.example.org/terms.pdf", "expect": "" },
+    { "name": "mailto link", "value": "mailto:recruiter@staffing.example", "expect": "" },
+    { "name": "empty text", "value": "", "expect": "" },
+    { "name": "missing value", "value": null, "expect": "" },
+    { "name": "number", "value": 42, "expect": "" }
+  ],
+  "hasUnsafeMarkup": [
+    { "name": "bold tag", "text": "<b>worldwide</b> license", "expect": true },
+    { "name": "script tag", "text": "<script>alert(1)</script>", "expect": true },
+    { "name": "image with a handler", "text": "<img src=x onerror=alert(1)>", "expect": true },
+    { "name": "closing tag alone", "text": "end of clause</div>", "expect": true },
+    { "name": "self-closing tag", "text": "line one<br/>line two", "expect": true },
+    { "name": "space after the opening bracket", "text": "< a href=https://terms.example.org/candidate-terms>terms</a>", "expect": true },
+    { "name": "tag in capitals", "text": "<STRONG>perpetual</STRONG>", "expect": true },
+    { "name": "link tag around a source", "text": "Read <a href=\"https://terms.example.org/candidate-terms\">the terms</a>", "expect": true },
+    { "name": "javascript link", "text": "javascript:alert(1)", "expect": true },
+    { "name": "javascript link in capitals with a space", "text": "JavaScript :alert(1)", "expect": true },
+    {
+      "name": "less-than before a word with a greater-than later",
+      "note": "Known false positive: a less-than sign before a word reads as a tag when a greater-than sign follows.",
+      "text": "pay < minimum and hours > forty",
+      "expect": true
+    },
+    {
+      "name": "the word JavaScript followed by a colon",
+      "note": "Known false positive: the pattern cannot tell a skills list from a javascript: link.",
+      "text": "Skills: JavaScript: five years",
+      "expect": true
+    },
+    { "name": "less-than before a number", "text": "fewer than 15 employees (< 15)", "expect": false },
+    { "name": "less-than at the start", "text": "< 15 employees", "expect": false },
+    { "name": "greater-than between words", "text": "a > b", "expect": false },
+    { "name": "less-than between words", "text": "a < b", "expect": false },
+    { "name": "comparison signs around amounts", "text": "pay < $20 an hour and hours > 40", "expect": false },
+    { "name": "comparison operators and arrows", "text": "x <= 5, y >= 2, A -> B, A => B", "expect": false },
+    { "name": "escaped tag is plain text", "text": "&lt;b&gt;bold&lt;/b&gt;", "expect": false },
+    { "name": "the word JavaScript without a colon", "text": "Senior JavaScript engineer", "expect": false },
+    { "name": "empty text", "text": "", "expect": false },
+    { "name": "missing text", "text": null, "expect": false }
+  ],
+  "isPersonalLinkedin": [
+    { "name": "profile link", "value": "https://www.linkedin.com/in/specimen-recruiter", "expect": true },
+    { "name": "profile link without www", "value": "https://linkedin.com/in/specimen-recruiter", "expect": true },
+    { "name": "profile link on a regional subdomain", "value": "https://uk.linkedin.com/in/specimen-recruiter/", "expect": true },
+    { "name": "profile link in capitals", "value": "HTTPS://WWW.LINKEDIN.COM/IN/SPECIMEN-RECRUITER", "expect": true },
+    { "name": "profile address without a scheme", "value": "linkedin.com/in/specimen-recruiter", "expect": true },
+    { "name": "www profile address without a scheme", "value": "www.linkedin.com/in/specimen-recruiter", "expect": true },
+    { "name": "company page", "value": "https://www.linkedin.com/company/example-talent-platform/", "expect": false },
+    { "name": "job posting", "value": "https://www.linkedin.com/jobs/view/1234567890", "expect": false },
+    { "name": "site front page", "value": "https://www.linkedin.com/", "expect": false },
+    { "name": "address that only resembles a profile link", "value": "https://archive.example.org/notlinkedin.com/in/specimen", "expect": false },
+    {
+      "name": "profile address in the middle of a sentence",
+      "note": "isPersonalLinkedin() reads one address. For free text use inspect(), which reports this as a linkedin problem.",
+      "value": "Ask linkedin.com/in/specimen-recruiter about pay",
+      "expect": false
+    },
+    { "name": "empty text", "value": "", "expect": false },
+    { "name": "missing value", "value": null, "expect": false }
+  ],
+  "hasEllipsisSplice": [
+    { "name": "three dots between sentences", "text": "Salary depends on experience... Contact the recruiter for details.", "expect": true },
+    { "name": "ellipsis character", "text": "You grant Company a license … to improve screening workflows.", "expect": true },
+    { "name": "bracketed omission", "text": "You grant Company a license [...] to improve screening workflows.", "expect": true },
+    { "name": "four dots", "text": "Salary depends on experience.... Contact the recruiter.", "expect": true },
+    {
+      "name": "trailing dots",
+      "note": "The check cannot tell a splice from an ellipsis in the source's own wording, so callers warn rather than block.",
+      "text": "Recordings may be retained...",
+      "expect": true
+    },
+    { "name": "adjacent sentences quoted whole", "text": "You grant Company a worldwide license. Company may share recordings with affiliates.", "expect": false },
+    { "name": "section and version numbers", "text": "Section 4.2.1 of version 3.0.2", "expect": false },
+    { "name": "abbreviations", "text": "e.g. recordings, i.e. video", "expect": false },
+    { "name": "two dots", "text": "retained.. for 30 days", "expect": false },
+    { "name": "spaced dots", "note": "Known gap: dots separated by spaces are not recognised.", "text": "a license . . . to improve screening", "expect": false },
+    { "name": "empty text", "text": "", "expect": false },
+    { "name": "missing text", "text": null, "expect": false }
+  ],
+  "isValidIsoDate": [
+    { "name": "ordinary date", "value": "2026-12-14", "expect": true },
+    { "name": "first day of a year", "value": "2026-01-01", "expect": true },
+    { "name": "last day of a year", "value": "2026-12-31", "expect": true },
+    { "name": "leap day", "value": "2024-02-29", "expect": true },
+    { "name": "leap day in a century leap year", "value": "2000-02-29", "expect": true },
+    { "name": "30 February", "value": "2026-02-30", "expect": false },
+    { "name": "29 February outside a leap year", "value": "2025-02-29", "expect": false },
+    { "name": "29 February in a century that is not a leap year", "value": "1900-02-29", "expect": false },
+    { "name": "31 April", "value": "2026-04-31", "expect": false },
+    { "name": "month 13", "value": "2026-13-01", "expect": false },
+    { "name": "month 00", "value": "2026-00-10", "expect": false },
+    { "name": "day 00", "value": "2026-12-00", "expect": false },
+    { "name": "day 32", "value": "2026-12-32", "expect": false },
+    { "name": "month first with slashes", "value": "12/14/2026", "expect": false },
+    { "name": "day first", "value": "14-12-2026", "expect": false },
+    { "name": "year first with slashes", "value": "2026/12/14", "expect": false },
+    { "name": "no leading zeros", "value": "2026-1-5", "expect": false },
+    { "name": "no separators", "value": "20261214", "expect": false },
+    { "name": "date with a time", "value": "2026-12-14T10:00:00Z", "expect": false },
+    { "name": "leading space", "value": " 2026-12-14", "expect": false },
+    { "name": "trailing space", "value": "2026-12-14 ", "expect": false },
+    { "name": "written out", "value": "December 14, 2026", "expect": false },
+    { "name": "empty text", "value": "", "expect": false },
+    { "name": "missing value", "value": null, "expect": false },
+    { "name": "number", "value": 20261214, "expect": false }
+  ],
+  "redactContacts": [
+    {
+      "name": "email address and phone number",
+      "text": "Write to recruiter@staffing.example or call 555-555-0142.",
+      "expect": "Write to [email removed] or call [phone removed]."
+    },
+    {
+      "name": "email address inside a link",
+      "text": "https://terms.example.org/contact?to=recruiter@staffing.example",
+      "expect": "https://terms.example.org/contact?to=[email removed]"
+    },
+    {
+      "name": "placeholder address on example.org is kept",
+      "text": "Template wording: organizer@example.org.",
+      "expect": "Template wording: organizer@example.org."
+    },
+    {
+      "name": "caller's exempt domain is kept",
+      "text": "Chapter desk: desk@chapter.example, recruiter: recruiter@staffing.example",
+      "options": { "exemptEmailDomains": ["chapter.example"] },
+      "expect": "Chapter desk: desk@chapter.example, recruiter: [email removed]"
+    },
+    {
+      "name": "links and dates are kept",
+      "text": "Read 2026-12-14 at https://terms.example.org/candidate-terms",
+      "expect": "Read 2026-12-14 at https://terms.example.org/candidate-terms"
+    },
+    {
+      "name": "opening bracket and plus sign stay behind",
+      "note": "A phone match starts at the first digit.",
+      "text": "(555) 555-0143 or +1 555 555 0145",
+      "expect": "([phone removed] or +[phone removed]"
+    },
+    {
+      "name": "names and job titles are not found",
+      "note": "A person still reads the text before it is posted.",
+      "text": "Ask for Jordan Example, senior recruiter.",
+      "expect": "Ask for Jordan Example, senior recruiter."
+    },
+    { "name": "missing text", "text": null, "expect": "" }
+  ]
+}

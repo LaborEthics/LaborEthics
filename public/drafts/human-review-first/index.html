@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#11161F">
   <meta name="campaign-slug" content="human-review-first">
   <meta name="campaign-stage" content="ready">
+  <meta name="discussion-provider" content="none">
   <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
   <link rel="icon" href="../../favicon-48x48.png" type="image/png" sizes="48x48">
@@ -20,6 +21,7 @@
   <link rel="preload" href="../../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../fonts.css">
   <link rel="stylesheet" href="../../styles.css">
+  <script type="module" src="../../dossier.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-heading">Skip to main content</a>
@@ -44,155 +46,298 @@
   </header>
 
   <main id="main-content">
-    <section class="ledger-section" aria-labelledby="main-heading">
+    <section class="band band--white dossier-header" aria-labelledby="main-heading">
       <div class="section-container">
-        <div class="section-header-split">
+        <div class="band-title-wrap">
           <h1 id="main-heading" tabindex="-1">Human Review First</h1>
-          <p>Stop Companies From Demanding Video Interviews Just to Apply.</p>
+          <p class="band-subtitle">Stop Companies From Demanding Video Interviews Just to Apply.</p>
+          <div class="dossier-badges">
+            <span class="campaign-status">Ready · Live in NY</span>
+            <span class="meta-label">Last verified December 11, 2026</span>
+          </div>
+          <p class="dossier-lead">A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.</p>
+          <p class="dossier-note">Verified brief with dated primary sources, ready for local state teams to adopt.</p>
+          <div class="band-action-row">
+            <a class="btn-primary" href="../../ny/human-review-first/"><span>Open the Live New York Campaign</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
+            <a class="quiet-jump-link" href="#your-state">Check another state<span aria-hidden="true"> ↓</span></a>
+          </div>
         </div>
-        <div class="dossier-badges">
-          <span class="campaign-status">Ready · Live in NY</span>
-          <span class="meta-label">Last verified December 11, 2026</span>
-          <span class="meta-label">CC0 1.0 · Free to reuse</span>
-        </div>
-        <p class="dossier-lead">A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.</p>
-        <p class="dossier-note">Verified brief with dated primary sources, ready for local state teams to adopt.</p>
         <ol class="dossier-stages" aria-label="Path to launch">
-            <li class="dossier-stage" data-state="done">
-              <span class="dossier-stage-num">01 · Done</span>
-              <span class="dossier-stage-label">Scoping</span>
-              <span class="dossier-stage-desc">Gathering examples and checking existing law</span>
-            </li>
-            <li class="dossier-stage" data-state="done">
-              <span class="dossier-stage-num">02 · Done</span>
-              <span class="dossier-stage-label">Draft</span>
-              <span class="dossier-stage-desc">Settling open policy questions</span>
-            </li>
-            <li class="dossier-stage" data-state="done">
-              <span class="dossier-stage-num">03 · Done</span>
-              <span class="dossier-stage-label">Ready</span>
-              <span class="dossier-stage-desc">Verified brief for state teams</span>
-            </li>
-            <li class="dossier-stage" data-state="done">
-              <span class="dossier-stage-num">04 · Done</span>
-              <span class="dossier-stage-label">Live in NY</span>
-              <span class="dossier-stage-desc">Asking lawmakers to act</span>
-            </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="ledger-section" aria-labelledby="dossier-asks-heading">
-      <div class="section-container">
-        <h2 id="dossier-asks-heading">What We Ask Lawmakers to Do</h2>
-        <ol class="dossier-proposals">
-          <li>
-            <h3>Let people apply first (with a narrow performance exception).</h3>
-            <p>No video or audio interview required just to submit a job or independent contractor application—except for roles where on-camera or vocal performance is the core job itself (such as actors, broadcasters, voiceover artists, or on-camera creators). Ordinary remote work, video meetings, or general &quot;communication skills&quot; would not qualify.</p>
+          <li class="dossier-stage" data-state="done">
+            <span class="dossier-stage-num">01 · Done</span>
+            <span class="dossier-stage-label">Scoping</span>
+            <span class="dossier-stage-desc">Gathering examples and checking existing law</span>
           </li>
-          <li>
-            <h3>Require human review before video interviews.</h3>
-            <p>Prohibit automated mass video-interview requests after submission; limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role.</p>
+          <li class="dossier-stage" data-state="done">
+            <span class="dossier-stage-num">02 · Done</span>
+            <span class="dossier-stage-label">Draft</span>
+            <span class="dossier-stage-desc">Settling open policy questions</span>
           </li>
-          <li>
-            <h3>Stop training AI on job interviews.</h3>
-            <p>Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.</p>
+          <li class="dossier-stage" data-state="done">
+            <span class="dossier-stage-num">03 · Done</span>
+            <span class="dossier-stage-label">Ready</span>
+            <span class="dossier-stage-desc">Verified brief for state teams</span>
+          </li>
+          <li class="dossier-stage" data-state="done">
+            <span class="dossier-stage-num">04 · Done</span>
+            <span class="dossier-stage-label">Live in NY</span>
+            <span class="dossier-stage-desc">Asking lawmakers to act</span>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="ledger-section" aria-labelledby="dossier-evidence-heading">
+    <section class="band band--ledger" aria-labelledby="dossier-asks-heading">
       <div class="section-container">
-        <h2 id="dossier-evidence-heading">Evidence &amp; Primary Sources</h2>
-        <ul class="dossier-evidence">
-          <li class="dossier-evidence-item">
-            <h3>Mercor</h3>
-            <p class="dossier-evidence-sub">1099 AI &amp; expert marketplace</p>
-            <p>A ~20-minute AI-conducted video interview based on your resume and the job description as an initial screening step for many roles.</p>
-            <p class="dossier-evidence-fine">Mercor&#39;s help pages say interview data will not be used to train AI models, apart from its own internal recommendation models. Separately, Section 3.1 of its Terms of Service grants an &quot;irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free&quot; license over &quot;User Content&quot; (content &quot;in any form or medium&quot; received from you through the service) for purposes that include &quot;training models.&quot; The terms do not single out interview recordings.</p>
-            <ul class="dossier-sources">
-              <li><a href="https://www.mercor.com/terms-of-service/" target="_blank" rel="noopener noreferrer">Mercor Terms of Service § 3.1 (updated Aug. 26, 2026)</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-              <li><a href="https://talent.docs.mercor.com/support/ai-interview" target="_blank" rel="noopener noreferrer">Mercor Help — AI Interviews</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-              <li><a href="https://talent.docs.mercor.com/policies/data-ai-usage" target="_blank" rel="noopener noreferrer">Mercor Help — Data &amp; AI Usage</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-            </ul>
+        <div class="band-head">
+          <h2 id="dossier-asks-heading">What We Ask Lawmakers to Do</h2>
+          <p class="band-sub">Labor Ethics proposes clear standards and asks state lawmakers to act. Legislatures write the bill text.</p>
+        </div>
+        <ol class="dossier-asks" role="list">
+          <li class="dossier-ask">
+            <span class="mono-index" aria-hidden="true">01</span>
+            <div class="dossier-ask-body">
+              <h3>Let people apply first (with a narrow performance exception).</h3>
+              <p>No video or audio interview required just to submit a job or independent contractor application—except for roles where on-camera or vocal performance is the core job itself (such as actors, broadcasters, voiceover artists, or on-camera creators). Ordinary remote work, video meetings, or general &quot;communication skills&quot; would not qualify.</p>
+            </div>
           </li>
-          <li class="dossier-evidence-item">
-            <h3>Alignerr</h3>
-            <p class="dossier-evidence-sub">Powered by Labelbox · 1099 AI training</p>
-            <p>A camera-on AI video interview (&quot;Zara&quot;) for some jobs; Alignerr&#39;s help center says the interview is marked &quot;Failed&quot; if the camera is not enabled.</p>
-            <p class="dossier-evidence-fine">Published Terms of Use grant an &quot;unlimited, irrevocable, worldwide, royalty-free, sublicenseable through multiple tiers, perpetual right&quot; over interview video, audio, and likeness. A separate sentence in the same &quot;Interview; Release&quot; section adds the right to use the interview &quot;to train or improve artificial intelligence technology&quot; with no compensation or guarantee of work.</p>
-            <ul class="dossier-sources">
-              <li><a href="https://www.alignerr.com/privacy" target="_blank" rel="noopener noreferrer">Alignerr Terms of Use, &quot;Interview; Release&quot; (effective Sept. 11, 2025)</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-              <li><a href="https://www.alignerr.com/en/process" target="_blank" rel="noopener noreferrer">Alignerr Process Page</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-              <li><a href="https://intercom.help/alignerr/en/articles/10288644-alignerr-interview-faqs" target="_blank" rel="noopener noreferrer">Alignerr Interview FAQs</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-            </ul>
+          <li class="dossier-ask">
+            <span class="mono-index" aria-hidden="true">02</span>
+            <div class="dossier-ask-body">
+              <h3>Require human review before video interviews.</h3>
+              <p>Prohibit automated mass video-interview requests after submission; limit recorded or AI video interviews to a genuinely shortlisted group of candidates for an active open role.</p>
+            </div>
           </li>
-          <li class="dossier-evidence-item">
-            <h3>Micro1</h3>
-            <p class="dossier-evidence-sub">Talent platform · its AI interviewer is also named &quot;Zara&quot;</p>
-            <p>A 20–40 minute proctored AI video interview during initial vetting; technical assessments also record your screen.</p>
-            <p class="dossier-evidence-fine">The Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to train Micro1&#39;s own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.</p>
-            <ul class="dossier-sources">
-              <li><a href="https://www.micro1.ai/legal/privacy-notice-candidates" target="_blank" rel="noopener noreferrer">Micro1 Candidate Privacy Policy (updated July 21, 2026)</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-              <li><a href="https://talent.micro1.ai/delete-account" target="_blank" rel="noopener noreferrer">Micro1 Account / Opt-Out Page</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-              <li><a href="https://www.micro1.ai/research/zara-an-llm-based-candidate-interview-feedback-system" target="_blank" rel="noopener noreferrer">Micro1 Zara Research Note</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-            </ul>
+          <li class="dossier-ask">
+            <span class="mono-index" aria-hidden="true">03</span>
+            <div class="dossier-ask-body">
+              <h3>Stop training AI on job interviews.</h3>
+              <p>Void fine-print clauses that claim AI-training or sublicensing rights over applicant interview recordings, and require deletion within 30 days unless another law requires a restricted copy to be kept.</p>
+            </div>
           </li>
-          <li class="dossier-evidence-item">
-            <h3>Outlier (Scale AI)</h3>
-            <p class="dossier-evidence-sub">1099 AI training &amp; annotation platform</p>
-            <p>Onboarding of 30 to 90 minutes with skill screenings and identity verification before paid project work begins. Its Aether projects add a roughly 20-minute online interview with camera, microphone, and screen sharing.</p>
-            <p class="dossier-evidence-fine">Outlier&#39;s FAQ for its Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.</p>
-            <ul class="dossier-sources">
-              <li><a href="https://outlier.ai/aether-faq" target="_blank" rel="noopener noreferrer">Outlier Aether Onboarding FAQs</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-              <li><a href="https://outlier.ai/faq" target="_blank" rel="noopener noreferrer">Outlier General FAQ</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-            </ul>
+        </ol>
+      </div>
+    </section>
+
+    <section id="your-state" class="band band--white" aria-labelledby="dossier-state-heading">
+      <div class="section-container">
+        <div class="band-head">
+          <h2 id="dossier-state-heading">Does This Apply in Your State?</h2>
+          <p class="band-sub"><strong>Scope:</strong> All 50 U.S. states and D.C.</p>
+        </div>
+        <div class="state-picker" id="dossier-state-picker" hidden>
+          <ul id="dossier-state-legend" class="state-legend-inline" aria-label="State status key"></ul>
+          <p id="dossier-ribbon-keys" class="visually-hidden">Use the arrow keys to move between states, then press Enter or Space to choose one.</p>
+          <div id="dossier-state-ribbon" class="state-ribbon" role="toolbar" aria-labelledby="dossier-state-heading" aria-describedby="dossier-ribbon-keys"></div>
+          <div class="state-mobile-picker">
+            <div class="field">
+              <label for="dossier-state-select">Choose your state</label>
+              <select id="dossier-state-select" name="region">
+                  <option value="">Choose a state</option>
+                  <option value="US-AL">Alabama (AL)</option>
+                  <option value="US-AK">Alaska (AK)</option>
+                  <option value="US-AZ">Arizona (AZ)</option>
+                  <option value="US-AR">Arkansas (AR)</option>
+                  <option value="US-CA">California (CA)</option>
+                  <option value="US-CO">Colorado (CO)</option>
+                  <option value="US-CT">Connecticut (CT)</option>
+                  <option value="US-DE">Delaware (DE)</option>
+                  <option value="US-FL">Florida (FL)</option>
+                  <option value="US-GA">Georgia (GA)</option>
+                  <option value="US-HI">Hawaii (HI)</option>
+                  <option value="US-ID">Idaho (ID)</option>
+                  <option value="US-IL">Illinois (IL)</option>
+                  <option value="US-IN">Indiana (IN)</option>
+                  <option value="US-IA">Iowa (IA)</option>
+                  <option value="US-KS">Kansas (KS)</option>
+                  <option value="US-KY">Kentucky (KY)</option>
+                  <option value="US-LA">Louisiana (LA)</option>
+                  <option value="US-ME">Maine (ME)</option>
+                  <option value="US-MD">Maryland (MD)</option>
+                  <option value="US-MA">Massachusetts (MA)</option>
+                  <option value="US-MI">Michigan (MI)</option>
+                  <option value="US-MN">Minnesota (MN)</option>
+                  <option value="US-MS">Mississippi (MS)</option>
+                  <option value="US-MO">Missouri (MO)</option>
+                  <option value="US-MT">Montana (MT)</option>
+                  <option value="US-NE">Nebraska (NE)</option>
+                  <option value="US-NV">Nevada (NV)</option>
+                  <option value="US-NH">New Hampshire (NH)</option>
+                  <option value="US-NJ">New Jersey (NJ)</option>
+                  <option value="US-NM">New Mexico (NM)</option>
+                  <option value="US-NY">New York (NY)</option>
+                  <option value="US-NC">North Carolina (NC)</option>
+                  <option value="US-ND">North Dakota (ND)</option>
+                  <option value="US-OH">Ohio (OH)</option>
+                  <option value="US-OK">Oklahoma (OK)</option>
+                  <option value="US-OR">Oregon (OR)</option>
+                  <option value="US-PA">Pennsylvania (PA)</option>
+                  <option value="US-RI">Rhode Island (RI)</option>
+                  <option value="US-SC">South Carolina (SC)</option>
+                  <option value="US-SD">South Dakota (SD)</option>
+                  <option value="US-TN">Tennessee (TN)</option>
+                  <option value="US-TX">Texas (TX)</option>
+                  <option value="US-UT">Utah (UT)</option>
+                  <option value="US-VT">Vermont (VT)</option>
+                  <option value="US-VA">Virginia (VA)</option>
+                  <option value="US-WA">Washington (WA)</option>
+                  <option value="US-DC">Washington, D.C. (DC)</option>
+                  <option value="US-WV">West Virginia (WV)</option>
+                  <option value="US-WI">Wisconsin (WI)</option>
+                  <option value="US-WY">Wyoming (WY)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="state-signal-split">
+          <div>
+            <div id="dossier-state-readout" class="state-readout" data-status="open">
+              <h3>Status by State</h3>
+              <p><strong>Live in New York.</strong> Active · Jan 2027 Session. <a class="quiet-jump-link" href="../../ny/human-review-first/">Open the New York campaign</a></p>
+              <p>Every other state can adopt this brief once 1–3 local volunteers verify their lawmakers and state law. <a class="quiet-jump-link" href="../../volunteer/">Volunteer in your state</a></p>
+            </div>
+          </div>
+          <aside id="dossier-signal-sheet" class="signal-sheet" aria-labelledby="dossier-signal-heading">
+            <h3 id="dossier-signal-heading">Hit This in Your State?</h3>
+            <p id="dossier-signal-note" class="signal-privacy-note">This site stores nothing you type. Sharing opens a GitHub form: it needs a GitHub account, and what you post there is public under your GitHub username.</p>
+            <p id="dossier-signal-desc" class="signal-state-echo">The form asks for the company or platform name, a public https:// link, and the exact wording you saw. This proposal is already filled in.</p>
+            <a id="dossier-signal-link" class="btn-primary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml&amp;campaign=Human+Review+First" target="_blank" rel="noopener noreferrer"><span>Share a Public Example on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
+          </aside>
+        </div>
+        <script type="application/json" id="dossier-data">
+{
+  "slug": "human-review-first",
+  "title": "Human Review First",
+  "stage": "ready",
+  "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
+  "live": [
+    {
+      "region": "US-NY",
+      "name": "New York",
+      "url": "/ny/human-review-first/",
+      "sessionBadge": "Active · Jan 2027 Session"
+    }
+  ],
+  "verifying": [],
+  "excluded": {}
+}
+        </script>
+      </div>
+    </section>
+
+    <section class="band band--ledger" aria-labelledby="dossier-evidence-heading">
+      <div class="section-container">
+        <div class="band-head">
+          <h2 id="dossier-evidence-heading">Evidence &amp; Primary Sources</h2>
+          <p class="band-sub">Every claim links to a dated public law, agency guidance page, or published company terms.</p>
+        </div>
+        <ul class="evidence-rows">
+          <li class="evidence-row">
+            <div class="evidence-row-meta">
+              <h3>Mercor</h3>
+              <p class="evidence-row-sub">1099 AI &amp; expert marketplace</p>
+            </div>
+            <div class="evidence-row-body">
+              <p>A ~20-minute AI-conducted video interview based on your resume and the job description as an initial screening step for many roles.</p>
+              <p class="evidence-row-fine">Mercor&#39;s help pages say interview data will not be used to train AI models, apart from its own internal recommendation models. Separately, Section 3.1 of its Terms of Service grants an &quot;irrevocable, perpetual, transferable, sublicensable (through multiple tiers), fully paid, royalty-free&quot; license over &quot;User Content&quot; (content &quot;in any form or medium&quot; received from you through the service) for purposes that include &quot;training models.&quot; The terms do not single out interview recordings.</p>
+              <ul class="evidence-row-sources">
+                <li><a href="https://www.mercor.com/terms-of-service/" target="_blank" rel="noopener noreferrer">Mercor Terms of Service § 3.1 (updated Aug. 26, 2026)</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+                <li><a href="https://talent.docs.mercor.com/support/ai-interview" target="_blank" rel="noopener noreferrer">Mercor Help — AI Interviews</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+                <li><a href="https://talent.docs.mercor.com/policies/data-ai-usage" target="_blank" rel="noopener noreferrer">Mercor Help — Data &amp; AI Usage</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+              </ul>
+            </div>
           </li>
-          <li class="dossier-evidence-item">
-            <h3>One-Way Video Platforms</h3>
-            <p class="dossier-evidence-sub">HireVue, Spark Hire, VidCruiter — used by large employers</p>
-            <p>Automated 15–30 minute one-way recorded video responses frequently sent shortly after applying for high-volume or early-career roles, before a live conversation with a recruiter.</p>
-            <p class="dossier-evidence-fine">Data practices vary by employer and vendor; the core issue is shifting initial interview effort onto large pools of unshortlisted applicants before human resume review.</p>
-            <ul class="dossier-sources">
-              <li><a href="https://www.hirevue.com/candidates/faq" target="_blank" rel="noopener noreferrer">HireVue Candidate FAQ</a> <span class="dossier-source-date">read December 11, 2026</span></li>
-            </ul>
+          <li class="evidence-row">
+            <div class="evidence-row-meta">
+              <h3>Alignerr</h3>
+              <p class="evidence-row-sub">Powered by Labelbox · 1099 AI training</p>
+            </div>
+            <div class="evidence-row-body">
+              <p>A camera-on AI video interview (&quot;Zara&quot;) for some jobs; Alignerr&#39;s help center says the interview is marked &quot;Failed&quot; if the camera is not enabled.</p>
+              <p class="evidence-row-fine">Published Terms of Use grant an &quot;unlimited, irrevocable, worldwide, royalty-free, sublicenseable through multiple tiers, perpetual right&quot; over interview video, audio, and likeness. A separate sentence in the same &quot;Interview; Release&quot; section adds the right to use the interview &quot;to train or improve artificial intelligence technology&quot; with no compensation or guarantee of work.</p>
+              <ul class="evidence-row-sources">
+                <li><a href="https://www.alignerr.com/privacy" target="_blank" rel="noopener noreferrer">Alignerr Terms of Use, &quot;Interview; Release&quot; (effective Sept. 11, 2025)</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+                <li><a href="https://www.alignerr.com/en/process" target="_blank" rel="noopener noreferrer">Alignerr Process Page</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+                <li><a href="https://intercom.help/alignerr/en/articles/10288644-alignerr-interview-faqs" target="_blank" rel="noopener noreferrer">Alignerr Interview FAQs</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+              </ul>
+            </div>
+          </li>
+          <li class="evidence-row">
+            <div class="evidence-row-meta">
+              <h3>Micro1</h3>
+              <p class="evidence-row-sub">Talent platform · its AI interviewer is also named &quot;Zara&quot;</p>
+            </div>
+            <div class="evidence-row-body">
+              <p>A 20–40 minute proctored AI video interview during initial vetting; technical assessments also record your screen.</p>
+              <p class="evidence-row-fine">The Candidate Privacy Policy (updated July 21, 2026) says de-identified interview audio, video, and transcripts may be used to train Micro1&#39;s own models, and that data is not shared with AI model companies to train theirs. The opt-out applies to future training only.</p>
+              <ul class="evidence-row-sources">
+                <li><a href="https://www.micro1.ai/legal/privacy-notice-candidates" target="_blank" rel="noopener noreferrer">Micro1 Candidate Privacy Policy (updated July 21, 2026)</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+                <li><a href="https://talent.micro1.ai/delete-account" target="_blank" rel="noopener noreferrer">Micro1 Account / Opt-Out Page</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+                <li><a href="https://www.micro1.ai/research/zara-an-llm-based-candidate-interview-feedback-system" target="_blank" rel="noopener noreferrer">Micro1 Zara Research Note</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+              </ul>
+            </div>
+          </li>
+          <li class="evidence-row">
+            <div class="evidence-row-meta">
+              <h3>Outlier (Scale AI)</h3>
+              <p class="evidence-row-sub">1099 AI training &amp; annotation platform</p>
+            </div>
+            <div class="evidence-row-body">
+              <p>Onboarding of 30 to 90 minutes with skill screenings and identity verification before paid project work begins. Its Aether projects add a roughly 20-minute online interview with camera, microphone, and screen sharing.</p>
+              <p class="evidence-row-fine">Outlier&#39;s FAQ for its Aether projects says interview recordings can be viewed only by a small authorized group at Scale AI, are never used to train AI models, and are deleted automatically after seven days (up to 90 days if the account is under review). ID-verification data is kept for up to two years. This shows a platform can screen applicants without claiming perpetual AI-training rights.</p>
+              <ul class="evidence-row-sources">
+                <li><a href="https://outlier.ai/aether-faq" target="_blank" rel="noopener noreferrer">Outlier Aether Onboarding FAQs</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+                <li><a href="https://outlier.ai/faq" target="_blank" rel="noopener noreferrer">Outlier General FAQ</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+              </ul>
+            </div>
+          </li>
+          <li class="evidence-row">
+            <div class="evidence-row-meta">
+              <h3>One-Way Video Platforms</h3>
+              <p class="evidence-row-sub">HireVue, Spark Hire, VidCruiter — used by large employers</p>
+            </div>
+            <div class="evidence-row-body">
+              <p>Automated 15–30 minute one-way recorded video responses frequently sent shortly after applying for high-volume or early-career roles, before a live conversation with a recruiter.</p>
+              <p class="evidence-row-fine">Data practices vary by employer and vendor; the core issue is shifting initial interview effort onto large pools of unshortlisted applicants before human resume review.</p>
+              <ul class="evidence-row-sources">
+                <li><a href="https://www.hirevue.com/candidates/faq" target="_blank" rel="noopener noreferrer">HireVue Candidate FAQ</a> <span class="dossier-source-date">· read December 11, 2026</span></li>
+              </ul>
+            </div>
           </li>
         </ul>
       </div>
     </section>
 
-    <section class="ledger-section" aria-labelledby="dossier-states-heading">
+    <section class="band band--white" aria-labelledby="dossier-questions-heading">
       <div class="section-container">
-        <h2 id="dossier-states-heading">Status by State</h2>
-        <p class="dossier-lead"><strong>Scope:</strong> All 50 U.S. states and D.C.</p>
-        <div class="dossier-states">
-          <div class="pipeline-state-banner" data-state="live">
-            <strong>Live in New York</strong>
-            <p>Active · Jan 2027 Session</p>
-            <div class="pipeline-state-links"><a href="../../ny/human-review-first/">Open New York Campaign</a></div>
+        <h2 id="dossier-questions-heading" class="visually-hidden">Open Questions</h2>
+        <p class="questions-settled-note">All policy questions were settled before launch.</p>
+        <details class="quiet-disclosure quiet-disclosure--wide">
+          <summary>Launch checklist · 4 of 5 checks complete</summary>
+          <div class="quiet-disclosure-body">
+            <div class="checklist-split" data-single="true">
+              <div>
+                <h3>Promotion Checklist</h3>
+                <ul class="plain-check-list">
+                  <li><span><span aria-hidden="true">✓ </span>At least 3 dated public sources</span><span class="check-done">Done · 12 sources</span></li>
+                  <li><span><span aria-hidden="true">✓ </span>Existing state laws checked and listed with a source</span><span class="check-done">Done · No state excluded</span></li>
+                  <li><span><span aria-hidden="true">✓ </span>Open questions settled</span><span class="check-done">Done · None open</span></li>
+                  <li><span><span aria-hidden="true">✓ </span>Wanted in more than one state</span><span class="check-done">Done · Live in NY</span></li>
+                  <li><span><span aria-hidden="true">◻ </span>14-day public comment period</span><span class="check-open">Open · No decision record on file</span></li>
+                </ul>
+              </div>
+            </div>
           </div>
-          <div class="pipeline-state-banner" data-state="ready">
-            <strong>Other States: Ready for a Local Team</strong>
-            <p>Any other state can adopt this brief once 1–3 local volunteers verify their lawmakers and state law.</p>
-            <div class="pipeline-state-links"><a href="../">Check a state's status</a> · <a href="../../volunteer/">Volunteer in your state</a></div>
-          </div>
-        </div>
+        </details>
       </div>
     </section>
 
-    <section class="fork-band" id="take-part" aria-labelledby="take-part-heading">
+    <section class="band band--ledger" aria-labelledby="dossier-discussion-heading">
       <div class="section-container">
-        <div class="pipeline-community-box">
-          <h2 id="take-part-heading">Take Part</h2>
-          <p>Start a team in your state, or help keep this brief accurate by reporting changes to company terms or state law.</p>
-          <div class="fork-cta-row">
-            <a class="btn-primary" href="../../volunteer/"><span>Launch in Your State</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
-            <a class="btn-secondary" href="../../ny/human-review-first/">Open NY Campaign</a>
-            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml" target="_blank" rel="noopener noreferrer">Report a Change</a>
-            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/tree/main/campaigns/human-review-first" target="_blank" rel="noopener noreferrer">Brief Files on GitHub</a>
-          </div>
+        <div class="band-head">
+          <h2 id="dossier-discussion-heading">Discussion</h2>
         </div>
+        <p class="discussion-none">No discussion thread has been opened for this brief yet. <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Browse all discussions on GitHub<span aria-hidden="true"> ↗</span></a></p>
       </div>
     </section>
   </main>
@@ -210,6 +355,7 @@
           <span class="masthead-role">Campaign Brief</span>
         </div>
         <p class="footer-headline">Researched in the open before asking state lawmakers to act.</p>
+        <p class="footer-note">CC0 1.0 · <a href="https://github.com/laborethics/campaigns/tree/main/campaigns/human-review-first" target="_blank" rel="noopener noreferrer">View brief files on GitHub</a></p>
       </div>
       <nav class="footer-groups" aria-label="Footer">
         <div class="footer-col">

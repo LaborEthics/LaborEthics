@@ -70,9 +70,12 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── volunteer.js                          # Volunteer signup & coverage board controller (firebase / static / external modes)
 │   ├── volunteer/
 │   │   └── index.html                        # Forkable volunteer signup & state coverage board (/volunteer/)
-│   ├── drafts.js                             # Drafts pipeline state-filter & status-banner controller (reads catalog.json & coverage.json)
+│   ├── drafts.js                             # /drafts/ ledger controller: state filter & per-row state readout (reads catalog.json & coverage.json)
+│   ├── dossier.js                            # /drafts/<slug>/ controller: state picker, readout & share panel (reads the page's embedded JSON block)
+│   ├── state-ribbon.js                       # Pure-DOM state picker shared by drafts.js and dossier.js (ribbon, legend, select, ?region=)
+│   ├── receipt-checks.js                     # Pure ESM: shared checks for primary-source receipts (links, contacts, markup, ellipsis)
 │   ├── drafts/
-│   │   ├── index.html                        # Drafts & campaign pipeline ledger (/drafts/)
+│   │   ├── index.html                        # Drafts & proposals ledger (/drafts/)
 │   │   └── <slug>/index.html                 # Generated Brief Dossier per campaign (never hand-edit; docs/PARTICIPATION.md §9)
 │   ├── platform/
 │   │   └── index.html                        # US state onboarding & open-source page (/platform/)

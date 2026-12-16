@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Drafts &amp; Campaign Pipeline — Labor Ethics</title>
+  <title>Drafts &amp; Proposals — Labor Ethics</title>
   <meta name="description" content="Campaign proposals ready for state launch, active drafts with open policy questions, and early issue scoping open for worker receipts on GitHub.">
   <meta name="theme-color" content="#11161F">
   <link rel="icon" href="../favicon.ico" sizes="32x32">
@@ -41,11 +41,11 @@
   </header>
 
   <main id="main-content">
-    <section class="ledger-section" aria-labelledby="main-heading">
+    <section class="band band--white" aria-labelledby="main-heading">
       <div class="section-container">
-        <div class="section-header-split">
-          <h1 id="main-heading" tabindex="-1">Drafts &amp; Campaign Pipeline</h1>
-          <p>
+        <div class="band-title-wrap">
+          <h1 id="main-heading" tabindex="-1">Drafts &amp; Proposals</h1>
+          <p class="band-subtitle">
             Every proposal is researched and debated in the open on GitHub—checking public company fine print and existing state laws—before asking state lawmakers to act.
           </p>
         </div>
@@ -116,7 +116,7 @@
           </div>
           <div class="state-filter-status-row">
             <p id="drafts-filter-summary" class="state-filter-status-line" aria-live="polite">
-              Showing all pipeline briefs across 50 U.S. states and D.C. Select a state to check local status.
+              Showing all proposals across 50 U.S. states and D.C. Select a state to check local status.
             </p>
             <button type="button" id="drafts-reset-state-btn" class="btn-secondary-sm" hidden>All states (overview)</button>
           </div>
@@ -124,102 +124,122 @@
       </div>
     </section>
 
-    <section class="ledger-section" id="proposals" aria-label="Campaign pipeline by stage">
+    <section class="band band--ledger" id="proposals" aria-label="Proposals by stage">
       <div class="section-container">
         <!-- sync:drafts-ledger:start -->
-        <div class="pipeline-ledger">
-          <div class="pipeline-group" data-stage="ready">
-            <div class="pipeline-group-head">
+        <div class="ledger-groups">
+          <div class="ledger-group" data-stage="ready">
+            <div class="ledger-group-head">
               <h2>Ready for Additional States</h2>
-              <p class="pipeline-group-sub">Verified brief and primary sources complete; ready for local state teams to adopt.</p>
+              <p class="ledger-group-sub">Verified brief and primary sources complete; ready for local state teams to adopt.</p>
             </div>
-            <ul class="campaign-list">
-              <li class="campaign-card" data-campaign-slug="human-review-first" data-campaign-stage="ready">
-                <div class="campaign-card-head">
-                  <h3>Human Review First</h3>
-                  <span class="campaign-status">Ready · Live in NY</span>
+            <ul class="ledger-rows">
+              <li class="ledger-row" data-campaign-slug="human-review-first" data-campaign-stage="ready">
+                <div class="ledger-row-head">
+                  <div class="ledger-row-title-group">
+                    <h3>Human Review First</h3>
+                    <span class="campaign-status">Ready · Live in NY</span>
+                  </div>
+                  <span class="meta-label">Last verified December 11, 2026</span>
                 </div>
-                <div class="pipeline-state-banner" data-state-banner hidden></div>
-                <p>A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.</p>
-                <ul class="mode-facts">
-                  <li><strong>Scope:</strong> All 50 U.S. states and D.C.</li>
-                </ul>
-                <div class="pipeline-card-actions">
-                  <a class="btn-primary" href="../volunteer/"><span>Launch in Your State</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
-                  <a class="btn-secondary" href="./human-review-first/">Full Brief &amp; Status</a>
-                  <a class="btn-secondary" href="../ny/human-review-first/">Open NY Campaign</a>
-                  <a class="btn-secondary" href="https://github.com/laborethics/campaigns/tree/main/campaigns/human-review-first" target="_blank" rel="noopener noreferrer">Brief &amp; Sources on GitHub</a>
+                <p class="ledger-state-line" data-state-line hidden></p>
+                <p class="ledger-row-summary">A three-part pre-hire labor standard banning mandatory pre-application AI and one-way video interviews, prohibiting automated mass video requests before human shortlisting, and voiding AI-training rights over applicant interview recordings.</p>
+                <p class="ledger-row-scope"><strong>Scope:</strong> All 50 U.S. states and D.C.</p>
+                <div class="ledger-row-actions">
+                  <a class="btn-primary" href="./human-review-first/" data-dossier-link><span>Read Brief &amp; Check Your State</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
+                  <a class="quiet-jump-link" href="../ny/human-review-first/">Open the New York campaign</a>
                 </div>
               </li>
             </ul>
           </div>
-          <div class="pipeline-group" data-stage="draft">
-            <div class="pipeline-group-head">
+          <div class="ledger-group" data-stage="draft">
+            <div class="ledger-group-head">
               <h2>Drafts Open for Research &amp; Discussion</h2>
-              <p class="pipeline-group-sub">Working proposals with open policy questions to settle before state launch.</p>
+              <p class="ledger-group-sub">Working proposals with open policy questions to settle before state launch.</p>
             </div>
-            <ul class="campaign-list">
-              <li class="campaign-card" data-campaign-slug="honest-pay-ranges" data-campaign-stage="draft">
-                <div class="campaign-card-head">
-                  <h3>Honest Pay Ranges</h3>
-                  <span class="campaign-status campaign-status--draft">Draft · 5 Open Questions</span>
+            <ul class="ledger-rows">
+              <li class="ledger-row" data-campaign-slug="honest-pay-ranges" data-campaign-stage="draft">
+                <div class="ledger-row-head">
+                  <div class="ledger-row-title-group">
+                    <h3>Honest Pay Ranges</h3>
+                    <span class="campaign-status campaign-status--draft">Draft · 5 Open Questions</span>
+                  </div>
+                  <span class="meta-label">Last verified December 13, 2026</span>
                 </div>
-                <div class="pipeline-state-banner" data-state-banner hidden></div>
-                <p>A draft proposal asking lawmakers in U.S. states without a statewide job-posting pay-range mandate to go farther than New York&#39;s baseline law by curbing uselessly wide spreads (for example, an $80,000–$270,000 band) and separating base cash salary from startup equity, bonuses, and commissions.</p>
-                <ul class="mode-facts">
-                  <li><strong>Scope:</strong> Priority: U.S. states without a statewide job-posting pay-range mandate.</li>
-                  <li><strong>California:</strong> California already requires pay scales on job postings under Labor Code § 432.3 (tightened by SB 642); candidate for a separate follow-on if spread caps or equity clarity gaps remain. (<a href="https://www.dir.ca.gov/dlse/california_equal_pay_act.htm" target="_blank" rel="noopener noreferrer">California DIR Equal Pay Act Portal</a>, read 2026-12-13)</li>
-                  <li><strong>Colorado:</strong> Colorado already requires pay ranges, benefits, and other compensation disclosures under C.R.S. § 8-5-201; candidate for a separate follow-on if spread caps are needed. (<a href="https://cdle.colorado.gov/equalpaytransparency" target="_blank" rel="noopener noreferrer">Colorado CDLE Equal Pay Transparency Guidance</a>, read 2026-12-13)</li>
-                  <li><strong>New York:</strong> New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure. (<a href="https://www.nysenate.gov/legislation/laws/LAB/194-B" target="_blank" rel="noopener noreferrer">NYS Labor Law § 194-b</a>, read 2026-12-13)</li>
-                  <li><strong>Washington:</strong> Washington already requires pay ranges, benefits, and other compensation disclosures under RCW 49.58.110; candidate for a separate follow-on if spread caps are needed. (<a href="https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/" target="_blank" rel="noopener noreferrer">Washington L&amp;I Equal Pay and Opportunities Act</a>, read 2026-12-13)</li>
-                </ul>
-                <details class="pipeline-disclosure">
+                <p class="ledger-state-line" data-state-line hidden></p>
+                <p class="ledger-row-summary">A draft proposal asking lawmakers in U.S. states without a statewide job-posting pay-range mandate to go farther than New York&#39;s baseline law by curbing uselessly wide spreads (for example, an $80,000–$270,000 band) and separating base cash salary from startup equity, bonuses, and commissions.</p>
+                <p class="ledger-row-scope"><strong>Scope:</strong> Priority: U.S. states without a statewide job-posting pay-range mandate.</p>
+                <details class="quiet-disclosure">
                   <summary>5 open questions to settle before launch</summary>
-                  <ol class="pipeline-questions-list">
-                    <li>Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario&#39;s CAD $50,000 cap—without copying Ontario&#39;s loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?</li>
-                    <li>Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?</li>
-                    <li>Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC&#39;s Human Rights Law already covers independent contractors, whereas NY State&#39;s Labor Law § 194-b does not)?</li>
-                    <li>First target states: California, Colorado, New York, and Washington already require pay ranges on job postings (official .gov citations are listed with this proposal), so they are not first targets. Volunteers should check official .gov statutes for other states with posting laws (such as Hawaii, D.C., Maryland, Illinois, Minnesota, Massachusetts, New Jersey, Vermont, Maine, and Delaware) and identify target states (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) with local volunteers ready to verify lawmaker directories.</li>
-                    <li>Future New York follow-on: Once multi-state drafting stabilizes, should a separate NY amendment campaign focus specifically on capping absurdly wide ranges and requiring equity, bonus, and benefits disclosure under Labor Law § 194-b?</li>
+                  <ol class="quiet-questions-list" role="list">
+                    <li>
+                      <span class="mono-index" aria-hidden="true">01</span>
+                      <div>Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario&#39;s CAD $50,000 cap—without copying Ontario&#39;s loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?</div>
+                    </li>
+                    <li>
+                      <span class="mono-index" aria-hidden="true">02</span>
+                      <div>Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?</div>
+                    </li>
+                    <li>
+                      <span class="mono-index" aria-hidden="true">03</span>
+                      <div>Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC&#39;s Human Rights Law already covers independent contractors, whereas NY State&#39;s Labor Law § 194-b does not)?</div>
+                    </li>
+                    <li>
+                      <span class="mono-index" aria-hidden="true">04</span>
+                      <div>First target states: California, Colorado, New York, and Washington already require pay ranges on job postings (official .gov citations are listed with this proposal), so they are not first targets. Volunteers should check official .gov statutes for other states with posting laws (such as Hawaii, D.C., Maryland, Illinois, Minnesota, Massachusetts, New Jersey, Vermont, Maine, and Delaware) and identify target states (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) with local volunteers ready to verify lawmaker directories.</div>
+                    </li>
+                    <li>
+                      <span class="mono-index" aria-hidden="true">05</span>
+                      <div>Future New York follow-on: Once multi-state drafting stabilizes, should a separate NY amendment campaign focus specifically on capping absurdly wide ranges and requiring equity, bonus, and benefits disclosure under Labor Law § 194-b?</div>
+                    </li>
                   </ol>
                 </details>
-                <div class="pipeline-card-actions">
-                  <a class="btn-primary" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer"><span>Discuss &amp; Answer on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
-                  <a class="btn-secondary" href="./honest-pay-ranges/">Full Brief &amp; Status</a>
-                  <a class="btn-secondary" href="https://github.com/laborethics/campaigns/tree/main/campaigns/honest-pay-ranges" target="_blank" rel="noopener noreferrer">View Draft Files</a>
+                <div class="ledger-row-actions">
+                  <a class="btn-primary" href="./honest-pay-ranges/" data-dossier-link><span>Read Brief &amp; Check Your State</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
                 </div>
               </li>
             </ul>
           </div>
-          <div class="pipeline-group" data-stage="scoping">
-            <div class="pipeline-group-head">
+          <div class="ledger-group" data-stage="scoping">
+            <div class="ledger-group-head">
               <h2>Early Scoping — Gathering Receipts</h2>
-              <p class="pipeline-group-sub">Tracking real-world examples and existing bills before drafting a formal proposal.</p>
+              <p class="ledger-group-sub">Tracking real-world examples and existing bills before drafting a formal proposal.</p>
             </div>
-            <ul class="campaign-list">
-              <li class="campaign-card" data-campaign-slug="ghost-jobs" data-campaign-stage="scoping">
-                <div class="campaign-card-head">
-                  <h3>Ghost Jobs &amp; Auto-Reposted Listings</h3>
-                  <span class="campaign-status campaign-status--draft">Scoping · 4 Open Questions</span>
+            <ul class="ledger-rows">
+              <li class="ledger-row" data-campaign-slug="ghost-jobs" data-campaign-stage="scoping">
+                <div class="ledger-row-head">
+                  <div class="ledger-row-title-group">
+                    <h3>Ghost Jobs &amp; Auto-Reposted Listings</h3>
+                    <span class="campaign-status campaign-status--draft">Scoping · 4 Open Questions</span>
+                  </div>
+                  <span class="meta-label">Last verified December 13, 2026</span>
                 </div>
-                <div class="pipeline-state-banner" data-state-banner hidden></div>
-                <p>Early statutory research into listings kept open or auto-reposted for months without active hiring, tracking New York bill S8877 / A6292A and evaluating verification guardrails that respect genuine hard-to-fill roles.</p>
-                <ul class="mode-facts">
-                  <li><strong>Scope:</strong> Initial statutory research focused on New York (monitoring S8877 / A6292A) and portable multi-state disclosure rules.</li>
-                </ul>
-                <details class="pipeline-disclosure">
+                <p class="ledger-state-line" data-state-line hidden></p>
+                <p class="ledger-row-summary">Early statutory research into listings kept open or auto-reposted for months without active hiring, tracking New York bill S8877 / A6292A and evaluating verification guardrails that respect genuine hard-to-fill roles.</p>
+                <p class="ledger-row-scope"><strong>Scope:</strong> Initial statutory research focused on New York (monitoring S8877 / A6292A) and portable multi-state disclosure rules.</p>
+                <details class="quiet-disclosure">
                   <summary>4 open questions to settle before launch</summary>
-                  <ol class="pipeline-questions-list">
-                    <li>How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?</li>
-                    <li>What executive action occurs on NY S8877 / A6292A, and which loopholes remain afterward—such as the uncovered 1099 contractor postings and the open-ended &quot;seeking resumes to review in the future&quot; listings the bill allows with no time limit?</li>
-                    <li>Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?</li>
-                    <li>What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?</li>
+                  <ol class="quiet-questions-list" role="list">
+                    <li>
+                      <span class="mono-index" aria-hidden="true">01</span>
+                      <div>How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?</div>
+                    </li>
+                    <li>
+                      <span class="mono-index" aria-hidden="true">02</span>
+                      <div>What executive action occurs on NY S8877 / A6292A, and which loopholes remain afterward—such as the uncovered 1099 contractor postings and the open-ended &quot;seeking resumes to review in the future&quot; listings the bill allows with no time limit?</div>
+                    </li>
+                    <li>
+                      <span class="mono-index" aria-hidden="true">03</span>
+                      <div>Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?</div>
+                    </li>
+                    <li>
+                      <span class="mono-index" aria-hidden="true">04</span>
+                      <div>What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?</div>
+                    </li>
                   </ol>
                 </details>
-                <div class="pipeline-card-actions">
-                  <a class="btn-primary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml" target="_blank" rel="noopener noreferrer"><span>Share a Receipt on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
-                  <a class="btn-secondary" href="./ghost-jobs/">Full Brief &amp; Status</a>
-                  <a class="btn-secondary" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Join Discussion</a>
+                <div class="ledger-row-actions">
+                  <a class="btn-primary" href="./ghost-jobs/" data-dossier-link><span>Read Brief &amp; Check Your State</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
                 </div>
               </li>
             </ul>
@@ -229,23 +249,29 @@
       </div>
     </section>
 
-    <section class="fork-band" id="contribute" aria-labelledby="contribute-heading">
+    <section class="band band--white" id="contribute" aria-label="Help research a proposal">
       <div class="section-container">
-        <!-- copy:fork -->
-        <div class="pipeline-community-box">
-          <h2 id="contribute-heading">Help Research or Localize a Proposal</h2>
-          <p>
-            No coding or web hosting is required. Share a public company fine-print link through our receipt form, weigh in on open questions in GitHub Discussions, or hand <code class="inline-code">campaigns/AGENTS.md</code> to ChatGPT, Claude, Gemini, or Cursor to check your state's law.
-          </p>
-          <div class="fork-cta-row">
-            <a class="btn-primary" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">
-              <span>Open Campaign Discussions</span>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>
-            </a>
-            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml" target="_blank" rel="noopener noreferrer">Share a Fine-Print Receipt</a>
-            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">Role Guide (campaigns/AGENTS.md)</a>
+        <!-- copy:fork — replace upstream campaigns repo links on independent forks -->
+        <div class="routing-split">
+          <div class="routing-col">
+            <h2>Weigh In on an Open Question</h2>
+            <p>
+              Unsettled questions are discussed in <code class="inline-code">laborethics/campaigns</code> on GitHub. Anyone can read a thread. Replying needs a GitHub account, and replies are public.
+            </p>
+            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Browse Discussions on GitHub<span aria-hidden="true"> ↗</span></a>
+          </div>
+          <div class="routing-col">
+            <h2>Share a Primary-Source Receipt</h2>
+            <p>
+              Have a public job posting, published terms of service, or a state statute link? The GitHub form asks for the company, the link and the exact wording. It needs a GitHub account, and what you post is public under your username.
+            </p>
+            <a class="btn-secondary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml" target="_blank" rel="noopener noreferrer">Open the Receipt Form on GitHub<span aria-hidden="true"> ↗</span></a>
           </div>
         </div>
+        <p class="band-sub band-sub--after">
+          No coding or web hosting is required. To check your own state's law with an AI assistant, hand it the
+          <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">role guide, <code class="inline-code">campaigns/AGENTS.md</code><span aria-hidden="true"> ↗</span></a>.
+        </p>
       </div>
     </section>
   </main>
