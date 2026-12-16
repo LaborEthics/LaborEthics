@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model — "submissions" and "volunteers" collections
+// Assumed Data Model — "submissions", "volunteers" and "draftSignals" collections
 // ===============================================================
 //
 // This security rules file enforces the following data structure:
@@ -80,6 +80,51 @@ rules_version = '2';
 //   - note: string (optional, 0..1000 chars) - immutable
 //   - createdAt: timestamp (required, must equal request.time) - immutable
 //
+// Collection: draftSignals
+// Document ID: {signalId} (auto-generated Firestore ID; a create is refused unless the ID is
+//   20 letters and digits, so the ID cannot carry text of the sender's choosing)
+// What it is: a note sent without an account from a brief page (/drafts/<slug>/), saying a
+//   problem a brief describes shows up in the sender's state. It is hub-level intake like
+//   "volunteers": it accepts every US state because a brief is national and the reader may live
+//   anywhere, and it is not petition data. It gives no chapter a place in these rules. Petition
+//   "submissions" stay limited to isValidRegion() and isValidCampaign(), which this collection
+//   does not use and must not widen.
+// Access Pattern:
+//   - Create: Public write-only intake (no account), subject to strict schema, shape, enum,
+//     length and server-time checks. The document has no field for a name, an email address or
+//     a file, and storage.rules has no path for one. `note` and `sourceUrl` are still text the
+//     sender controls and may contain personal details, so treat every export as private.
+//     Nothing here limits how often one sender may write: the answer to a flood is the pause
+//     described below.
+//   - Read (get, list): Restricted strictly to authenticated organizers with custom claim
+//     `request.auth.token.admin == true`. Nothing a visitor sends is shown to another visitor.
+//   - Update: Denied completely (`if false`), so a signal cannot be edited or annotated through
+//     these rules, including by an organizer with the admin claim. An organizer's "hold" mark
+//     and the internal tally live in the review desk's own export file
+//     (tools/manage-signals.html), not in this database.
+//   - Delete: Restricted strictly to authenticated admins (`admin == true`). Retention is an
+//     organizer duty, not something these rules enforce: the desk deletes a signal once it is
+//     promoted or rejected, and an organizer deletes anything left after 12 months (365 days).
+//
+// Fields (all six are required and no other field is accepted):
+//   - campaign: string (the brief's slug; must match ^[a-z0-9-]{1,64}$) - immutable.
+//     Checked by shape only. These rules hold no list of briefs, so adding a brief needs no
+//     rules change; the review desk discards a signal that names a brief it does not know.
+//   - region: string (must match ^US-[A-Z]{2}$, the shape of an ISO 3166-2 code for a US
+//     state, D.C. or a territory; enforced by isValidSignalRegion()) - immutable. Checked by
+//     shape only, so the review desk discards a code that is not a real one.
+//   - kind: string (enum: 'affected' | 'example') - immutable
+//   - sourceUrl: string (0..500 chars; empty, or one https:// address written in plain ASCII:
+//     a host name, an optional port, then a path, query or fragment with no space, quote mark,
+//     angle bracket, backtick or backslash; enforced by isEmptyOrHttpsUrl()) - immutable.
+//     public/receipt-checks.js normalises a pasted link into this form before it is sent.
+//   - note: string (0..500 chars; may be empty) - immutable
+//   - createdAt: timestamp (must equal request.time) - immutable
+//
+// Pausing this intake: set `allow create: if false;` on draftSignals below and deploy the rules,
+// and switch the form off on every brief page with the site-wide switch that
+// scripts/sync_campaigns.mjs reads (docs/FIREBASE_SETUP.md has both steps).
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -153,6 +198,38 @@ service cloud.firestore {
         && region is string
         && region.size() == 5
         && region.matches('^US-[A-Z]{2}$');
+    }
+
+    // Jurisdictions a brief-page signal may name: the same shape isValidVolunteerJurisdiction()
+    // accepts, because draftSignals is hub-level intake like volunteers. An independent fork
+    // outside the US changes this pattern together with that one.
+    // This is not isValidRegion(): that list guards petition submissions and stays as it is.
+    function isValidSignalRegion(region) {
+      return region is string
+        && region.size() == 5
+        && region.matches('^US-[A-Z]{2}$');
+    }
+
+    // The brief a signal names, checked by shape only. No list of briefs lives in these rules,
+    // so a new brief needs no rules change, and the review desk discards unknown names.
+    // This is not isValidCampaign(): that list guards petition submissions and stays as it is.
+    function isValidSignalCampaign(campaign) {
+      return campaign is string
+        && campaign.size() <= 64
+        && campaign.matches('^[a-z0-9-]{1,64}$');
+    }
+
+    // Empty, or one https:// address in plain ASCII: a host name of letters, digits, dots and
+    // hyphens, an optional port, then an optional path, query or fragment made of printable
+    // ASCII other than the double quote, angle brackets, backtick and backslash. That leaves no
+    // room for whitespace of any kind, control or direction-override characters, markup, or a
+    // "user@" part in front of the host. Keep the pattern identical to SIGNAL_URL_PATTERN in
+    // public/receipt-checks.js, which tests/test_receipt_checks.mjs compares with this line.
+    function isEmptyOrHttpsUrl(data, field, maxLen) {
+      return data[field] is string
+        && data[field].size() <= maxLen
+        && (data[field].size() == 0
+            || data[field].matches('^https://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?([/?#][!#-;=?-\\[\\]-_a-~]*)?$'));
     }
 
     function isValidOptionalEmail(data, field, maxLen) {
@@ -326,6 +403,36 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    // All six fields are required and nothing else is accepted, so every signal has one shape
+    // and no field of its own for a name, an email address or a file path. `note` and
+    // `sourceUrl` remain text the sender controls.
+    function isValidDraftSignal(data) {
+      let fields = [
+        'campaign',
+        'region',
+        'kind',
+        'sourceUrl',
+        'note',
+        'createdAt'
+      ];
+      let allowedKinds = [
+        'affected',
+        'example'
+      ];
+
+      return hasOnlyAllowedFields(fields)
+        && hasRequiredFields(fields)
+        && isValidSignalCampaign(data.campaign)
+        && isValidSignalRegion(data.region)
+        && data.kind is string
+        && data.kind.size() <= 16
+        && data.kind in allowedKinds
+        && isEmptyOrHttpsUrl(data, 'sourceUrl', 500)
+        && validTrimmedStringLength(data, 'note', 0, 500)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -350,6 +457,23 @@ service cloud.firestore {
       allow read: if isAdmin();
 
       // Volunteer records are immutable once recorded; only verified admins may purge spam/PII
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /draftSignals/{signalId} {
+      // Public write-only note from a brief page (no account, and no field for a name, an
+      // email address or an upload). The ID must look like one Firestore generates.
+      // To pause this intake, replace the condition below with `false` and deploy:
+      //   allow create: if false;
+      allow create: if signalId.matches('^[A-Za-z0-9]{20}$')
+        && isValidDraftSignal(request.resource.data);
+
+      // Nothing a visitor sends is shown to another visitor: admin organizers only
+      allow read: if isAdmin();
+
+      // No signal is edited through these rules. Holds and the tally live in the review desk's
+      // local export.
       allow update: if false;
       allow delete: if isAdmin();
     }

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signal Review Desk — Labor Ethics Local Tool</title>
+  <meta name="theme-color" content="#11161F">
+  <link rel="icon" href="../public/favicon.ico" sizes="32x32">
+  <link rel="icon" href="../public/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../public/favicon-48x48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../public/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../public/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" sizes="180x180" href="../public/apple-touch-icon.png">
+  <link rel="preload" href="../public/fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../public/fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../public/fonts.css">
+  <link rel="stylesheet" href="../public/styles.css">
+  <link rel="stylesheet" href="./manage-submissions.css">
+</head>
+<body>
+  <a class="skip-link" href="#tool-heading">Skip to signal review desk</a>
+
+  <header class="masthead masthead--platform">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+          <span class="seal-mark" aria-hidden="true">
+            <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+          </span>
+          <span class="masthead-title">LABOR ETHICS</span>
+        </a>
+        <span class="masthead-sep" aria-hidden="true">/</span>
+        <span class="masthead-sub">SIGNAL REVIEW DESK</span>
+      </div>
+      <nav class="masthead-nav" aria-label="Signal desk sections">
+        <a href="./index.html">Organizer Hub</a>
+        <a href="#source-heading">Source</a>
+        <a href="#tally-heading">Tally &amp; Desk File</a>
+        <a class="masthead-cta" href="#triage-heading">Review Signals</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="poster-hero tool-hero" aria-labelledby="tool-heading">
+      <div class="poster-sheet">
+        <div class="tool-banner">
+          <h1 id="tool-heading" tabindex="-1">Signal Review Desk (Local Only)</h1>
+          <p>
+            <strong>Never deploy <code class="inline-code">tools/</code> to <code class="inline-code">public/</code>.</strong> Review the notes visitors send without a login from a brief page into the private <code class="inline-code">draftSignals</code> collection. Promote one to a receipt draft, hold it, or delete it. No count from this desk goes on a public page.
+          </p>
+          <div id="file-protocol-warning" class="protocol-warning">
+            <strong>Open over a local HTTP server from the repository root:</strong> Run <code class="inline-code">python3 -m http.server 5055 --bind 127.0.0.1</code> and open <code class="inline-code">http://localhost:5055/tools/manage-signals.html</code>. Never commit the desk file. Save it only inside <code class="inline-code">.local/exports/</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk-workspace" aria-label="Signal workspace">
+      <div class="section-container desk-stack">
+
+        <!-- Panel 1: Firebase source -->
+        <section class="panel" aria-labelledby="source-heading">
+          <h2 id="source-heading">1. Connect and Fetch Signals</h2>
+          <p class="panel-lead">
+            Signals live on the hub's Firebase project, the same one that holds <code class="inline-code">volunteers</code>. Only an account with the <code class="inline-code">admin: true</code> claim can read or delete them.
+          </p>
+
+          <div class="desk-grid-two">
+            <div class="tool-form-stack">
+              <h3>A. Firebase Config</h3>
+              <div class="field">
+                <label for="firebase-config-input">Firebase Web Config JSON (loaded from the config module named in <code class="inline-code">firebase/brief-intake.json</code> when it has one; stored in sessionStorage only)</label>
+                <textarea id="firebase-config-input" class="mono-textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+              </div>
+
+              <label class="check-row">
+                <input type="checkbox" id="use-emulators-checkbox">
+                <span>Use local Firebase Emulators (Auth 9099, Firestore 8080)</span>
+              </label>
+
+              <div class="btn-row">
+                <button type="button" id="connect-firebase-btn" class="btn-secondary-sm">Connect Firebase Config</button>
+                <button type="button" id="clear-config-btn" class="btn-secondary-sm">Clear Session Config</button>
+              </div>
+
+              <div class="notice-box">
+                <strong>Site-wide switch:</strong>
+                <span id="switch-status" role="status" aria-live="polite">Reading <code class="inline-code">firebase/brief-intake.json</code>…</span>
+              </div>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>B. Organizer Sign-In</h3>
+              <div class="controls-row">
+                <div class="field">
+                  <label for="auth-email-input">Organizer email</label>
+                  <input type="email" id="auth-email-input" autocomplete="username" placeholder="organizer@example.org">
+                </div>
+                <div class="field">
+                  <label for="auth-password-input">Password</label>
+                  <input type="password" id="auth-password-input" autocomplete="current-password">
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" id="signin-email-btn" class="btn-primary">Sign In (Email)</button>
+                <button type="button" id="signin-google-btn" class="btn-secondary">Sign In with Google</button>
+                <button type="button" id="signout-btn" class="btn-secondary-sm" hidden>Sign Out</button>
+              </div>
+
+              <div id="auth-status-box" class="notice-box" role="status" aria-live="polite">
+                <span>Not connected to Firebase.</span>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" id="fetch-signals-btn" class="btn-primary" disabled>Fetch Signals from Firestore</button>
+                <button type="button" id="fetch-more-btn" class="btn-secondary" disabled>Fetch the Next 200</button>
+              </div>
+              <p class="hint">Signals come oldest first, <span id="fetch-page-size">200</span> at a time, so the ones nearest the 12-month limit are reviewed first.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 2: One signal at a time -->
+        <section class="panel" aria-labelledby="triage-heading">
+          <h2 id="triage-heading">2. Review One Signal at a Time</h2>
+          <p class="panel-lead">
+            Each signal is a brief, a state, a kind, an optional public link and an optional note of up to 500 characters. The sender is a stranger: treat the link as untrusted, and treat the note as private.
+          </p>
+
+          <div class="kpi-grid" aria-label="Signal queue counters">
+            <div class="kpi-card">
+              <span class="kpi-label">To Review</span>
+              <span id="kpi-review" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">On Hold</span>
+              <span id="kpi-held" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Contact Details Found</span>
+              <span id="kpi-contact" class="kpi-value">0</span>
+            </div>
+            <div id="kpi-retention-card" class="kpi-card">
+              <span class="kpi-label">Nearing or Past 12 Months</span>
+              <span id="kpi-retention" class="kpi-value">0</span>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            <strong>What each action does:</strong>
+            <ol class="policy-list">
+              <li><strong>Promote</strong> keeps a stripped draft on this computer for the public receipt form, then deletes the signal from Firestore. It stays off until you click Strip Contact Details and confirm you have read the link and the note.</li>
+              <li><strong>Hold</strong> counts the signal for its state and leaves it in Firestore. The hold is recorded on this computer only.</li>
+              <li><strong>Delete</strong> removes the signal from Firestore. Use it for spam, abuse, a brief or state this checkout does not know, and anything past 12 months.</li>
+              <li><strong>A Firestore delete cannot be taken back.</strong> So Promote and Delete wait <span id="delete-delay-seconds">8</span> seconds before the delete is sent, and Undo cancels it in that time. After that the signal is gone for good.</li>
+            </ol>
+          </div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="queue-filter-select">View</label>
+              <select id="queue-filter-select">
+                <option value="review">To review (not on hold)</option>
+                <option value="held">On hold</option>
+                <option value="contact">Contact details found</option>
+                <option value="unknown">Unknown brief, state or kind</option>
+                <option value="retention">Nearing or past 12 months</option>
+              </select>
+            </div>
+            <p id="queue-counter" class="status-line" role="status" aria-live="polite">Not signed in</p>
+          </div>
+
+          <div id="lists-warning" class="notice-box" data-tone="warn" role="status" hidden>
+            <strong>The lists of briefs and states could not be loaded.</strong>
+            <span>This desk reads <code class="inline-code">public/catalog.json</code> and <code class="inline-code">public/coverage.json</code> to tell a real brief or state from a made-up one. Hold and Promote stay off until it can. Serve the page from the repository root and reload.</span>
+          </div>
+
+          <div id="signal-triage-wrap" class="tool-form-stack">
+            <div id="signal-card" class="signal-card" aria-live="polite">
+              <p class="status-line">Sign in with an organizer account in panel 1, then fetch signals.</p>
+            </div>
+
+            <div class="triage-actions" role="group" aria-label="Actions for the signal shown">
+              <button type="button" id="btn-promote" class="btn-primary" disabled>Promote <kbd class="key-hint" hidden>P</kbd></button>
+              <button type="button" id="btn-hold" class="btn-secondary" disabled>Hold <kbd class="key-hint" hidden>H</kbd></button>
+              <button type="button" id="btn-undo" class="btn-secondary" disabled>Undo <kbd class="key-hint" hidden>Z</kbd></button>
+              <button type="button" id="btn-delete" class="btn-danger" disabled>Delete <kbd class="key-hint" hidden>D</kbd></button>
+            </div>
+
+            <div id="pending-delete-box" class="notice-box" data-tone="warn" role="status" aria-live="polite" hidden>
+              <strong id="pending-delete-text"></strong>
+              <span id="pending-delete-countdown"></span>
+              <div class="btn-row">
+                <button type="button" id="pending-undo-btn" class="btn-secondary">Undo: Keep This Signal</button>
+              </div>
+            </div>
+
+            <div id="triage-feedback" class="notice-box" role="status" aria-live="polite" hidden></div>
+
+            <label class="check-row">
+              <input type="checkbox" id="shortcuts-toggle">
+              <span>Turn on single-key shortcuts: <kbd>P</kbd> promote, <kbd>H</kbd> hold, <kbd>D</kbd> delete, <kbd>Z</kbd> undo. They work only while focus is inside this panel, never while you type in a field.</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Panel 3: Internal tally and the desk file -->
+        <section class="panel" aria-labelledby="tally-heading">
+          <h2 id="tally-heading">3. Internal Tally by State and the Desk File</h2>
+          <p class="panel-lead">
+            <strong>Internal prioritization only. Never public.</strong> These counts help decide which state to research next. They never go on the site, into <code class="inline-code">public/coverage.json</code>, into a brief or into a message to a lawmaker.
+          </p>
+
+          <div class="notice-box">
+            <strong>Holds, counts and drafts stay on this computer.</strong>
+            <span>Nothing in this panel or the next is written to Firestore or sent anywhere. It lives in this browser tab until you save the desk file. Save it to <code class="inline-code">.local/exports/</code> before you close the tab and load it again next time. A second reviewer on another computer does not see your holds unless you pass them the file privately.</span>
+          </div>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="desk-file-input">Load a saved desk file (<code class="inline-code">draft-signals-desk-YYYY-MM-DD.json</code>)</label>
+              <input type="file" id="desk-file-input" accept=".json,application/json">
+            </div>
+            <div class="btn-row">
+              <button type="button" id="export-desk-btn" class="btn-secondary">Save Desk File (JSON)</button>
+            </div>
+          </div>
+          <p id="desk-file-status" class="status-line" role="status" aria-live="polite">No desk file loaded. Start fresh, or load the one you saved last time.</p>
+
+          <div id="gone-holds-box" class="notice-box" data-tone="warn" hidden>
+            <span id="gone-holds-text"></span>
+            <div class="btn-row">
+              <button type="button" id="settle-holds-btn" class="btn-secondary-sm">Count Them as Aged Out</button>
+            </div>
+          </div>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tally-heading">
+            <table class="desk-table">
+              <thead>
+                <tr>
+                  <th scope="col">State</th>
+                  <th scope="col">Brief</th>
+                  <th scope="col" class="num">On hold</th>
+                  <th scope="col" class="num">Promoted</th>
+                  <th scope="col" class="num">Aged out</th>
+                  <th scope="col" class="num">Pull</th>
+                  <th scope="col" class="num">Rejected</th>
+                </tr>
+              </thead>
+              <tbody id="tally-body">
+                <tr><td colspan="7">Nothing counted yet. Hold, promote or delete a signal, or load a saved desk file.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">Pull is on hold plus promoted plus aged out: the signals a reviewer judged to be real. Rejected signals are counted apart and add nothing to it.</p>
+        </section>
+
+        <!-- Panel 4: Stripped receipt drafts -->
+        <section class="panel" aria-labelledby="drafts-heading">
+          <h2 id="drafts-heading">4. Stripped Receipt Drafts</h2>
+          <p class="panel-lead">
+            A promoted signal leaves a draft here: the stripped link and note, with no sender. The public receipt form needs a company name and the source's exact wording, so open the source yourself and add them on GitHub. The stripped note is never sent to GitHub.
+          </p>
+
+          <div class="controls-row">
+            <div class="field">
+              <label for="draft-select">Draft</label>
+              <select id="draft-select" disabled>
+                <option value="">No drafts yet</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <a id="draft-issue-link" class="btn-primary" target="_blank" rel="noopener noreferrer" hidden>Open the GitHub Receipt Form</a>
+              <button type="button" id="draft-remove-btn" class="btn-secondary-sm" disabled>Remove This Draft</button>
+            </div>
+          </div>
+
+          <pre id="draft-preview" class="code-pre signal-draft-preview" tabindex="0" aria-label="Receipt draft">Promote a signal to draft a receipt. A draft holds the stripped link and note only.</pre>
+          <p id="draft-status" class="status-line" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--tool">
+    <div class="section-container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a class="masthead-brand-link" href="../public/index.html" aria-label="Labor Ethics home">
+            <span class="seal-mark" aria-hidden="true">
+              <img src="../public/logo.svg" width="25" height="25" alt="" decoding="async">
+            </span>
+            <span class="masthead-title">LABOR ETHICS</span>
+          </a>
+          <span class="masthead-sep" aria-hidden="true">/</span>
+          <span class="masthead-sub">LOCAL ORGANIZER TOOL</span>
+        </div>
+        <p class="footer-headline">Local-only review of the notes sent from brief pages.</p>
+        <p class="footer-note">Never deploy <code class="inline-code">tools/</code> to a public host.</p>
+      </div>
+      <nav class="footer-groups" aria-label="Footer">
+        <div class="footer-col">
+          <h2 class="footer-col-title">Local Tools</h2>
+          <ul class="footer-links">
+            <li><a href="./index.html">Organizer Hub</a></li>
+            <li><a href="./manage-submissions.html">Submissions Desk</a></li>
+            <li><a href="./manage-volunteers.html">Volunteer Desk</a></li>
+            <li><a href="./manage-signals.html" aria-current="page">Signals Desk</a></li>
+            <li><a href="./browse-campaigns.html">Campaign Browser</a></li>
+            <li><a href="../public/index.html">Public Hub Preview</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-col-title">Docs &amp; Code</h2>
+          <ul class="footer-links">
+            <li><a href="../docs/FIREBASE_SETUP.md">Firebase Runbook</a></li>
+            <li><a href="../docs/DEVELOPERS.md">Developers Guide</a></li>
+            <li><a href="../docs/CHAPTER_AGREEMENT.md">Chapter Agreement</a></li>
+            <li><a href="../SECURITY.md">Security Policy</a></li>
+            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="./manage-signals.mjs"></script>
+</body>
+</html>

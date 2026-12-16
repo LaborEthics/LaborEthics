@@ -1975,6 +1975,18 @@ input[type="file"]::file-selector-button:hover {
   background-color: var(--paper-white);
 }
 
+/* The no-login form and its receipt, which dossier.js builds inside the sheet when the page's
+   intake mode is "firebase". The form's own gap spaces its rows, and the receipt heading sits
+   one level below the sheet heading. */
+.signal-sheet .form-stack > .signal-state-echo {
+  margin: 0;
+}
+
+.signal-sheet .receipt-head h4 {
+  margin: 0;
+  font-size: var(--text-card-title);
+}
+
 /* Band 4: evidence as two-column hairline rows, who on the left and what on the right. */
 .evidence-rows {
   margin: 0;

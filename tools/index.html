@@ -63,10 +63,10 @@
         <section class="panel" aria-labelledby="desks-heading">
           <h2 id="desks-heading">1. Local Organizer Desks</h2>
           <p class="panel-lead">
-            All three browser desks work offline with local JSON exports or live against your Firebase project with an <code class="inline-code">admin: true</code> organizer account.
+            The submissions and volunteer desks work offline with local JSON exports or live against your Firebase project with an <code class="inline-code">admin: true</code> organizer account. The signals desk works live only, and the pack inspector needs no Firebase at all.
           </p>
 
-          <div class="controls-row controls-row--three">
+          <div class="desk-grid-two">
             <div class="tool-form-stack">
               <h3>Submissions, Redaction &amp; Erasure</h3>
               <p class="panel-lead">
@@ -84,6 +84,16 @@
               </p>
               <div class="btn-row">
                 <a class="btn-primary" href="./manage-volunteers.html">Open Volunteer Desk</a>
+              </div>
+            </div>
+
+            <div class="tool-form-stack">
+              <h3>Signals From Brief Pages</h3>
+              <p class="panel-lead">
+                Review the private <code class="inline-code">draftSignals</code> notes visitors send without a login from a brief page, one at a time: strip contact details and promote one to a receipt draft, hold it, or delete it. Flags anything nearing 12 months (<code class="inline-code">NEARING 12M</code>) and keeps an internal tally by state that never goes public.
+              </p>
+              <div class="btn-row">
+                <a class="btn-primary" href="./manage-signals.html">Open Signals Desk</a>
               </div>
             </div>
 
@@ -121,6 +131,9 @@
               <strong>Campaign Petition Retention (<code class="inline-code">submissions</code> &amp; <code class="inline-code">evidence/</code>):</strong> Export PII-free district totals and delete all signer names, emails, notes, and original screenshots by the campaign's published close date (New York: <strong>December 31, 2027</strong>). Turn off Storage 7-day soft-delete and keep Firestore PITR and scheduled backups off so deletes are permanent.
             </li>
             <li>
+              <strong>Brief-Page Signal Retention (<code class="inline-code">draftSignals</code>):</strong> A signal is deleted from Firestore when it is promoted or rejected in <a href="./manage-signals.html">Signals Desk</a>, and only counts are kept. Anything untriaged or on hold is deleted once it is <strong>12 months (365 days)</strong> old. Holds, the tally and stripped drafts live in the desk file under <code class="inline-code">.local/exports/</code>, never in Firestore and never on a public page.
+            </li>
+            <li>
               <strong>Volunteer Retention (<code class="inline-code">volunteers</code>):</strong> Unmatched or inactive volunteer signups older than <strong>12 months (365 days)</strong> are flagged <code class="inline-code">PAST 12M</code> in <a href="./manage-volunteers.html">Volunteer Desk</a> and should be deleted promptly.
             </li>
             <li>
@@ -147,6 +160,7 @@
               <h3>Confirm Public Read Denial (All Must Print 403)</h3>
               <pre class="code-pre">curl -s -o /dev/null -w "%{http_code}\n" "https://firestore.googleapis.com/v1/projects/&lt;YOUR_PROJECT_ID&gt;/databases/(default)/documents/submissions"
 curl -s -o /dev/null -w "%{http_code}\n" "https://firestore.googleapis.com/v1/projects/&lt;YOUR_PROJECT_ID&gt;/databases/(default)/documents/volunteers"
+curl -s -o /dev/null -w "%{http_code}\n" "https://firestore.googleapis.com/v1/projects/&lt;YOUR_PROJECT_ID&gt;/databases/(default)/documents/draftSignals"
 curl -s -o /dev/null -w "%{http_code}\n" "https://firebasestorage.googleapis.com/v0/b/&lt;YOUR_BUCKET&gt;/o?prefix=evidence/"</pre>
             </div>
 
@@ -163,7 +177,7 @@ node scripts/set_admin_claim.mjs --project &lt;YOUR_PROJECT_ID&gt; --email organ
         <section class="panel" aria-labelledby="emergency-heading">
           <h2 id="emergency-heading">4. Emergency Spam / Write-Flood Playbook</h2>
           <p class="panel-lead">
-            Because public petition and volunteer intake require zero user accounts, use this two-step response if scripted API writes occur on a Blaze project.
+            Because public petition, volunteer and brief-page signal intake require zero user accounts, use this two-step response if scripted API writes occur on a Blaze project.
           </p>
 
           <div class="desk-grid-two">
@@ -171,6 +185,7 @@ node scripts/set_admin_claim.mjs --project &lt;YOUR_PROJECT_ID&gt; --email organ
               <h3>Step A: Pause Database Intake at Both Layers</h3>
               <ol class="policy-list">
                 <li><strong>Keep lawmaker email live for visitors:</strong> Switch <code class="inline-code">&lt;meta name="intake-mode" content="static"&gt;</code> on affected HTML and redeploy Hosting (do not commit hand-edits to compiled <code class="inline-code">public/&lt;st&gt;/&lt;slug&gt;/index.html</code>; persist a long pause via <code class="inline-code">states/us-&lt;st&gt;.json</code> + <code class="inline-code">scripts/sync_campaigns.mjs --write</code>).</li>
+                <li><strong>Brief-page signals have one switch for every brief page:</strong> Set <code class="inline-code">"mode": "static"</code> in <code class="inline-code">firebase/brief-intake.json</code>, run <code class="inline-code">node scripts/sync_campaigns.mjs --write</code>, and redeploy Hosting. Visitors are then sent to the public GitHub form. Also set <code class="inline-code">allow create: if false;</code> on <code class="inline-code">draftSignals</code> in <code class="inline-code">firebase/firestore.rules</code> and deploy rules.</li>
                 <li><strong>And lock the Firebase write endpoints:</strong> Temporarily set <code class="inline-code">allow create: if false;</code> in the project's <code class="inline-code">firestore.rules</code> and <code class="inline-code">storage.rules</code> (or chapter <code class="inline-code">firebase/chapters/&lt;st&gt;-&lt;slug&gt;.*.rules</code>, without committing) and deploy rules—HTML <code class="inline-code">static</code> mode alone does not block direct REST API scripts.</li>
               </ol>
               <pre class="code-pre">npx -y firebase-tools@latest deploy --only hosting --project &lt;YOUR_PROJECT_ID&gt;
@@ -214,6 +229,7 @@ npx -y firebase-tools@latest deploy --only firestore:rules,storage --project &lt
             <li><a href="./index.html" aria-current="page">Organizer Hub</a></li>
             <li><a href="./manage-submissions.html">Submissions Desk</a></li>
             <li><a href="./manage-volunteers.html">Volunteer Desk</a></li>
+            <li><a href="./manage-signals.html">Signals Desk</a></li>
             <li><a href="./browse-campaigns.html">Campaign Browser</a></li>
             <li><a href="../public/index.html">Public Hub Preview</a></li>
           </ul>

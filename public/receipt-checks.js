@@ -33,6 +33,9 @@
    Every link is listed as typed, minus trailing sentence punctuation, and sits in exactly one
    of the four link lists.
 
+   storableHttpsUrl(value, maxLength) returns one https:// address in the plain-ASCII form a
+   write-only intake stores, or '' when the value cannot be written that way.
+
    The patterns are written for short form fields. Cap the input length before calling these
    functions with text from an untrusted sender. */
 
@@ -70,6 +73,18 @@ const ELLIPSIS = /\.\.\.|…/;
 /* Reserved for examples (RFC 2606), so an address there belongs to nobody. */
 const DEFAULT_EXEMPT_EMAIL_DOMAINS = ['example.org'];
 
+/* The form a link takes when a write-only intake stores it: one https:// address in plain
+   ASCII. A host name of letters, digits, dots and hyphens, an optional port, then an optional
+   path, query or fragment of printable ASCII other than the double quote, angle brackets,
+   backtick and backslash. No whitespace of any kind, no control or direction-override
+   characters, no markup, and no "user@" part in front of the host.
+   The security rules for that intake hold the same pattern, character for character, in
+   isEmptyOrHttpsUrl() (firebase/firestore.rules). tests/test_receipt_checks.mjs compares the
+   two, so change both in one edit. */
+export const STORED_HTTPS_URL_PATTERN = '^https://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?([/?#][!#-;=?-\\[\\]-_a-~]*)?$';
+export const STORED_HTTPS_URL_MAX_LENGTH = 500;
+const STORED_HTTPS_URL = new RegExp(STORED_HTTPS_URL_PATTERN);
+
 const asText = (value) => String(value || '');
 
 function exemptEmailDomains(options) {
@@ -104,6 +119,19 @@ export function hasUnsafeMarkup(value) {
    the source's own wording, so warn the contributor rather than refuse the excerpt. */
 export function hasEllipsisSplice(value) {
   return ELLIPSIS.test(asText(value));
+}
+
+/* Returns `value` as one https:// address in the stored form described above, or '' when it
+   is not a full https:// address or cannot be written in that form within maxLength.
+   Parsing the address already writes spaces, quote marks, angle brackets and any character
+   outside ASCII as percent-escapes and an international host name in its ASCII form; the two
+   characters it can leave behind are escaped here. Like safeHttpsUrl(), it checks the form of
+   one address only: inspect() is what reports shorteners and profile links. */
+export function storableHttpsUrl(value, maxLength = STORED_HTTPS_URL_MAX_LENGTH) {
+  const normalized = safeHttpsUrl(asText(value).trim());
+  if (!normalized) return '';
+  const escaped = normalized.replace(/[`\\]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
+  return escaped.length <= maxLength && STORED_HTTPS_URL.test(escaped) ? escaped : '';
 }
 
 /* Sorts every link, email address and phone number found in `text` and lists what the

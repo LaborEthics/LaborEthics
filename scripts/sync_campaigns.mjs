@@ -8,7 +8,12 @@
    Usage from repository root:
      node scripts/sync_campaigns.mjs --from <campaigns-repo-dir> --write [--routing-mode path|subdomain]
      node scripts/sync_campaigns.mjs --check
-     node scripts/sync_campaigns.mjs --from <campaigns-repo-dir> --check [--routing-mode path|subdomain] */
+     node scripts/sync_campaigns.mjs --from <campaigns-repo-dir> --check [--routing-mode path|subdomain]
+     node scripts/sync_campaigns.mjs --write
+
+   --write without --from rebuilds every generated file from the committed snapshot. It pulls in
+   no new brief data, so it is the way to apply a change made on this side only, such as the
+   brief-page intake switch in firebase/brief-intake.json (an emergency pause uses it). */
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -29,6 +34,13 @@ const SYNC_ACTIVE_START = '<!-- sync:active-campaigns:start -->';
 const SYNC_ACTIVE_END = '<!-- sync:active-campaigns:end -->';
 const SYNC_DRAFTS_START = '<!-- sync:drafts-ledger:start -->';
 const SYNC_DRAFTS_END = '<!-- sync:drafts-ledger:end -->';
+
+export const BRIEF_INTAKE_FILE = 'firebase/brief-intake.json';
+export const BRIEF_INTAKE_MODES = ['static', 'firebase'];
+const BRIEF_INTAKE_KEYS = ['schemaVersion', 'about', 'mode', 'firebaseConfig'];
+// A brief page sits at public/drafts/<slug>/index.html, so its config path climbs two folders
+// to the site root and then names a .js or .mjs file somewhere inside public/.
+const BRIEF_FIREBASE_CONFIG_RE = /^\.\.\/\.\.\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.m?js$/;
 
 function loadModuleFromRoot(rootDir, ...relParts) {
   const full = join(rootDir, ...relParts);
@@ -114,6 +126,60 @@ function getOfficialProjectId(rootDir) {
     if (match && match[1].trim()) return match[1].trim();
   }
   return '';
+}
+
+/* The site-wide switch for the signal form on brief pages (docs/PARTICIPATION.md section 10).
+   One tracked file sets <meta name="intake-mode"> on every /drafts/<slug>/ page at once, so
+   the form can be turned on, or paused, without touching a brief.
+
+     "static"   The page hands off to the public receipt form on GitHub and loads no database
+                code. This is the answer when the file is missing, so a fork that deleted
+                firebase/ needs to do nothing.
+     "firebase" The page shows the no-login form and writes to the draftSignals collection of
+                the project named by "firebaseConfig". That has to be the project the root
+                firebase/firestore.rules are deployed to, so the path is checked here: the
+                file must exist, name a project, and name the same project as the official
+                campaign page when there is one. */
+export function readBriefIntake(rootDir, officialProjectId = '') {
+  const full = join(rootDir, ...BRIEF_INTAKE_FILE.split('/'));
+  if (!existsSync(full)) return { mode: 'static', firebaseConfig: '' };
+
+  const raw = readJson(full, BRIEF_INTAKE_FILE);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error(`${BRIEF_INTAKE_FILE} must be a JSON object.`);
+  }
+  const unknown = Object.keys(raw).filter((key) => !BRIEF_INTAKE_KEYS.includes(key));
+  if (unknown.length) {
+    throw new Error(`${BRIEF_INTAKE_FILE} has unknown key(s): ${unknown.join(', ')}.`);
+  }
+  if (raw.schemaVersion !== 1) {
+    throw new Error(`${BRIEF_INTAKE_FILE} schemaVersion must be 1 (got ${JSON.stringify(raw.schemaVersion)}).`);
+  }
+  if (!BRIEF_INTAKE_MODES.includes(raw.mode)) {
+    throw new Error(`${BRIEF_INTAKE_FILE} mode must be "static" or "firebase" (got ${JSON.stringify(raw.mode)}).`);
+  }
+  if (raw.about !== undefined && typeof raw.about !== 'string') {
+    throw new Error(`${BRIEF_INTAKE_FILE} about must be text.`);
+  }
+  const firebaseConfig = raw.firebaseConfig === undefined ? '' : raw.firebaseConfig;
+  if (typeof firebaseConfig !== 'string' || (firebaseConfig && !BRIEF_FIREBASE_CONFIG_RE.test(firebaseConfig))) {
+    throw new Error(`${BRIEF_INTAKE_FILE} firebaseConfig must be a path such as "../../volunteer/firebase-config.js": two folders up from a brief page, then a .js or .mjs file inside public/.`);
+  }
+  if (raw.mode === 'static') return { mode: 'static', firebaseConfig };
+
+  if (!firebaseConfig) {
+    throw new Error(`${BRIEF_INTAKE_FILE} mode "firebase" needs a firebaseConfig path.`);
+  }
+  const cfgRel = `public/${firebaseConfig.slice('../../'.length)}`;
+  const cfgFull = join(rootDir, ...cfgRel.split('/'));
+  if (!existsSync(cfgFull)) {
+    throw new Error(`Refusing firebase intake on brief pages: missing ${cfgRel}.`);
+  }
+  const projectId = extractProjectIdFromConfigJs(readFileSync(cfgFull, 'utf8'), cfgRel);
+  if (officialProjectId && projectId !== officialProjectId) {
+    throw new Error(`Refusing firebase intake on brief pages: ${cfgRel} names another project than the official campaign page. Signals belong on the hub project, where the root firebase/firestore.rules are deployed.`);
+  }
+  return { mode: 'firebase', firebaseConfig };
 }
 
 function readGitCommit(dir) {
@@ -1714,7 +1780,7 @@ export function computePromotionChecklist({ item, pack, decisions = [] }) {
    (docs/PARTICIPATION.md §9), laid out as flat alternating bands. Built only from reviewed,
    validated pack data with every value escaped. The page is complete without scripts;
    public/dossier.js reads the embedded JSON block to add the state picker. */
-function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode, parseDecisionRecordPath = () => null }) {
+function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode, parseDecisionRecordPath = () => null, intake = { mode: 'static', firebaseConfig: '' } }) {
   const slug = item.slug;
   const stage = item.stage;
   const liveStates = item.rollout?.liveStates || [];
@@ -2068,6 +2134,10 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
     routingMode
   });
   const licenseLabel = item.license === 'CC0-1.0' ? 'CC0 1.0' : item.license;
+  // Set for every brief page at once by firebase/brief-intake.json; public/dossier.js reads both.
+  const firebaseMetaLine = intake.mode === 'firebase'
+    ? `  <meta name="firebase-config" content="${escapeHtml(intake.firebaseConfig)}">\n`
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -2081,7 +2151,8 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   <meta name="campaign-slug" content="${escapeHtml(slug)}">
   <meta name="campaign-stage" content="${escapeHtml(stage)}">
   <meta name="discussion-provider" content="none">
-  <link rel="icon" href="../../favicon.ico" sizes="32x32">
+  <meta name="intake-mode" content="${escapeHtml(intake.mode)}">
+${firebaseMetaLine}  <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
   <link rel="icon" href="../../favicon-48x48.png" type="image/png" sizes="48x48">
   <link rel="icon" href="../../favicon-32x32.png" type="image/png" sizes="32x32">
@@ -2170,10 +2241,6 @@ export async function syncCampaigns({
   if (routingMode !== null && !ROUTING_MODES.includes(routingMode)) {
     throw new Error(`Invalid --routing-mode "${routingMode}"; expected "path" or "subdomain".`);
   }
-  if (write && !fromDir) {
-    throw new Error('--write requires --from <campaigns-repo-dir>.');
-  }
-
   const campaignMod = await loadModuleFromRoot(absRoot, 'public', 'campaign.js');
   const regionMod = await loadModuleFromRoot(absRoot, 'public', 'region.js');
   const chaptersMod = await loadModuleFromRoot(absRoot, 'public', 'chapters.js');
@@ -2213,6 +2280,7 @@ export async function syncCampaigns({
   }
   const coverageByCode = new Map(coverage.regions.map((r) => [r.code, r]));
   const officialProjectId = getOfficialProjectId(absRoot);
+  const briefIntake = readBriefIntake(absRoot, officialProjectId);
 
   const regionPacksCache = new Map();
   const loadRegionPack = (regionCode) => {
@@ -2532,7 +2600,8 @@ export async function syncCampaigns({
       regionNames: dossierRegionNames,
       singleLive,
       routingMode: effectiveRoutingMode,
-      parseDecisionRecordPath: validators.parseDecisionRecordPath
+      parseDecisionRecordPath: validators.parseDecisionRecordPath,
+      intake: briefIntake
     }));
     compiledDossierRelPaths.add(relDossier);
   }
@@ -2598,7 +2667,8 @@ export async function syncCampaigns({
       written: [...expectedFiles.keys()].sort(),
       removed: staleFiles.sort(),
       catalogCount: catalogItems.length,
-      liveCount: liveRollouts.length
+      liveCount: liveRollouts.length,
+      briefIntakeMode: briefIntake.mode
     };
   }
 
@@ -2617,7 +2687,8 @@ export async function syncCampaigns({
     ok: drifted.length === 0,
     drifted: drifted.sort(),
     catalogCount: catalogItems.length,
-    liveCount: liveRollouts.length
+    liveCount: liveRollouts.length,
+    briefIntakeMode: briefIntake.mode
   };
 }
 
@@ -2657,7 +2728,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const opts = parseCliArgs(process.argv.slice(2));
     const result = await syncCampaigns(opts);
     if (opts.write) {
-      console.log(`Synced ${result.catalogCount} campaign(s) (${result.liveCount} live state page(s)); wrote ${result.written.length} file(s).`);
+      console.log(`Synced ${result.catalogCount} campaign(s) (${result.liveCount} live state page(s)); wrote ${result.written.length} file(s). Brief-page intake: ${result.briefIntakeMode}.`);
       if (result.removed.length) console.log(`Removed stale files: ${result.removed.join(', ')}`);
       process.exit(0);
     }
@@ -2665,7 +2736,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.error(`Campaign sync check failed; out-of-sync file(s):\n  - ${result.drifted.join('\n  - ')}`);
       process.exit(1);
     }
-    console.log(`Campaign sync check passed (${result.catalogCount} campaign(s), ${result.liveCount} live state page(s)).`);
+    console.log(`Campaign sync check passed (${result.catalogCount} campaign(s), ${result.liveCount} live state page(s); brief-page intake: ${result.briefIntakeMode}).`);
     process.exit(0);
   } catch (err) {
     console.error(`sync_campaigns error: ${err.message}`);

@@ -2198,7 +2198,7 @@
                   </div>
                   <code class="sg-specimen-id">brief-dossier</code>
                 </div>
-                <p class="sg-specimen-desc">Parts of a compiled <code class="inline-code">/drafts/&lt;slug&gt;/</code> page: path-to-launch tracker, numbered asks, state readout beside the share panel, evidence rows, open questions, the computed launch checklist, and the discussion strip.</p>
+                <p class="sg-specimen-desc">Parts of a compiled <code class="inline-code">/drafts/&lt;slug&gt;/</code> page: path-to-launch tracker, numbered asks, state readout beside the share panel (shown twice: as a hand-off link, and as the no-login form with its receipt that <code class="inline-code">dossier.js</code> builds), evidence rows, open questions, the computed launch checklist, and the discussion strip.</p>
                 <div class="sg-specimen-canvas">
                   <ol class="dossier-stages" aria-label="Path to launch">
                     <li class="dossier-stage" data-state="done"><span class="dossier-stage-num">01 · Done</span><span class="dossier-stage-label">Scoping</span><span class="dossier-stage-desc">Specimen step</span></li>
@@ -2231,6 +2231,57 @@
                       <p class="signal-privacy-note">Illustrative note saying where the form goes and what becomes public.</p>
                       <p class="signal-state-echo">Illustrative line saying what the form asks for.</p>
                       <a class="btn-primary" href="#specimen-brief-dossier"><span>Specimen Action</span></a>
+                    </aside>
+                  </div>
+                  <div class="state-signal-split">
+                    <div>
+                      <div class="state-readout" data-status="open">
+                        <h4>Specimen State Is Open for This Brief</h4>
+                        <p>Illustrative line saying no team has launched here yet.</p>
+                      </div>
+                    </div>
+                    <aside class="signal-sheet" aria-labelledby="sg-signal-form-heading">
+                      <h4 id="sg-signal-form-heading">Hit This in Your State?</h4>
+                      <p class="signal-privacy-note">Illustrative note saying who reads a note and what never appears on the site.</p>
+                      <div class="form-stack">
+                        <p class="signal-state-echo">State: <strong>Specimen State (SS)</strong></p>
+                        <fieldset class="choice-fieldset">
+                          <legend class="choice-legend">What happened? <span class="req-mark" aria-hidden="true">*</span></legend>
+                          <div class="choice-list">
+                            <div class="choice-row">
+                              <input type="radio" id="sg-signal-kind-one" name="sg-signal-kind" value="one">
+                              <label class="choice-label" for="sg-signal-kind-one"><strong>Specimen choice one</strong><span>Illustrative detail.</span></label>
+                            </div>
+                            <div class="choice-row">
+                              <input type="radio" id="sg-signal-kind-two" name="sg-signal-kind" value="two">
+                              <label class="choice-label" for="sg-signal-kind-two"><strong>Specimen choice two</strong><span>Illustrative detail.</span></label>
+                            </div>
+                          </div>
+                        </fieldset>
+                        <div class="field">
+                          <label for="sg-signal-url">Public link (optional)</label>
+                          <span class="hint" id="sg-signal-url-hint">Illustrative hint naming the kind of link.</span>
+                          <input type="text" id="sg-signal-url" inputmode="url" autocomplete="off" placeholder="https://" aria-describedby="sg-signal-url-hint">
+                        </div>
+                        <div class="field">
+                          <label for="sg-signal-note">Short note (optional)</label>
+                          <span class="hint" id="sg-signal-note-hint">Illustrative hint saying what to leave out.</span>
+                          <textarea id="sg-signal-note" rows="3" maxlength="500" aria-describedby="sg-signal-note-hint sg-signal-note-count"></textarea>
+                          <span class="hint" id="sg-signal-note-count">0 of 500 characters</span>
+                        </div>
+                        <p class="submit-error" role="alert">Illustrative error naming what to fix.</p>
+                        <button type="button" class="btn-primary"><span>Specimen Action</span></button>
+                      </div>
+                      <div class="submission-receipt" role="status" aria-live="polite">
+                        <div class="receipt-head">
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15"/><path d="M6 10.2l2.6 2.6L14.2 7"/></svg>
+                          <h5>Specimen Receipt</h5>
+                        </div>
+                        <p>Illustrative confirmation shown in place of the form.</p>
+                        <div class="receipt-actions">
+                          <button type="button" class="btn-secondary-sm">Specimen Action</button>
+                        </div>
+                      </div>
                     </aside>
                   </div>
                   <ul class="evidence-rows">
@@ -2331,6 +2382,57 @@
     &lt;p class="signal-privacy-note"&gt;Illustrative note saying where the form goes and what becomes public.&lt;/p&gt;
     &lt;p class="signal-state-echo"&gt;Illustrative line saying what the form asks for.&lt;/p&gt;
     &lt;a class="btn-primary" href="#specimen"&gt;&lt;span&gt;Specimen Action&lt;/span&gt;&lt;/a&gt;
+  &lt;/aside&gt;
+&lt;/div&gt;
+&lt;div class="state-signal-split"&gt;
+  &lt;div&gt;
+    &lt;div class="state-readout" data-status="open"&gt;
+      &lt;h3&gt;Specimen State Is Open for This Brief&lt;/h3&gt;
+      &lt;p&gt;Illustrative line saying no team has launched here yet.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;aside class="signal-sheet" aria-labelledby="specimen-signal-form-heading"&gt;
+    &lt;h3 id="specimen-signal-form-heading"&gt;Hit This in Your State?&lt;/h3&gt;
+    &lt;p class="signal-privacy-note"&gt;Illustrative note saying who reads a note and what never appears on the site.&lt;/p&gt;
+    &lt;form class="form-stack" novalidate&gt;
+      &lt;p class="signal-state-echo"&gt;State: &lt;strong&gt;Specimen State (SS)&lt;/strong&gt;&lt;/p&gt;
+      &lt;fieldset class="choice-fieldset"&gt;
+        &lt;legend class="choice-legend"&gt;What happened? &lt;span class="req-mark" aria-hidden="true"&gt;*&lt;/span&gt;&lt;/legend&gt;
+        &lt;div class="choice-list"&gt;
+          &lt;div class="choice-row"&gt;
+            &lt;input type="radio" id="specimen-signal-kind-one" name="specimen-signal-kind" value="one"&gt;
+            &lt;label class="choice-label" for="specimen-signal-kind-one"&gt;&lt;strong&gt;Specimen choice one&lt;/strong&gt;&lt;span&gt;Illustrative detail.&lt;/span&gt;&lt;/label&gt;
+          &lt;/div&gt;
+          &lt;div class="choice-row"&gt;
+            &lt;input type="radio" id="specimen-signal-kind-two" name="specimen-signal-kind" value="two"&gt;
+            &lt;label class="choice-label" for="specimen-signal-kind-two"&gt;&lt;strong&gt;Specimen choice two&lt;/strong&gt;&lt;span&gt;Illustrative detail.&lt;/span&gt;&lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/fieldset&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="specimen-signal-url"&gt;Public link (optional)&lt;/label&gt;
+        &lt;span class="hint" id="specimen-signal-url-hint"&gt;Illustrative hint naming the kind of link.&lt;/span&gt;
+        &lt;input type="text" id="specimen-signal-url" inputmode="url" autocomplete="off" placeholder="https://" aria-describedby="specimen-signal-url-hint"&gt;
+      &lt;/div&gt;
+      &lt;div class="field"&gt;
+        &lt;label for="specimen-signal-note"&gt;Short note (optional)&lt;/label&gt;
+        &lt;span class="hint" id="specimen-signal-note-hint"&gt;Illustrative hint saying what to leave out.&lt;/span&gt;
+        &lt;textarea id="specimen-signal-note" rows="3" maxlength="500" aria-describedby="specimen-signal-note-hint specimen-signal-note-count"&gt;&lt;/textarea&gt;
+        &lt;span class="hint" id="specimen-signal-note-count"&gt;0 of 500 characters&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;p class="submit-error" role="alert"&gt;Illustrative error naming what to fix.&lt;/p&gt;
+      &lt;button type="submit" class="btn-primary"&gt;&lt;span&gt;Specimen Action&lt;/span&gt;&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;div class="submission-receipt" role="status" aria-live="polite"&gt;
+      &lt;div class="receipt-head"&gt;
+        &lt;svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"&gt;&lt;rect x="2.5" y="2.5" width="15" height="15"/&gt;&lt;path d="M6 10.2l2.6 2.6L14.2 7"/&gt;&lt;/svg&gt;
+        &lt;h4 tabindex="-1"&gt;Specimen Receipt&lt;/h4&gt;
+      &lt;/div&gt;
+      &lt;p&gt;Illustrative confirmation shown in place of the form.&lt;/p&gt;
+      &lt;div class="receipt-actions"&gt;
+        &lt;button type="button" class="btn-secondary-sm"&gt;Specimen Action&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
   &lt;/aside&gt;
 &lt;/div&gt;
 &lt;ul class="evidence-rows"&gt;

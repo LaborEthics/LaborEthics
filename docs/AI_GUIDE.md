@@ -71,7 +71,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── volunteer/
 │   │   └── index.html                        # Forkable volunteer signup & state coverage board (/volunteer/)
 │   ├── drafts.js                             # /drafts/ ledger controller: state filter & per-row state readout (reads catalog.json & coverage.json)
-│   ├── dossier.js                            # /drafts/<slug>/ controller: state picker, readout & share panel (reads the page's embedded JSON block)
+│   ├── dossier.js                            # /drafts/<slug>/ controller: state picker, readout & share panel; no-login `draftSignals` form when intake-mode is `firebase`
 │   ├── state-ribbon.js                       # Pure-DOM state picker shared by drafts.js and dossier.js (ribbon, legend, select, ?region=)
 │   ├── receipt-checks.js                     # Pure ESM: shared checks for primary-source receipts (links, contacts, markup, ellipsis)
 │   ├── drafts/
@@ -107,10 +107,11 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── us-ny.config.json                     # Hand-written NY input config for build_us_region.py & build_us_bounds.py
 │
 ├── firebase/
-│   ├── firestore.rules                       # Write-only public `submissions` (`US-NY` official) & `volunteers` rules; admin-only read/delete
+│   ├── firestore.rules                       # Write-only public `submissions` (`US-NY` official), `volunteers` & `draftSignals` rules; admin-only read/delete
 │   ├── firestore.indexes.json                # Firestore composite index definitions
 │   ├── storage.rules                         # Write-only public PNG/JPEG/WebP upload rules (`US-NY` official); admin-only read/delete
 │   ├── storage.cors.json                     # Bucket CORS (GET from the local organizer desk only); applied with gcloud, not by firebase deploy
+│   ├── brief-intake.json                     # Site-wide switch: `intake-mode` of every /drafts/<slug>/ brief page (`static` default, or `firebase`)
 │   └── chapters/                             # Generated per-chapter `<st>-<slug>.{firestore,storage}.rules` bundles for chapter Firebase custody
 │
 ├── docs/                                     # Documentation, specs & public research
@@ -152,7 +153,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 11 Node unit/schema/sync suites
+│   ├── run_all.mjs                           # One-command runner for all 13 Node unit/schema/sync suites
 │   ├── test_design_system.mjs                # Node 18+ tests: token parity, contrast, CSS/HTML purity, a11y, components.json
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern & chapter isolation checks
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack, Scoping Pack, State Overlay & Catalog validators + anti-doxxing refusals
@@ -163,6 +164,8 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── test_coverage.mjs                     # Node 18+ tests: coverage pack schema, chapter sync, waitlist/status helpers
 │   ├── test_submission_packet.mjs            # Node 18+ tests: district packet rollups, PII scrubbing, 30-day erasure
 │   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, postal code→district join (NY + non-US), counts, CSV/HTML, CLI
+│   ├── test_receipt_checks.mjs               # Node 18+ tests: shared receipt checks against the case table; stored-link pattern equals firestore.rules
+│   ├── test_signal_desk.mjs                  # Node 18+ tests: signal review desk logic, desk file, text-only rendering & delete-then-count order
 │   ├── test_repo_hygiene.mjs                 # Node 18+ tests: no signer data, credentials, private notes or local paths tracked; fixtures synthetic
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
@@ -174,10 +177,12 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── index.html                            # Local-only organizer hub, retention/custody policies & emergency pause playbook (NEVER deploy)
 │   ├── browse-campaigns.html                 # Local-only organizer tool to search GitHub topics & inspect packs (NEVER deploy)
 │   ├── manage-submissions.html               # Local-only organizer desk: district packets, canvas redactor & 30-day erasure (NEVER deploy)
-│   ├── manage-submissions.css                # Scoped styles for tools/index.html, manage-submissions.html, and manage-volunteers.html
+│   ├── manage-submissions.css                # Scoped styles for tools/index.html, manage-submissions.html, manage-volunteers.html, and manage-signals.html
 │   ├── manage-submissions.mjs                # Browser ES module controller for manage-submissions.html
 │   ├── manage-volunteers.html                # Local-only organizer desk: volunteer triage, 12-month retention, erasure & coverage.json helper (NEVER deploy)
 │   ├── manage-volunteers.mjs                 # Browser ES module controller for manage-volunteers.html
+│   ├── manage-signals.html                   # Local-only organizer desk: one `draftSignals` note at a time; promote, hold, delayed delete, 12-month flags (NEVER deploy)
+│   ├── manage-signals.mjs                    # Browser ES module controller for manage-signals.html; its pure half is imported by tests/test_signal_desk.mjs
 │   ├── submission-packet.mjs                 # Pure ESM packet rollup, PII scrubber & erasure helper
 │   └── district-evidence/                    # Local-only, region-generic Node CLI: admin export → per-district briefing summary (NEVER deploy)
 │       ├── evidence.mjs                      # Pure ESM: read exports, join postal codes to districts via any region pack, count
@@ -346,6 +351,7 @@ Validated by `checkCampaignPack()`, `checkScopingPack()`, `checkStateOverlay()`,
 If NY (`operator: "official"`) or a state chapter (`operator: "chapter"`) uses `intake-mode="firebase"`, rules files work as a strict **write-only intake funnel**:
 
 - **Root rules (`firebase/firestore.rules` & `firebase/storage.rules`):** Deployed to the maintainer's NY/hub project and restricted exclusively to `operator: "official"` regions (`['US-NY']` for `submissions`, plus `volunteers` intake). **Never add outside state chapters (`US-OH`, etc.) to root `firebase/firestore.rules` or `storage.rules`.**
+- **Brief-page signals (`draftSignals`, hub-level intake like `volunteers`):** Written by `public/dossier.js` from `/drafts/<slug>/` only when `firebase/brief-intake.json` sets `"mode": "firebase"` (compiled into `<meta name="intake-mode">` and `<meta name="firebase-config">` on every brief page by `scripts/sync_campaigns.mjs`; `static` is the default and renders the GitHub hand-off). Exactly six fields (`campaign`, `region`, `kind`, `sourceUrl`, `note`, `createdAt`), a 20-character auto ID, and no name, email or upload. `campaign` and `region` are checked by shape through the collection's own helpers; `isValidRegion()` and `isValidCampaign()`, which guard the petition, are not used and not widened. The stored-link pattern lives twice, in `isEmptyOrHttpsUrl()` in the rules and in `STORED_HTTPS_URL_PATTERN` in `public/receipt-checks.js`; `tests/test_receipt_checks.mjs` fails if they differ. Reviewed in `tools/manage-signals.html`; holds, the tally and drafts stay in a local desk file, and no count is published.
 - **Federated chapter rules (`firebase/chapters/<st>-<slug>.{firestore,storage}.rules`):** For `operator: "chapter"` pages using `intake-mode="firebase"`, `scripts/sync_campaigns.mjs` requires `<meta name="firebase-config" content="../../<st>/<slug>/firebase-config.js">` with a `projectId` distinct from the official NY/hub project and emits an isolated rules bundle in `firebase/chapters/` for that state team's own Firebase project (`tests/test_region_pack.mjs` enforces `projectId` isolation).
 - **Public permissions:** `allow create` only, subject to full schema validation. `allow read, update, delete` are **denied** to public users (`read` and `delete` require `request.auth != null && ('admin' in request.auth.token) && request.auth.token.admin == true`; `update` is `if false`).
 - **Firestore `submissions/{submissionId}` fields (`firestore.rules`):**
@@ -448,7 +454,7 @@ None of these is built. Do not describe any of them to a user as available. They
 6. **Screenshot Packets & Redaction:** `tools/district-evidence/` CLI counts screenshots per district without downloading images; interactive `<canvas>` screenshot download and black-bar redaction live in `tools/manage-submissions.html` (which requires applying `firebase/storage.cors.json` to the bucket).
 7. **No App Check or rate limiting on the public intake:** the rules validate shape, not volume. A script can file many valid-looking signatures or 8 MB uploads, and Firestore and Storage have no spending cap. App Check (reCAPTCHA Enterprise) would need reCAPTCHA hosts added to the CSP in `scripts/build_hosting_config.mjs`, a privacy-notice change, and a debug token for the organizer desk, so it is an open maintainer decision. See "Abuse and Cost" in [`FIREBASE_SETUP.md`](./FIREBASE_SETUP.md).
 8. **Scheduled data deletion is manual:** the privacy notice's fixed deletion date and 30-day erasure are organizer tasks (desk erasure tool, then `firestore:delete` and `gcloud storage rm`). Nothing in the repo enforces the date.
-9. **Pinned Firebase JS SDK:** `public/app.js`, `public/volunteer.js`, `tools/manage-submissions.mjs`, and `tools/manage-volunteers.mjs` import `firebasejs/11.1.0` from `gstatic.com`. Upgrading means changing all four files together and re-running the emulator rehearsal.
+9. **Pinned Firebase JS SDK:** `public/app.js`, `public/volunteer.js`, `public/dossier.js`, `tools/manage-submissions.mjs`, `tools/manage-volunteers.mjs`, and `tools/manage-signals.mjs` import `firebasejs/11.1.0` from `gstatic.com`. Upgrading means changing all six files together and re-running the emulator rehearsal.
 
 ---
 

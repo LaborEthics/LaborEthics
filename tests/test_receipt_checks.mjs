@@ -10,7 +10,8 @@
         both outcomes of every yes/no check covered.
      2. One test per table case, for inspect() and for each single-value check.
      3. Behaviour the table cannot express in JSON: missing arguments, repeated calls, junk
-        options, and redactContacts() removing every contact inspect() reports.
+        options, redactContacts() removing every contact inspect() reports, and
+        storableHttpsUrl() writing a link in the form firebase/firestore.rules accepts.
      4. The module is pure and shared: no browser global or brand in its source, no import
         except ./campaign.js, a clean import in a Node process where touching any browser
         global throws, and one implementation of safeHttpsUrl() and isValidIsoDate(). */
@@ -101,17 +102,23 @@ test('case table covers every problem code and both outcomes of every yes/no che
 test('module exports the receipt-check API and nothing else', () => {
   assert.deepEqual(Object.keys(checks).sort(), [
     'SHORTENER_HOSTS',
+    'STORED_HTTPS_URL_MAX_LENGTH',
+    'STORED_HTTPS_URL_PATTERN',
     'hasEllipsisSplice',
     'hasUnsafeMarkup',
     'inspect',
     'isPersonalLinkedin',
     'isValidIsoDate',
     'redactContacts',
-    'safeHttpsUrl'
+    'safeHttpsUrl',
+    'storableHttpsUrl'
   ]);
   assert.ok(checks.SHORTENER_HOSTS instanceof Set);
+  assert.equal(typeof checks.STORED_HTTPS_URL_PATTERN, 'string');
+  assert.equal(typeof checks.STORED_HTTPS_URL_MAX_LENGTH, 'number');
+  const constants = ['SHORTENER_HOSTS', 'STORED_HTTPS_URL_PATTERN', 'STORED_HTTPS_URL_MAX_LENGTH'];
   for (const [name, value] of Object.entries(checks)) {
-    if (name !== 'SHORTENER_HOSTS') assert.equal(typeof value, 'function', name);
+    if (!constants.includes(name)) assert.equal(typeof value, 'function', name);
   }
 });
 
@@ -212,6 +219,72 @@ test('redactContacts() removes every contact inspect() reports', () => {
     assert.deepEqual(after.phones, [], `phone numbers left in "${c.name}"`);
     assert.ok(!codesOf(after).includes('contact'), `contact problem left in "${c.name}"`);
   }
+});
+
+/* storableHttpsUrl(): the stored form of a link. These cases are not in the shared case table
+   because issue triage in the campaigns repository has no stored form to check. */
+
+const STORABLE_CASES = [
+  ['a plain address', 'https://jobs.example.org/posting/4821', 'https://jobs.example.org/posting/4821'],
+  ['surrounding spaces are trimmed and a bare host gains its slash', '  https://example.org  ', 'https://example.org/'],
+  ['a host in capitals is written in lower case', 'https://Example.ORG/Careers', 'https://example.org/Careers'],
+  ['a space becomes a percent-escape', 'https://example.org/open roles?q=a b', 'https://example.org/open%20roles?q=a%20b'],
+  ['an accented letter becomes percent-escapes', 'https://example.org/caf\u00e9', 'https://example.org/caf%C3%A9'],
+  ['an international host takes its ASCII form', 'https://b\u00fccher.example/', 'https://xn--bcher-kva.example/'],
+  ['quote marks and angle brackets become percent-escapes', 'https://example.org/<b>"x"', 'https://example.org/%3Cb%3E%22x%22'],
+  ['a backtick and a backslash left in a query are escaped', 'https://example.org/a?b=`c\\d', 'https://example.org/a?b=%60c%5Cd'],
+  ['a direction-override character becomes percent-escapes', 'https://example.org/\u202egro', 'https://example.org/%E2%80%AEgro'],
+  ['brackets, an apostrophe, a port and a fragment survive', "https://jobs.example.org:8443/p?filter[state]=OH#pay", "https://jobs.example.org:8443/p?filter[state]=OH#pay"],
+  ['a link of exactly the stored maximum', `https://example.org/${'a'.repeat(480)}`, `https://example.org/${'a'.repeat(480)}`],
+  ['a link one character over the stored maximum', `https://example.org/${'a'.repeat(481)}`, ''],
+  ['http:// only', 'http://example.org/', ''],
+  ['a scheme in capitals', 'HTTPS://example.org/', ''],
+  ['a javascript: address', 'javascript:alert(1)', ''],
+  ['a user part before the host', 'https://example.org@other.example/', ''],
+  ['an address written as numbers in brackets', 'https://[::1]/', ''],
+  ['a host with an underscore', 'https://a_b.example.org/', ''],
+  ['text before the address', 'see https://example.org/a', ''],
+  ['an empty value', '', ''],
+  ['a value that is not text', 42, '']
+];
+
+for (const [name, input, expected] of STORABLE_CASES) {
+  test(`storableHttpsUrl(): ${name}`, () => {
+    assert.equal(checks.storableHttpsUrl(input), expected);
+  });
+}
+
+test('storableHttpsUrl() returns only what its own pattern and length limit accept', () => {
+  const pattern = new RegExp(checks.STORED_HTTPS_URL_PATTERN);
+  const outputs = STORABLE_CASES.map(([, input]) => checks.storableHttpsUrl(input)).filter(Boolean);
+  assert.ok(outputs.length >= 10, 'accepted cases present');
+  for (const output of outputs) {
+    assert.match(output, pattern);
+    assert.ok(output.length <= checks.STORED_HTTPS_URL_MAX_LENGTH, output);
+    assert.equal(checks.storableHttpsUrl(output), output, 'a stored link is stored unchanged');
+    assert.doesNotMatch(output, /[^\x21-\x7e]|["<>`\\]/, 'printable ASCII without quote, bracket, backtick or backslash');
+  }
+});
+
+test('storableHttpsUrl() honours a shorter limit and survives missing arguments', () => {
+  assert.equal(checks.storableHttpsUrl('https://example.org/abcdef', 20), '');
+  assert.equal(checks.storableHttpsUrl('https://example.org/a', 21), 'https://example.org/a');
+  assert.equal(checks.storableHttpsUrl(), '');
+  assert.equal(checks.storableHttpsUrl(null), '');
+});
+
+test('stored-link pattern and length are the ones firebase/firestore.rules enforces', () => {
+  const rules = read('firebase', 'firestore.rules');
+  const helper = rules.match(/function isEmptyOrHttpsUrl\(data, field, maxLen\) \{[\s\S]*?\n    \}/);
+  assert.ok(helper, 'isEmptyOrHttpsUrl() found in firebase/firestore.rules');
+  const literal = helper[0].match(/\.matches\('([^']+)'\)/);
+  assert.ok(literal, 'pattern found in isEmptyOrHttpsUrl()');
+  // A rules string and a JavaScript string both write one backslash as two.
+  assert.equal(literal[1].replaceAll('\\\\', '\\'), checks.STORED_HTTPS_URL_PATTERN);
+  const jsLiteral = source.match(/^export const STORED_HTTPS_URL_PATTERN = '([^']+)';$/m);
+  assert.ok(jsLiteral, 'pattern literal found in public/receipt-checks.js');
+  assert.equal(jsLiteral[1], literal[1], 'the two source files hold the same characters');
+  assert.match(rules, new RegExp(`isEmptyOrHttpsUrl\\(data, 'sourceUrl', ${checks.STORED_HTTPS_URL_MAX_LENGTH}\\)`));
 });
 
 /* 4. Pure and shared. */

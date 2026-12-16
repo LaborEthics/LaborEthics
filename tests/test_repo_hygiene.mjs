@@ -55,6 +55,7 @@ const PRIVATE_PATHS = [
   [/\.(pem|key|p12|pfx)$/i, 'private key'],
   [/(^|\/)firestore-submissions-[^/]*\.json$/, 'signer data export'],
   [/(^|\/)firestore-volunteers-[^/]*\.json$/, 'volunteer data export'],
+  [/(^|\/)draft-signals-desk-[^/]*\.json$/, 'signal review desk file'],
   [/-petition-\d{4}-\d{2}-\d{2}[^/]*\.json$/, 'signer data export'],
   [/-volunteers-\d{4}-\d{2}-\d{2}[^/]*\.json$/, 'volunteer data export'],
   [/(^|\/)district-evidence-[^/]*\.(html|csv)$/, 'district evidence briefing'],

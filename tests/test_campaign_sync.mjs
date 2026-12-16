@@ -16,7 +16,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
 
-const { CANONICAL_CAMPAIGNS_REPO_URL, computePromotionChecklist, syncCampaigns } = await import(
+const {
+  BRIEF_INTAKE_FILE, CANONICAL_CAMPAIGNS_REPO_URL, computePromotionChecklist, readBriefIntake, syncCampaigns
+} = await import(
   pathToFileURL(join(ROOT, 'scripts', 'sync_campaigns.mjs')).href
 );
 const { checkCampaignCatalog, parseDecisionRecordPath } = await import(
@@ -456,6 +458,9 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
       const dataBlock = /<script type="application\/json" id="dossier-data">([\s\S]*?)<\/script>/.exec(dossier);
       assert.equal(JSON.parse(dataBlock[1]).slug, slug, `${rel} data block must describe its own brief`);
       assert.match(dossier, /<meta name="discussion-provider" content="none">/);
+      // No switch file in this workspace: the brief page hands off to GitHub and names no database
+      assert.match(dossier, /<meta name="intake-mode" content="static">/);
+      assert.doesNotMatch(dossier, /<meta name="firebase-config"/);
       // Flat bands alternate white and ledger in rendered order, with no boxed cards
       const tones = [...dossier.matchAll(/<section[^>]*class="band band--(white|ledger)/g)].map((m) => m[1]);
       assert.ok(tones.length >= 4, `${rel} must be laid out as bands`);
@@ -889,6 +894,114 @@ await test('community.decisions feeds the decision history and the computed laun
       () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
       /community\.decisions/
     );
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+await test('site-wide switch sets the intake mode of every brief page and refuses unsafe settings', async () => {
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    const slugs = ['human-review-first', 'honest-pay-ranges', 'ghost-jobs'];
+    const switchPath = join(platformRoot, ...BRIEF_INTAKE_FILE.split('/'));
+    const writeSwitch = (value) => writeFileSync(switchPath, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`);
+    const briefPage = (slug) => readFileSync(join(platformRoot, 'public', 'drafts', slug, 'index.html'), 'utf8');
+    const officialConfig = join(platformRoot, 'public', 'ny', 'human-review-first', 'firebase-config.js');
+    const hubConfigPath = '../../volunteer/firebase-config.js';
+    const hubConfig = join(platformRoot, 'public', 'volunteer', 'firebase-config.js');
+    const on = { schemaVersion: 1, mode: 'firebase', firebaseConfig: hubConfigPath };
+    const sync = (extra = {}) => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'path', ...extra });
+
+    // The committed switch is valid, and the path it holds is the one the form would use
+    const committed = JSON.parse(read(...BRIEF_INTAKE_FILE.split('/')));
+    assert.equal(committed.schemaVersion, 1);
+    assert.equal(committed.firebaseConfig, hubConfigPath);
+    assert.equal(readBriefIntake(ROOT).mode, committed.mode);
+    assert.match(BRIEF_INTAKE_FILE, /^firebase\//, 'the switch lives beside the rules, not at the repository root');
+
+    // No switch file means static, which is what a fork without firebase/ gets
+    assert.deepEqual(readBriefIntake(platformRoot), { mode: 'static', firebaseConfig: '' });
+    const first = await sync();
+    assert.equal(first.briefIntakeMode, 'static');
+
+    // Static with a config path on file still emits no database tag
+    writeSwitch({ schemaVersion: 1, about: 'Test switch.', mode: 'static', firebaseConfig: hubConfigPath });
+    assert.equal((await syncCampaigns({ rootDir: platformRoot, write: false })).ok, true, 'a static switch changes nothing');
+
+    // Turning the form on: the hub config must exist first
+    writeSwitch(on);
+    await assert.rejects(() => sync(), /Refusing firebase intake on brief pages: missing public\/volunteer\/firebase-config\.js/);
+    copyFileSync(officialConfig, hubConfig);
+
+    // The offline check sees the flipped switch as drift on every brief page, and nothing else
+    const drift = await syncCampaigns({ rootDir: platformRoot, write: false });
+    assert.equal(drift.ok, false);
+    assert.deepEqual([...drift.drifted].sort(), slugs.map((slug) => `public/drafts/${slug}/index.html`).sort());
+
+    // --write with no --from rebuilds from the committed snapshot, which is how a pause is applied
+    const untouched = ['public/catalog.json', 'public/drafts/index.html', 'public/ny/human-review-first/index.html', 'scripts/campaigns-snapshot.json'];
+    const before = untouched.map((rel) => readFileSync(join(platformRoot, rel), 'utf8'));
+    const onResult = await syncCampaigns({ rootDir: platformRoot, write: true });
+    assert.equal(onResult.briefIntakeMode, 'firebase');
+    for (const slug of slugs) assert.ok(onResult.written.includes(`public/drafts/${slug}/index.html`));
+    assert.deepEqual(untouched.map((rel) => readFileSync(join(platformRoot, rel), 'utf8')), before, 'the switch changes brief pages only');
+    for (const slug of slugs) {
+      const html = briefPage(slug);
+      const rel = `public/drafts/${slug}/index.html`;
+      assert.match(html, /<meta name="intake-mode" content="firebase">\n\s*<meta name="firebase-config" content="\.\.\/\.\.\/volunteer\/firebase-config\.js">/);
+      assert.deepEqual(lintHtmlText(html, { relPath: rel }), [], `${rel} must pass the HTML linter in firebase mode`);
+      // The page still ships the GitHub hand-off, so it works before the script runs and without it
+      assert.match(html, /<a id="dossier-signal-link" class="btn-primary" href="https:\/\/github\.com\//);
+      assert.doesNotMatch(html, /<form\b/, 'the form is built by dossier.js, never compiled into the page');
+      const scripts = html.match(/<script\b[^>]*>/gi) || [];
+      assert.equal(scripts.length, 2, `${rel} ships no extra script in firebase mode`);
+    }
+    assert.equal((await syncCampaigns({ rootDir: platformRoot, write: false })).ok, true);
+    // The petition page is untouched by the brief-page switch
+    assert.doesNotMatch(readFileSync(join(platformRoot, 'public', 'ny', 'human-review-first', 'index.html'), 'utf8'), /volunteer\/firebase-config\.js/);
+
+    // Pausing: back to static, and every brief page loses both the mode and the database tag
+    writeSwitch({ ...on, mode: 'static' });
+    const offResult = await syncCampaigns({ rootDir: platformRoot, write: true });
+    assert.equal(offResult.briefIntakeMode, 'static');
+    for (const slug of slugs) {
+      assert.match(briefPage(slug), /<meta name="intake-mode" content="static">/);
+      assert.doesNotMatch(briefPage(slug), /<meta name="firebase-config"/);
+    }
+
+    // A config that names a different project than the official campaign page is refused
+    writeFileSync(hubConfig, 'export const FIREBASE_CONFIG = { projectId: "demo-other-project" };\n');
+    writeSwitch(on);
+    await assert.rejects(() => sync(), /names another project than the official campaign page/);
+    // So is a config with no project in it (the fork template)
+    copyFileSync(join(platformRoot, 'public', 'firebase-config.js'), hubConfig);
+    await assert.rejects(() => sync(), /non-empty projectId/);
+    copyFileSync(officialConfig, hubConfig);
+
+    // Malformed switches are refused in either mode, by the check as well as the write
+    const refusals = [
+      ['{ not json', /brief-intake\.json/],
+      [[], /must be a JSON object/],
+      [{ ...on, schemaVersion: 2 }, /schemaVersion must be 1/],
+      [{ ...on, mode: 'on' }, /mode must be "static" or "firebase"/],
+      [{ schemaVersion: 1, firebaseConfig: hubConfigPath }, /mode must be "static" or "firebase"/],
+      [{ ...on, appCheck: true }, /unknown key\(s\): appCheck/],
+      [{ ...on, about: 7 }, /about must be text/],
+      [{ schemaVersion: 1, mode: 'firebase' }, /needs a firebaseConfig path/],
+      [{ ...on, firebaseConfig: 'https://example.org/firebase-config.js' }, /firebaseConfig must be a path/],
+      [{ ...on, firebaseConfig: '//example.org/firebase-config.js' }, /firebaseConfig must be a path/],
+      [{ ...on, firebaseConfig: '/volunteer/firebase-config.js' }, /firebaseConfig must be a path/],
+      [{ ...on, firebaseConfig: '../../../firebase-config.js' }, /firebaseConfig must be a path/],
+      [{ ...on, firebaseConfig: '../../volunteer/../../firebase-config.js' }, /firebaseConfig must be a path/],
+      [{ ...on, firebaseConfig: '../../volunteer/firebase-config.js?x=1' }, /firebaseConfig must be a path/],
+      [{ ...on, firebaseConfig: '../../volunteer/firebase-config.json' }, /firebaseConfig must be a path/],
+      [{ ...on, mode: 'static', firebaseConfig: 'javascript:alert(1)' }, /firebaseConfig must be a path/]
+    ];
+    for (const [value, pattern] of refusals) {
+      writeSwitch(value);
+      await assert.rejects(() => sync(), pattern, `write must refuse ${JSON.stringify(value)}`);
+      await assert.rejects(() => syncCampaigns({ rootDir: platformRoot, write: false }), pattern, `check must refuse ${JSON.stringify(value)}`);
+    }
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

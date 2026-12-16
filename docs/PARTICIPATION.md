@@ -2,7 +2,7 @@
 
 # Participation, Discussion & Decision-Making Plan
 
-> **Status: Proposed direction, under review (December 2026). Phase A has started:** the repository-side Phase 0 files and the Phase A1 Brief Dossier pages (`/drafts/<slug>/`) are built. Everything else in this document—GitHub organization settings, the zero-login form, the discussion embed, the consent-gate check, and all of Option B—is **not built yet**.
+> **Status: Proposed direction, under review (December 2026). Phase A has started:** the repository-side Phase 0 files and the Phase A1 Brief Dossier pages (`/drafts/<slug>/`) are built. The Phase A2 zero-login form and its review desk are built but **switched off**: the site-wide switch `firebase/brief-intake.json` is `static`, so every brief page still hands off to the public GitHub form and nothing is stored. Everything else in this document—GitHub organization settings, the discussion embed, the consent-gate check, and all of Option B—is **not built yet**.
 > This document explains how the public, GitHub contributors, and verified state chapter volunteers would each take part in Labor Ethics campaigns, who decides which campaigns launch or get promoted, and the two-stage technical plan (Option A, then Option B) for a branded front end that ties drafts, discussions, and decisions together. Anything marked **Phase A**, **Phase B**, or **Open** is **not live**—do not describe it on public pages or in copy as if it exists.
 >
 > Companion documents: [CHAPTERS.md](./CHAPTERS.md) (hosting, chapters, registry), [CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md) (chapter ground rules), [PRODUCT.md](./PRODUCT.md) (honesty and voice rules), [ROADMAP.md](./ROADMAP.md) (post-launch roadmap; item 6 is Phase B of this plan).
@@ -437,7 +437,7 @@ New shared components need entries in `public/styles.css`, `public/style-guide/c
 
 All use `0px` corners and the placard palette ([DESIGN.md](./DESIGN.md)).
 
-**Built so far:** one combined `brief-dossier` component, laid out with the `flat-bands` layout component, covers the path-to-launch tracker, stage and meta badges (reusing `campaign-status` and `meta-label`), numbered asks, the state readout (with the shared `state-ribbon` picker), evidence rows, open questions, the computed promotion checklist, and the decision history. The share panel hands off to the public receipt form on GitHub and the discussion band links to the thread; the zero-login `signal-form` and the embedded `discussion-panel` arrive with Phases A2–A4.
+**Built so far:** one combined `brief-dossier` component, laid out with the `flat-bands` layout component, covers the path-to-launch tracker, stage and meta badges (reusing `campaign-status` and `meta-label`), numbered asks, the state readout (with the shared `state-ribbon` picker), evidence rows, open questions, the computed promotion checklist, and the decision history. The share panel hands off to the public receipt form on GitHub and the discussion band links to the thread. The zero-login form (§10) is a variant of the same `brief-dossier` component, composed from the shared form primitives rather than a separate `signal-form` component, and appears only when the site-wide switch is `firebase`. The embedded `discussion-panel` arrives with Phases A3–A4.
 
 ---
 
@@ -457,22 +457,32 @@ On each dossier page (not on constituent campaign pages):
 
 ### 10.2 Where it goes
 
-- A new **write-only** Firestore collection on the hub project, for example `draftSignals`, following the exact pattern of `volunteers` and `submissions` in `firebase/firestore.rules`: public `create` with strict schema validation, **admin-only** `read`/`delete`, `update` denied, `createdAt == request.time`.
-- Fields: `campaign` (enum of synced slugs), `region` (`^US-[A-Z]{2}$`), `kind` (`affected` | `example`), `sourceUrl` (optional, `https://`, length-capped), `note` (optional, ≤ 500), `createdAt`.
-- **No name, no email, no file upload.** This keeps personal data minimal and avoids the contraband-upload handling burden described in [SECURITY.md](../SECURITY.md).
-- Rules changes must be authored through the project's Firestore rules process and pass the emulator suites in `tests/test_firestore_rules.mjs` before deploy (AGENTS.md §6).
+- A **write-only** Firestore collection on the hub project, `draftSignals`, following the pattern of `volunteers` and `submissions` in `firebase/firestore.rules`: public `create` with strict schema validation, **admin-only** `read`/`delete`, `update` denied, `createdAt == request.time`. A create is also refused unless the document ID is a 20-character Firestore auto ID, so an ID cannot carry text of the sender's choosing.
+- Fields, all six required and no other accepted:
+  - `campaign`: the brief's slug, checked **by shape only** (`^[a-z0-9-]{1,64}$`). The rules hold no list of briefs, so adding a brief needs no rules change. A list would stop no one, since every slug is printed on the public site; the review desk discards a signal that names a brief it does not know.
+  - `region`: `^US-[A-Z]{2}$`, every US state, D.C., and territory, as `volunteers` already accepts, and likewise checked by shape only: the review desk discards a code that is not a real one. This is hub-level intake, not petition data: the lists that guard petition `submissions` (`isValidRegion`, `isValidCampaign`) are not used and not widened.
+  - `kind`: `affected` or `example`.
+  - `sourceUrl`: empty, or one plain-ASCII `https://` address of at most 500 characters: a host, an optional port, then only characters that are safe in an address. Whitespace of any kind, control and direction-changing characters, quotes, angle brackets, backticks, backslashes and a sign-in part (`user@host`) are refused. The page rewrites what a visitor pastes into this form (`storableHttpsUrl()` in `public/receipt-checks.js`), and a test keeps that function's pattern identical to the one in the rules.
+  - `note`: at most 500 characters; may be empty.
+  - `createdAt`: the server's time.
+- **No name, no email, no file upload.** The document has no field for one. This keeps personal data minimal and avoids the contraband-upload handling burden described in [SECURITY.md](../SECURITY.md). A sender can still type a personal detail into the note or the link. The page refuses a note in which the shared receipt checks find an email address, a phone number or a personal profile link, but those checks cannot find a name, so signals stay private and are read only by an organizer.
+- Because `update` is denied, nothing can be written back onto a signal. An organizer's "hold" mark and the internal tally are kept in the review desk's own export file, not in a second collection.
+- Rules changes follow the project's Firestore rules process: written beside the existing collections, read by a reviewer who did not write them, and passing the emulator suite in `tests/test_firestore_rules.mjs` before deploy (AGENTS.md §6).
 
 ### 10.3 How it is reviewed
 
-- A local organizer desk in `tools/` (a new `manage-signals.html`, or a tab in an existing desk) lists signals by campaign and state, runs the same anti-doxxing checks as `scripts/triage_issue.mjs` in `laborethics/campaigns` (personal LinkedIn profiles, emails, phone numbers, URL shorteners), and lets a reviewer:
-  - **Promote a valid example** into a GitHub receipt Issue (stripped of anything personal), credited collectively.
-  - **Tally demand by state** for internal prioritization (which states to recruit for, which drafts have real local pull).
-  - **Delete** spam or anything containing personal data.
-- Exports stay in `.local/exports/`; retention follows the project's existing deletion schedule in [SECURITY.md](../SECURITY.md).
+- The local organizer desk [tools/manage-signals.html](../tools/manage-signals.html) shows one signal at a time, runs the shared checks in `public/receipt-checks.js` (personal LinkedIn profiles, emails, phone numbers, URL shorteners, `http://`-only links, HTML markup), and lets a reviewer:
+  - **Promote a valid example** toward a GitHub receipt Issue, credited collectively by state. The desk keeps a draft stripped of anything personal and opens the public receipt form with the brief, the state and the source link filled in; the reviewer opens the source and adds the company name and its exact wording. The stripped note is never sent to GitHub. Promoting is refused until the contact details the checks found have been removed and the reviewer has confirmed reading the link and the note.
+  - **Hold a signal and tally demand by state** for internal prioritization (which states to recruit for, which drafts have real local pull).
+  - **Delete** spam, anything containing personal data, and any signal that names a brief or a state code the checkout does not know (these are discarded without being counted). A deletion cannot be taken back, so the desk waits a few seconds before sending it and offers an undo in that time. Promoting ends in the same delayed delete.
+- Holds, the tally and the stripped drafts stay on the reviewer's computer, in the desk file saved under `.local/exports/`. They are not shared between reviewers, and no count from them is published (§10.5).
+- **Retention is by age, because a note with no sender cannot be found for a deletion request.** A signal is deleted from Firestore when it is promoted or rejected, and only counts are kept. A signal still untriaged or on hold is deleted after **12 months (365 days)**, the same window as `volunteers`; the desk flags signals nearing it. [SECURITY.md](../SECURITY.md) carries the commitment and [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) the steps.
 
 ### 10.4 Forks and static mode
 
 The form reads `<meta name="intake-mode">`. In `static` mode it renders a prefilled link to the receipt Issue Form instead (`01-share-receipt.yml`), so forks without Firebase still get a working, honest call to action.
+
+One tracked file, `firebase/brief-intake.json`, sets that tag on **every** brief page at once: `"mode"` is `static` (the default, and the committed value until the rules are deployed) or `firebase`, and `"firebaseConfig"` names the hub's config module. `scripts/sync_campaigns.mjs` reads it in `--write` and in `--check`, so a page that disagrees with the switch fails CI, and it refuses `firebase` unless that config names the project the root rules deploy to. Changing the switch and running `node scripts/sync_campaigns.mjs --write` is the whole change: no brief or state file is touched. If the collection refuses a write while a page is open (the rules-level pause), the page falls back to the same GitHub hand-off for the rest of the visit.
 
 ### 10.5 Why no public counters (yet)
 
@@ -480,8 +490,8 @@ Unreviewed counts are easy to inflate and would invite "N people support this" c
 
 ### 10.6 Abuse resistance
 
-- Schema-only rules cannot rate-limit. Start without extra tooling and monitor volume.
-- If spam appears: Firebase App Check (adds a Google-hosted attestation script and therefore a CSP change scoped to `/drafts/**`), or a temporary switch to static mode for the form. Recorded as **Open decision O4**.
+- Schema-only rules cannot rate-limit. The form launches without extra tooling: a honeypot field, the shared receipt checks, strict field limits, and a budget alert as the early warning.
+- **Decided (O4, 2026-12-16): no Firebase App Check at launch.** It would add a Google-hosted attestation script and a CSP change scoped to `/drafts/**`. The response to a flood is the **pause**, at both layers: the site-wide switch back to `static` (every brief page at once) and `allow create: if false` on `draftSignals`. [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) has the steps. App Check stays available as a later, deliberate decision if pauses become frequent.
 
 ---
 
@@ -717,7 +727,7 @@ Rejected: would mix discussions into the Issues tracker used for receipts and tr
 | A single chapter blocks national progress indefinitely | Valid-grounds rule (§5.4); state opt-out instead of national block (§5.5); 30-day close-out |
 | Volunteers stop showing up and decisions stall | Dormant-seat rule (§6.3); FCP extension once; emeritus reviewers |
 | Brigading or spam in Discussions | Announcement-format categories; GitHub moderation (hide, lock, block); `giscus.json` origin restriction; consent counts only Ring 1 |
-| Spam through the zero-login form | Strict schema rules; no public display; review desk; App Check or static fallback if needed (O4) |
+| Spam through the zero-login form | Strict schema rules; no public display; review desk; a two-layer pause (site-wide switch to `static` plus `allow create: if false`); no App Check at launch (O4, decided) |
 | Personal data in public receipts or comments | Ring 3 form collects no names or emails and shows a reminder; desk anti-doxxing checks; Option B pre-validation before anything reaches Git |
 | Exposing volunteers to retaliation | No committed roster; pseudonymous accounts welcome; collective public credit; teams instead of handles in `CODEOWNERS` |
 | CSP loosening reaches constituent pages | Path-scoped header generated by `build_hosting_config.mjs`; regression test asserts campaign-page CSP unchanged |
@@ -760,10 +770,11 @@ GitHub settings (organization admin, in the GitHub web UI):
 
 ### Phase A2 — Ring 3 zero-login input
 
-- [ ] `draftSignals` Firestore rules authored through the project's rules process; emulator tests added.
-- [ ] Signal form on dossier pages with static-mode fallback.
-- [ ] Local review desk in `tools/`, exporting to `.local/exports/` by default.
-- [ ] Retention and deletion duties for `draftSignals` added to [SECURITY.md](../SECURITY.md) and [FIREBASE_SETUP.md](./FIREBASE_SETUP.md).
+- [x] `draftSignals` Firestore rules authored through the project's rules process (written beside `volunteers`, read by a reviewer who did not write them); emulator cases added to `tests/test_firestore_rules.mjs`.
+- [x] Signal form on dossier pages (`public/dossier.js`) with static-mode fallback, switched for every brief page at once by `firebase/brief-intake.json`.
+- [x] Local review desk `tools/manage-signals.html`, saving its desk file to `.local/exports/` by default; logic covered by `tests/test_signal_desk.mjs`.
+- [x] Retention and deletion duties for `draftSignals` added to [SECURITY.md](../SECURITY.md) and [FIREBASE_SETUP.md](./FIREBASE_SETUP.md).
+- [ ] Rules deployed to the hub project, the switch set to `firebase`, and one test signal sent, reviewed and deleted on the live site (FIREBASE_SETUP.md, "turn it on, in this order").
 
 ### Phase A3 — giscus discussion panel
 
@@ -798,7 +809,7 @@ GitHub settings (organization admin, in the GitHub web UI):
 | O1 | When does Phase A build start relative to the January 2027 NY session? | **Decided:** started December 2026. Phase A work stays on `/drafts/**` and never touches `/ny/human-review-first/` |
 | O2 | Store the giscus session in `sessionStorage` (re-sign-in per browser session) or `localStorage` (persistent)? | **Decided:** `localStorage` (persistent), with the reasoning in §11.3 |
 | O3 | FCP length for D4: 14 days, or longer during legislative sessions when volunteers are busy? | 14 days, extendable once by 7 |
-| O4 | Add App Check (or another abuse control) to the Ring 3 form from day one? | No; add only if spam appears |
+| O4 | Add App Check (or another abuse control) to the Ring 3 form from day one? | **Decided (2026-12-16):** no App Check at launch. The response to a flood is the two-layer pause in §10.6; App Check remains a later, deliberate decision |
 | O5 | Allow one live multi-letter subdomain (`contribute.laborethics.org`) for Option B? Today, decision D11 in [CHAPTERS.md](./CHAPTERS.md) says only two kinds of live sites exist under the domain—`laborethics.org` itself and two-letter state chapter sites such as `ny.laborethics.org`—while every longer name (`www.`, `volunteer.`, `design.`, `platform.`) is only a redirect back to a page on `laborethics.org`. Option B needs a real site with its own sign-in on a longer name, so D11 would need a written exception. | Yes, as a narrowly scoped exception, decided when Phase B starts |
 | O6 | Host the Option B BFF on Cloudflare Workers or Firebase/Cloud Run? | Decide with DNS and billing context at Phase B |
 | O7 | Should reviewed Ring 3 counts ever appear publicly on dossiers? | Not in Phase A; revisit as a D6 decision with reviewed data only |
