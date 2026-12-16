@@ -23,6 +23,7 @@ const {
 
 const TOKEN_HOST_FILES = new Set([
   'public/styles.css',
+  'public/giscus/placard.css',
   'tools/district-evidence/district-evidence.css'
 ]);
 const ALLOWED_CATEGORIES = new Set(['actions', 'data', 'chrome', 'layout', 'forms', 'overlays', 'civic']);
@@ -71,6 +72,7 @@ function classTokens(attrs) {
 export function lintCssText(cssText, {
   relPath = 'test.css',
   allowTokenBlock = false,
+  allowedCustomPropPattern = null,
   allowedTokens = allTokenNames(loadTokens())
 } = {}) {
   const errors = [];
@@ -118,7 +120,7 @@ export function lintCssText(cssText, {
 
   for (const match of stripped.matchAll(/(?:^|[{;\s])(--[a-z0-9-]+)\s*:/gi)) {
     const propName = match[1];
-    if (!allowedTokens.has(propName)) {
+    if (!allowedTokens.has(propName) && !(allowedCustomPropPattern && allowedCustomPropPattern.test(propName))) {
       errors.push(`${relPath}: undeclared custom property "${propName}" not in tokens.json.`);
     }
   }
@@ -494,6 +496,7 @@ function runSuite() {
       const errors = lintCssText(readFileSync(file, 'utf8'), {
         relPath,
         allowTokenBlock: TOKEN_HOST_FILES.has(relPath),
+        allowedCustomPropPattern: relPath === 'public/giscus/placard.css' ? /^--color-[a-z0-9-]+$/ : null,
         allowedTokens
       });
       allErrors.push(...errors);

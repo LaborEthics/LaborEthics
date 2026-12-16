@@ -2138,7 +2138,15 @@ input[type="file"]::file-selector-button:hover {
   color: var(--ink-muted);
 }
 
-/* Band 6: one calm strip that points at the discussion thread. */
+/* --------------------------------------------------------------------------
+   Discussion Panel (/drafts/<slug>/, click-to-load giscus gate)
+   -------------------------------------------------------------------------- */
+.discussion-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
 .discussion-strip {
   display: flex;
   flex-wrap: wrap;
@@ -2160,6 +2168,56 @@ input[type="file"]::file-selector-button:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
+}
+
+.discussion-loaded {
+  padding-block-start: var(--space-md);
+  border-block-start: var(--border-thin) solid var(--border-control);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.discussion-loaded[hidden] {
+  display: none;
+}
+
+.discussion-frame-slot {
+  width: 100%;
+  min-width: 0;
+}
+
+.giscus-frame {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  border: 0;
+  background-color: var(--paper-white);
+}
+
+.giscus-frame--loading {
+  opacity: 0;
+}
+
+.discussion-error {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: var(--border-thin) solid var(--alert-red);
+  border-inline-start: var(--border-poster) solid var(--alert-red);
+  background-color: var(--alert-red-wash);
+  font-size: var(--text-sm);
+  color: var(--ink-black);
+}
+
+.discussion-error[hidden] {
+  display: none;
+}
+
+.discussion-loaded-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
 @media (max-width: 860px) {

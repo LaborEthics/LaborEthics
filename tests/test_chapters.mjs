@@ -305,7 +305,12 @@ test('all HTML files under public/ have no placeholders, inline styles, or inlin
 });
 
 /* 7. Multi-site Firebase Hosting config generator */
-const { buildHostingConfig, buildNetlifyHeaders } = await import(
+const {
+  BASELINE_CSP,
+  DRAFTS_GISCUS_CSP,
+  buildHostingConfig,
+  buildNetlifyHeaders
+} = await import(
   pathToFileURL(join(ROOT, 'scripts', 'build_hosting_config.mjs')).href
 );
 
@@ -322,6 +327,87 @@ test('committed public/_headers matches the firebase.json headers (same CSP on N
   const csp = JSON.parse(read('firebase.json')).hosting.headers[0].headers
     .find((h) => h.key === 'Content-Security-Policy').value;
   assert.ok(read('public', '_headers').includes(`  Content-Security-Policy: ${csp}\n`));
+});
+
+test('discussionProvider none keeps giscus.app out of firebase.json, Phase 2 targets, and _headers', () => {
+  const single = buildHostingConfig(shipped(), { discussionProvider: 'none' });
+  assert.ok(!JSON.stringify(single.hosting.headers).includes('giscus.app'));
+  const baseCsp = single.hosting.headers
+    .find((r) => r.source === '**').headers
+    .find((h) => h.key === 'Content-Security-Policy').value;
+  assert.equal(baseCsp, BASELINE_CSP);
+
+  const netlifyNone = buildNetlifyHeaders({ discussionProvider: 'none' });
+  assert.ok(!netlifyNone.includes('giscus.app'));
+  assert.ok(netlifyNone.includes(`  Content-Security-Policy: ${BASELINE_CSP}\n`));
+});
+
+test('discussionProvider giscus scopes frame-src and CSS CORS strictly to hub /drafts/** and /giscus/placard.css', () => {
+  const twoState = {
+    schemaVersion: 1,
+    hub: 'https://laborethics.org/',
+    chapters: [
+      {
+        region: 'US-NY',
+        name: 'New York',
+        status: 'active',
+        operator: 'official',
+        campaigns: [{ campaign: 'video-gates', title: 'Human Review First · NY', url: 'https://ny.laborethics.org/human-review-first/' }]
+      },
+      {
+        region: 'US-CA',
+        name: 'California',
+        status: 'active',
+        operator: 'chapter',
+        campaigns: [{ campaign: 'video-gates', title: 'Human Review First · CA', url: 'https://ca.laborethics.org/human-review-first/' }]
+      }
+    ]
+  };
+
+  const single = buildHostingConfig(shipped(), { discussionProvider: 'giscus' });
+  assert.equal(
+    single.hosting.headers.find((r) => r.source === '**').headers.find((h) => h.key === 'Content-Security-Policy').value,
+    BASELINE_CSP
+  );
+  const singleDraftsCsp = single.hosting.headers
+    .find((r) => r.source === '/drafts/**').headers
+    .find((h) => h.key === 'Content-Security-Policy').value;
+  assert.equal(singleDraftsCsp, DRAFTS_GISCUS_CSP);
+  assert.ok(singleDraftsCsp.includes('frame-src https://giscus.app;'));
+  assert.ok(singleDraftsCsp.includes("frame-ancestors 'none'"));
+  assert.equal(
+    single.hosting.headers.find((r) => r.source === '/giscus/placard.css').headers.find((h) => h.key === 'Access-Control-Allow-Origin').value,
+    'https://giscus.app'
+  );
+
+  const multi = buildHostingConfig(twoState, { hasStateIndex: (st) => st === 'ny', discussionProvider: 'giscus' });
+  const [hub, ny, ca] = multi.hosting;
+  assert.equal(hub.target, 'hub');
+  assert.equal(
+    hub.headers.find((r) => r.source === '**').headers.find((h) => h.key === 'Content-Security-Policy').value,
+    BASELINE_CSP
+  );
+  assert.equal(
+    hub.headers.find((r) => r.source === '/drafts/**').headers.find((h) => h.key === 'Content-Security-Policy').value,
+    DRAFTS_GISCUS_CSP
+  );
+  assert.equal(
+    hub.headers.find((r) => r.source === '/giscus/placard.css').headers.find((h) => h.key === 'Access-Control-Allow-Origin').value,
+    'https://giscus.app'
+  );
+
+  for (const chapterSite of [ny, ca]) {
+    assert.ok(!JSON.stringify(chapterSite.headers).includes('giscus.app'), `${chapterSite.target} must never allow giscus.app`);
+    assert.equal(
+      chapterSite.headers.find((r) => r.source === '**').headers.find((h) => h.key === 'Content-Security-Policy').value,
+      BASELINE_CSP
+    );
+  }
+
+  const netlifyGiscus = buildNetlifyHeaders({ discussionProvider: 'giscus' });
+  assert.ok(netlifyGiscus.includes(`\n/*\n  Content-Security-Policy: ${BASELINE_CSP}\n`));
+  assert.ok(netlifyGiscus.includes(`\n/drafts/*\n  Content-Security-Policy: ${DRAFTS_GISCUS_CSP}\n`));
+  assert.ok(netlifyGiscus.includes('\n/giscus/placard.css\n  Access-Control-Allow-Origin: https://giscus.app\n'));
 });
 
 test('buildHostingConfig builds multi-site targets cleanly for forceMultisite and Phase 2 registries', () => {

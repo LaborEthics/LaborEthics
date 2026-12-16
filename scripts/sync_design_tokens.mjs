@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TOKENS_PATH = join(ROOT, 'public', 'style-guide', 'tokens.json');
 const STYLES_CSS_PATH = join(ROOT, 'public', 'styles.css');
+const GISCUS_CSS_PATH = join(ROOT, 'public', 'giscus', 'placard.css');
 const PRINT_CSS_PATH = join(ROOT, 'tools', 'district-evidence', 'district-evidence.css');
 const DESIGN_MD_PATH = join(ROOT, 'docs', 'DESIGN.md');
 const STYLE_GUIDE_HTML_PATH = join(ROOT, 'public', 'style-guide', 'index.html');
@@ -274,6 +275,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (flag === '--write') {
     for (const [filePath, block, label] of [
       [STYLES_CSS_PATH, allBlock, 'public/styles.css'],
+      [GISCUS_CSS_PATH, allBlock, 'public/giscus/placard.css'],
       [PRINT_CSS_PATH, printBlock, 'tools/district-evidence/district-evidence.css']
     ]) {
       const updated = replaceTokenBlock(readFileSync(filePath, 'utf8'), block);
@@ -285,6 +287,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 
   const problems = [
     checkCssSync(STYLES_CSS_PATH, allBlock, 'public/styles.css'),
+    checkCssSync(GISCUS_CSS_PATH, allBlock, 'public/giscus/placard.css'),
     checkCssSync(PRINT_CSS_PATH, printBlock, 'tools/district-evidence/district-evidence.css'),
     ...checkDesignMdColors(readFileSync(DESIGN_MD_PATH, 'utf8'), tokens),
     ...checkStyleGuideSwatches(readFileSync(STYLE_GUIDE_HTML_PATH, 'utf8'), tokens)

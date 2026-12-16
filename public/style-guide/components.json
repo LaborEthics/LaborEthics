@@ -546,10 +546,7 @@
         ".plain-check-list",
         ".plain-decision-list",
         ".check-done",
-        ".check-open",
-        ".discussion-strip",
-        ".discussion-actions",
-        ".discussion-none"
+        ".check-open"
       ],
       "specimenId": "specimen-brief-dossier",
       "summary": "Compiled per-campaign brief page parts, laid out as flat bands: a four-step path-to-launch tracker, numbered lawmaker asks, a state readout beside one bordered share panel (a hand-off link, or a short no-login form with its receipt), two-column evidence rows with dated primary sources, numbered open questions, a launch checklist worked out from the brief's data with its decision history, and a discussion strip.",
@@ -601,6 +598,35 @@
         ".state-ribbon-btn[aria-pressed=\"true\"] (civic-blue selected state)"
       ],
       "html": "<div class=\"state-filter-block\">\n  <p class=\"state-filter-heading\">Check Status for Your State</p>\n  <ul class=\"state-legend-inline\" aria-label=\"State status key\">\n    <li><span class=\"state-mark\" data-status=\"live\" aria-hidden=\"true\"></span>Live campaign</li>\n    <li><span class=\"state-mark\" data-status=\"verifying\" aria-hidden=\"true\"></span>Verifying</li>\n    <li><span class=\"state-mark\" data-status=\"open\" aria-hidden=\"true\"></span>Open</li>\n    <li><span class=\"state-mark\" data-status=\"partial\" aria-hidden=\"true\">§</span>Existing law covers some proposals</li>\n  </ul>\n  <div class=\"state-ribbon\" data-cols=\"6\" role=\"toolbar\" aria-label=\"Specimen state filter\">\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"live\" aria-pressed=\"false\"><span>NY</span><span class=\"state-mark\" data-status=\"live\" aria-hidden=\"true\"></span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"verifying\" aria-pressed=\"false\"><span>OH</span><span class=\"state-mark\" data-status=\"verifying\" aria-hidden=\"true\"></span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"partial\" aria-pressed=\"false\"><span>CA</span><span class=\"state-mark\" data-status=\"partial\" aria-hidden=\"true\">§</span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"excluded\" aria-pressed=\"false\"><span>WA</span><span class=\"state-mark\" data-status=\"excluded\" aria-hidden=\"true\">§</span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"open\" aria-pressed=\"true\"><span>PA</span><span class=\"state-mark\" data-status=\"open\" aria-hidden=\"true\"></span></button>\n    <span class=\"state-ribbon-blank\" aria-hidden=\"true\"></span>\n  </div>\n  <div class=\"state-filter-status-row\">\n    <p class=\"state-filter-status-line\" aria-live=\"polite\">Filtered for Specimen State (illustrative only).</p>\n    <button type=\"button\" class=\"btn-secondary-sm\">All states (overview)</button>\n  </div>\n</div>"
+    },
+    {
+      "id": "discussion-panel",
+      "name": "Discussion Panel",
+      "category": "civic",
+      "status": "experimental",
+      "cssSection": "Discussion Panel (/drafts/<slug>/, click-to-load giscus gate)",
+      "classes": [
+        ".discussion-panel",
+        ".discussion-strip",
+        ".discussion-actions",
+        ".discussion-none",
+        ".discussion-loaded",
+        ".discussion-frame-slot",
+        ".giscus-frame",
+        ".giscus-frame--loading",
+        ".discussion-error",
+        ".discussion-loaded-bar"
+      ],
+      "specimenId": "specimen-discussion-panel",
+      "summary": "Click-to-load discussion container for compiled /drafts/<slug>/ pages: renders a privacy-first link-only strip when discussion-provider is \"none\" (or no-JS), and reveals an explicit \"Load discussion\" gate that mounts a giscus iframe only on click when discussion-provider is \"giscus\".",
+      "whenToUse": "Use in Band 6 of compiled /drafts/<slug>/ pages via scripts/sync_campaigns.mjs and public/discussion-embed.js.",
+      "whenNotToUse": "Never mount on constituent campaign pages (/ny/<slug>/ or <st>.laborethics.org), never auto-load third-party giscus frames on initial page view, and never use fuzzy title matching.",
+      "accessibility": "Keep the Load discussion trigger hidden until JS enables it so no-JS visitors see only the working GitHub link; give the button aria-expanded and aria-controls; set a descriptive title on the mounted iframe; return keyboard focus to the Load button when Hide discussion unmounts the frame.",
+      "variants": [
+        "Link-only strip (discussion-provider=\"none\" or no-JS)",
+        "Click-to-load giscus gate + .discussion-loaded slot (discussion-provider=\"giscus\")"
+      ],
+      "html": "<div class=\"discussion-panel\">\n  <div class=\"discussion-strip\">\n    <p>Reading needs no account. Loading the thread connects to giscus.app and GitHub; nothing connects until you choose to.</p>\n    <div class=\"discussion-actions\">\n      <button type=\"button\" class=\"btn-secondary\" aria-expanded=\"false\">Load discussion</button>\n      <a class=\"quiet-jump-link\" href=\"#specimen-discussion-panel\">Open it on GitHub instead</a>\n    </div>\n  </div>\n  <div class=\"discussion-loaded\">\n    <p class=\"discussion-error\" role=\"alert\">Illustrative error fallback shown if the thread fails to load.</p>\n    <div class=\"discussion-frame-slot\"></div>\n    <div class=\"discussion-loaded-bar\">\n      <button type=\"button\" class=\"btn-secondary-sm\">Hide discussion</button>\n    </div>\n  </div>\n  <p class=\"discussion-none\">No discussion thread has been opened for this brief yet.</p>\n</div>"
     }
   ]
 }

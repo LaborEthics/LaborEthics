@@ -2,7 +2,7 @@
 
 # Participation, Discussion & Decision-Making Plan
 
-> **Status: Proposed direction, under review (December 2026). Phase A has started:** the repository-side Phase 0 files and the Phase A1 Brief Dossier pages (`/drafts/<slug>/`) are built. The Phase A2 zero-login form and its review desk are built but **switched off**: the site-wide switch `firebase/brief-intake.json` is `static`, so every brief page still hands off to the public GitHub form and nothing is stored. Everything else in this document—GitHub organization settings, the discussion embed, the consent-gate check, and all of Option B—is **not built yet**.
+> **Status: Proposed direction, under review (December 2026). Phase A repository code is built:** Phases 0, A1 (Brief Dossier pages at `/drafts/<slug>/`), A2 (zero-login `draftSignals` form and `/tools/manage-signals.html` review desk), A3 (`public/discussion-embed.js`, `public/giscus/placard.css`, `scripts/brief-discussions.json`, and `/drafts/**`-scoped CSP), and A4 (`consent-gate.yml` and `scripts/consent_gate.mjs` in `laborethics/campaigns`) are built and verified by automated tests. Both site-wide switches remain **off** by default (`firebase/brief-intake.json` is `"mode": "static"` and `scripts/brief-discussions.json` is `"provider": "none"`), and operational GitHub organization setup (installing the giscus and Consent-Gate apps, branch rulesets, opening discussion threads, and Firebase `draftSignals` deploy) plus all of **Option B** are **not set up or built yet**.
 > This document explains how the public, GitHub contributors, and verified state chapter volunteers would each take part in Labor Ethics campaigns, who decides which campaigns launch or get promoted, and the two-stage technical plan (Option A, then Option B) for a branded front end that ties drafts, discussions, and decisions together. Anything marked **Phase A**, **Phase B**, or **Open** is **not live**—do not describe it on public pages or in copy as if it exists.
 >
 > Companion documents: [CHAPTERS.md](./CHAPTERS.md) (hosting, chapters, registry), [CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md) (chapter ground rules), [PRODUCT.md](./PRODUCT.md) (honesty and voice rules), [ROADMAP.md](./ROADMAP.md) (post-launch roadmap; item 6 is Phase B of this plan).
@@ -550,12 +550,12 @@ Option A avoids most of that:
 
 A workflow in `laborethics/campaigns`, for example `.github/workflows/consent-gate.yml` plus `scripts/consent_gate.mjs` (zero dependencies, like `triage_issue.mjs`):
 
-**Triggers:** `pull_request` (opened, labeled, synchronize) and `issue_comment` (created, edited, deleted) on PRs.
+**Triggers:** `pull_request_target` (opened, reopened, synchronize, labeled, unlabeled — checking out the trusted base branch only), `issue_comment` (created, edited, deleted) on PRs, daily `schedule` cron (for 14-day / 21-day clock expiration and 30-day block timeout), and `workflow_dispatch`.
 
 **Behavior:**
 
-1. If the PR has no label requiring consent (`decision:promotion`, permanent `decision:pause`, `decision:governance`), report `consent-gate: not required` → success.
-2. Otherwise, read all PR comments; for each comment author, determine membership in `chapter-us-*`, `policy-reviewers`, `maintainers` using a **GitHub App installation token** with organization *Members: read* (the default `GITHUB_TOKEN` cannot read team membership). Create the token with `actions/create-github-app-token`.
+1. If the PR has no label requiring consent (`decision:promotion`, permanent `decision:pause`, `decision:governance`), report commit status `consent-gate` → success (after checking that any stage-transitioning brief carries its matching `decision:*` label).
+2. Otherwise, read all PR comments; for each comment author, determine membership in `chapter-us-*`, `policy-reviewers`, `maintainers` using a **GitHub App installation token** with organization *Members: read* (the default `GITHUB_TOKEN` cannot read team membership). Mint the App JWT natively using Node `crypto` (`RSA-SHA256`, `CONSENT_APP_ID`, `CONSENT_APP_PRIVATE_KEY`) with zero external action dependencies.
 3. Take each author's **latest** position command; collapse co-leads into seats (§6.2); ignore dormant seats for minimums (§6.3).
 4. Compute: FCP start (from the `fcp:active` label event), days elapsed, consents, stand-asides, blocks, minimum met.
 5. Post or update one **sticky tally comment** and set the commit status:
@@ -565,7 +565,7 @@ A workflow in `laborethics/campaigns`, for example `.github/workflows/consent-ga
 6. Apply `fcp:passed` / `fcp:blocked` / `fcp:extended` labels accordingly. A scheduled daily run updates elapsed time.
 
 **Security notes:**
-- The workflow never checks out or runs code from the PR branch; it reads comments and labels through the API only (avoid `pull_request_target` checkouts of untrusted code).
+- The workflow checks out the trusted base branch only and reads PR comments and labels through the GitHub REST API without executing PR head code.
 - Comment bodies are untrusted input: parse only the leading command token; never interpolate comment text into shell commands (the same discipline `triage_issue.mjs` follows by reading from environment variables).
 - The App's private key is stored as an Actions secret, never committed ([SECURITY.md](../SECURITY.md)).
 
@@ -778,17 +778,17 @@ GitHub settings (organization admin, in the GitHub web UI):
 
 ### Phase A3 — giscus discussion panel
 
-- [ ] Install the giscus app on `laborethics/campaigns`; add `giscus.json` origin restrictions.
-- [ ] `public/discussion-embed.js` self-hosted loader (click-to-load, persistent `localStorage` session with sign-out, origin-checked `postMessage`).
-- [ ] `public/giscus/placard.css` custom theme.
-- [ ] `build_hosting_config.mjs`: `frame-src https://giscus.app` for `/drafts/**` only; CORS header for the theme file; regression test for campaign-page CSP.
-- [ ] Accessibility pass: keyboard focus into and out of the iframe, descriptive iframe title, visible load button.
+- [ ] Install the giscus app on `laborethics/campaigns`; keep `giscus.json` origin restrictions verified in live production once discussions exist (then flip `scripts/brief-discussions.json` from `"none"` to `"giscus"`).
+- [x] `public/discussion-embed.js` self-hosted loader (click-to-load, persistent `localStorage` session with sign-out, origin-checked `postMessage`).
+- [x] `public/giscus/placard.css` custom theme.
+- [x] `build_hosting_config.mjs`: `frame-src https://giscus.app` for `/drafts/**` only; CORS header for the theme file; regression tests for campaign-page and chapter CSP.
+- [ ] Accessibility pass on live giscus embed: verify keyboard focus into and out of the loaded iframe in a browser once threads exist (`[data-load-discussion]` / `Hide discussion` focus return and descriptive iframe title are implemented and unit-tested).
 
 ### Phase A4 — Consent-gate Action
 
-- [ ] Create the GitHub App (organization Members: read; Pull requests and Issues: read/write for comments, labels, statuses).
-- [ ] `consent-gate.yml` + `scripts/consent_gate.mjs` + unit tests with made-up handles.
-- [ ] Require `consent-gate` and stage-change-label check in branch rules.
+- [ ] Create the GitHub App (organization Members: read; Pull requests and Issues: read/write for comments, labels, statuses) and configure `CONSENT_APP_ID` / `CONSENT_APP_PRIVATE_KEY` secrets.
+- [x] `consent-gate.yml` + `scripts/consent_gate.mjs` + unit tests (`scripts/test_consent_gate.mjs`) with made-up handles.
+- [ ] Require `consent-gate` and `validate` checks in branch rules.
 - [ ] Dry-run one FCP (for example, a D6 adoption of this document) before the first real promotion.
 
 ### Phase B — Contributor workspace (after §13.2 triggers)
@@ -808,7 +808,7 @@ GitHub settings (organization admin, in the GitHub web UI):
 |---|---|---|
 | O1 | When does Phase A build start relative to the January 2027 NY session? | **Decided:** started December 2026. Phase A work stays on `/drafts/**` and never touches `/ny/human-review-first/` |
 | O2 | Store the giscus session in `sessionStorage` (re-sign-in per browser session) or `localStorage` (persistent)? | **Decided:** `localStorage` (persistent), with the reasoning in §11.3 |
-| O3 | FCP length for D4: 14 days, or longer during legislative sessions when volunteers are busy? | 14 days, extendable once by 7 |
+| O3 | FCP length for D4: 14 days, or longer during legislative sessions when volunteers are busy? | **Decided:** 14 days for `decision:promotion` (D4) and permanent `decision:pause` (D5); 21 days for `decision:governance` (D6); extendable once by 7 days |
 | O4 | Add App Check (or another abuse control) to the Ring 3 form from day one? | **Decided (2026-12-16):** no App Check at launch. The response to a flood is the two-layer pause in §10.6; App Check remains a later, deliberate decision |
 | O5 | Allow one live multi-letter subdomain (`contribute.laborethics.org`) for Option B? Today, decision D11 in [CHAPTERS.md](./CHAPTERS.md) says only two kinds of live sites exist under the domain—`laborethics.org` itself and two-letter state chapter sites such as `ny.laborethics.org`—while every longer name (`www.`, `volunteer.`, `design.`, `platform.`) is only a redirect back to a page on `laborethics.org`. Option B needs a real site with its own sign-in on a longer name, so D11 would need a written exception. | Yes, as a narrowly scoped exception, decided when Phase B starts |
 | O6 | Host the Option B BFF on Cloudflare Workers or Firebase/Cloud Run? | Decide with DNS and billing context at Phase B |

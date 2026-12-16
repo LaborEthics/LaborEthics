@@ -20,6 +20,7 @@ const SUITES = [
   'test_design_system.mjs',
   'test_receipt_checks.mjs',
   'test_signal_desk.mjs',
+  'test_discussion_embed.mjs',
   'test_repo_hygiene.mjs'
 ];
 

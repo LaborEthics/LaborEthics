@@ -72,6 +72,9 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   │   └── index.html                        # Forkable volunteer signup & state coverage board (/volunteer/)
 │   ├── drafts.js                             # /drafts/ ledger controller: state filter & per-row state readout (reads catalog.json & coverage.json)
 │   ├── dossier.js                            # /drafts/<slug>/ controller: state picker, readout & share panel; no-login `draftSignals` form when intake-mode is `firebase`
+│   ├── discussion-embed.js                   # Click-to-load self-hosted giscus loader on /drafts/<slug>/ (active when discussion-provider is `giscus`)
+│   ├── giscus/
+│   │   └── placard.css                       # Custom giscus theme synced to tokens.json (CORS-allowed only for giscus.app when enabled)
 │   ├── state-ribbon.js                       # Pure-DOM state picker shared by drafts.js and dossier.js (ribbon, legend, select, ?region=)
 │   ├── receipt-checks.js                     # Pure ESM: shared checks for primary-source receipts (links, contacts, markup, ellipsis)
 │   ├── drafts/
@@ -143,6 +146,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │
 ├── scripts/                                  # Offline Python/Node build, sync, hosting, token-sync, claim & asset helpers
 │   ├── sync_campaigns.mjs                    # Compiles `laborethics/campaigns` packs & state overlays into `public/`, `firebase/chapters/` & snapshot
+│   ├── brief-discussions.json                # Site-wide switch: `discussion-provider` on every /drafts/<slug>/ brief page (`none` default, or `giscus`)
 │   ├── campaigns-snapshot.json               # Machine-generated offline CI lockfile (zero local paths)
 │   ├── sync_design_tokens.mjs                # Validates tokens.json + contrast pairs; syncs/verifies CSS, DESIGN.md & /style-guide/
 │   ├── build_us_region.py                    # Builds public/regions/<code>.json from OpenStates + 2024 US Census
@@ -153,7 +157,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 13 Node unit/schema/sync suites
+│   ├── run_all.mjs                           # One-command runner for all 14 Node unit/schema/sync suites
 │   ├── test_design_system.mjs                # Node 18+ tests: token parity, contrast, CSS/HTML purity, a11y, components.json
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern & chapter isolation checks
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack, Scoping Pack, State Overlay & Catalog validators + anti-doxxing refusals
@@ -166,6 +170,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── test_district_evidence.mjs            # Node 18+ tests: export reading, postal code→district join (NY + non-US), counts, CSV/HTML, CLI
 │   ├── test_receipt_checks.mjs               # Node 18+ tests: shared receipt checks against the case table; stored-link pattern equals firestore.rules
 │   ├── test_signal_desk.mjs                  # Node 18+ tests: signal review desk logic, desk file, text-only rendering & delete-then-count order
+│   ├── test_discussion_embed.mjs             # Node 18+ tests: giscus URL/session helpers, click-to-load mount/unmount, origin-checked postMessage
 │   ├── test_repo_hygiene.mjs                 # Node 18+ tests: no signer data, credentials, private notes or local paths tracked; fixtures synthetic
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules

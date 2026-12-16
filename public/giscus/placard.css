@@ -1,0 +1,180 @@
+/* Custom giscus theme matching Labor Ethics ("The Inverted Labor Compliance Placard").
+   Loaded inside the giscus.app iframe via crossorigin="anonymous" on HTTPS deployments.
+   Keep all colors bound to tokens.json and all corners at 0px. */
+
+:root {
+  color-scheme: light;
+  /* TOKENS:START */
+  /* Color Tokens */
+  --notice-yellow: #F4C430;
+  --notice-yellow-shade: #E3B321;
+  --civic-blue: #184A66;
+  --civic-blue-hover: #0F354B;
+  --civic-blue-wash: #E7F0F5;
+  --alert-red: #B42318;
+  --alert-red-hover: #8E1B12;
+  --alert-red-wash: #FEF3F2;
+  --valid-green: #146C3B;
+  --valid-green-wash: #ECFDF3;
+  --ink-black: #11161F;
+  --ink-on-yellow-sub: #1E2736;
+  --ink-on-dark-muted: #D7DEE8;
+  --ink-muted: #364152;
+  --border-control: #526071;
+  --paper-white: #FFFFFF;
+  --paper-ledger: #EDF2F7;
+  --paper-wash: #DCE4EE;
+
+  /* Font Stacks */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Type Scale */
+  --text-display: clamp(2.2rem, 4.1vw, 3.85rem);
+  --text-headline: clamp(1.9rem, 3vw, 2.55rem);
+  --text-title: 1.95rem;
+  --text-card-title: 1.55rem;
+  --text-subhead: 1.25rem;
+  --text-lead: 1.08rem;
+  --text-body: 1rem;
+  --text-sm: 0.9rem;
+  --text-xs: 0.8rem;
+  --text-mono: 0.82rem;
+  --text-mono-sm: 0.75rem;
+
+  /* Spacing, Borders & Layout Geometry */
+  --space-xs: 0.35rem;
+  --space-sm: 0.65rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.25rem;
+  --space-section: 3.5rem;
+
+  --radius-none: 0px;
+  --border-poster: 4px;
+  --border-heavy: 2px;
+  --border-control-w: 1.5px;
+  --border-thin: 1px;
+
+  --container-max: 1340px;
+  --gutter-x: 1.5rem;
+  --control-height: 48px;
+  --control-height-lg: 50px;
+  --control-height-sm: 38px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-sheet: 0 16px 36px -14px rgba(17, 22, 31, 0.22);
+  --scrim-dark: rgba(17, 22, 31, 0.62);
+  /* TOKENS:END */
+}
+
+main {
+  font-family: var(--font-body);
+  color-scheme: light;
+
+  --color-prettylights-syntax-comment: var(--ink-muted);
+  --color-prettylights-syntax-constant: var(--civic-blue);
+  --color-prettylights-syntax-entity: var(--civic-blue-hover);
+  --color-prettylights-syntax-storage-modifier-import: var(--ink-black);
+  --color-prettylights-syntax-entity-tag: var(--valid-green);
+  --color-prettylights-syntax-keyword: var(--alert-red);
+  --color-prettylights-syntax-string: var(--civic-blue-hover);
+  --color-prettylights-syntax-variable: var(--alert-red-hover);
+  --color-prettylights-syntax-brackethighlighter-unmatched: var(--alert-red);
+  --color-prettylights-syntax-invalid-illegal-text: var(--paper-white);
+  --color-prettylights-syntax-invalid-illegal-bg: var(--alert-red);
+  --color-prettylights-syntax-carriage-return-text: var(--paper-white);
+  --color-prettylights-syntax-carriage-return-bg: var(--alert-red);
+  --color-prettylights-syntax-string-regexp: var(--valid-green);
+  --color-prettylights-syntax-markup-list: var(--ink-on-yellow-sub);
+  --color-prettylights-syntax-markup-heading: var(--civic-blue);
+  --color-prettylights-syntax-markup-italic: var(--ink-black);
+  --color-prettylights-syntax-markup-bold: var(--ink-black);
+  --color-prettylights-syntax-markup-deleted-text: var(--alert-red);
+  --color-prettylights-syntax-markup-deleted-bg: var(--alert-red-wash);
+  --color-prettylights-syntax-markup-inserted-text: var(--valid-green);
+  --color-prettylights-syntax-markup-inserted-bg: var(--valid-green-wash);
+  --color-prettylights-syntax-markup-changed-text: var(--ink-on-yellow-sub);
+  --color-prettylights-syntax-markup-changed-bg: var(--notice-yellow);
+  --color-prettylights-syntax-markup-ignored-text: var(--paper-ledger);
+  --color-prettylights-syntax-markup-ignored-bg: var(--civic-blue);
+  --color-prettylights-syntax-meta-diff-range: var(--civic-blue);
+  --color-prettylights-syntax-brackethighlighter-angle: var(--ink-muted);
+  --color-prettylights-syntax-sublimelinter-gutter-mark: var(--border-control);
+  --color-prettylights-syntax-constant-other-reference-link: var(--civic-blue);
+
+  --color-btn-text: var(--ink-black);
+  --color-btn-bg: var(--paper-white);
+  --color-btn-border: var(--ink-black);
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: var(--paper-ledger);
+  --color-btn-hover-border: var(--ink-black);
+  --color-btn-active-bg: var(--paper-wash);
+  --color-btn-active-border: var(--ink-black);
+  --color-btn-selected-bg: var(--civic-blue-wash);
+
+  --color-btn-primary-text: var(--paper-white);
+  --color-btn-primary-bg: var(--civic-blue);
+  --color-btn-primary-border: var(--ink-black);
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: var(--civic-blue-hover);
+  --color-btn-primary-hover-border: var(--ink-black);
+  --color-btn-primary-selected-bg: var(--civic-blue-hover);
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: var(--paper-ledger);
+  --color-btn-primary-disabled-bg: var(--border-control);
+  --color-btn-primary-disabled-border: var(--border-control);
+
+  --color-action-list-item-default-hover-bg: var(--paper-ledger);
+  --color-segmented-control-bg: var(--paper-ledger);
+  --color-segmented-control-button-bg: var(--paper-white);
+  --color-segmented-control-button-selected-border: var(--ink-black);
+
+  --color-fg-default: var(--ink-black);
+  --color-fg-muted: var(--ink-muted);
+  --color-fg-subtle: var(--border-control);
+  --color-canvas-default: var(--paper-white);
+  --color-canvas-overlay: var(--paper-white);
+  --color-canvas-inset: var(--paper-ledger);
+  --color-canvas-subtle: var(--paper-ledger);
+  --color-border-default: var(--border-control);
+  --color-border-muted: var(--paper-wash);
+  --color-neutral-muted: var(--paper-wash);
+
+  --color-accent-fg: var(--civic-blue);
+  --color-accent-emphasis: var(--civic-blue);
+  --color-accent-muted: var(--civic-blue);
+  --color-accent-subtle: var(--civic-blue-wash);
+  --color-success-fg: var(--valid-green);
+  --color-attention-fg: var(--ink-on-yellow-sub);
+  --color-attention-muted: var(--notice-yellow-shade);
+  --color-attention-subtle: var(--notice-yellow);
+  --color-danger-fg: var(--alert-red);
+  --color-danger-muted: var(--alert-red);
+  --color-danger-subtle: var(--alert-red-wash);
+
+  --color-primer-shadow-inset: none;
+  --color-social-reaction-bg-hover: var(--paper-ledger);
+  --color-social-reaction-bg-reacted-hover: var(--civic-blue-wash);
+}
+
+main *,
+main *::before,
+main *::after {
+  border-radius: var(--radius-none);
+  box-shadow: none;
+}
+
+main .gsc-comment-box,
+main .gsc-comment > div,
+main .gsc-timeline > div {
+  border-radius: var(--radius-none);
+}
+
+main code,
+main pre {
+  font-family: var(--font-mono);
+}

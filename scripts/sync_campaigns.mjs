@@ -38,6 +38,10 @@ const SYNC_DRAFTS_END = '<!-- sync:drafts-ledger:end -->';
 export const BRIEF_INTAKE_FILE = 'firebase/brief-intake.json';
 export const BRIEF_INTAKE_MODES = ['static', 'firebase'];
 const BRIEF_INTAKE_KEYS = ['schemaVersion', 'about', 'mode', 'firebaseConfig'];
+
+export const BRIEF_DISCUSSIONS_FILE = 'scripts/brief-discussions.json';
+export const BRIEF_DISCUSSION_PROVIDERS = ['none', 'giscus'];
+const BRIEF_DISCUSSIONS_KEYS = ['schemaVersion', 'about', 'provider'];
 // A brief page sits at public/drafts/<slug>/index.html, so its config path climbs two folders
 // to the site root and then names a .js or .mjs file somewhere inside public/.
 const BRIEF_FIREBASE_CONFIG_RE = /^\.\.\/\.\.\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.m?js$/;
@@ -180,6 +184,34 @@ export function readBriefIntake(rootDir, officialProjectId = '') {
     throw new Error(`Refusing firebase intake on brief pages: ${cfgRel} names another project than the official campaign page. Signals belong on the hub project, where the root firebase/firestore.rules are deployed.`);
   }
   return { mode: 'firebase', firebaseConfig };
+}
+
+/* Site-wide switch for the embedded discussion panel on brief pages (docs/PARTICIPATION.md §11).
+   One tracked file sets <meta name="discussion-provider"> on every /drafts/<slug>/ page at once.
+     "none"    Links to GitHub Discussions only; strict CSP everywhere (also the fallback if missing).
+     "giscus"  Adds the click-to-load self-hosted loader and path-scoped /drafts/** CSP. */
+export function readBriefDiscussions(rootDir) {
+  const full = join(rootDir, ...BRIEF_DISCUSSIONS_FILE.split('/'));
+  if (!existsSync(full)) return { provider: 'none' };
+
+  const raw = readJson(full, BRIEF_DISCUSSIONS_FILE);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error(`${BRIEF_DISCUSSIONS_FILE} must be a JSON object.`);
+  }
+  const unknown = Object.keys(raw).filter((key) => !BRIEF_DISCUSSIONS_KEYS.includes(key));
+  if (unknown.length) {
+    throw new Error(`${BRIEF_DISCUSSIONS_FILE} has unknown key(s): ${unknown.join(', ')}.`);
+  }
+  if (raw.schemaVersion !== 1) {
+    throw new Error(`${BRIEF_DISCUSSIONS_FILE} schemaVersion must be 1 (got ${JSON.stringify(raw.schemaVersion)}).`);
+  }
+  if (!BRIEF_DISCUSSION_PROVIDERS.includes(raw.provider)) {
+    throw new Error(`${BRIEF_DISCUSSIONS_FILE} provider must be "none" or "giscus" (got ${JSON.stringify(raw.provider)}).`);
+  }
+  if (raw.about !== undefined && typeof raw.about !== 'string') {
+    throw new Error(`${BRIEF_DISCUSSIONS_FILE} about must be text.`);
+  }
+  return { provider: raw.provider };
 }
 
 function readGitCommit(dir) {
@@ -1780,7 +1812,7 @@ export function computePromotionChecklist({ item, pack, decisions = [] }) {
    (docs/PARTICIPATION.md §9), laid out as flat alternating bands. Built only from reviewed,
    validated pack data with every value escaped. The page is complete without scripts;
    public/dossier.js reads the embedded JSON block to add the state picker. */
-function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode, parseDecisionRecordPath = () => null, intake = { mode: 'static', firebaseConfig: '' } }) {
+function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode, parseDecisionRecordPath = () => null, intake = { mode: 'static', firebaseConfig: '' }, discussions = { provider: 'none' } }) {
   const slug = item.slug;
   const stage = item.stage;
   const liveStates = item.rollout?.liveStates || [];
@@ -2099,10 +2131,11 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
     });
   }
 
-  // Band 6: discussion. Links only for now (discussion-provider "none").
+  // Band 6: discussion. Links only when provider is "none"; click-to-load giscus panel when "giscus".
+  const useGiscusPanel = discussions.provider === 'giscus' && Boolean(mainThreadUrl) && Boolean(repoName);
   bands.push((tone) => {
     const lines = [
-      `    <section class="band band--${tone}" aria-labelledby="dossier-discussion-heading">`,
+      `    <section class="band band--${tone}" id="dossier-discussion" aria-labelledby="dossier-discussion-heading">`,
       '      <div class="section-container">',
       '        <div class="band-head">',
       '          <h2 id="dossier-discussion-heading">Discussion</h2>'
@@ -2110,12 +2143,31 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
     if (mainThreadUrl) {
       lines.push(`          <p class="band-sub">${escapeHtml(`This brief has one thread, #${mainThreadNumber}, in ${repoName || 'the campaigns repository'} on GitHub.${anyQuestionThread ? ' Each open question with a thread is linked above.' : ''}`)}</p>`);
       lines.push('        </div>');
-      lines.push('        <div class="discussion-strip">');
-      lines.push('          <p>Reading needs no account. Replying needs a GitHub account, and replies are public.</p>');
-      lines.push('          <div class="discussion-actions">');
-      lines.push(`            ${externalLinkHtml(mainThreadUrl, `Open the Discussion on GitHub${EXT_MARK}`, 'btn-secondary')}`);
-      lines.push('          </div>');
-      lines.push('        </div>');
+      if (useGiscusPanel) {
+        lines.push(`        <div class="discussion-panel" data-discussion-panel data-giscus-repo="${escapeHtml(repoName)}" data-giscus-number="${mainThreadNumber}" data-brief-title="${escapeHtml(item.title)}">`);
+        lines.push('          <div class="discussion-strip">');
+        lines.push('            <p>Reading needs no account. Replying needs a GitHub account and a one-time approval of the giscus app, and replies are public. Loading the thread here connects your browser to <code class="inline-code">giscus.app</code> and GitHub; nothing connects until you choose to.</p>');
+        lines.push('            <div class="discussion-actions">');
+        lines.push('              <button type="button" class="btn-secondary" data-load-discussion aria-expanded="false" aria-controls="dossier-discussion-frame-wrap" hidden>Load discussion</button>');
+        lines.push(`              ${externalLinkHtml(mainThreadUrl, `Open it on GitHub instead${EXT_MARK}`, 'quiet-jump-link')}`);
+        lines.push('            </div>');
+        lines.push('          </div>');
+        lines.push('          <div id="dossier-discussion-frame-wrap" class="discussion-loaded" data-discussion-loaded hidden>');
+        lines.push('            <p class="discussion-error" data-discussion-error role="alert" hidden></p>');
+        lines.push('            <div class="discussion-frame-slot" data-discussion-slot></div>');
+        lines.push('            <div class="discussion-loaded-bar">');
+        lines.push('              <button type="button" class="btn-secondary-sm" data-hide-discussion>Hide discussion</button>');
+        lines.push('            </div>');
+        lines.push('          </div>');
+        lines.push('        </div>');
+      } else {
+        lines.push('        <div class="discussion-strip">');
+        lines.push('          <p>Reading needs no account. Replying needs a GitHub account, and replies are public.</p>');
+        lines.push('          <div class="discussion-actions">');
+        lines.push(`            ${externalLinkHtml(mainThreadUrl, `Open the Discussion on GitHub${EXT_MARK}`, 'btn-secondary')}`);
+        lines.push('          </div>');
+        lines.push('        </div>');
+      }
     } else {
       lines.push('        </div>');
       lines.push(`        <p class="discussion-none">No discussion thread has been opened for this brief yet. ${externalLinkHtml(item.community.discussionUrl, `Browse all discussions on GitHub${EXT_MARK}`, 'quiet-jump-link')}</p>`);
@@ -2134,9 +2186,12 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
     routingMode
   });
   const licenseLabel = item.license === 'CC0-1.0' ? 'CC0 1.0' : item.license;
-  // Set for every brief page at once by firebase/brief-intake.json; public/dossier.js reads both.
+  // Set for every brief page at once by firebase/brief-intake.json & scripts/brief-discussions.json.
   const firebaseMetaLine = intake.mode === 'firebase'
     ? `  <meta name="firebase-config" content="${escapeHtml(intake.firebaseConfig)}">\n`
+    : '';
+  const discussionScriptLine = useGiscusPanel
+    ? '  <script type="module" src="../../discussion-embed.js"></script>\n'
     : '';
 
   return `<!DOCTYPE html>
@@ -2150,7 +2205,7 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   <meta name="theme-color" content="#11161F">
   <meta name="campaign-slug" content="${escapeHtml(slug)}">
   <meta name="campaign-stage" content="${escapeHtml(stage)}">
-  <meta name="discussion-provider" content="none">
+  <meta name="discussion-provider" content="${escapeHtml(useGiscusPanel ? 'giscus' : 'none')}">
   <meta name="intake-mode" content="${escapeHtml(intake.mode)}">
 ${firebaseMetaLine}  <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
@@ -2164,7 +2219,7 @@ ${firebaseMetaLine}  <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="stylesheet" href="../../fonts.css">
   <link rel="stylesheet" href="../../styles.css">
   <script type="module" src="../../dossier.js"></script>
-</head>
+${discussionScriptLine}</head>
 <body>
   <a class="skip-link" href="#main-heading">Skip to main content</a>
 
@@ -2281,6 +2336,7 @@ export async function syncCampaigns({
   const coverageByCode = new Map(coverage.regions.map((r) => [r.code, r]));
   const officialProjectId = getOfficialProjectId(absRoot);
   const briefIntake = readBriefIntake(absRoot, officialProjectId);
+  const briefDiscussions = readBriefDiscussions(absRoot);
 
   const regionPacksCache = new Map();
   const loadRegionPack = (regionCode) => {
@@ -2601,7 +2657,8 @@ export async function syncCampaigns({
       singleLive,
       routingMode: effectiveRoutingMode,
       parseDecisionRecordPath: validators.parseDecisionRecordPath,
-      intake: briefIntake
+      intake: briefIntake,
+      discussions: briefDiscussions
     }));
     compiledDossierRelPaths.add(relDossier);
   }

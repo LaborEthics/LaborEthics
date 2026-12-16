@@ -17,7 +17,13 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
 
 const {
-  BRIEF_INTAKE_FILE, CANONICAL_CAMPAIGNS_REPO_URL, computePromotionChecklist, readBriefIntake, syncCampaigns
+  BRIEF_DISCUSSIONS_FILE,
+  BRIEF_INTAKE_FILE,
+  CANONICAL_CAMPAIGNS_REPO_URL,
+  computePromotionChecklist,
+  readBriefDiscussions,
+  readBriefIntake,
+  syncCampaigns
 } = await import(
   pathToFileURL(join(ROOT, 'scripts', 'sync_campaigns.mjs')).href
 );
@@ -996,6 +1002,79 @@ await test('site-wide switch sets the intake mode of every brief page and refuse
       [{ ...on, firebaseConfig: '../../volunteer/firebase-config.js?x=1' }, /firebaseConfig must be a path/],
       [{ ...on, firebaseConfig: '../../volunteer/firebase-config.json' }, /firebaseConfig must be a path/],
       [{ ...on, mode: 'static', firebaseConfig: 'javascript:alert(1)' }, /firebaseConfig must be a path/]
+    ];
+    for (const [value, pattern] of refusals) {
+      writeSwitch(value);
+      await assert.rejects(() => sync(), pattern, `write must refuse ${JSON.stringify(value)}`);
+      await assert.rejects(() => syncCampaigns({ rootDir: platformRoot, write: false }), pattern, `check must refuse ${JSON.stringify(value)}`);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+await test('site-wide discussion switch controls click-to-load giscus panel compilation and refuses malformed configs', async () => {
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    const switchPath = join(platformRoot, ...BRIEF_DISCUSSIONS_FILE.split('/'));
+    const writeSwitch = (value) => writeFileSync(switchPath, typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`);
+    const briefPage = (slug) => readFileSync(join(platformRoot, 'public', 'drafts', slug, 'index.html'), 'utf8');
+    const sync = (extra = {}) => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'path', ...extra });
+
+    // Committed switch defaults safely to none
+    const committed = JSON.parse(read(...BRIEF_DISCUSSIONS_FILE.split('/')));
+    assert.equal(committed.schemaVersion, 1);
+    assert.equal(committed.provider, 'none');
+    assert.equal(readBriefDiscussions(ROOT).provider, 'none');
+
+    // Pin a discussion thread on human-review-first only; leave honest-pay-ranges without one
+    const hrfPath = join(campaignsRepo, 'campaigns', 'human-review-first', 'campaign.json');
+    const hrf = JSON.parse(readFileSync(hrfPath, 'utf8'));
+    hrf.community.discussionNumber = 7;
+    writeFileSync(hrfPath, `${JSON.stringify(hrf, null, 2)}\n`);
+
+    // Missing file defaults to none: link-only discussion strip, zero embed loader
+    assert.deepEqual(readBriefDiscussions(platformRoot), { provider: 'none' });
+    await sync();
+    assert.match(briefPage('human-review-first'), /<meta name="discussion-provider" content="none">/);
+    assert.match(briefPage('human-review-first'), /id="dossier-discussion"/);
+    assert.doesNotMatch(briefPage('human-review-first'), /data-discussion-panel|discussion-embed\.js|<iframe/i);
+
+    // Flipping provider to "giscus" wires the click-to-load panel on threads that exist
+    writeSwitch({ schemaVersion: 1, about: 'Test giscus switch.', provider: 'giscus' });
+    assert.equal((await syncCampaigns({ rootDir: platformRoot, write: false })).ok, false);
+    await syncCampaigns({ rootDir: platformRoot, write: true });
+    assert.equal((await syncCampaigns({ rootDir: platformRoot, write: false })).ok, true);
+
+    const hrfHtml = briefPage('human-review-first');
+    assert.match(hrfHtml, /<meta name="discussion-provider" content="giscus">/);
+    assert.match(hrfHtml, /<script type="module" src="\.\.\/\.\.\/discussion-embed\.js"><\/script>/);
+    assert.match(hrfHtml, /data-discussion-panel/);
+    assert.match(hrfHtml, /data-giscus-repo="laborethics\/campaigns"/);
+    assert.match(hrfHtml, /data-giscus-number="7"/);
+    assert.match(hrfHtml, /data-load-discussion[^>]*hidden/);
+    assert.match(hrfHtml, /Open it on GitHub instead/);
+    assert.doesNotMatch(hrfHtml, /<iframe/i, 'never embed third-party iframes on initial static load');
+    assert.deepEqual(lintHtmlText(hrfHtml, { relPath: 'public/drafts/human-review-first/index.html' }), []);
+
+    // Brief without a thread falls back cleanly to provider=none and no loader script
+    const payHtml = briefPage('honest-pay-ranges');
+    assert.match(payHtml, /<meta name="discussion-provider" content="none">/);
+    assert.match(payHtml, /class="discussion-none"/);
+    assert.doesNotMatch(payHtml, /data-discussion-panel|discussion-embed\.js/);
+
+    // State campaign page never gets giscus or discussion-embed.js
+    const nyHtml = readFileSync(join(platformRoot, 'public', 'ny', 'human-review-first', 'index.html'), 'utf8');
+    assert.doesNotMatch(nyHtml, /discussion-embed\.js|giscus/);
+
+    // Malformed or unknown settings fail both --write and --check
+    const refusals = [
+      ['{ broken json', /brief-discussions\.json/],
+      [[], /must be a JSON object/],
+      [{ schemaVersion: 2, provider: 'giscus' }, /schemaVersion must be 1/],
+      [{ schemaVersion: 1, provider: 'utterances' }, /provider must be "none" or "giscus"/],
+      [{ schemaVersion: 1, provider: 'giscus', extraFlag: true }, /unknown key\(s\): extraFlag/],
+      [{ schemaVersion: 1, provider: 'none', about: 99 }, /about must be text/]
     ];
     for (const [value, pattern] of refusals) {
       writeSwitch(value);
