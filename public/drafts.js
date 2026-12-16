@@ -162,11 +162,11 @@ function renderCardBanner(card, { regionCode, stateName, item, coverageRegion })
     banner.dataset.state = 'ready';
     banner.replaceChildren(
       el('strong', {}, `Ready for a ${stateName} Team`),
-      el('p', {}, `This brief and its primary sources are verified. ${stateName} needs 1–3 local volunteers to verify lawmakers and local law before launch.`)
+      el('p', {}, `This brief and its primary sources are verified. ${stateName} needs 1–3 local volunteers to verify lawmakers and local law before launch. Start with the private signup; open the public launch form on GitHub once your team is ready to work in the open.`)
     );
     appendLinkRow(banner, [
-      el('a', { href: volunteerHref }, `Volunteer for ${stateName}`),
-      externalLink(`Launch in ${stateName} on GitHub`, community.launchStateUrl || DEFAULT_REPOS.launchIssue)
+      el('a', { href: volunteerHref }, `1. Sign up privately for ${stateName}`),
+      externalLink(`2. Open the ${stateName} launch form on GitHub`, community.launchStateUrl || DEFAULT_REPOS.launchIssue)
     ]);
     banner.hidden = false;
     return;
@@ -195,27 +195,216 @@ function renderCardBanner(card, { regionCode, stateName, item, coverageRegion })
   banner.hidden = false;
 }
 
+const STATUS_LABELS = {
+  live: 'Live campaign',
+  verifying: 'Verifying',
+  open: 'Open',
+  partial: 'Existing law covers some proposals',
+  excluded: 'Existing state law'
+};
+
+function makeStateMark(status) {
+  const glyph = status === 'excluded' || status === 'partial' ? '§' : '';
+  return el('span', { class: 'state-mark', 'data-status': status, 'aria-hidden': 'true' }, glyph);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const select = document.getElementById('drafts-state-filter');
   const summaryEl = document.getElementById('drafts-filter-summary');
+  const ribbonEl = document.getElementById('drafts-state-ribbon');
+  const legendEl = document.getElementById('drafts-state-legend');
+  const resetBtn = document.getElementById('drafts-reset-state-btn');
   const cards = [...document.querySelectorAll('.campaign-card[data-campaign-slug]')];
   if (!select || !cards.length) return;
 
   const state = {
     catalogBySlug: new Map(),
-    coverageByCode: new Map()
+    coverageByCode: new Map(),
+    selectedCode: '',
+    ribbonFocusCode: ''
   };
+
+  // Preserve the base state list from the <select> (sorted by 2-letter code for the 26x2 ribbon).
+  const baseRegions = [...select.options]
+    .filter((o) => o.value)
+    .map((o) => {
+      const code = o.value.trim().toUpperCase();
+      const abbr = code.includes('-') ? code.split('-')[1] : code;
+      const name = o.textContent.replace(/\s*\([A-Z]{2}\)\s*$/, '').trim();
+      return { code, abbr, name };
+    })
+    .sort((a, b) => a.abbr.localeCompare(b.abbr));
+
+  const regionNameMap = new Map(baseRegions.map((r) => [r.code, r.name]));
 
   function labelForOption(code) {
     const cov = state.coverageByCode.get(code);
     if (cov?.name) return cov.name;
-    const opt = [...select.options].find((o) => o.value === code);
-    return opt ? opt.textContent.replace(/\s*\([A-Z]{2}\)\s*$/, '').trim() : code;
+    return regionNameMap.get(code) || code;
+  }
+
+  function cardStatusForRegion(card, regionCode) {
+    const slug = card.dataset.campaignSlug || '';
+    const stage = state.catalogBySlug.get(slug)?.stage || card.dataset.campaignStage || 'draft';
+    const item = state.catalogBySlug.get(slug) || null;
+    const coverageRegion = state.coverageByCode.get(regionCode) || null;
+
+    const liveMatch = item?.rollout?.liveStates?.find((s) => s.region === regionCode)
+      || (!item && slug === 'human-review-first' && coverageRegion?.status === 'active');
+    if (liveMatch) return 'live';
+
+    const verifyingMatch = item?.rollout?.verifyingStates?.find((s) => s.region === regionCode)
+      || (!item && stage === 'ready' && coverageRegion?.status === 'forming');
+    if (verifyingMatch) return 'verifying';
+
+    const { eligibility } = stateTargetingFor(item, slug, regionCode);
+    if (eligibility === 'excluded') return 'excluded';
+    return 'open';
+  }
+
+  function aggregateStatusForRegion(regionCode) {
+    let hasLive = false;
+    let hasVerifying = false;
+    let excludedCount = 0;
+    for (const card of cards) {
+      const st = cardStatusForRegion(card, regionCode);
+      if (st === 'live') hasLive = true;
+      else if (st === 'verifying') hasVerifying = true;
+      else if (st === 'excluded') excludedCount += 1;
+    }
+    if (hasLive) return 'live';
+    if (hasVerifying) return 'verifying';
+    if (excludedCount === cards.length) return 'excluded';
+    if (excludedCount > 0) return 'partial';
+    return 'open';
+  }
+
+  function summarizeRegionAcrossCards(regionCode) {
+    let live = 0;
+    let verifying = 0;
+    let excluded = 0;
+    let open = 0;
+    for (const card of cards) {
+      const st = cardStatusForRegion(card, regionCode);
+      if (st === 'live') live += 1;
+      else if (st === 'verifying') verifying += 1;
+      else if (st === 'excluded') excluded += 1;
+      else open += 1;
+    }
+    const parts = [];
+    if (live) parts.push(`${live} live campaign${live === 1 ? '' : 's'}`);
+    if (verifying) parts.push(`${verifying} verifying`);
+    if (excluded) parts.push(`${excluded} existing state law`);
+    if (open) parts.push(`${open} open`);
+    return parts.join(', ');
+  }
+
+  function ribbonButtons() {
+    return ribbonEl ? [...ribbonEl.querySelectorAll('.state-ribbon-btn')] : [];
+  }
+
+  function syncRibbonControls() {
+    const tabCode = state.ribbonFocusCode || state.selectedCode || (baseRegions[0]?.code || '');
+    for (const btn of ribbonButtons()) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.region === state.selectedCode));
+      btn.tabIndex = btn.dataset.region === tabCode ? 0 : -1;
+    }
+    if (resetBtn) {
+      resetBtn.hidden = !state.selectedCode;
+    }
+  }
+
+  function moveRibbonFocus(fromBtn, key) {
+    const buttons = ribbonButtons();
+    const index = buttons.indexOf(fromBtn);
+    if (index === -1 || !ribbonEl) return false;
+    const columns = getComputedStyle(ribbonEl).gridTemplateColumns.split(' ').length || 26;
+    let next = index;
+    if (key === 'ArrowRight') next = index + 1;
+    else if (key === 'ArrowLeft') next = index - 1;
+    else if (key === 'ArrowDown') next = index + columns;
+    else if (key === 'ArrowUp') next = index - columns;
+    else if (key === 'Home') next = 0;
+    else if (key === 'End') next = buttons.length - 1;
+    else return false;
+    if (next < 0 || next >= buttons.length) return true;
+    state.ribbonFocusCode = buttons[next].dataset.region || '';
+    syncRibbonControls();
+    buttons[next].focus();
+    return true;
+  }
+
+  function renderStateControls() {
+    const statusesPresent = new Set(['open']);
+
+    if (ribbonEl) {
+      ribbonEl.replaceChildren();
+      for (const { code, abbr } of baseRegions) {
+        const name = labelForOption(code);
+        const aggStatus = aggregateStatusForRegion(code);
+        statusesPresent.add(aggStatus);
+        const btn = el(
+          'button',
+          {
+            type: 'button',
+            class: 'state-ribbon-btn',
+            'data-region': code,
+            'data-status': aggStatus,
+            title: name,
+            'aria-label': `${name}: ${summarizeRegionAcrossCards(code)}`
+          },
+          el('span', {}, abbr),
+          makeStateMark(aggStatus)
+        );
+        btn.addEventListener('click', () => {
+          state.ribbonFocusCode = code;
+          const next = state.selectedCode === code ? '' : code;
+          applyRegion(next, { updateUrl: true });
+        });
+        btn.addEventListener('focus', () => {
+          if (state.ribbonFocusCode === code) return;
+          state.ribbonFocusCode = code;
+          syncRibbonControls();
+        });
+        btn.addEventListener('keydown', (e) => {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          if (moveRibbonFocus(btn, e.key)) e.preventDefault();
+        });
+        ribbonEl.append(btn);
+      }
+      // 51 regions + 1 blank slot = 52 cells (26x2 on desktop, 13x4 on tablet).
+      if (baseRegions.length % 2 === 1) {
+        ribbonEl.append(el('span', { class: 'state-ribbon-blank', 'aria-hidden': 'true' }));
+      }
+    }
+
+    if (legendEl) {
+      legendEl.replaceChildren();
+      for (const key of ['live', 'verifying', 'open', 'partial', 'excluded']) {
+        if (!statusesPresent.has(key)) continue;
+        legendEl.append(el('li', {}, makeStateMark(key), STATUS_LABELS[key]));
+      }
+    }
+
+    for (const opt of select.options) {
+      if (!opt.value) continue;
+      const code = opt.value.trim().toUpperCase();
+      const abbr = code.includes('-') ? code.split('-')[1] : code;
+      const name = labelForOption(code);
+      const aggStatus = aggregateStatusForRegion(code);
+      opt.textContent = aggStatus === 'open'
+        ? `${name} (${abbr})`
+        : `${name} (${abbr}) — ${STATUS_LABELS[aggStatus]}`;
+    }
+
+    syncRibbonControls();
   }
 
   function applyRegion(regionCode, { updateUrl = true } = {}) {
     const normalized = (regionCode || '').trim().toUpperCase();
     const valid = normalized && [...select.options].some((o) => o.value === normalized) ? normalized : '';
+    state.selectedCode = valid;
+    if (valid) state.ribbonFocusCode = valid;
     if (select.value !== valid) select.value = valid;
 
     if (updateUrl) {
@@ -225,12 +414,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       history.replaceState(null, '', url);
     }
 
+    syncRibbonControls();
+
     if (!valid) {
       for (const card of cards) {
         renderCardBanner(card, { regionCode: '', stateName: '', item: null, coverageRegion: null });
       }
       if (summaryEl) {
-        summaryEl.textContent = 'Showing all pipeline briefs across 50 U.S. states and D.C. Select a state to check local status.';
+        summaryEl.textContent = `Showing all ${cards.length} pipeline briefs across 50 U.S. states and D.C. Select a state to check local status.`;
       }
       return;
     }
@@ -243,7 +434,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderCardBanner(card, { regionCode: valid, stateName, item, coverageRegion });
     }
     if (summaryEl) {
-      summaryEl.textContent = `Showing campaign pipeline status for ${stateName} (${valid}).`;
+      summaryEl.textContent = `Filtered for ${stateName} (${valid}): ${summarizeRegionAcrossCards(valid)}.`;
     }
   }
 
@@ -251,6 +442,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     applyRegion(select.value, { updateUrl: true });
   });
 
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      applyRegion('', { updateUrl: true });
+      const target = ribbonEl && getComputedStyle(ribbonEl).display !== 'none'
+        ? ribbonEl.querySelector('[tabindex="0"]')
+        : select;
+      if (target) target.focus();
+    });
+  }
+
+  renderStateControls();
   const initialRegion = new URLSearchParams(location.search).get('region') || '';
   applyRegion(initialRegion, { updateUrl: false });
 
@@ -273,5 +475,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  applyRegion(select.value, { updateUrl: false });
+  renderStateControls();
+  applyRegion(state.selectedCode, { updateUrl: false });
 });

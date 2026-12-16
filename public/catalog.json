@@ -63,7 +63,7 @@
       "proposals": [
         {
           "title": "Post a real \"upon hire\" base pay range on every job listing.",
-          "body": "Require covered employers to publish the minimum and maximum base annual salary or hourly wage they reasonably expect to pay upon hire for every public and internal job, promotion, or transfer posting—including remote roles open to state residents. Prohibit open-ended ranges (\"$60,000 and up\" or \"up to $120,000\") and require a fixed rate when no range exists."
+          "body": "Require covered employers to publish the minimum and maximum base annual salary or hourly wage they reasonably expect to pay upon hire for every public and internal job, promotion, or transfer posting—including remote roles open to state residents. Prohibit open-ended ranges (\"$60,000 and up\" or \"up to $120,000\") and require a fixed rate when no range exists, while allowing 100% commission-only roles to provide a clear commission-only disclosure instead of a fictional base wage range."
         },
         {
           "title": "Curb uselessly wide \"$80k–$270k\" salary ranges.",
@@ -71,29 +71,50 @@
         },
         {
           "title": "Separate base cash pay from startup equity, bonuses, and commissions.",
-          "body": "Require postings to label guaranteed base salary or hourly wages separately from variable or non-cash compensation, and include a plain-English disclosure of benefits and non-base pay—including whether startup equity (stock options, RSUs, or profit-sharing), bonuses, commissions, or tips are part of the offer—without inflating the base pay range with speculative equity values."
+          "body": "Require postings to label guaranteed base salary or hourly wages separately from variable or non-cash compensation, and include a plain-English disclosure of benefits and non-base pay—confirming whether startup equity and instrument type (stock options, RSUs, or profit-sharing), bonuses, commissions, or tips are part of the offer—without inflating the base pay range with speculative equity values and without forcing early-stage private startups to publish confidential cap-table valuations."
         },
         {
           "title": "Keep pay ranges intact on job boards and enforce compliance.",
-          "body": "Apply the disclosure rule to recruiters and third-party job boards so aggregators cannot strip pay ranges from reposted listings, prohibit retaliation against applicants or employees who ask about pay, and enforce violations through state labor-agency penalties rather than cure-only warnings that let repeat offenders post bad-faith ranges risk-free."
+          "body": "Require recruiters and third-party job boards or aggregators to preserve employer-provided pay ranges intact when syndicating or scraping postings (without fining employers for unauthorized third-party scrapes), prohibit retaliation against applicants or employees who ask about pay, and enforce violations through state labor-agency penalties rather than cure-only warnings that let repeat offenders post bad-faith ranges risk-free."
         }
       ],
       "openQuestions": [
         "Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario's CAD $50,000 cap—without copying Ontario's loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?",
         "Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?",
         "Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC's Human Rights Law already covers independent contractors, whereas NY State's Labor Law § 194-b does not)?",
-        "First target states: Which states without job-posting pay-range laws (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) have local volunteers ready to verify state statutes and lawmaker directories?",
+        "First target states: California, Colorado, New York, and Washington already require pay ranges on job postings (official .gov citations are listed with this proposal), so they are not first targets. Volunteers should check official .gov statutes for other states with posting laws (such as Hawaii, D.C., Maryland, Illinois, Minnesota, Massachusetts, New Jersey, Vermont, Maine, and Delaware) and identify target states (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) with local volunteers ready to verify lawmaker directories.",
         "Future New York follow-on: Once multi-state drafting stabilizes, should a separate NY amendment campaign focus specifically on capping absurdly wide ranges and requiring equity, bonus, and benefits disclosure under Labor Law § 194-b?"
       ],
       "targeting": {
         "defaultEligibility": "open",
         "scopeSummary": "Priority: U.S. states without a statewide job-posting pay-range mandate.",
         "states": {
+          "US-CA": {
+            "eligibility": "excluded",
+            "reason": "California already requires pay scales on job postings under Labor Code § 432.3 (tightened by SB 642); candidate for a separate follow-on if spread caps or equity clarity gaps remain.",
+            "sourceLabel": "California DIR Equal Pay Act Portal",
+            "sourceUrl": "https://www.dir.ca.gov/dlse/california_equal_pay_act.htm",
+            "readDate": "2026-12-13"
+          },
+          "US-CO": {
+            "eligibility": "excluded",
+            "reason": "Colorado already requires pay ranges, benefits, and other compensation disclosures under C.R.S. § 8-5-201; candidate for a separate follow-on if spread caps are needed.",
+            "sourceLabel": "Colorado CDLE Equal Pay Transparency Guidance",
+            "sourceUrl": "https://cdle.colorado.gov/equalpaytransparency",
+            "readDate": "2026-12-13"
+          },
           "US-NY": {
             "eligibility": "excluded",
             "reason": "New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure.",
             "sourceLabel": "NYS Labor Law § 194-b",
             "sourceUrl": "https://www.nysenate.gov/legislation/laws/LAB/194-B",
+            "readDate": "2026-12-13"
+          },
+          "US-WA": {
+            "eligibility": "excluded",
+            "reason": "Washington already requires pay ranges, benefits, and other compensation disclosures under RCW 49.58.110; candidate for a separate follow-on if spread caps are needed.",
+            "sourceLabel": "Washington L&I Equal Pay and Opportunities Act",
+            "sourceUrl": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
             "readDate": "2026-12-13"
           }
         }
@@ -121,7 +142,7 @@
       "proposals": [],
       "openQuestions": [
         "How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?",
-        "What executive action occurs on NY S8877 / A6292A, and which 1099 or Bucket #3 loopholes remain afterward?",
+        "What executive action occurs on NY S8877 / A6292A, and which loopholes remain afterward—such as the uncovered 1099 contractor postings and the open-ended \"seeking resumes to review in the future\" listings the bill allows with no time limit?",
         "Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?",
         "What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?"
       ],

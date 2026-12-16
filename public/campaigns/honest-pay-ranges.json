@@ -20,11 +20,32 @@
     "defaultEligibility": "open",
     "scopeSummary": "Priority: U.S. states without a statewide job-posting pay-range mandate.",
     "states": {
+      "US-CA": {
+        "eligibility": "excluded",
+        "reason": "California already requires pay scales on job postings under Labor Code § 432.3 (tightened by SB 642); candidate for a separate follow-on if spread caps or equity clarity gaps remain.",
+        "sourceLabel": "California DIR Equal Pay Act Portal",
+        "sourceUrl": "https://www.dir.ca.gov/dlse/california_equal_pay_act.htm",
+        "readDate": "2026-12-13"
+      },
+      "US-CO": {
+        "eligibility": "excluded",
+        "reason": "Colorado already requires pay ranges, benefits, and other compensation disclosures under C.R.S. § 8-5-201; candidate for a separate follow-on if spread caps are needed.",
+        "sourceLabel": "Colorado CDLE Equal Pay Transparency Guidance",
+        "sourceUrl": "https://cdle.colorado.gov/equalpaytransparency",
+        "readDate": "2026-12-13"
+      },
       "US-NY": {
         "eligibility": "excluded",
         "reason": "New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure.",
         "sourceLabel": "NYS Labor Law § 194-b",
         "sourceUrl": "https://www.nysenate.gov/legislation/laws/LAB/194-B",
+        "readDate": "2026-12-13"
+      },
+      "US-WA": {
+        "eligibility": "excluded",
+        "reason": "Washington already requires pay ranges, benefits, and other compensation disclosures under RCW 49.58.110; candidate for a separate follow-on if spread caps are needed.",
+        "sourceLabel": "Washington L&I Equal Pay and Opportunities Act",
+        "sourceUrl": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
         "readDate": "2026-12-13"
       }
     }
@@ -54,7 +75,7 @@
       "Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario's CAD $50,000 cap—without copying Ontario's loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?",
       "Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?",
       "Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC's Human Rights Law already covers independent contractors, whereas NY State's Labor Law § 194-b does not)?",
-      "First target states: Which states without job-posting pay-range laws (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) have local volunteers ready to verify state statutes and lawmaker directories?",
+      "First target states: California, Colorado, New York, and Washington already require pay ranges on job postings (official .gov citations are listed with this proposal), so they are not first targets. Volunteers should check official .gov statutes for other states with posting laws (such as Hawaii, D.C., Maryland, Illinois, Minnesota, Massachusetts, New Jersey, Vermont, Maine, and Delaware) and identify target states (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) with local volunteers ready to verify lawmaker directories.",
       "Future New York follow-on: Once multi-state drafting stabilizes, should a separate NY amendment campaign focus specifically on capping absurdly wide ranges and requiring equity, bonus, and benefits disclosure under Labor Law § 194-b?"
     ],
     "promotionChecklist": [
@@ -67,7 +88,7 @@
   "proposals": [
     {
       "title": "Post a real \"upon hire\" base pay range on every job listing.",
-      "body": "Require covered employers to publish the minimum and maximum base annual salary or hourly wage they reasonably expect to pay upon hire for every public and internal job, promotion, or transfer posting—including remote roles open to state residents. Prohibit open-ended ranges (\"$60,000 and up\" or \"up to $120,000\") and require a fixed rate when no range exists."
+      "body": "Require covered employers to publish the minimum and maximum base annual salary or hourly wage they reasonably expect to pay upon hire for every public and internal job, promotion, or transfer posting—including remote roles open to state residents. Prohibit open-ended ranges (\"$60,000 and up\" or \"up to $120,000\") and require a fixed rate when no range exists, while allowing 100% commission-only roles to provide a clear commission-only disclosure instead of a fictional base wage range."
     },
     {
       "title": "Curb uselessly wide \"$80k–$270k\" salary ranges.",
@@ -75,11 +96,11 @@
     },
     {
       "title": "Separate base cash pay from startup equity, bonuses, and commissions.",
-      "body": "Require postings to label guaranteed base salary or hourly wages separately from variable or non-cash compensation, and include a plain-English disclosure of benefits and non-base pay—including whether startup equity (stock options, RSUs, or profit-sharing), bonuses, commissions, or tips are part of the offer—without inflating the base pay range with speculative equity values."
+      "body": "Require postings to label guaranteed base salary or hourly wages separately from variable or non-cash compensation, and include a plain-English disclosure of benefits and non-base pay—confirming whether startup equity and instrument type (stock options, RSUs, or profit-sharing), bonuses, commissions, or tips are part of the offer—without inflating the base pay range with speculative equity values and without forcing early-stage private startups to publish confidential cap-table valuations."
     },
     {
       "title": "Keep pay ranges intact on job boards and enforce compliance.",
-      "body": "Apply the disclosure rule to recruiters and third-party job boards so aggregators cannot strip pay ranges from reposted listings, prohibit retaliation against applicants or employees who ask about pay, and enforce violations through state labor-agency penalties rather than cure-only warnings that let repeat offenders post bad-faith ranges risk-free."
+      "body": "Require recruiters and third-party job boards or aggregators to preserve employer-provided pay ranges intact when syndicating or scraping postings (without fining employers for unauthorized third-party scrapes), prohibit retaliation against applicants or employees who ask about pay, and enforce violations through state labor-agency penalties rather than cure-only warnings that let repeat offenders post bad-faith ranges risk-free."
     }
   ],
   "evidence": [
@@ -181,24 +202,28 @@
   ],
   "letter": {
     "subject": "Constituent request: Require honest, clearly structured pay ranges in job postings",
-    "body": "Hi [Lawmaker]'s team,\n\nI live in [Locality, Postal Code] and I'm writing to ask your office to support pay-transparency legislation requiring employers to include clear, reasonable compensation ranges on job postings.\n\nRight now, job seekers spend hours applying for roles without knowing whether the job pays enough to live on—and in states with weak baseline rules, some employers post absurdly wide ranges like \"$80,000 to $270,000\" or blur guaranteed base salary together with speculative startup equity and bonuses.\n\n[Region] can pass a practical \"Honest Pay Ranges\" standard that learns from both New York's baseline law and stronger recent models in California, Washington, Colorado, and Ontario:\n1. Require a good-faith \"upon hire\" base salary or hourly wage range on every public and internal job posting (including remote roles), with no open-ended \"and up\" estimates.\n2. Curb uselessly wide spreads by tying each range to a single job level and setting an objective spread limit.\n3. Require employers to separate guaranteed base cash pay from startup equity, bonuses, commissions, and benefits so applicants know what is guaranteed versus variable.\n4. Apply the rule to third-party job boards and recruiters, protect workers from retaliation, and enforce violations with meaningful state penalties.\n\nCould I share examples with your staff or schedule a brief 15-minute call?\n\nThanks,\n[Your Name]\n[Your Address & Postal Code]"
+    "body": "Hi [Lawmaker]'s team,\n\nI live in [Locality, Postal Code] and I'm writing to ask your office to support pay-transparency legislation requiring employers to include clear, reasonable compensation ranges on job postings.\n\nRight now, job seekers spend hours applying for roles without knowing whether the job pays enough to live on—and in states with weak baseline rules, some employers post absurdly wide ranges like \"$80,000 to $270,000\" or blur guaranteed base salary together with speculative startup equity and bonuses.\n\n[Region] can pass a practical \"Honest Pay Ranges\" standard that learns from both New York's baseline law and stronger recent models in California, Washington, Colorado, and Ontario:\n1. Require a good-faith \"upon hire\" base salary or hourly wage range on every public and internal job posting (including remote roles), with no open-ended \"and up\" estimates (allowing 100% commission-only roles to state commission-only pay clearly).\n2. Curb uselessly wide spreads by tying each range to a single job level and setting an objective spread limit.\n3. Require employers to separate guaranteed base cash pay from startup equity (instrument type without forcing private startup cap-table valuations), bonuses, commissions, and benefits so applicants know what is guaranteed versus variable.\n4. Require third-party job boards and recruiters to keep employer-provided ranges intact (without punishing employers for unauthorized scrapes), protect workers from retaliation, and enforce violations with meaningful state penalties.\n\nCould I share examples with your staff or schedule a brief 15-minute call?\n\nThanks,\n[Your Name]\n[Your Address & Postal Code]"
   },
   "companyOptions": [
     {
       "value": "missing_range",
-      "label": "Job posting lists no salary or hourly wage range"
+      "label": "Job posting lists no salary or hourly wage range",
+      "letterLine": "I recently encountered a job posting that listed no salary or hourly wage range."
     },
     {
       "value": "wide_range",
-      "label": "Overly wide range (e.g. $80k–$270k or multi-level bundle)"
+      "label": "Overly wide range (e.g. $80k–$270k or multi-level bundle)",
+      "letterLine": "I recently encountered a job posting with an overly wide or multi-level salary range."
     },
     {
       "value": "unclear_equity_ote",
-      "label": "Unclear split between base salary, startup equity, OTE, or bonuses"
+      "label": "Unclear split between base salary, startup equity, OTE, or bonuses",
+      "letterLine": "I recently encountered a job posting with an unclear split between base salary, equity, OTE, or bonuses."
     },
     {
       "value": "aggregator_stripped",
-      "label": "Third-party job board stripped or altered the posted pay range"
+      "label": "Third-party job board stripped or altered the posted pay range",
+      "letterLine": "I recently encountered a job listing where a third-party job board stripped or altered the posted pay range."
     },
     {
       "value": "other",

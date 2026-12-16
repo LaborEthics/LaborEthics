@@ -33,6 +33,27 @@ const MAX_PROBLEMS = 25;
 const has = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key);
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
+const isDiscussionNumber = (value) => Number.isInteger(value) && value > 0 && value < 1e7;
+
+/* Optional GitHub Discussion links (docs/PARTICIPATION.md §8.2): community.discussionNumber is the
+   campaign's main thread; community.openQuestionDiscussions[i] lines up with the i-th open question
+   (null when that question has no thread yet). Numbers, never titles, so pages never fuzzy-match. */
+function checkDiscussionNumbers(community, where, add) {
+  if (has(community, 'discussionNumber') && community.discussionNumber !== undefined && !isDiscussionNumber(community.discussionNumber)) {
+    add(`${where}.discussionNumber must be a positive whole number`);
+  }
+  if (has(community, 'openQuestionDiscussions') && community.openQuestionDiscussions !== undefined) {
+    if (!Array.isArray(community.openQuestionDiscussions)) {
+      add(`${where}.openQuestionDiscussions must be a list of positive whole numbers (or null)`);
+    } else {
+      community.openQuestionDiscussions.forEach((value, idx) => {
+        if (value !== null && !isDiscussionNumber(value)) {
+          add(`${where}.openQuestionDiscussions[${idx}] must be a positive whole number or null`);
+        }
+      });
+    }
+  }
+}
 
 export function safeHttpsUrl(value) {
   if (typeof value !== 'string' || !value.startsWith('https://')) return '';
@@ -198,6 +219,7 @@ function createValidatorContext() {
     if (has(community, 'issuesUrl') && community.issuesUrl !== undefined && community.issuesUrl !== '' && !safeHttpsUrl(community.issuesUrl)) {
       add(`${where}.issuesUrl must be a valid https:// URL`);
     }
+    checkDiscussionNumbers(community, where, add);
   };
   const checkPlainRecord = (obj, where) => {
     if (!isRecord(obj)) {
@@ -779,6 +801,7 @@ export function checkCampaignCatalog(catalog) {
           add(`${where}.community.${optKey} must be a valid https:// URL`);
         }
       }
+      checkDiscussionNumbers(item.community, `${where}.community`, add);
     }
   });
 

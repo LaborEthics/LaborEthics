@@ -438,6 +438,34 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
     assert.deepEqual(checkFooterNavParity(pages), []);
     assert.ok(hubHtml.includes('Human Review First · NY'));
 
+    // One compiled Brief Dossier per campaign (docs/PARTICIPATION.md §9), linked from the ledger
+    for (const slug of ['human-review-first', 'honest-pay-ranges', 'ghost-jobs']) {
+      const rel = `public/drafts/${slug}/index.html`;
+      const dossier = readFileSync(join(platformRoot, rel), 'utf8');
+      assert.deepEqual(lintHtmlText(dossier, { relPath: rel }), [], `${rel} must pass the HTML linter`);
+      assert.doesNotMatch(dossier, /<script\b/i, `${rel} must ship zero scripts`);
+      assert.match(dossier, new RegExp(`<meta name="campaign-slug" content="${slug}">`));
+      assert.match(dossier, /<ol class="dossier-stages" aria-label="Path to launch">/);
+      assert.match(dossier, /aria-current="step"|data-state="done"/);
+      assert.ok(draftsHtml.includes(`href="./${slug}/"`), `drafts ledger must link to ${slug} dossier`);
+      assert.ok(pages.some((p) => p.relPath === rel), `${rel} must be part of footer parity`);
+    }
+    const readyDossier = readFileSync(join(platformRoot, 'public', 'drafts', 'human-review-first', 'index.html'), 'utf8');
+    assert.match(readyDossier, /href="\.\.\/\.\.\/ny\/human-review-first\/"/);
+    assert.match(readyDossier, /Live in NY/);
+    const scopingDossier = readFileSync(join(platformRoot, 'public', 'drafts', 'ghost-jobs', 'index.html'), 'utf8');
+    assert.match(scopingDossier, /data-state="current" aria-current="step">\s*<span class="dossier-stage-num">01 · Now/);
+
+    // A dossier left behind by a removed campaign is reported stale and deleted on --write
+    mkdirSync(join(platformRoot, 'public', 'drafts', 'retired-brief'), { recursive: true });
+    writeFileSync(join(platformRoot, 'public', 'drafts', 'retired-brief', 'index.html'), '<!DOCTYPE html>\n');
+    const staleCheck = await syncCampaigns({ rootDir: platformRoot, write: false });
+    assert.equal(staleCheck.ok, false);
+    assert.ok(staleCheck.drifted.includes('public/drafts/retired-brief/index.html (stale)'));
+    const staleWrite = await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true });
+    assert.ok(staleWrite.removed.includes('public/drafts/retired-brief/index.html'));
+    assert.equal(existsSync(join(platformRoot, 'public', 'drafts', 'retired-brief', 'index.html')), false);
+
     // Tampering is detected by offline --check
     writeFileSync(join(platformRoot, 'public', 'catalog.json'), '{"tampered":true}\n');
     const tampered = await syncCampaigns({ rootDir: platformRoot, write: false });
@@ -672,6 +700,50 @@ await test('refuses missing coverage confirmation, excluded state, missing regio
     await assert.rejects(
       () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
       /HTML markup or javascript: links/
+    );
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+/* Discussion thread numbers (docs/PARTICIPATION.md §8.2) flow into catalog.json and dossier links */
+await test('community.discussionNumber and openQuestionDiscussions link dossiers to exact threads and reject bad values', async () => {
+  const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
+  try {
+    const payPath = join(campaignsRepo, 'campaigns', 'honest-pay-ranges', 'campaign.json');
+    const pay = JSON.parse(readFileSync(payPath, 'utf8'));
+    pay.community.discussionNumber = 42;
+    pay.community.openQuestionDiscussions = [43];
+    writeFileSync(payPath, `${JSON.stringify(pay, null, 2)}\n`);
+
+    await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'path' });
+    const catalog = JSON.parse(readFileSync(join(platformRoot, 'public', 'catalog.json'), 'utf8'));
+    const item = catalog.items.find((i) => i.slug === 'honest-pay-ranges');
+    assert.equal(item.community.discussionNumber, 42);
+    assert.deepEqual(item.community.openQuestionDiscussions, [43]);
+    assert.deepEqual(checkCampaignCatalog(catalog), []);
+
+    const dossier = readFileSync(join(platformRoot, 'public', 'drafts', 'honest-pay-ranges', 'index.html'), 'utf8');
+    assert.match(dossier, /href="https:\/\/github\.com\/laborethics\/campaigns\/discussions\/42"/);
+    assert.match(dossier, /href="https:\/\/github\.com\/laborethics\/campaigns\/discussions\/43"[^>]*>Discuss question 1/);
+    const ghostDossier = readFileSync(join(platformRoot, 'public', 'drafts', 'ghost-jobs', 'index.html'), 'utf8');
+    assert.doesNotMatch(ghostDossier, /\/discussions\/\d+/, 'campaigns without thread numbers fall back to the Discussions index');
+
+    // More thread numbers than open questions is refused
+    pay.community.openQuestionDiscussions = [43, 44];
+    writeFileSync(payPath, `${JSON.stringify(pay, null, 2)}\n`);
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /2 openQuestionDiscussions for 1 open question/
+    );
+
+    // Non-integer thread numbers fail pack validation
+    pay.community.openQuestionDiscussions = [43];
+    pay.community.discussionNumber = '42';
+    writeFileSync(payPath, `${JSON.stringify(pay, null, 2)}\n`);
+    await assert.rejects(
+      () => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true }),
+      /discussionNumber must be a positive whole number/
     );
   } finally {
     rmSync(base, { recursive: true, force: true });

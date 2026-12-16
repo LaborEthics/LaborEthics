@@ -270,13 +270,30 @@ function resolveCampaignUrls(slug, overlay, regionPack, routingMode, subdomainRe
 function buildCommunityLinks(pack, slug) {
   const repoUrl = pack.community?.repoUrl || CANONICAL_CAMPAIGNS_REPO_URL;
   const folderPath = pack.community?.folderPath || `campaigns/${slug}`;
-  return {
+  const links = {
     folderUrl: `${repoUrl}/tree/main/${folderPath}`,
     discussionUrl: pack.community?.discussionUrl || `${repoUrl}/discussions`,
     issuesUrl: pack.community?.issuesUrl || `${repoUrl}/issues?q=is%3Aopen+label%3A${encodeURIComponent(slug)}`,
     shareReceiptUrl: `${repoUrl}/issues/new?template=01-share-receipt.yml`,
     launchStateUrl: `${repoUrl}/issues/new?template=03-launch-in-my-state.yml`
   };
+  // Optional GitHub Discussion thread numbers (docs/PARTICIPATION.md §8.2), passed through only when set.
+  if (Number.isInteger(pack.community?.discussionNumber)) {
+    links.discussionNumber = pack.community.discussionNumber;
+  }
+  if (Array.isArray(pack.community?.openQuestionDiscussions)) {
+    const questions = Array.isArray(pack.draft?.openQuestions) ? pack.draft.openQuestions
+      : (Array.isArray(pack.openQuestions) ? pack.openQuestions : []);
+    if (pack.community.openQuestionDiscussions.length > questions.length) {
+      throw new Error(`campaigns/${slug} lists ${pack.community.openQuestionDiscussions.length} openQuestionDiscussions for ${questions.length} open question(s).`);
+    }
+    links.openQuestionDiscussions = [...pack.community.openQuestionDiscussions];
+  }
+  return links;
+}
+
+function discussionThreadUrl(campaignsRepoUrl, number) {
+  return Number.isInteger(number) && number > 0 ? `${campaignsRepoUrl}/discussions/${number}` : '';
 }
 
 function defaultPresetsForState(campaign, overlay, regionPack) {
@@ -1459,7 +1476,7 @@ function renderActiveCampaignsSyncBlock(liveRollouts, campaigns) {
   return `${SYNC_ACTIVE_START}\n            <ul class="campaign-list">\n${cards.join('\n')}\n            </ul>\n            ${SYNC_ACTIVE_END}`;
 }
 
-function renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel = 2 } = {}) {
+function renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel = 2, regionNames = new Map() } = {}) {
   const gTag = `h${groupHeadingLevel}`;
   const cTag = `h${Math.min(6, groupHeadingLevel + 1)}`;
   const readyItems = catalogItems.filter((item) => item.stage === 'ready');
@@ -1476,7 +1493,9 @@ function renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel = 2 } = {
         const srcHtml = info.sourceUrl
           ? ` (<a href="${escapeHtml(info.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(info.sourceLabel)}</a>${info.readDate ? `, read ${escapeHtml(info.readDate)}` : ''})`
           : '';
-        facts.push(`<li><strong>${escapeHtml(regionCode)} status:</strong> ${escapeHtml(info.reason)}${srcHtml}</li>`);
+        // Visitors read state names, not ISO codes (US-CA). Fall back to the code if coverage.json lacks it.
+        const label = regionNames.get(regionCode) || regionCode;
+        facts.push(`<li><strong>${escapeHtml(label)}:</strong> ${escapeHtml(info.reason)}${srcHtml}</li>`);
       }
     }
     return facts;
@@ -1507,8 +1526,10 @@ function renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel = 2 } = {
       : '';
 
     const actions = [];
+    const dossierLink = `<a class="btn-secondary" href="./${escapeHtml(item.slug)}/">Full Brief &amp; Status</a>`;
     if (item.stage === 'ready') {
       actions.push(`<a class="btn-primary" href="../volunteer/"><span>Launch in Your State</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>`);
+      actions.push(dossierLink);
       for (const live of item.rollout.liveStates) {
         const href = live.url.startsWith('/') ? `..${live.url}` : live.url;
         actions.push(`<a class="btn-secondary" href="${escapeHtml(href)}">Open ${escapeHtml(live.abbr)} Campaign</a>`);
@@ -1516,9 +1537,11 @@ function renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel = 2 } = {
       actions.push(`<a class="btn-secondary" href="${escapeHtml(item.community.folderUrl)}" target="_blank" rel="noopener noreferrer">Brief &amp; Sources on GitHub</a>`);
     } else if (item.stage === 'draft') {
       actions.push(`<a class="btn-primary" href="${escapeHtml(item.community.discussionUrl)}" target="_blank" rel="noopener noreferrer"><span>Discuss &amp; Answer on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>`);
+      actions.push(dossierLink);
       actions.push(`<a class="btn-secondary" href="${escapeHtml(item.community.folderUrl)}" target="_blank" rel="noopener noreferrer">View Draft Files</a>`);
     } else {
       actions.push(`<a class="btn-primary" href="${escapeHtml(item.community.shareReceiptUrl)}" target="_blank" rel="noopener noreferrer"><span>Share a Receipt on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>`);
+      actions.push(dossierLink);
       actions.push(`<a class="btn-secondary" href="${escapeHtml(item.community.discussionUrl)}" target="_blank" rel="noopener noreferrer">Join Discussion</a>`);
     }
 
@@ -1561,6 +1584,349 @@ function renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel = 2 } = {
   ].filter(Boolean).join('\n');
 
   return `${SYNC_DRAFTS_START}\n        <div class="pipeline-ledger">\n${groups}\n        </div>\n        ${SYNC_DRAFTS_END}`;
+}
+
+const DOSSIER_STAGES = [
+  { key: 'scoping', label: 'Scoping', desc: 'Gathering examples and checking existing law' },
+  { key: 'draft', label: 'Draft', desc: 'Settling open policy questions' },
+  { key: 'ready', label: 'Ready', desc: 'Verified brief for state teams' },
+  { key: 'live', label: 'Live in a state', desc: 'Asking lawmakers to act' }
+];
+
+const ARROW_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg>';
+
+function campaignsRepoFromFolderUrl(folderUrl) {
+  const idx = typeof folderUrl === 'string' ? folderUrl.indexOf('/tree/') : -1;
+  return idx > 0 ? folderUrl.slice(0, idx) : CANONICAL_CAMPAIGNS_REPO_URL;
+}
+
+function externalLinkHtml(url, label, className = '') {
+  const cls = className ? ` class="${className}"` : '';
+  return `<a${cls} href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+}
+
+function renderSourceItems(sources, pad) {
+  return sources.map((src) => {
+    const read = src.readDate ? ` <span class="dossier-source-date">read ${escapeHtml(formatReadDate(src.readDate))}</span>` : '';
+    return `${pad}<li>${externalLinkHtml(src.url, escapeHtml(src.label))}${read}</li>`;
+  }).join('\n');
+}
+
+/* Brief Dossier: one compiled, static page per campaign at public/drafts/<slug>/index.html
+   (docs/PARTICIPATION.md §9). Built only from reviewed, validated pack data; zero scripts,
+   zero user-generated content, every value escaped. */
+function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode }) {
+  const slug = item.slug;
+  const stage = item.stage;
+  const liveStates = item.rollout?.liveStates || [];
+  const verifyingStates = item.rollout?.verifyingStates || [];
+  const repoUrl = campaignsRepoFromFolderUrl(item.community.folderUrl);
+  const mainThreadUrl = discussionThreadUrl(repoUrl, item.community.discussionNumber);
+  const discussUrl = mainThreadUrl || item.community.discussionUrl;
+  const questionThreads = Array.isArray(item.community.openQuestionDiscussions) ? item.community.openQuestionDiscussions : [];
+  const stateName = (code) => regionNames.get(code) || code;
+  const relHref = (url) => (url.startsWith('/') ? `../..${url}` : url);
+
+  // Header badges & stage tracker
+  let stageBadge;
+  if (stage === 'ready') {
+    const liveAbbrs = liveStates.map((s) => s.abbr).join(', ');
+    stageBadge = `<span class="campaign-status">${escapeHtml(liveAbbrs ? `Ready · Live in ${liveAbbrs}` : 'Ready for State Launch')}</span>`;
+  } else {
+    const label = stage === 'draft' ? 'Draft' : 'Scoping';
+    const n = item.openQuestions.length;
+    stageBadge = `<span class="campaign-status campaign-status--draft">${escapeHtml(`${label} · ${n} Open Question${n === 1 ? '' : 's'}`)}</span>`;
+  }
+  const stageNote = {
+    ready: 'Verified brief with dated primary sources, ready for local state teams to adopt.',
+    draft: 'Draft proposal. Open questions are still being researched before asking lawmakers to act.',
+    scoping: 'Early scoping. Volunteers are gathering real examples and checking existing law before drafting a proposal.'
+  }[stage];
+
+  const currentIdx = stage === 'scoping' ? 0 : stage === 'draft' ? 1 : (liveStates.length ? 4 : 2);
+  const stepItems = DOSSIER_STAGES.map((step, idx) => {
+    const state = idx < currentIdx ? 'done' : idx === currentIdx ? 'current' : 'upcoming';
+    const word = state === 'done' ? 'Done' : state === 'current' ? 'Now' : 'Upcoming';
+    const label = step.key === 'live' && liveStates.length
+      ? `Live in ${liveStates.map((s) => s.abbr).join(', ')}`
+      : step.label;
+    const current = state === 'current' ? ' aria-current="step"' : '';
+    return [
+      `            <li class="dossier-stage" data-state="${state}"${current}>`,
+      `              <span class="dossier-stage-num">${String(idx + 1).padStart(2, '0')} · ${word}</span>`,
+      `              <span class="dossier-stage-label">${escapeHtml(label)}</span>`,
+      `              <span class="dossier-stage-desc">${escapeHtml(step.desc)}</span>`,
+      '            </li>'
+    ].join('\n');
+  }).join('\n');
+
+  const sections = [];
+
+  // Proposals
+  if (item.proposals.length) {
+    const heading = stage === 'ready' ? 'What We Ask Lawmakers to Do' : 'Draft Asks (Still Being Researched)';
+    const proposals = item.proposals.map((p) => [
+      '          <li>',
+      `            <h3>${escapeHtml(p.title)}</h3>`,
+      `            <p>${escapeHtml(p.body)}</p>`,
+      '          </li>'
+    ].join('\n')).join('\n');
+    sections.push([
+      '    <section class="ledger-section" aria-labelledby="dossier-asks-heading">',
+      '      <div class="section-container">',
+      `        <h2 id="dossier-asks-heading">${escapeHtml(heading)}</h2>`,
+      '        <ol class="dossier-proposals">',
+      proposals,
+      '        </ol>',
+      '      </div>',
+      '    </section>'
+    ].join('\n'));
+  }
+
+  // Open questions + authored promotion checklist
+  const checklist = Array.isArray(pack.draft?.promotionChecklist) ? pack.draft.promotionChecklist : [];
+  if (item.openQuestions.length || checklist.length) {
+    const lines = [
+      '    <section class="ledger-section" aria-labelledby="dossier-questions-heading">',
+      '      <div class="section-container">',
+      '        <h2 id="dossier-questions-heading">Open Questions</h2>'
+    ];
+    if (item.openQuestions.length) {
+      lines.push(`        <p class="dossier-lead">These need answers before this proposal moves forward. Anyone can weigh in on GitHub.</p>`);
+      lines.push('        <ol class="pipeline-questions-list">');
+      item.openQuestions.forEach((q, idx) => {
+        const threadUrl = discussionThreadUrl(repoUrl, questionThreads[idx]);
+        const link = threadUrl ? ` ${externalLinkHtml(threadUrl, `Discuss question ${idx + 1}<span class="visually-hidden"> on GitHub</span>`)}` : '';
+        lines.push(`          <li>${escapeHtml(q)}${link}</li>`);
+      });
+      lines.push('        </ol>');
+    }
+    if (checklist.length) {
+      lines.push('        <h3 class="dossier-subhead">Before This Can Launch</h3>');
+      lines.push('        <ul class="mode-facts">');
+      for (const step of checklist) lines.push(`          <li>${escapeHtml(step)}</li>`);
+      lines.push('        </ul>');
+    }
+    lines.push('      </div>', '    </section>');
+    sections.push(lines.join('\n'));
+  }
+
+  // Evidence & sources
+  const evidenceRows = Array.isArray(pack.evidence) ? pack.evidence : [];
+  const scopingSources = Array.isArray(pack.sources) ? pack.sources : [];
+  if (evidenceRows.length || scopingSources.length) {
+    const lines = [
+      '    <section class="ledger-section" aria-labelledby="dossier-evidence-heading">',
+      '      <div class="section-container">',
+      '        <h2 id="dossier-evidence-heading">Evidence &amp; Primary Sources</h2>'
+    ];
+    if (evidenceRows.length) {
+      lines.push('        <ul class="dossier-evidence">');
+      for (const row of evidenceRows) {
+        lines.push('          <li class="dossier-evidence-item">');
+        lines.push(`            <h3>${escapeHtml(row.entity)}</h3>`);
+        if (row.subtitle) lines.push(`            <p class="dossier-evidence-sub">${escapeHtml(row.subtitle)}</p>`);
+        lines.push(`            <p>${escapeHtml(row.requirement)}</p>`);
+        lines.push(`            <p class="dossier-evidence-fine">${escapeHtml(row.finePrint)}</p>`);
+        lines.push('            <ul class="dossier-sources">');
+        lines.push(renderSourceItems(row.sources, '              '));
+        lines.push('            </ul>');
+        lines.push('          </li>');
+      }
+      lines.push('        </ul>');
+    } else {
+      lines.push('        <ul class="dossier-sources">');
+      lines.push(renderSourceItems(scopingSources, '          '));
+      lines.push('        </ul>');
+    }
+    lines.push('      </div>', '    </section>');
+    sections.push(lines.join('\n'));
+  }
+
+  // Status by state
+  {
+    const lines = [
+      '    <section class="ledger-section" aria-labelledby="dossier-states-heading">',
+      '      <div class="section-container">',
+      '        <h2 id="dossier-states-heading">Status by State</h2>'
+    ];
+    if (item.targeting?.scopeSummary) {
+      lines.push(`        <p class="dossier-lead"><strong>Scope:</strong> ${escapeHtml(item.targeting.scopeSummary)}</p>`);
+    }
+    lines.push('        <div class="dossier-states">');
+    for (const live of liveStates) {
+      lines.push('          <div class="pipeline-state-banner" data-state="live">');
+      lines.push(`            <strong>${escapeHtml(`Live in ${live.name}`)}</strong>`);
+      if (live.sessionBadge) lines.push(`            <p>${escapeHtml(live.sessionBadge)}</p>`);
+      lines.push(`            <div class="pipeline-state-links"><a href="${escapeHtml(relHref(live.url))}">${escapeHtml(`Open ${live.name} Campaign`)}</a></div>`);
+      lines.push('          </div>');
+    }
+    for (const ver of verifyingStates) {
+      lines.push('          <div class="pipeline-state-banner" data-state="verifying">');
+      lines.push(`            <strong>${escapeHtml(`Verifying in ${ver.name}`)}</strong>`);
+      lines.push(`            <p>${escapeHtml(`Local volunteers are verifying ${ver.name} lawmaker contacts and state law before launch.`)}</p>`);
+      lines.push('          </div>');
+    }
+    const excluded = Object.entries(item.targeting?.states || {}).filter(([, info]) => info.eligibility === 'excluded');
+    if (excluded.length) {
+      lines.push('          <div class="pipeline-state-banner" data-state="excluded">');
+      lines.push('            <strong>Not Targeted</strong>');
+      lines.push('            <ul class="mode-facts">');
+      for (const [code, info] of excluded) {
+        const src = info.sourceUrl
+          ? ` (${externalLinkHtml(info.sourceUrl, escapeHtml(info.sourceLabel || 'Primary source'))}${info.readDate ? `, read ${escapeHtml(formatReadDate(info.readDate))}` : ''})`
+          : '';
+        lines.push(`              <li><strong>${escapeHtml(stateName(code))}:</strong> ${escapeHtml(info.reason)}${src}</li>`);
+      }
+      lines.push('            </ul>');
+      lines.push('          </div>');
+    }
+    const otherState = stage === 'ready' ? 'ready' : 'draft';
+    const otherTitle = stage === 'ready' ? 'Other States: Ready for a Local Team' : 'Other States: Open for Research';
+    const otherBody = stage === 'ready'
+      ? 'Any other state can adopt this brief once 1–3 local volunteers verify their lawmakers and state law.'
+      : 'Volunteers in any state can help check existing law and answer the open questions.';
+    lines.push(`          <div class="pipeline-state-banner" data-state="${otherState}">`);
+    lines.push(`            <strong>${escapeHtml(otherTitle)}</strong>`);
+    lines.push(`            <p>${escapeHtml(otherBody)}</p>`);
+    lines.push(`            <div class="pipeline-state-links"><a href="../">Check a state's status</a> · <a href="../../volunteer/">Volunteer in your state</a></div>`);
+    lines.push('          </div>');
+    lines.push('        </div>');
+    lines.push('      </div>', '    </section>');
+    sections.push(lines.join('\n'));
+  }
+
+  // Take part
+  const actions = [];
+  let takePartLead;
+  if (stage === 'ready') {
+    takePartLead = 'Start a team in your state, or help keep this brief accurate by reporting changes to company terms or state law.';
+    actions.push(`<a class="btn-primary" href="../../volunteer/"><span>Launch in Your State</span>${ARROW_SVG}</a>`);
+    for (const live of liveStates) {
+      actions.push(`<a class="btn-secondary" href="${escapeHtml(relHref(live.url))}">${escapeHtml(`Open ${live.abbr} Campaign`)}</a>`);
+    }
+    actions.push(externalLinkHtml(item.community.shareReceiptUrl, 'Report a Change', 'btn-secondary'));
+    actions.push(externalLinkHtml(item.community.folderUrl, 'Brief Files on GitHub', 'btn-secondary'));
+  } else if (stage === 'draft') {
+    takePartLead = 'Weigh in on the open questions, share a public example from your state, or join a state team.';
+    actions.push(externalLinkHtml(discussUrl, `<span>Discuss on GitHub</span>${ARROW_SVG}`, 'btn-primary'));
+    actions.push(externalLinkHtml(item.community.shareReceiptUrl, 'Share a Public Example', 'btn-secondary'));
+    actions.push('<a class="btn-secondary" href="../../volunteer/">Volunteer in Your State</a>');
+    actions.push(externalLinkHtml(item.community.folderUrl, 'Draft Files on GitHub', 'btn-secondary'));
+  } else {
+    takePartLead = 'Share a public example such as a job posting or published terms, or help check what your state already requires.';
+    actions.push(externalLinkHtml(item.community.shareReceiptUrl, `<span>Share an Example on GitHub</span>${ARROW_SVG}`, 'btn-primary'));
+    actions.push(externalLinkHtml(discussUrl, 'Join the Discussion', 'btn-secondary'));
+    actions.push(externalLinkHtml(item.community.folderUrl, 'Research Files on GitHub', 'btn-secondary'));
+  }
+
+  const footerNav = renderFooterNavHtml({
+    relPrefix: '../../',
+    currentRelPath: `drafts/${slug}/index.html`,
+    singleLive,
+    routingMode
+  });
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Generated by scripts/sync_campaigns.mjs from github.com/laborethics/campaigns. Do not edit by hand. -->
+  <title>${escapeHtml(item.title)} — Brief &amp; Status — Labor Ethics</title>
+  <meta name="description" content="${escapeHtml(item.headline)}">
+  <meta name="theme-color" content="#11161F">
+  <meta name="campaign-slug" content="${escapeHtml(slug)}">
+  <meta name="campaign-stage" content="${escapeHtml(stage)}">
+  <link rel="icon" href="../../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../../logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../../favicon-48x48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="../../favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="../../favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+  <link rel="preload" href="../../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-heading">Skip to main content</a>
+
+  <header class="masthead masthead--platform">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <a class="masthead-brand-link" href="../../" aria-label="Labor Ethics home">
+          <span class="seal-mark" aria-hidden="true">
+            <img src="../../logo.svg" width="25" height="25" alt="" decoding="async">
+          </span>
+          <span class="masthead-title">LABOR ETHICS</span>
+        </a>
+        <span class="masthead-role">Campaign Brief</span>
+      </div>
+      <nav class="masthead-nav" aria-label="Primary">
+        <a href="../../#campaigns">Active Campaigns</a>
+        <a href="../">All Proposals</a>
+        <a class="masthead-cta" href="../../volunteer/">Volunteer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="ledger-section" aria-labelledby="main-heading">
+      <div class="section-container">
+        <div class="section-header-split">
+          <h1 id="main-heading" tabindex="-1">${escapeHtml(item.title)}</h1>
+          <p>${escapeHtml(item.headline)}</p>
+        </div>
+        <div class="dossier-badges">
+          ${stageBadge}
+          <span class="meta-label">${escapeHtml(`Last verified ${formatReadDate(item.lastVerified)}`)}</span>
+          <span class="meta-label">${escapeHtml(item.license === 'CC0-1.0' ? 'CC0 1.0 · Free to reuse' : item.license)}</span>
+        </div>
+        <p class="dossier-lead">${escapeHtml(item.summary)}</p>
+        <p class="dossier-note">${escapeHtml(stageNote)}</p>
+        <ol class="dossier-stages" aria-label="Path to launch">
+${stepItems}
+        </ol>
+      </div>
+    </section>
+
+${sections.join('\n\n')}
+
+    <section class="fork-band" id="take-part" aria-labelledby="take-part-heading">
+      <div class="section-container">
+        <div class="pipeline-community-box">
+          <h2 id="take-part-heading">Take Part</h2>
+          <p>${escapeHtml(takePartLead)}</p>
+          <div class="fork-cta-row">
+${actions.map((a) => `            ${a}`).join('\n')}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer site-footer--platform">
+    <div class="section-container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a class="masthead-brand-link" href="../../" aria-label="Labor Ethics home">
+            <span class="seal-mark" aria-hidden="true">
+              <img src="../../logo.svg" width="25" height="25" alt="" decoding="async">
+            </span>
+            <span class="masthead-title">LABOR ETHICS</span>
+          </a>
+          <span class="masthead-role">Campaign Brief</span>
+        </div>
+        <p class="footer-headline">Researched in the open before asking state lawmakers to act.</p>
+      </div>
+      ${footerNav}
+    </div>
+  </footer>
+</body>
+</html>
+`;
 }
 
 function replaceSyncedMarkerBlock(html, startMarker, endMarker, replacement, fileLabel) {
@@ -1928,7 +2294,10 @@ export async function syncCampaigns({
     draftsHtml,
     SYNC_DRAFTS_START,
     SYNC_DRAFTS_END,
-    renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel: prevLevel + 1 }),
+    renderDraftsLedgerSyncBlock(catalogItems, {
+      groupHeadingLevel: prevLevel + 1,
+      regionNames: new Map((coverage.regions || []).map((r) => [r.code, r.name]))
+    }),
     'public/drafts/index.html'
   );
   draftsHtml = updateHtmlFooterNav(draftsHtml, {
@@ -1939,12 +2308,30 @@ export async function syncCampaigns({
   });
   expectedFiles.set('public/drafts/index.html', draftsHtml);
 
+  // Compile one Brief Dossier page per campaign (docs/PARTICIPATION.md §9)
+  const dossierRegionNames = new Map((coverage.regions || []).map((r) => [r.code, r.name]));
+  const compiledDossierRelPaths = new Set();
+  for (const item of catalogItems) {
+    const pack = sourceData.campaigns[item.slug] || sourceData.scoping[item.slug];
+    const relDossier = `public/drafts/${item.slug}/index.html`;
+    expectedFiles.set(relDossier, renderBriefDossierPage({
+      item,
+      pack,
+      regionNames: dossierRegionNames,
+      singleLive,
+      routingMode: effectiveRoutingMode
+    }));
+    compiledDossierRelPaths.add(relDossier);
+  }
+
   // Update footers on all remaining existing public/**/*.html files
   const publicDir = join(absRoot, 'public');
   for (const fullHtmlPath of findHtmlFiles(publicDir)) {
     const relFromRoot = relative(absRoot, fullHtmlPath).replace(/\\/g, '/');
     if (relFromRoot === 'public/index.html' || relFromRoot === 'public/drafts/index.html') continue;
     if (compiledCampaignRelPaths.has(relFromRoot)) continue;
+    // Generated dossiers (current or stale) are never footer-patched in place.
+    if (/^public\/drafts\/[^/]+\/index\.html$/.test(relFromRoot)) continue;
     const currentRelPath = relFromRoot.slice('public/'.length);
     const depth = currentRelPath.split('/').length - 1;
     const relPrefix = depth === 0 ? './' : '../'.repeat(depth);
@@ -1973,6 +2360,14 @@ export async function syncCampaigns({
       if (!fileName.endsWith('.rules')) continue;
       const rel = `firebase/chapters/${fileName}`;
       if (!expectedFiles.has(rel)) staleFiles.push(rel);
+    }
+  }
+  const draftsDir = join(absRoot, 'public', 'drafts');
+  if (existsSync(draftsDir)) {
+    for (const entry of readdirSync(draftsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const rel = `public/drafts/${entry.name}/index.html`;
+      if (existsSync(join(absRoot, rel)) && !compiledDossierRelPaths.has(rel)) staleFiles.push(rel);
     }
   }
 

@@ -50,67 +50,76 @@
           </p>
         </div>
 
-        <div class="pipeline-filter-bar">
-          <div class="field">
-            <label for="drafts-state-filter">Check status for a state</label>
-            <select id="drafts-state-filter" name="region">
-              <option value="">All states (overview)</option>
-              <option value="US-AL">Alabama (AL)</option>
-              <option value="US-AK">Alaska (AK)</option>
-              <option value="US-AZ">Arizona (AZ)</option>
-              <option value="US-AR">Arkansas (AR)</option>
-              <option value="US-CA">California (CA)</option>
-              <option value="US-CO">Colorado (CO)</option>
-              <option value="US-CT">Connecticut (CT)</option>
-              <option value="US-DE">Delaware (DE)</option>
-              <option value="US-FL">Florida (FL)</option>
-              <option value="US-GA">Georgia (GA)</option>
-              <option value="US-HI">Hawaii (HI)</option>
-              <option value="US-ID">Idaho (ID)</option>
-              <option value="US-IL">Illinois (IL)</option>
-              <option value="US-IN">Indiana (IN)</option>
-              <option value="US-IA">Iowa (IA)</option>
-              <option value="US-KS">Kansas (KS)</option>
-              <option value="US-KY">Kentucky (KY)</option>
-              <option value="US-LA">Louisiana (LA)</option>
-              <option value="US-ME">Maine (ME)</option>
-              <option value="US-MD">Maryland (MD)</option>
-              <option value="US-MA">Massachusetts (MA)</option>
-              <option value="US-MI">Michigan (MI)</option>
-              <option value="US-MN">Minnesota (MN)</option>
-              <option value="US-MS">Mississippi (MS)</option>
-              <option value="US-MO">Missouri (MO)</option>
-              <option value="US-MT">Montana (MT)</option>
-              <option value="US-NE">Nebraska (NE)</option>
-              <option value="US-NV">Nevada (NV)</option>
-              <option value="US-NH">New Hampshire (NH)</option>
-              <option value="US-NJ">New Jersey (NJ)</option>
-              <option value="US-NM">New Mexico (NM)</option>
-              <option value="US-NY">New York (NY)</option>
-              <option value="US-NC">North Carolina (NC)</option>
-              <option value="US-ND">North Dakota (ND)</option>
-              <option value="US-OH">Ohio (OH)</option>
-              <option value="US-OK">Oklahoma (OK)</option>
-              <option value="US-OR">Oregon (OR)</option>
-              <option value="US-PA">Pennsylvania (PA)</option>
-              <option value="US-RI">Rhode Island (RI)</option>
-              <option value="US-SC">South Carolina (SC)</option>
-              <option value="US-SD">South Dakota (SD)</option>
-              <option value="US-TN">Tennessee (TN)</option>
-              <option value="US-TX">Texas (TX)</option>
-              <option value="US-UT">Utah (UT)</option>
-              <option value="US-VT">Vermont (VT)</option>
-              <option value="US-VA">Virginia (VA)</option>
-              <option value="US-WA">Washington (WA)</option>
-              <option value="US-DC">Washington, D.C. (DC)</option>
-              <option value="US-WV">West Virginia (WV)</option>
-              <option value="US-WI">Wisconsin (WI)</option>
-              <option value="US-WY">Wyoming (WY)</option>
-            </select>
+        <div class="state-filter-block">
+          <p class="state-filter-heading" id="state-filter-heading">Check Status for Your State</p>
+          <ul id="drafts-state-legend" class="state-legend-inline" aria-label="State status key"></ul>
+          <p id="drafts-ribbon-keys" class="visually-hidden">Use the arrow keys to move between states, then press Enter or Space to choose one.</p>
+          <div id="drafts-state-ribbon" class="state-ribbon" role="toolbar" aria-labelledby="state-filter-heading" aria-describedby="drafts-ribbon-keys"></div>
+          <div class="state-mobile-picker">
+            <div class="field">
+              <label for="drafts-state-filter">Filter by state</label>
+              <select id="drafts-state-filter" name="region">
+                <option value="">All states (overview)</option>
+                <option value="US-AL">Alabama (AL)</option>
+                <option value="US-AK">Alaska (AK)</option>
+                <option value="US-AZ">Arizona (AZ)</option>
+                <option value="US-AR">Arkansas (AR)</option>
+                <option value="US-CA">California (CA)</option>
+                <option value="US-CO">Colorado (CO)</option>
+                <option value="US-CT">Connecticut (CT)</option>
+                <option value="US-DE">Delaware (DE)</option>
+                <option value="US-FL">Florida (FL)</option>
+                <option value="US-GA">Georgia (GA)</option>
+                <option value="US-HI">Hawaii (HI)</option>
+                <option value="US-ID">Idaho (ID)</option>
+                <option value="US-IL">Illinois (IL)</option>
+                <option value="US-IN">Indiana (IN)</option>
+                <option value="US-IA">Iowa (IA)</option>
+                <option value="US-KS">Kansas (KS)</option>
+                <option value="US-KY">Kentucky (KY)</option>
+                <option value="US-LA">Louisiana (LA)</option>
+                <option value="US-ME">Maine (ME)</option>
+                <option value="US-MD">Maryland (MD)</option>
+                <option value="US-MA">Massachusetts (MA)</option>
+                <option value="US-MI">Michigan (MI)</option>
+                <option value="US-MN">Minnesota (MN)</option>
+                <option value="US-MS">Mississippi (MS)</option>
+                <option value="US-MO">Missouri (MO)</option>
+                <option value="US-MT">Montana (MT)</option>
+                <option value="US-NE">Nebraska (NE)</option>
+                <option value="US-NV">Nevada (NV)</option>
+                <option value="US-NH">New Hampshire (NH)</option>
+                <option value="US-NJ">New Jersey (NJ)</option>
+                <option value="US-NM">New Mexico (NM)</option>
+                <option value="US-NY">New York (NY)</option>
+                <option value="US-NC">North Carolina (NC)</option>
+                <option value="US-ND">North Dakota (ND)</option>
+                <option value="US-OH">Ohio (OH)</option>
+                <option value="US-OK">Oklahoma (OK)</option>
+                <option value="US-OR">Oregon (OR)</option>
+                <option value="US-PA">Pennsylvania (PA)</option>
+                <option value="US-RI">Rhode Island (RI)</option>
+                <option value="US-SC">South Carolina (SC)</option>
+                <option value="US-SD">South Dakota (SD)</option>
+                <option value="US-TN">Tennessee (TN)</option>
+                <option value="US-TX">Texas (TX)</option>
+                <option value="US-UT">Utah (UT)</option>
+                <option value="US-VT">Vermont (VT)</option>
+                <option value="US-VA">Virginia (VA)</option>
+                <option value="US-WA">Washington (WA)</option>
+                <option value="US-DC">Washington, D.C. (DC)</option>
+                <option value="US-WV">West Virginia (WV)</option>
+                <option value="US-WI">Wisconsin (WI)</option>
+                <option value="US-WY">Wyoming (WY)</option>
+              </select>
+            </div>
           </div>
-          <p id="drafts-filter-summary" class="pipeline-filter-status" aria-live="polite">
-            Showing all pipeline briefs across 50 U.S. states and D.C. Select a state to check local status.
-          </p>
+          <div class="state-filter-status-row">
+            <p id="drafts-filter-summary" class="state-filter-status-line" aria-live="polite">
+              Showing all pipeline briefs across 50 U.S. states and D.C. Select a state to check local status.
+            </p>
+            <button type="button" id="drafts-reset-state-btn" class="btn-secondary-sm" hidden>All states (overview)</button>
+          </div>
         </div>
       </div>
     </section>
@@ -137,6 +146,7 @@
                 </ul>
                 <div class="pipeline-card-actions">
                   <a class="btn-primary" href="../volunteer/"><span>Launch in Your State</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
+                  <a class="btn-secondary" href="./human-review-first/">Full Brief &amp; Status</a>
                   <a class="btn-secondary" href="../ny/human-review-first/">Open NY Campaign</a>
                   <a class="btn-secondary" href="https://github.com/laborethics/campaigns/tree/main/campaigns/human-review-first" target="_blank" rel="noopener noreferrer">Brief &amp; Sources on GitHub</a>
                 </div>
@@ -158,7 +168,10 @@
                 <p>A draft proposal asking lawmakers in U.S. states without a statewide job-posting pay-range mandate to go farther than New York&#39;s baseline law by curbing uselessly wide spreads (for example, an $80,000–$270,000 band) and separating base cash salary from startup equity, bonuses, and commissions.</p>
                 <ul class="mode-facts">
                   <li><strong>Scope:</strong> Priority: U.S. states without a statewide job-posting pay-range mandate.</li>
-                  <li><strong>US-NY status:</strong> New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure. (<a href="https://www.nysenate.gov/legislation/laws/LAB/194-B" target="_blank" rel="noopener noreferrer">NYS Labor Law § 194-b</a>, read 2026-12-13)</li>
+                  <li><strong>California:</strong> California already requires pay scales on job postings under Labor Code § 432.3 (tightened by SB 642); candidate for a separate follow-on if spread caps or equity clarity gaps remain. (<a href="https://www.dir.ca.gov/dlse/california_equal_pay_act.htm" target="_blank" rel="noopener noreferrer">California DIR Equal Pay Act Portal</a>, read 2026-12-13)</li>
+                  <li><strong>Colorado:</strong> Colorado already requires pay ranges, benefits, and other compensation disclosures under C.R.S. § 8-5-201; candidate for a separate follow-on if spread caps are needed. (<a href="https://cdle.colorado.gov/equalpaytransparency" target="_blank" rel="noopener noreferrer">Colorado CDLE Equal Pay Transparency Guidance</a>, read 2026-12-13)</li>
+                  <li><strong>New York:</strong> New York already requires base pay ranges under Labor Law § 194-b; candidate for a separate NY follow-on targeting wide spreads and equity disclosure. (<a href="https://www.nysenate.gov/legislation/laws/LAB/194-B" target="_blank" rel="noopener noreferrer">NYS Labor Law § 194-b</a>, read 2026-12-13)</li>
+                  <li><strong>Washington:</strong> Washington already requires pay ranges, benefits, and other compensation disclosures under RCW 49.58.110; candidate for a separate follow-on if spread caps are needed. (<a href="https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/" target="_blank" rel="noopener noreferrer">Washington L&amp;I Equal Pay and Opportunities Act</a>, read 2026-12-13)</li>
                 </ul>
                 <details class="pipeline-disclosure">
                   <summary>5 open questions to settle before launch</summary>
@@ -166,12 +179,13 @@
                     <li>Range-width guardrail: Should the proposal cap posted spreads with a fixed dollar limit (like Ontario&#39;s CAD $50,000 cap—without copying Ontario&#39;s loophole that exempts postings ending above CAD $200,000 from disclosing pay at all), a percentage cap relative to the minimum or midpoint (like the +/- 10% cap originally introduced in California SB 642), or a ban on lumping multiple job levels into one range—and which is most passable in target states?</li>
                     <li>Startup equity and variable pay: How specific should equity disclosure be (confirming whether equity is offered plus instrument type such as stock options, RSUs, or profit-sharing vs. target valuation or percentage) so applicants get honest clarity without forcing early-stage startups to publish confidential cap tables?</li>
                     <li>Employer size and contractor scope: Should the default threshold follow New York (4+ employees), New Jersey (10+), California/Washington/Illinois (15+), or Massachusetts/Ontario (25+)—and should 1099 independent-contractor postings be covered alongside W-2 jobs (as NYC&#39;s Human Rights Law already covers independent contractors, whereas NY State&#39;s Labor Law § 194-b does not)?</li>
-                    <li>First target states: Which states without job-posting pay-range laws (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) have local volunteers ready to verify state statutes and lawmaker directories?</li>
+                    <li>First target states: California, Colorado, New York, and Washington already require pay ranges on job postings (official .gov citations are listed with this proposal), so they are not first targets. Volunteers should check official .gov statutes for other states with posting laws (such as Hawaii, D.C., Maryland, Illinois, Minnesota, Massachusetts, New Jersey, Vermont, Maine, and Delaware) and identify target states (such as Pennsylvania, Michigan, Virginia, Ohio, North Carolina, Texas, or Florida) with local volunteers ready to verify lawmaker directories.</li>
                     <li>Future New York follow-on: Once multi-state drafting stabilizes, should a separate NY amendment campaign focus specifically on capping absurdly wide ranges and requiring equity, bonus, and benefits disclosure under Labor Law § 194-b?</li>
                   </ol>
                 </details>
                 <div class="pipeline-card-actions">
                   <a class="btn-primary" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer"><span>Discuss &amp; Answer on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
+                  <a class="btn-secondary" href="./honest-pay-ranges/">Full Brief &amp; Status</a>
                   <a class="btn-secondary" href="https://github.com/laborethics/campaigns/tree/main/campaigns/honest-pay-ranges" target="_blank" rel="noopener noreferrer">View Draft Files</a>
                 </div>
               </li>
@@ -197,13 +211,14 @@
                   <summary>4 open questions to settle before launch</summary>
                   <ol class="pipeline-questions-list">
                     <li>How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?</li>
-                    <li>What executive action occurs on NY S8877 / A6292A, and which 1099 or Bucket #3 loopholes remain afterward?</li>
+                    <li>What executive action occurs on NY S8877 / A6292A, and which loopholes remain afterward—such as the uncovered 1099 contractor postings and the open-ended &quot;seeking resumes to review in the future&quot; listings the bill allows with no time limit?</li>
                     <li>Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?</li>
                     <li>What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?</li>
                   </ol>
                 </details>
                 <div class="pipeline-card-actions">
                   <a class="btn-primary" href="https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml" target="_blank" rel="noopener noreferrer"><span>Share a Receipt on GitHub</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></a>
+                  <a class="btn-secondary" href="./ghost-jobs/">Full Brief &amp; Status</a>
                   <a class="btn-secondary" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Join Discussion</a>
                 </div>
               </li>

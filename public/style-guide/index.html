@@ -58,7 +58,7 @@
             </p>
           </div>
           <div class="sg-title-meta">
-            <p class="sg-title-stats">18 Colors · 17 Components · 28 AA Pairs · 0px Corners</p>
+            <p class="sg-title-stats">18 Colors · 20 Components · 28 AA Pairs · 0px Corners</p>
             <div class="sg-title-links">
               <a href="./tokens.json">tokens.json</a>
               <span aria-hidden="true">·</span>
@@ -2101,6 +2101,76 @@
                   </div>
                 </details>
               </article>
+
+              <article class="sg-specimen" id="specimen-brief-dossier" data-category="civic">
+                <div class="sg-specimen-head">
+                  <div class="sg-specimen-title-row">
+                    <h3>Brief Dossier</h3>
+                    <a class="sg-anchor-link" href="#specimen-brief-dossier" aria-label="Link to Brief Dossier">#</a>
+                  </div>
+                  <code class="sg-specimen-id">brief-dossier</code>
+                </div>
+                <p class="sg-specimen-desc">Path-to-launch tracker, numbered asks, and evidence cards for compiled <code class="inline-code">/drafts/&lt;slug&gt;/</code> pages.</p>
+                <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                  <ol class="dossier-stages" aria-label="Specimen path to launch">
+                    <li class="dossier-stage" data-state="done"><span class="dossier-stage-num">01 · Done</span><span class="dossier-stage-label">Scoping</span><span class="dossier-stage-desc">Specimen step</span></li>
+                    <li class="dossier-stage" data-state="current" aria-current="step"><span class="dossier-stage-num">02 · Now</span><span class="dossier-stage-label">Draft</span><span class="dossier-stage-desc">Specimen step</span></li>
+                    <li class="dossier-stage" data-state="upcoming"><span class="dossier-stage-num">03 · Upcoming</span><span class="dossier-stage-label">Ready</span><span class="dossier-stage-desc">Specimen step</span></li>
+                    <li class="dossier-stage" data-state="upcoming"><span class="dossier-stage-num">04 · Upcoming</span><span class="dossier-stage-label">Live in a state</span><span class="dossier-stage-desc">Specimen step</span></li>
+                  </ol>
+                  <ol class="dossier-proposals">
+                    <li>
+                      <h4>Specimen ask title.</h4>
+                      <p>Illustrative proposal body asking lawmakers to act.</p>
+                    </li>
+                  </ol>
+                  <ul class="dossier-evidence">
+                    <li class="dossier-evidence-item">
+                      <h4>Specimen Entity</h4>
+                      <p class="dossier-evidence-sub">Specimen subtitle</p>
+                      <p>Illustrative requirement summary.</p>
+                      <p class="dossier-evidence-fine">Illustrative fine print or limits.</p>
+                      <ul class="dossier-sources">
+                        <li><a href="#specimen-brief-dossier">Specimen primary source</a> <span class="dossier-source-date">read January 1, 2000</span></li>
+                      </ul>
+                    </li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="sg-specimen" id="specimen-state-ribbon" data-category="civic">
+                <div class="sg-specimen-head">
+                  <div class="sg-specimen-title-row">
+                    <h3>State Ribbon Filter</h3>
+                    <a class="sg-anchor-link" href="#specimen-state-ribbon" aria-label="Link to State Ribbon Filter">#</a>
+                  </div>
+                  <code class="sg-specimen-id">state-ribbon</code>
+                </div>
+                <p class="sg-specimen-desc">26×2 desktop state ribbon with shape-plus-color status key and mobile <code class="inline-code">&lt;select&gt;</code> fallback for <code class="inline-code">/drafts/</code>.</p>
+                <div class="sg-specimen-canvas sg-specimen-canvas--slate">
+                  <div class="state-filter-block">
+                    <p class="state-filter-heading">Check Status for Your State</p>
+                    <ul class="state-legend-inline" aria-label="Specimen state status key">
+                      <li><span class="state-mark" data-status="live" aria-hidden="true"></span>Live campaign</li>
+                      <li><span class="state-mark" data-status="verifying" aria-hidden="true"></span>Verifying</li>
+                      <li><span class="state-mark" data-status="open" aria-hidden="true"></span>Open</li>
+                      <li><span class="state-mark" data-status="partial" aria-hidden="true">§</span>Existing law covers some proposals</li>
+                    </ul>
+                    <div class="state-ribbon" data-cols="6" role="toolbar" aria-label="Specimen state filter">
+                      <button type="button" class="state-ribbon-btn" data-status="live" aria-pressed="false"><span>NY</span><span class="state-mark" data-status="live" aria-hidden="true"></span></button>
+                      <button type="button" class="state-ribbon-btn" data-status="verifying" aria-pressed="false"><span>OH</span><span class="state-mark" data-status="verifying" aria-hidden="true"></span></button>
+                      <button type="button" class="state-ribbon-btn" data-status="partial" aria-pressed="false"><span>CA</span><span class="state-mark" data-status="partial" aria-hidden="true">§</span></button>
+                      <button type="button" class="state-ribbon-btn" data-status="excluded" aria-pressed="false"><span>WA</span><span class="state-mark" data-status="excluded" aria-hidden="true">§</span></button>
+                      <button type="button" class="state-ribbon-btn" data-status="open" aria-pressed="true"><span>PA</span><span class="state-mark" data-status="open" aria-hidden="true"></span></button>
+                      <span class="state-ribbon-blank" aria-hidden="true"></span>
+                    </div>
+                    <div class="state-filter-status-row">
+                      <p class="state-filter-status-line">Filtered for Specimen State (illustrative only).</p>
+                      <button type="button" class="btn-secondary-sm">All states (overview)</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
             </div>
           </div>
         </div>
@@ -2227,7 +2297,7 @@
           </div>
 
           <div class="sg-nav-group">
-            <p class="sg-nav-group-title">Civic Kit (6)</p>
+            <p class="sg-nav-group-title">Civic Kit (8)</p>
             <ul>
               <li data-keywords="bill tracker legislative status steps civic"><a href="#specimen-bill-tracker">Bill Tracker</a></li>
               <li data-keywords="hearing notice committee deadline testimony civic"><a href="#specimen-hearing-notice">Hearing Notice</a></li>
@@ -2235,6 +2305,8 @@
               <li data-keywords="coverage board state map tiles volunteer civic"><a href="#specimen-coverage-board">Coverage Board</a></li>
               <li data-keywords="campaign flow steps diagram process civic"><a href="#specimen-campaign-flow">Campaign Flow</a></li>
               <li data-keywords="campaign pipeline state filter drafts civic"><a href="#specimen-campaign-pipeline">Campaign Pipeline</a></li>
+              <li data-keywords="brief dossier campaign page stages evidence sources civic"><a href="#specimen-brief-dossier">Brief Dossier</a></li>
+              <li data-keywords="state ribbon filter drafts states row toolbar civic"><a href="#specimen-state-ribbon">State Ribbon Filter</a></li>
             </ul>
           </div>
         </nav>

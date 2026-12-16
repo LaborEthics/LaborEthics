@@ -463,6 +463,75 @@
         ".pipeline-state-banner[data-state=\"excluded\"] (alert-red left rule)"
       ],
       "html": "<div class=\"pipeline-filter-bar\">\n  <div class=\"field\">\n    <label for=\"specimen-state-filter\">Check status for a state</label>\n    <select id=\"specimen-state-filter\">\n      <option value=\"\">All states (overview)</option>\n      <option value=\"US-ST\">Specimen State (ST)</option>\n    </select>\n  </div>\n  <p class=\"pipeline-filter-status\" aria-live=\"polite\">Showing specimen pipeline status.</p>\n</div>\n<div class=\"pipeline-ledger\">\n  <section class=\"pipeline-group\" aria-label=\"Specimen pipeline group\">\n    <div class=\"pipeline-group-head\">\n      <h2>Specimen Stage</h2>\n      <p class=\"pipeline-group-sub\">Illustrative stage summary</p>\n    </div>\n    <ul class=\"campaign-list\">\n      <li class=\"campaign-card\">\n        <div class=\"campaign-card-head\">\n          <h3>Specimen Policy Brief</h3>\n          <span class=\"campaign-status campaign-status--draft\">Draft · Specimen</span>\n        </div>\n        <div class=\"pipeline-state-banner\" data-state=\"ready\">\n          <strong>Ready for a Specimen State Team</strong>\n          <p>Illustrative state-eligibility banner using textContent only.</p>\n        </div>\n        <details class=\"pipeline-disclosure\">\n          <summary>Specimen open questions</summary>\n          <ol class=\"pipeline-questions-list\">\n            <li>Specimen open question one.</li>\n          </ol>\n        </details>\n        <div class=\"pipeline-card-actions\">\n          <a class=\"btn-primary\" href=\"#specimen\"><span>Specimen Action</span></a>\n        </div>\n      </li>\n    </ul>\n  </section>\n</div>"
+    },
+    {
+      "id": "brief-dossier",
+      "name": "Brief Dossier",
+      "category": "civic",
+      "status": "experimental",
+      "cssSection": "Brief Dossier (/drafts/<slug>/, compiled by scripts/sync_campaigns.mjs)",
+      "classes": [
+        ".dossier-badges",
+        ".dossier-lead",
+        ".dossier-note",
+        ".dossier-stages",
+        ".dossier-stage",
+        ".dossier-stage-num",
+        ".dossier-stage-label",
+        ".dossier-stage-desc",
+        ".dossier-proposals",
+        ".dossier-subhead",
+        ".dossier-evidence",
+        ".dossier-evidence-item",
+        ".dossier-evidence-sub",
+        ".dossier-evidence-fine",
+        ".dossier-sources",
+        ".dossier-source-date",
+        ".dossier-states"
+      ],
+      "specimenId": "specimen-brief-dossier",
+      "summary": "Compiled per-campaign brief page parts: a four-step path-to-launch tracker (scoping, draft, ready, live), numbered lawmaker asks, evidence cards with dated primary sources, and a stacked state-status list that reuses .pipeline-state-banner.",
+      "whenToUse": "Use only inside generated /drafts/<slug>/ pages compiled by scripts/sync_campaigns.mjs from reviewed campaign packs.",
+      "whenNotToUse": "Do not hand-author dossier pages, render user-generated text inside them, or show unreviewed support counts; never use the stage tracker for bill status (use .bill-tracker).",
+      "accessibility": "Each step states its status in text (Done, Now, Upcoming), not color alone; the current step carries aria-current=\"step\"; external source links open in a new tab with rel=\"noopener noreferrer\".",
+      "variants": [
+        ".dossier-stage[data-state=\"done\"] (valid-green wash)",
+        ".dossier-stage[data-state=\"current\"] (safety-yellow highlight)",
+        ".dossier-stage[data-state=\"upcoming\"] (cool-slate ledger, muted label)"
+      ],
+      "html": "<ol class=\"dossier-stages\" aria-label=\"Path to launch\">\n  <li class=\"dossier-stage\" data-state=\"done\"><span class=\"dossier-stage-num\">01 · Done</span><span class=\"dossier-stage-label\">Scoping</span><span class=\"dossier-stage-desc\">Specimen step</span></li>\n  <li class=\"dossier-stage\" data-state=\"current\" aria-current=\"step\"><span class=\"dossier-stage-num\">02 · Now</span><span class=\"dossier-stage-label\">Draft</span><span class=\"dossier-stage-desc\">Specimen step</span></li>\n  <li class=\"dossier-stage\" data-state=\"upcoming\"><span class=\"dossier-stage-num\">03 · Upcoming</span><span class=\"dossier-stage-label\">Ready</span><span class=\"dossier-stage-desc\">Specimen step</span></li>\n  <li class=\"dossier-stage\" data-state=\"upcoming\"><span class=\"dossier-stage-num\">04 · Upcoming</span><span class=\"dossier-stage-label\">Live in a state</span><span class=\"dossier-stage-desc\">Specimen step</span></li>\n</ol>\n<ol class=\"dossier-proposals\">\n  <li>\n    <h3>Specimen ask title.</h3>\n    <p>Illustrative proposal body asking lawmakers to act.</p>\n  </li>\n</ol>\n<ul class=\"dossier-evidence\">\n  <li class=\"dossier-evidence-item\">\n    <h3>Specimen Entity</h3>\n    <p class=\"dossier-evidence-sub\">Specimen subtitle</p>\n    <p>Illustrative requirement summary.</p>\n    <p class=\"dossier-evidence-fine\">Illustrative fine print or limits.</p>\n    <ul class=\"dossier-sources\">\n      <li><a href=\"#specimen-brief-dossier\">Specimen primary source</a> <span class=\"dossier-source-date\">read January 1, 2000</span></li>\n    </ul>\n  </li>\n</ul>"
+    },
+    {
+      "id": "state-ribbon",
+      "name": "State Ribbon Filter",
+      "category": "civic",
+      "status": "experimental",
+      "cssSection": "State Ribbon Filter (26x2 Desktop Ribbon + Mobile Select Fallback)",
+      "classes": [
+        ".state-filter-block",
+        ".state-filter-heading",
+        ".state-legend-inline",
+        ".state-mark",
+        ".state-ribbon",
+        ".state-ribbon-btn",
+        ".state-ribbon-blank",
+        ".state-mobile-picker",
+        ".state-filter-status-row",
+        ".state-filter-status-line"
+      ],
+      "specimenId": "specimen-state-ribbon",
+      "summary": "26x2 desktop button ribbon for filtering pipeline views by state (13x4 on medium viewports, native <select> fallback on mobile <=680px and no-JS), paired with a shape-plus-color status key and live status/reset row.",
+      "whenToUse": "Use on /drafts/ and multi-state proposal views where desktop visitors scan all 50 states and D.C. at once while mobile visitors get a native select menu.",
+      "whenNotToUse": "Do not use for volunteer chapter role slots (use .coverage-board) or rely on color alone without .state-mark shapes.",
+      "accessibility": "Render the ribbon as role=\"toolbar\" with roving tabindex (one Tab stop, arrow/Home/End navigation), aria-pressed on each button, aria-hidden=\"true\" on decorative .state-mark glyphs, and an aria-live=\"polite\" .state-filter-status-line.",
+      "variants": [
+        ".state-ribbon-btn[data-status=\"live\"] (valid-green wash + solid square)",
+        ".state-ribbon-btn[data-status=\"verifying\"] (safety-yellow + half-filled mark)",
+        ".state-ribbon-btn[data-status=\"partial\"] (open ground + § mark)",
+        ".state-ribbon-btn[data-status=\"excluded\"] (cool-slate + alert-red top rule + § mark)",
+        ".state-ribbon-btn[aria-pressed=\"true\"] (civic-blue selected state)"
+      ],
+      "html": "<div class=\"state-filter-block\">\n  <p class=\"state-filter-heading\">Check Status for Your State</p>\n  <ul class=\"state-legend-inline\" aria-label=\"State status key\">\n    <li><span class=\"state-mark\" data-status=\"live\" aria-hidden=\"true\"></span>Live campaign</li>\n    <li><span class=\"state-mark\" data-status=\"verifying\" aria-hidden=\"true\"></span>Verifying</li>\n    <li><span class=\"state-mark\" data-status=\"open\" aria-hidden=\"true\"></span>Open</li>\n    <li><span class=\"state-mark\" data-status=\"partial\" aria-hidden=\"true\">§</span>Existing law covers some proposals</li>\n  </ul>\n  <div class=\"state-ribbon\" data-cols=\"6\" role=\"toolbar\" aria-label=\"Specimen state filter\">\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"live\" aria-pressed=\"false\"><span>NY</span><span class=\"state-mark\" data-status=\"live\" aria-hidden=\"true\"></span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"verifying\" aria-pressed=\"false\"><span>OH</span><span class=\"state-mark\" data-status=\"verifying\" aria-hidden=\"true\"></span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"partial\" aria-pressed=\"false\"><span>CA</span><span class=\"state-mark\" data-status=\"partial\" aria-hidden=\"true\">§</span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"excluded\" aria-pressed=\"false\"><span>WA</span><span class=\"state-mark\" data-status=\"excluded\" aria-hidden=\"true\">§</span></button>\n    <button type=\"button\" class=\"state-ribbon-btn\" data-status=\"open\" aria-pressed=\"true\"><span>PA</span><span class=\"state-mark\" data-status=\"open\" aria-hidden=\"true\"></span></button>\n    <span class=\"state-ribbon-blank\" aria-hidden=\"true\"></span>\n  </div>\n  <div class=\"state-filter-status-row\">\n    <p class=\"state-filter-status-line\" aria-live=\"polite\">Filtered for Specimen State (illustrative only).</p>\n    <button type=\"button\" class=\"btn-secondary-sm\">All states (overview)</button>\n  </div>\n</div>"
     }
   ]
 }
