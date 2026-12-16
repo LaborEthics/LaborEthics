@@ -437,7 +437,7 @@ New shared components need entries in `public/styles.css`, `public/style-guide/c
 
 All use `0px` corners and the placard palette ([DESIGN.md](./DESIGN.md)).
 
-**Built so far:** one combined `brief-dossier` component, laid out with the `flat-bands` layout component, covers the path-to-launch tracker, stage and meta badges (reusing `campaign-status` and `meta-label`), numbered asks, the state readout (with the shared `state-ribbon` picker), evidence rows, open questions, the computed promotion checklist, and the decision history. The share panel hands off to the public receipt form on GitHub and the discussion band links to the thread. The zero-login form (§10) is a variant of the same `brief-dossier` component, composed from the shared form primitives rather than a separate `signal-form` component, and appears only when the site-wide switch is `firebase`. The embedded `discussion-panel` arrives with Phases A3–A4.
+**Built so far:** one combined `brief-dossier` component, laid out with the `flat-bands` layout component, covers the path-to-launch tracker, stage and meta badges (reusing `campaign-status` and `meta-label`), numbered asks, the state readout (with the shared `state-ribbon` picker), evidence rows, open questions, the computed promotion checklist, and the decision history. The share panel hands off to the public receipt form on GitHub and the discussion band links to the thread. The zero-login form (§10) is a variant of the same `brief-dossier` component, composed from the shared form primitives rather than a separate `signal-form` component, and appears only when the site-wide switch is `firebase`. The embedded `discussion-panel` component is built and registered in `/style-guide/`, and activates on brief pages when `scripts/brief-discussions.json` is set to `"giscus"`.
 
 ---
 
@@ -793,7 +793,7 @@ GitHub settings (organization admin, in the GitHub web UI):
 
 ### Phase B — Contributor workspace (after §13.2 triggers)
 
-- [ ] Decide O5 (D11 amendment) and O6 (hosting).
+- [x] Decide O5 (D11 amendment: approved for `contribute.laborethics.org`) and O6 (hosting: Cloudflare Workers + Static Assets).
 - [ ] B1: Read-only cached discussions + per-question tabs + role badges.
 - [ ] B2: Sign-in, replies, poll voting, pre-validated receipts.
 - [ ] B3: Ring 1 consent buttons + FCP dashboard (posting through the user's token; Action remains the tally).
@@ -810,8 +810,8 @@ GitHub settings (organization admin, in the GitHub web UI):
 | O2 | Store the giscus session in `sessionStorage` (re-sign-in per browser session) or `localStorage` (persistent)? | **Decided:** `localStorage` (persistent), with the reasoning in §11.3 |
 | O3 | FCP length for D4: 14 days, or longer during legislative sessions when volunteers are busy? | **Decided:** 14 days for `decision:promotion` (D4) and permanent `decision:pause` (D5); 21 days for `decision:governance` (D6); extendable once by 7 days |
 | O4 | Add App Check (or another abuse control) to the Ring 3 form from day one? | **Decided (2026-12-16):** no App Check at launch. The response to a flood is the two-layer pause in §10.6; App Check remains a later, deliberate decision |
-| O5 | Allow one live multi-letter subdomain (`contribute.laborethics.org`) for Option B? Today, decision D11 in [CHAPTERS.md](./CHAPTERS.md) says only two kinds of live sites exist under the domain—`laborethics.org` itself and two-letter state chapter sites such as `ny.laborethics.org`—while every longer name (`www.`, `volunteer.`, `design.`, `platform.`) is only a redirect back to a page on `laborethics.org`. Option B needs a real site with its own sign-in on a longer name, so D11 would need a written exception. | Yes, as a narrowly scoped exception, decided when Phase B starts |
-| O6 | Host the Option B BFF on Cloudflare Workers or Firebase/Cloud Run? | Decide with DNS and billing context at Phase B |
+| O5 | Allow one live multi-letter subdomain (`contribute.laborethics.org`) for Option B? Today, decision D11 in [CHAPTERS.md](./CHAPTERS.md) says only two kinds of live sites exist under the domain—`laborethics.org` itself and two-letter state chapter sites such as `ny.laborethics.org`—while every longer name (`www.`, `volunteer.`, `design.`, `platform.`) is only a redirect back to a page on `laborethics.org`. Option B needs a real site with its own sign-in on a longer name, so D11 would need a written exception. | **Decided (2026-12-16):** approved one narrowly scoped exception to [CHAPTERS.md](./CHAPTERS.md) D11 for `contribute.laborethics.org` when Phase B ships |
+| O6 | Host the Option B BFF on Cloudflare Workers or Firebase/Cloud Run? | **Decided (2026-12-16):** Cloudflare Workers + Static Assets on `contribute.laborethics.org` (same-origin `__Host-le_gh` cookie, matching Cloudflare DNS) |
 | O7 | Should reviewed Ring 3 counts ever appear publicly on dossiers? | Not in Phase A; revisit as a D6 decision with reviewed data only |
 | O8 | Who is the first policy reviewer cohort, and how many before full D3 rules apply? | At least 2 non-NY reviewers before the first outside-state launch |
 
