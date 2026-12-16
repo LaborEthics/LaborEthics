@@ -298,9 +298,9 @@
       </div>
       <nav class="masthead-nav" aria-label="Tool sections">
         <a href="./index.html">Organizer Hub</a>
-        <a href="#discover-heading">Discover</a>
         <a href="#inspect-heading">Inspect JSON</a>
-        <a class="masthead-cta" href="https://github.com/topics/laborethics-campaign" target="_blank" rel="noopener noreferrer">Community Briefs</a>
+        <a href="#discover-heading">Community Forks</a>
+        <a class="masthead-cta" href="https://github.com/laborethics/campaigns" target="_blank" rel="noopener noreferrer">Official Briefs</a>
       </nav>
     </div>
   </header>
@@ -309,9 +309,9 @@
     <section class="poster-hero tool-hero" aria-labelledby="tool-heading">
       <div class="poster-sheet">
         <div class="tool-banner">
-          <h1 id="tool-heading" tabindex="-1">Decentralized Campaign Browser &amp; Inspector (Local Organizer Tool)</h1>
+          <h1 id="tool-heading" tabindex="-1">Campaign Pack Inspector (Local Organizer Tool)</h1>
           <p>
-            <strong>Not hosted publicly on laborethics.org.</strong> This offline-capable tool lets organizers discover community-shared campaigns on GitHub and validate any <code class="inline-code">campaign.json</code> file locally before adopting it. Every external repository is unverified until <em>you</em> check its statutes, quotes, and source URLs yourself.
+            <strong>Not hosted publicly on laborethics.org.</strong> Official Labor Ethics briefs live in <code class="inline-code">laborethics/campaigns</code> and reach the website only through <code class="inline-code">node scripts/sync_campaigns.mjs</code>. Use this tool to preview and validate a <code class="inline-code">campaign.json</code> or <code class="inline-code">scoping.json</code> from that repository before syncing, or to inspect a pack from an independent fork. Packs from outside <code class="inline-code">laborethics/campaigns</code> are unverified until <em>you</em> check their statutes, quotes, and source URLs yourself.
           </p>
         </div>
       </div>
@@ -320,9 +320,9 @@
     <section class="tool-workspace" aria-label="Discovery and inspection workspace">
       <div class="section-container workspace-grid">
         <section class="panel" aria-labelledby="discover-heading">
-          <h2 id="discover-heading">1. Browse GitHub Topics</h2>
+          <h2 id="discover-heading">Optional: Find Independent Forks by GitHub Topic</h2>
           <p class="panel-lead">
-            Queries GitHub's public repository search API directly from your browser. No central registry or server is involved.
+            Independent forks can tag their repositories so others can find them. Queries GitHub's public repository search API directly from your browser. No central registry or server is involved, and nothing found here is reviewed by Labor Ethics.
           </p>
 
           <search>
@@ -363,7 +363,7 @@
         </section>
 
         <section class="panel" aria-labelledby="inspect-heading">
-          <h2 id="inspect-heading">2. Validate &amp; Preview a Campaign or Scoping Pack</h2>
+          <h2 id="inspect-heading">Inspect a Campaign or Scoping Pack</h2>
           <p class="panel-lead">
             Load a local <code class="inline-code">campaign.json</code> or <code class="inline-code">scoping.json</code> file, fetch one from any GitHub repo, or paste raw JSON. All text renders as plain text and every evidence or scoping source requires <code class="inline-code">https://</code> URLs and a verification date.
           </p>
@@ -371,7 +371,7 @@
           <div class="controls-row">
             <div class="field">
               <label for="repo-fetch-input">GitHub repo (<code class="inline-code">owner/repo</code>)</label>
-              <input type="text" id="repo-fetch-input" placeholder="e.g. laborethics/campaigns">
+              <input type="text" id="repo-fetch-input" value="laborethics/campaigns" placeholder="e.g. laborethics/campaigns">
             </div>
             <div class="field">
               <label for="repo-path-input">Path inside repo</label>

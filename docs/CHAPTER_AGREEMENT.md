@@ -56,20 +56,15 @@ For the full technical and DNS architecture behind chapters, see **[docs/CHAPTER
 
 ---
 
-## Chapter Onboarding Checklist & Sign-Off Template
+## Chapter Onboarding: Two Steps, in This Order
 
-When opening a `Chapter: [State]` issue on GitHub to request an affiliated chapter, include:
+1. **Sign up privately** at [laborethics.org/volunteer/](https://laborethics.org/volunteer/) for your state and role. Maintainers use this signup to introduce co-leads in the same state. Names and emails here are never published.
+2. **When your team is ready to work in the open,** file the public **[Launch an Approved Brief in My State](https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml)** form in `laborethics/campaigns`. It asks for the campaign, your state code (`US-XX`), an official `.gov` statute link, and your intake mode. Use GitHub handles only there—never post private emails in a public issue.
 
-```markdown
-### State Chapter Request: [State Name] (`US-[XX]`)
+Before your chapter goes live, the state team completes this checklist in that issue or its pull requests:
 
-- **Verified organizer contact(s) (1–3 local volunteers; GitHub handle(s) + private email(s) sent to maintainers):** @handle1 (optional co-leads: @handle2, @handle3)
-- **Target campaign(s):** e.g., `human-review-first`
-- **Intake mode:** `static` (recommended default — zero database) | `firebase` (chapter-owned Firebase project ID: `...`)
-- **Chapter contact email for public privacy/press inquiries (required if using Firebase):** ...
-- **Verification checklist:**
-  - [ ] Signed up on `https://laborethics.org/volunteer/` so maintainers can confirm coverage
-  - [ ] Authored `campaigns/<slug>/states/us-<xx>.json` in `laborethics/campaigns` passing `node scripts/validate.mjs`
-  - [ ] Hand-verified `regions/us-<xx>.config.json` and `public/regions/us-<xx>.json` against official legislature `.gov` sites (`regions/AGENTS.md`) and updated `docs/research/README.md` from preliminary to verified
-  - [ ] Reviewed and agreed to `docs/CHAPTER_AGREEMENT.md`
-```
+- [ ] Signed up on `https://laborethics.org/volunteer/` (1–3 local volunteers; a solo volunteer can start)
+- [ ] Authored `campaigns/<slug>/states/us-<xx>.json` in `laborethics/campaigns` passing `node scripts/validate.mjs`
+- [ ] Hand-verified `regions/us-<xx>.config.json` and `public/regions/us-<xx>.json` against official legislature `.gov` sites (`regions/AGENTS.md`) and updated `docs/research/README.md` from preliminary to verified
+- [ ] Chose an intake mode: `static` (recommended default — zero database) or `firebase` (chapter-owned Firebase project, with a public chapter contact email for privacy inquiries)
+- [ ] Reviewed and agreed to `docs/CHAPTER_AGREEMENT.md`

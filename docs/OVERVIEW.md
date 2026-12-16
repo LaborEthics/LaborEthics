@@ -43,6 +43,17 @@ You do **not** have to collect anyone's personal data to use this software. Choo
 
 See **[CHAPTERS.md](./CHAPTERS.md)** for how state chapters and cross-state ZIP routing work, or **[FORKING.md](./FORKING.md)** to launch independently.
 
+### Where to go on the site
+
+| Page | Who it's for | What you do there |
+| :--- | :--- | :--- |
+| [`laborethics.org/`](https://laborethics.org/) | Workers, job seekers, voters | See active campaigns and find your state by ZIP code |
+| [`/drafts/`](https://laborethics.org/drafts/) | Anyone curious, researchers | See proposals still in research and which states each one targets |
+| [`/volunteer/`](https://laborethics.org/volunteer/) | People who want to help launch their state | Check state coverage and sign up privately for a role |
+| [`/platform/`](https://laborethics.org/platform/) | Organizers and developers | Learn the four launch steps, where each role works, and chapter vs. fork |
+
+A US state chapter starts with the private signup on `/volunteer/`. When the team is ready to work in the open, it files the public **Launch in My State** form in `laborethics/campaigns` (details in [CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md)).
+
 ---
 
 ## 4. Active Campaign in Action: Human Review First · NY

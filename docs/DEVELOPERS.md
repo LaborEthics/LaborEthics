@@ -183,12 +183,11 @@ node tools/district-evidence/build.mjs tests/fixtures/district-evidence/example-
 
 ---
 
-## 6. Decentralized Discovery & Federation
+## 6. Where Campaigns Come From & Discovering Forks
 
-Labor Ethics has no central registry server or lock-in directory:
-
-- Add GitHub repository topic **`laborethics-campaign`** or **`laborethics-site`** so organizers can discover peer instances cleanly.
-- Start at the local organizer hub (`http://localhost:5055/tools/`, [tools/index.html](../tools/index.html)) to inspect community campaign packs locally using [tools/browse-campaigns.html](../tools/browse-campaigns.html), manage briefing packets, screenshot redaction, and 30-day deletions locally using [tools/manage-submissions.html](../tools/manage-submissions.html), and triage volunteer signups, enforce 12-month retention, or update PII-free `public/coverage.json` using [tools/manage-volunteers.html](../tools/manage-volunteers.html) (never deploy `tools/` to a public web root).
+- **Official Labor Ethics briefs** live in [`github.com/laborethics/campaigns`](https://github.com/laborethics/campaigns) and reach this site only through the sync compiler: `node scripts/sync_campaigns.mjs --from /path/to/campaigns --write`, then `--check` in CI. Nothing appears on `laborethics.org` without that reviewed sync.
+- **Independent forks** have no central registry. They can add the GitHub repository topic **`laborethics-campaign`** (packs) or **`laborethics-site`** (live sites) so others can find them. Fork packs are unreviewed until you check their sources.
+- Start at the local organizer hub (`http://localhost:5055/tools/`, [tools/index.html](../tools/index.html)) to preview a pack from `laborethics/campaigns` or a fork using [tools/browse-campaigns.html](../tools/browse-campaigns.html), manage briefing packets, screenshot redaction, and 30-day deletions using [tools/manage-submissions.html](../tools/manage-submissions.html), and triage volunteer signups, enforce 12-month retention, or update PII-free `public/coverage.json` using [tools/manage-volunteers.html](../tools/manage-volunteers.html) (never deploy `tools/` to a public web root).
 
 ---
 
