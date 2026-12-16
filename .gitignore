@@ -54,3 +54,7 @@ node_modules/
 __pycache__/
 *.py[cod]
 .venv/
+
+# SourcePrep agent reference (auto-generated; keep ignored)
+SOURCEPREP.md
+.sourceprep/
