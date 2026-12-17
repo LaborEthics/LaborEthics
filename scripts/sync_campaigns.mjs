@@ -60,11 +60,84 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function safeJsonScript(obj) {
+export function serializeJsonLd(obj) {
   return JSON.stringify(obj, null, 2)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
+}
+
+function safeJsonScript(obj) {
+  return serializeJsonLd(obj);
+}
+
+function buildOrganizationJsonLd(canonicalOrigin) {
+  return {
+    '@type': 'Organization',
+    '@id': `${canonicalOrigin}/#organization`,
+    name: 'Labor Ethics',
+    url: `${canonicalOrigin}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${canonicalOrigin}/icon-512.png`,
+      width: 512,
+      height: 512
+    },
+    sameAs: ['https://github.com/laborethics']
+  };
+}
+
+function collectPrimarySourceUrls(pack, overlay = null) {
+  const urls = new Set();
+  const addUrl = (url) => {
+    if (typeof url === 'string' && url.startsWith('https://')) {
+      urls.add(url);
+    }
+  };
+  for (const row of pack?.evidence || []) {
+    for (const src of row?.sources || []) addUrl(src?.url);
+  }
+  for (const src of pack?.sources || []) addUrl(src?.url);
+  for (const src of overlay?.loophole?.sources || []) addUrl(src?.url);
+  for (const info of Object.values(pack?.targeting?.states || {})) {
+    addUrl(info?.sourceUrl);
+  }
+  return [...urls];
+}
+
+function renderSocialAndSeoHead({
+  canonicalUrl,
+  ogType = 'article',
+  title,
+  description,
+  imageUrl,
+  imageAlt,
+  jsonLd
+}) {
+  return [
+    `  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">`,
+    '  <meta name="robots" content="index, follow, max-image-preview:large">',
+    `  <meta property="og:type" content="${escapeHtml(ogType)}">`,
+    '  <meta property="og:site_name" content="Labor Ethics">',
+    '  <meta property="og:locale" content="en_US">',
+    `  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">`,
+    `  <meta property="og:title" content="${escapeHtml(title)}">`,
+    `  <meta property="og:description" content="${escapeHtml(description)}">`,
+    `  <meta property="og:image" content="${escapeHtml(imageUrl)}">`,
+    '  <meta property="og:image:type" content="image/png">',
+    '  <meta property="og:image:width" content="1200">',
+    '  <meta property="og:image:height" content="630">',
+    `  <meta property="og:image:alt" content="${escapeHtml(imageAlt)}">`,
+    '  <meta name="twitter:card" content="summary_large_image">',
+    `  <meta name="twitter:title" content="${escapeHtml(title)}">`,
+    `  <meta name="twitter:description" content="${escapeHtml(description)}">`,
+    `  <meta name="twitter:image" content="${escapeHtml(imageUrl)}">`,
+    `  <meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}">`,
+    '  <script type="application/ld+json">',
+    indentBlock(serializeJsonLd(jsonLd), 4),
+    '  </script>',
+    ''
+  ].join('\n');
 }
 
 function formatJson(obj) {
@@ -924,6 +997,70 @@ function compileCampaignPage({
   const externalPetitionMetaLine = overlay.intake.externalPetitionUrl
     ? `  <meta name="external-petition-url" content="${escapeHtml(overlay.intake.externalPetitionUrl)}">\n`
     : '';
+  const canonicalOrigin = CANONICAL_HUB_URL.replace(/\/$/, '');
+  const hubHost = new URL(CANONICAL_HUB_URL).host;
+  const canonicalUrl = isSubdomain
+    ? `https://${st}.${hubHost}/${slug}/`
+    : `${canonicalOrigin}/${st}/${slug}/`;
+  const imageUrl = `${canonicalOrigin}/og/${st}-${slug}.png`;
+  const pageTitleShort = page.title || `${campaign.title} ${abbr}`;
+  const imageAlt = `Labor Ethics placard card for ${pageTitleShort}: ${heroHeading}`;
+  const dateModified = overlay.lastVerified || campaign.lastVerified || '';
+  const citations = collectPrimarySourceUrls(campaign, overlay);
+  const campaignJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationJsonLd(canonicalOrigin),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: `${canonicalOrigin}/`
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: pageTitleShort,
+            item: canonicalUrl
+          }
+        ]
+      },
+      {
+        '@type': 'Article',
+        '@id': `${canonicalUrl}#article`,
+        url: canonicalUrl,
+        headline: heroHeading,
+        description,
+        ...(dateModified ? { dateModified } : {}),
+        inLanguage: 'en-US',
+        image: imageUrl,
+        publisher: { '@id': `${canonicalOrigin}/#organization` },
+        author: { '@id': `${canonicalOrigin}/#organization` },
+        spatialCoverage: {
+          '@type': 'AdministrativeArea',
+          name: regionName
+        },
+        citation: citations,
+        isPartOf: {
+          '@type': 'WebSite',
+          url: `${canonicalOrigin}/`,
+          name: 'Labor Ethics'
+        }
+      }
+    ]
+  };
+  const socialAndSeoHead = renderSocialAndSeoHead({
+    canonicalUrl,
+    ogType: 'article',
+    title,
+    description,
+    imageUrl,
+    imageAlt,
+    jsonLd: campaignJsonLd
+  });
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -945,7 +1082,7 @@ ${firebaseMetaLine}${externalPetitionMetaLine}  <meta name="theme-color" content
   <link rel="icon" href="../../favicon-16x16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
   <link rel="manifest" href="../../site.webmanifest">
-  <link rel="preload" href="../../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+${socialAndSeoHead}  <link rel="preload" href="../../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../fonts.css">
   <link rel="stylesheet" href="../../styles.css">
@@ -2398,6 +2535,69 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   const discussionScriptLine = useGiscusPanel
     ? '  <script type="module" src="../../discussion-embed.js"></script>\n'
     : '';
+  const canonicalOrigin = CANONICAL_HUB_URL.replace(/\/$/, '');
+  const canonicalUrl = `${canonicalOrigin}/drafts/${slug}/`;
+  const imageUrl = `${canonicalOrigin}/og/draft-${slug}.png`;
+  const dossierTitle = `${item.title} — Brief & Status — Labor Ethics`;
+  const imageAlt = `Labor Ethics brief placard card for ${item.title}: ${item.headline}`;
+  const dossierCitations = collectPrimarySourceUrls(pack);
+  const dossierJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationJsonLd(canonicalOrigin),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: `${canonicalOrigin}/`
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Proposals',
+            item: `${canonicalOrigin}/drafts/`
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: item.title,
+            item: canonicalUrl
+          }
+        ]
+      },
+      {
+        '@type': 'Article',
+        '@id': `${canonicalUrl}#article`,
+        url: canonicalUrl,
+        headline: item.headline,
+        description: item.headline,
+        ...(item.lastVerified ? { dateModified: item.lastVerified } : {}),
+        inLanguage: 'en-US',
+        image: imageUrl,
+        publisher: { '@id': `${canonicalOrigin}/#organization` },
+        author: { '@id': `${canonicalOrigin}/#organization` },
+        ...(item.license === 'CC0-1.0' ? { license: 'https://creativecommons.org/publicdomain/zero/1.0/' } : {}),
+        citation: dossierCitations,
+        isPartOf: {
+          '@type': 'WebSite',
+          url: `${canonicalOrigin}/`,
+          name: 'Labor Ethics'
+        }
+      }
+    ]
+  };
+  const socialAndSeoHead = renderSocialAndSeoHead({
+    canonicalUrl,
+    ogType: 'article',
+    title: dossierTitle,
+    description: item.headline,
+    imageUrl,
+    imageAlt,
+    jsonLd: dossierJsonLd
+  });
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -2405,7 +2605,7 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Generated by scripts/sync_campaigns.mjs from github.com/laborethics/campaigns. Do not edit by hand. -->
-  <title>${escapeHtml(item.title)} — Brief &amp; Status — Labor Ethics</title>
+  <title>${escapeHtml(dossierTitle)}</title>
   <meta name="description" content="${escapeHtml(item.headline)}">
   <meta name="theme-color" content="#11161F">
   <meta name="campaign-slug" content="${escapeHtml(slug)}">
@@ -2419,7 +2619,7 @@ ${firebaseMetaLine}  <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../favicon-16x16.png" type="image/png" sizes="16x16">
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
   <link rel="manifest" href="../../site.webmanifest">
-  <link rel="preload" href="../../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
+${socialAndSeoHead}  <link rel="preload" href="../../fonts/barlow-condensed-1.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../fonts/public-sans-normal-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../fonts.css">
   <link rel="stylesheet" href="../../styles.css">
