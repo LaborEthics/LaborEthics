@@ -736,12 +736,52 @@ function runSuite() {
     assert.deepEqual(checkMastheadNavParity(publicPages), []);
     assert.deepEqual(checkFooterNavParity(publicPages), []);
 
+    const baseFooterNav = extractFooterNav(publicPages[0].html);
+    assert.deepEqual(baseFooterNav?.[0], {
+      title: 'Campaigns',
+      links: ['Active Campaigns', 'Proposals', 'Find Your State', 'State Coverage']
+    });
+    for (const page of publicPages) {
+      const footerNavMatch = page.html.match(/<footer\b[\s\S]*?<nav\b[^>]*class\s*=\s*["'][^"']*\bfooter-groups\b[^"']*["'][^>]*>([\s\S]*?)<\/nav>[\s\S]*?<\/footer>/i);
+      assert.ok(footerNavMatch, `${page.relPath}: missing footer navigation`);
+      for (const linkMatch of footerNavMatch[1].matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["']/gi)) {
+        const href = linkMatch[1];
+        assert.equal(
+          /(?:^|\/)[a-z]{2}\/[a-z0-9-]+\//.test(href),
+          false,
+          `${page.relPath}: footer must not hardcode a state campaign route (${href})`
+        );
+      }
+    }
+
     const toolHtmlFiles = findFiles(join(ROOT, 'tools'), '.html');
     const toolPages = toolHtmlFiles.map((file) => ({
       relPath: relative(ROOT, file).replace(/\\/g, '/'),
       html: readFileSync(file, 'utf8')
     }));
     assert.deepEqual(checkFooterNavParity(toolPages), []);
+  });
+
+  test('Group 4: main visitor pages contain zero <code> tags or inline-code classes', () => {
+    const publicHtmlFiles = findFiles(join(ROOT, 'public'), '.html');
+    const visitorPages = publicHtmlFiles
+      .map((file) => ({
+        relPath: relative(ROOT, file).replace(/\\/g, '/'),
+        html: readFileSync(file, 'utf8')
+      }))
+      .filter(({ relPath }) => (
+        relPath === 'public/index.html'
+        || relPath === 'public/volunteer/index.html'
+        || relPath === 'public/drafts/index.html'
+        || /^public\/drafts\/[^/]+\/index\.html$/.test(relPath)
+        || /^public\/[a-z]{2}\/[^/]+\/index\.html$/.test(relPath)
+      ));
+
+    assert.ok(visitorPages.length >= 6, 'expected hub, volunteer, drafts, dossier, and campaign pages');
+    for (const page of visitorPages) {
+      assert.equal(/<code\b/i.test(page.html), false, `${page.relPath}: visitor page must not contain <code> tags`);
+      assert.equal(/\binline-code\b/.test(page.html), false, `${page.relPath}: visitor page must not use .inline-code`);
+    }
   });
 
   test('Group 4 refusal: checkMastheadNavParity() catches drifted links, #anchor leaks, and .masthead-role tags', () => {

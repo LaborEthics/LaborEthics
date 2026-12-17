@@ -746,8 +746,8 @@ function updateHtmlPlatformMasthead(html, options) {
   return html.replace(pattern, rendered);
 }
 
-function renderFooterNavHtml({ relPrefix, currentRelPath, singleLive, routingMode }) {
-  const { isCampaignPage, hubHref, hubAttr } = makeHubLinkHelpers({ relPrefix, currentRelPath, routingMode });
+function renderFooterNavHtml({ relPrefix, currentRelPath, routingMode }) {
+  const { hubHref, hubAttr } = makeHubLinkHelpers({ relPrefix, currentRelPath, routingMode });
   const linkTo = (targetRelDir, label, isHubAnchor = false) => {
     if (isHubAnchor) {
       return `<a href="${escapeHtml(hubHref(targetRelDir))}"${hubAttr(targetRelDir)}>${escapeHtml(label)}</a>`;
@@ -759,24 +759,9 @@ function renderFooterNavHtml({ relPrefix, currentRelPath, singleLive, routingMod
     return `<a href="${escapeHtml(hubHref(targetRelDir))}"${hubAttr(targetRelDir)}>${escapeHtml(label)}</a>`;
   };
 
-  let fourthCampaignLink;
-  if (singleLive) {
-    const liveFile = `${singleLive.st}/${singleLive.slug}/index.html`;
-    if (currentRelPath === liveFile) {
-      fourthCampaignLink = `<a href="./" aria-current="page">${escapeHtml(singleLive.title)}</a>`;
-    } else if (singleLive.url.startsWith('/')) {
-      const target = isCampaignPage && routingMode === 'subdomain'
-        ? `${CANONICAL_HUB_URL}${singleLive.url.slice(1)}`
-        : `${relPrefix}${singleLive.url.slice(1)}`;
-      fourthCampaignLink = `<a href="${escapeHtml(target)}">${escapeHtml(singleLive.title)}</a>`;
-    } else {
-      fourthCampaignLink = `<a href="${escapeHtml(singleLive.url)}">${escapeHtml(singleLive.title)}</a>`;
-    }
-  } else if (currentRelPath === 'volunteer/index.html') {
-    fourthCampaignLink = '<a href="#coverage">State Coverage</a>';
-  } else {
-    fourthCampaignLink = `<a href="${escapeHtml(hubHref('volunteer/#coverage'))}"${hubAttr('volunteer/#coverage')}>State Coverage</a>`;
-  }
+  const stateCoverageLink = currentRelPath === 'volunteer/index.html'
+    ? '<a href="#coverage">State Coverage</a>'
+    : `<a href="${escapeHtml(hubHref('volunteer/#coverage'))}"${hubAttr('volunteer/#coverage')}>State Coverage</a>`;
 
   return [
     '<nav class="footer-groups" aria-label="Footer">',
@@ -786,7 +771,7 @@ function renderFooterNavHtml({ relPrefix, currentRelPath, singleLive, routingMod
     `            <li>${linkTo('#campaigns', 'Active Campaigns', true)}</li>`,
     `            <li>${linkTo('drafts/', 'Proposals')}</li>`,
     `            <li>${linkTo('#find-your-state', 'Find Your State', true)}</li>`,
-    `            <li>${fourthCampaignLink}</li>`,
+    `            <li>${stateCoverageLink}</li>`,
     '          </ul>',
     '        </div>',
     '        <div class="footer-col">',
@@ -818,7 +803,6 @@ function compileCampaignPage({
   hasBounds,
   routingMode,
   subdomainRegions,
-  singleLive,
   catalogItems = [],
   liveRollouts = []
 }) {
@@ -962,7 +946,6 @@ function compileCampaignPage({
   const footerNav = renderFooterNavHtml({
     relPrefix: '../../',
     currentRelPath: `${st}/${slug}/index.html`,
-    singleLive,
     routingMode
   });
   const campaignMenuHtml = renderMenuAndDirectoryHtml({
@@ -2138,7 +2121,7 @@ export function computePromotionChecklist({ item, pack, decisions = [] }) {
    (docs/PARTICIPATION.md §9), laid out as flat alternating bands. Built only from reviewed,
    validated pack data with every value escaped. The page is complete without scripts;
    public/dossier.js reads the embedded JSON block to add the state picker. */
-function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode, catalogItems = [], liveRollouts = [], parseDecisionRecordPath = () => null, intake = { mode: 'static', firebaseConfig: '' }, discussions = { provider: 'none' } }) {
+function renderBriefDossierPage({ item, pack, regionNames, routingMode, catalogItems = [], liveRollouts = [], parseDecisionRecordPath = () => null, intake = { mode: 'static', firebaseConfig: '' }, discussions = { provider: 'none' } }) {
   const slug = item.slug;
   const stage = item.stage;
   const liveStates = item.rollout?.liveStates || [];
@@ -2472,7 +2455,7 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
       if (useGiscusPanel) {
         lines.push(`        <div class="discussion-panel" data-discussion-panel data-giscus-repo="${escapeHtml(repoName)}" data-giscus-number="${mainThreadNumber}" data-brief-title="${escapeHtml(item.title)}">`);
         lines.push('          <div class="discussion-strip">');
-        lines.push('            <p>Reading needs no account. Replying needs a GitHub account and a one-time approval of the giscus app, and replies are public. Loading the thread here connects your browser to <code class="inline-code">giscus.app</code> and GitHub; nothing connects until you choose to.</p>');
+        lines.push('            <p>Reading needs no account. Replying needs a GitHub account and a one-time approval of the giscus app, and replies are public. Loading the thread here connects your browser to giscus.app and GitHub; nothing connects until you choose to.</p>');
         lines.push('            <div class="discussion-actions">');
         lines.push('              <button type="button" class="btn-secondary" data-load-discussion aria-expanded="false" aria-controls="dossier-discussion-frame-wrap" hidden>Load discussion</button>');
         lines.push(`              ${externalLinkHtml(mainThreadUrl, `Open it on GitHub instead${EXT_MARK}`, 'quiet-jump-link')}`);
@@ -2524,7 +2507,6 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   const footerNav = renderFooterNavHtml({
     relPrefix: '../../',
     currentRelPath: `drafts/${slug}/index.html`,
-    singleLive,
     routingMode
   });
   const licenseLabel = item.license === 'CC0-1.0' ? 'CC0 1.0' : item.license;
@@ -2854,7 +2836,6 @@ export async function syncCampaigns({
   }
 
   liveRollouts.sort((a, b) => a.region.localeCompare(b.region) || a.slug.localeCompare(b.slug));
-  const singleLive = liveRollouts.length === 1 ? liveRollouts[0] : null;
 
   // Build public/catalog.json
   const catalogItems = [
@@ -2988,7 +2969,6 @@ export async function syncCampaigns({
       hasBounds,
       routingMode: effectiveRoutingMode,
       subdomainRegions,
-      singleLive,
       catalogItems,
       liveRollouts
     });
@@ -3033,7 +3013,6 @@ export async function syncCampaigns({
   hubHtml = updateHtmlFooterNav(hubHtml, {
     relPrefix: './',
     currentRelPath: 'index.html',
-    singleLive,
     routingMode: effectiveRoutingMode
   });
   expectedFiles.set('public/index.html', hubHtml);
@@ -3059,7 +3038,6 @@ export async function syncCampaigns({
   draftsHtml = updateHtmlFooterNav(draftsHtml, {
     relPrefix: '../',
     currentRelPath: 'drafts/index.html',
-    singleLive,
     routingMode: effectiveRoutingMode
   });
   expectedFiles.set('public/drafts/index.html', draftsHtml);
@@ -3074,7 +3052,6 @@ export async function syncCampaigns({
       item,
       pack,
       regionNames: dossierRegionNames,
-      singleLive,
       routingMode: effectiveRoutingMode,
       catalogItems,
       liveRollouts,
@@ -3109,7 +3086,6 @@ export async function syncCampaigns({
     updatedHtml = updateHtmlFooterNav(updatedHtml, {
       relPrefix,
       currentRelPath,
-      singleLive,
       routingMode: effectiveRoutingMode
     });
     expectedFiles.set(relFromRoot, updatedHtml);

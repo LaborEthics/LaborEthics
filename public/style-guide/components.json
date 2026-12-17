@@ -142,7 +142,7 @@
       "specimenId": "specimen-site-footer",
       "summary": "Static 2-column ink-black footer with explicit lockup, concise primary headline, optional note, and shared global Campaigns | Project navigation across all public pages.",
       "whenToUse": "Place at the bottom of every public page (--hub, --platform, --campaign, and --tool on /style-guide/) with the shared Campaigns | Project link columns and aria-current=\"page\" on the active page (plus data-hub-link on campaign pages). Local tools/*.html use --tool with local links.",
-      "whenNotToUse": "Do not add multi-row mega-footers, newsletter signup forms, third-party social widgets, or inconsistent per-page navigation on public pages.",
+      "whenNotToUse": "Do not add multi-row mega-footers, newsletter signup forms, third-party social widgets, individual campaign links, or inconsistent per-page navigation on public pages.",
       "accessibility": "Wrap .footer-groups in <nav aria-label=\"Footer\">, use heading level <h2> for .footer-col-title on full pages, mark the active page with aria-current=\"page\", and keep yellow/white link contrast against #11161F.",
       "variants": [
         ".site-footer--hub (root hub footer with shared global Campaigns | Project links)",

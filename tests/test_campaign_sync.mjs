@@ -1,5 +1,5 @@
 /* End-to-end tests for scripts/sync_campaigns.mjs (two-repo compiler, gates, routing,
-   footer graduation, federated chapter Firebase rules, and offline snapshot verification).
+   campaign-agnostic footers, federated chapter Firebase rules, and offline snapshot verification).
 
    Run from the project root, no emulator or install needed:
        node tests/test_campaign_sync.mjs */
@@ -557,6 +557,15 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
     assert.deepEqual(checkMastheadNavParity(pages), []);
     assert.deepEqual(checkFooterNavParity(pages), []);
     assert.ok(hubHtml.includes('Human Review First · NY'));
+    for (const p of pages) {
+      const footerMatch = p.html.match(/<footer\b[\s\S]*?<\/footer>/i);
+      assert.ok(footerMatch, `${p.relPath} must have a <footer>`);
+      const footerNavMatch = footerMatch[0].match(/<nav\b[^>]*class\s*=\s*["'][^"']*\bfooter-groups\b[^"']*["'][^>]*>[\s\S]*?<\/nav>/i);
+      assert.ok(footerNavMatch, `${p.relPath} footer must have <nav class="footer-groups">`);
+      assert.ok(footerNavMatch[0].includes('State Coverage'), `${p.relPath} footer must include State Coverage`);
+      assert.ok(!footerNavMatch[0].includes('Human Review First · NY'), `${p.relPath} footer must not hardcode a campaign title`);
+      assert.ok(!footerNavMatch[0].includes('/ny/human-review-first/'), `${p.relPath} footer must not link to a campaign page`);
+    }
 
     // One compiled Brief Dossier per campaign (docs/PARTICIPATION.md §9), linked from the ledger
     for (const slug of ['human-review-first', 'honest-pay-ranges', 'ghost-jobs']) {
@@ -679,8 +688,8 @@ await test('routingMode "subdomain" flips chapters.json, hub-url, and buildHosti
   }
 });
 
-/* 4. N >= 2 scaling: Ohio chapter firebase isolation, federated rules, and footer graduation */
-await test('second live chapter (OH firebase) generates isolated chapter rules and graduates all footers to State Coverage', async () => {
+/* 4. N >= 2 scaling: Ohio chapter firebase isolation, federated rules, and campaign-agnostic footers */
+await test('second live chapter (OH firebase) generates isolated chapter rules and keeps all footers campaign-agnostic with State Coverage', async () => {
   const { base, platformRoot, campaignsRepo } = makeTempWorkspace();
   try {
     // Human-confirm Ohio lead in coverage.json (prerequisite gate)
@@ -759,14 +768,14 @@ await test('second live chapter (OH firebase) generates isolated chapter rules a
       rootFirestoreRules: readFileSync(join(platformRoot, 'firebase', 'firestore.rules'), 'utf8')
     });
 
-    // Global masthead & footer graduated to "State Coverage" across ALL pages
+    // Global masthead & campaign-agnostic footer with "State Coverage" across ALL pages
     const pages = collectPublicHtmlPages(platformRoot);
     assert.deepEqual(checkMastheadNavParity(pages), []);
     assert.deepEqual(checkFooterNavParity(pages), []);
     for (const p of pages) {
-      assert.ok(p.html.includes('State Coverage'), `${p.relPath} should graduate footer to State Coverage`);
+      assert.ok(p.html.includes('State Coverage'), `${p.relPath} footer should include State Coverage`);
       assert.ok(!p.html.includes('<li><a href="./" aria-current="page">Human Review First · NY</a></li>'),
-        `${p.relPath} footer should no longer list a single state campaign`);
+        `${p.relPath} footer should never list a single state campaign`);
     }
   } finally {
     rmSync(base, { recursive: true, force: true });
