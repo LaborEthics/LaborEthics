@@ -529,6 +529,49 @@ test('firebase.json sets trailingSlash: true and every relative ./ or ../ asset 
   }
 });
 
+test('internal #fragment links across production HTML pages resolve to existing targets and ids', () => {
+  const publicDir = join(ROOT, 'public');
+  const htmlFiles = findHtmlFiles(publicDir);
+  const idsByFile = new Map();
+  for (const file of htmlFiles) {
+    const stripped = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const ids = new Set();
+    for (const match of stripped.matchAll(/\bid="([^"]+)"/g)) {
+      ids.add(match[1]);
+    }
+    idsByFile.set(file, ids);
+  }
+
+  for (const file of htmlFiles) {
+    const rel = relative(publicDir, file).replace(/\\/g, '/');
+    if (rel === 'style-guide/index.html') continue;
+    const stripped = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const dirPath = rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '/')}`;
+    const base = `https://laborethics.org${dirPath}`;
+
+    for (const match of stripped.matchAll(/\bhref\s*=\s*"([^"]+)"/gi)) {
+      const href = match[1].replace(/&amp;/g, '&').trim();
+      if (!href || /^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(href)) continue;
+      if (!href.includes('#')) continue;
+
+      const resolved = new URL(href, base);
+      const fragment = decodeURIComponent(resolved.hash.slice(1));
+      if (!fragment) continue;
+
+      const relTarget = resolved.pathname.replace(/^\/+/, '');
+      const candidates = resolved.pathname === '/'
+        ? [join(publicDir, 'index.html')]
+        : [join(publicDir, relTarget), join(publicDir, relTarget.replace(/\/$/, ''), 'index.html')];
+      const targetFile = candidates.find((candidate) => existsSync(candidate) && idsByFile.has(candidate));
+      assert.ok(targetFile, `public/${rel} link "${href}" points to missing HTML page "${resolved.pathname}"`);
+      assert.ok(
+        idsByFile.get(targetFile).has(fragment),
+        `public/${rel} link "${href}" targets missing #${fragment} in ${relative(publicDir, targetFile)}`
+      );
+    }
+  }
+});
+
 /* 8. Local emulator ports and organizer-desk bucket CORS (docs/FIREBASE_SETUP.md) */
 test('firebase.json emulator ports match the ports the client code connects to', () => {
   const { emulators } = JSON.parse(read('firebase.json'));

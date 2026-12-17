@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitLabel = el('span', {}, 'Send to the Volunteers');
     const submit = el('button', { type: 'submit', class: 'btn-primary' }, submitLabel, arrowIcon());
     const storageNote = el('p', { class: 'storage-mode-note', hidden: '' });
-    const publicLink = el('a', { class: 'quiet-jump-link', target: '_blank', rel: 'noopener noreferrer' }, 'Post it yourself on GitHub');
+    const publicLink = el('a', { class: 'quiet-jump-link', target: '_blank', rel: 'noopener noreferrer' }, 'Post it yourself on GitHub', el('span', { 'aria-hidden': 'true' }, ' ↗'));
     const publicLinkLine = el('p', { class: 'hint' }, 'Have a GitHub account and want your example on the public record? ', publicLink);
 
     const form = el('form', { class: 'form-stack', id: 'dossier-signal-form', method: 'POST', action: '#dossier-signal-sheet', novalidate: '' },

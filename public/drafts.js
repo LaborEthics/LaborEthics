@@ -170,6 +170,7 @@ function syncDossierLinks(row, regionCode) {
 document.addEventListener('DOMContentLoaded', async () => {
   const select = document.getElementById('drafts-state-filter');
   const summaryEl = document.getElementById('drafts-filter-summary');
+  const receiptLink = document.querySelector('a[data-receipt-link]');
   const rows = [...document.querySelectorAll('.ledger-row[data-campaign-slug]')];
   if (!select || !rows.length) return;
 
@@ -228,6 +229,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (const row of rows) {
       renderRowStateLine(row, rowContext(row, regionCode, stateName));
       syncDossierLinks(row, regionCode);
+    }
+    if (receiptLink) {
+      const safeHref = safeHttpsUrl(receiptLink.getAttribute('href'));
+      if (safeHref) {
+        const url = new URL(safeHref);
+        if (stateName) url.searchParams.set('jurisdiction', stateName);
+        else url.searchParams.delete('jurisdiction');
+        receiptLink.setAttribute('href', url.href);
+      }
     }
     if (!summaryEl) return;
     summaryEl.textContent = regionCode

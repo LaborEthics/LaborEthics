@@ -57,6 +57,12 @@ const isEligibleForRegion = (item, region) => {
 
 /* Root-relative registry paths are made relative to this page so local previews work too. */
 const hrefFor = (url) => (url.startsWith('/') ? `.${url}` : url);
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const dossierHref = (slug, region) => (
+  SLUG_RE.test(slug)
+    ? `./drafts/${encodeURIComponent(slug)}/${region ? `?region=${encodeURIComponent(region)}` : ''}`
+    : (region ? `./drafts/?region=${encodeURIComponent(region)}` : './drafts/')
+);
 
 const el = (tag, text, attrs = {}) => {
   const node = document.createElement(tag);
@@ -83,7 +89,7 @@ async function lookup(raw) {
   const place = placeForPostalCode(zip);
   if (!place) {
     const p = el('p', `We couldn't match ${zip} to a US state. Outside the US? `);
-    p.append(el('a', 'Organizers anywhere can copy the platform', { href: './platform/#fork' }), '.');
+    p.append(el('a', 'Organizers anywhere can copy the platform', { href: './platform/#chapters' }), '.');
     show('none', [p]);
     return;
   }
@@ -120,17 +126,20 @@ async function lookup(raw) {
 
   if (catalog && place.region) {
     const eligible = catalog.items.filter(
-      (item) => (item.stage === 'ready' || item.stage === 'draft') && isEligibleForRegion(item, place.region)
+      (item) => (item.stage === 'ready' || item.stage === 'draft' || item.stage === 'scoping') && isEligibleForRegion(item, place.region)
     );
     for (const item of eligible) {
       const isVerifying = Boolean(item.rollout?.verifyingStates?.some((s) => s.region === place.region));
+      const itemHref = dossierHref(item.slug, place.region);
       const p = el('p');
       if (isVerifying) {
-        p.append(`Verifying in ${place.name}: `, el('a', item.title, { href: volunteerHref }));
+        p.append(`Verifying in ${place.name}: `, el('a', item.title, { href: itemHref }));
       } else if (item.stage === 'ready') {
-        p.append(`Ready for ${place.name} launch: `, el('a', item.title, { href: volunteerHref }));
+        p.append(`Ready for ${place.name} launch: `, el('a', item.title, { href: itemHref }));
+      } else if (item.stage === 'draft') {
+        p.append(`In draft for ${place.name}: `, el('a', item.title, { href: itemHref }));
       } else {
-        p.append(`In draft for ${place.name}: `, el('a', item.title, { href: draftsHref }));
+        p.append(`Early scoping for ${place.name}: `, el('a', item.title, { href: itemHref }));
       }
       nodes.push(p);
     }
@@ -139,7 +148,7 @@ async function lookup(raw) {
   if (!registry) nodes.push(el('p', 'We could not load the chapter list just now. The campaigns above are always current.'));
   const p = el('p');
   p.append(
-    el('a', `Volunteer to help launch a ${place.name} chapter`, { href: volunteerHref }),
+    el('a', `Volunteer to help launch in ${place.name}`, { href: volunteerHref }),
     ' · ',
     el('a', `See draft proposals for ${place.name}`, { href: draftsHref }),
     ' · ',
