@@ -4,23 +4,23 @@
   scroll-margin-top: var(--space-md);
 }
 
-/* Quiet Dark-Bar Index Trigger */
+/* Quiet Context-Strip Index Trigger */
 .sg-index-trigger {
   min-height: var(--control-height-sm);
-  padding: 0.3rem 0.7rem;
+  padding: 0.25rem 0.65rem;
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--paper-white);
-  background: transparent;
-  border: var(--border-thin) solid var(--border-control);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-black);
+  background-color: var(--paper-white);
+  border: var(--border-control-w) solid var(--ink-black);
   border-radius: var(--radius-none);
   cursor: pointer;
 }
 
 .sg-index-trigger:hover {
-  color: var(--notice-yellow);
-  border-color: var(--notice-yellow);
+  background-color: var(--notice-yellow);
+  color: var(--ink-black);
 }
 
 /* Compact Safety-Yellow Title Strip */
@@ -1212,6 +1212,7 @@ dialog.sg-index-dialog::backdrop {
   .masthead-inner {
     padding-block: 0.55rem;
     flex-wrap: nowrap;
+    gap: 0.5rem;
   }
 
   .masthead .masthead-brand-link {
@@ -1225,10 +1226,26 @@ dialog.sg-index-dialog::backdrop {
     display: none;
   }
 
+  .masthead-nav {
+    gap: 0.45rem;
+    flex-wrap: nowrap;
+  }
+
   .masthead-nav .masthead-cta {
-    padding: 0.35rem 0.75rem;
+    padding: 0.35rem 0.65rem;
     font-size: var(--text-xs);
     white-space: nowrap;
+  }
+
+  .masthead-menu-btn {
+    padding: 0.35rem 0.6rem;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .site-directory-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .hero-argument,
@@ -1324,8 +1341,8 @@ dialog.sg-index-dialog::backdrop {
     flex-wrap: nowrap;
   }
 
-  body > .masthead .sg-index-trigger {
-    padding: 0.3rem 0.55rem;
+  .context-strip .sg-index-trigger {
+    padding: 0.2rem 0.55rem;
     font-size: var(--text-xs);
     white-space: nowrap;
   }
