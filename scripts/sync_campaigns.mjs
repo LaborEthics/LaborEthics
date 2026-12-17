@@ -555,9 +555,8 @@ function renderMenuAndDirectoryHtml({
   }).join('\n');
 
   return [
-    `        <button type="button" class="masthead-menu-btn" popovertarget="${escapeHtml(directoryId)}" aria-controls="${escapeHtml(directoryId)}">`,
-    '          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>',
-    '          <span>Menu</span>',
+    `        <button type="button" class="masthead-menu-btn" popovertarget="${escapeHtml(directoryId)}" aria-controls="${escapeHtml(directoryId)}" aria-label="Menu">`,
+    '          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13"/></svg>',
     '        </button>',
     `        <div id="${escapeHtml(directoryId)}" class="site-directory" popover="auto" role="region" aria-label="Site directory">`,
     '          <div class="site-directory-head">',

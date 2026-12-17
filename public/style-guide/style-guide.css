@@ -1237,12 +1237,6 @@ dialog.sg-index-dialog::backdrop {
     white-space: nowrap;
   }
 
-  .masthead-menu-btn {
-    padding: 0.35rem 0.6rem;
-    font-size: var(--text-xs);
-    white-space: nowrap;
-  }
-
   .site-directory-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;

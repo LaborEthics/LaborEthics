@@ -568,13 +568,12 @@ a:hover {
 .masthead-menu-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   min-height: var(--control-height-sm);
-  padding: 0.35rem 0.75rem;
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1.15;
+  padding: 0;
+  flex-shrink: 0;
   color: var(--paper-white);
   background-color: transparent;
   border: var(--border-control-w) solid var(--ink-on-dark-muted);
@@ -4789,12 +4788,6 @@ dialog.confirm-dialog p {
 
   .masthead-nav > .masthead-cta {
     padding: 0.35rem 0.65rem;
-    font-size: var(--text-xs);
-    white-space: nowrap;
-  }
-
-  .masthead-menu-btn {
-    padding: 0.35rem 0.6rem;
     font-size: var(--text-xs);
     white-space: nowrap;
   }
