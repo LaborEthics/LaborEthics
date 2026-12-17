@@ -7,8 +7,13 @@ brand fonts (Barlow Condensed 800, Public Sans, JetBrains Mono) via fontTools
 and Pillow.
 
 Usage:
-    python3 scripts/build_social_cards.py --write   # generate all 9 PNGs (default)
+    python3 scripts/build_social_cards.py --write   # generate all PNGs in public/og/ (default)
     python3 scripts/build_social_cards.py --check   # exit 1 if any PNG is missing or stale
+    python3 scripts/build_social_cards.py --render-campaign \\
+        --state "Ohio" --abbr OH --title "Human Review First" \\
+        --deck "Stop mandatory AI and one-way video interviews just to apply." \\
+        --path "laborethics.org/oh/human-review-first" \\
+        --out /path/to/oh-human-review-first.png
 """
 
 from __future__ import annotations
@@ -56,9 +61,21 @@ def load_tokens() -> dict[str, tuple[int, int, int]]:
     return {name: parse_hex_color(entry["value"]) for name, entry in data["colors"].items()}
 
 
-def load_catalog() -> dict[str, dict]:
+def load_catalog() -> list[dict]:
     data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    return {item["slug"]: item for item in data["items"]}
+    return list(data["items"])
+
+
+CAMPAIGN_DECK_OVERRIDES: dict[tuple[str, str], str] = {
+    ("US-NY", "human-review-first"): "Stop mandatory AI and one-way video interviews just to apply.",
+}
+
+STAGE_STYLES: dict[str, tuple[str, str, str]] = {
+    # stage -> (header_tag_color, accent_color, stage_color)
+    "ready": ("notice-yellow", "valid-green", "valid-green"),
+    "draft": ("ink-on-dark-muted", "notice-yellow", "notice-yellow"),
+    "scoping": ("ink-on-dark-muted", "civic-blue", "civic-blue"),
+}
 
 
 class FontVault:
@@ -199,22 +216,37 @@ class CardSpec:
     stage_color: str | None = None
 
 
-def build_card_specs(catalog: dict[str, dict]) -> list[CardSpec]:
-    hrf = catalog["human-review-first"]
-    pay = catalog["honest-pay-ranges"]
-    ghost = catalog["ghost-jobs"]
+def make_campaign_spec(
+    *,
+    filename: str,
+    state_name: str,
+    abbr: str,
+    title: str,
+    deck: str,
+    footer_path: str,
+) -> CardSpec:
+    return CardSpec(
+        filename=filename,
+        kind="campaign-yellow",
+        header_tag=f"{state_name.upper()} · LIVE CAMPAIGN",
+        header_tag_color="notice-yellow",
+        title=f"{title.upper()} {abbr.upper()}",
+        deck=deck,
+        footer_path=footer_path,
+    )
 
-    ny_live = next(s for s in hrf["rollout"]["liveStates"] if s["region"] == "US-NY")
-    hrf_live_abbrs = ", ".join(s["abbr"] for s in hrf["rollout"]["liveStates"])
-    hrf_stage_text = f"READY · LIVE IN {hrf_live_abbrs}" if hrf_live_abbrs else "READY"
 
-    pay_q_count = len(pay["openQuestions"])
-    pay_stage_text = f"DRAFT · {pay_q_count} OPEN {'QUESTION' if pay_q_count == 1 else 'QUESTIONS'}"
+def campaign_footer_path(raw_url: str) -> str:
+    url = raw_url.strip().rstrip("/")
+    if url.startswith("https://"):
+        return url[len("https://") :]
+    if url.startswith("/"):
+        return f"laborethics.org{url}"
+    return url
 
-    ghost_q_count = len(ghost["openQuestions"])
-    ghost_stage_text = f"SCOPING · {ghost_q_count} OPEN {'QUESTION' if ghost_q_count == 1 else 'QUESTIONS'}"
 
-    return [
+def build_card_specs(items: list[dict]) -> list[CardSpec]:
+    specs: list[CardSpec] = [
         CardSpec(
             filename="home.png",
             kind="hub",
@@ -265,52 +297,56 @@ def build_card_specs(catalog: dict[str, dict]) -> list[CardSpec]:
             deck="Visual design tokens, component registry, and live UI workbench for Labor Ethics.",
             footer_path="laborethics.org/style-guide",
         ),
-        CardSpec(
-            filename="ny-human-review-first.png",
-            kind="campaign-yellow",
-            header_tag="NEW YORK · LIVE CAMPAIGN",
-            header_tag_color="notice-yellow",
-            title=f"{hrf['title'].upper()} {ny_live['abbr']}",
-            deck="Stop mandatory AI and one-way video interviews just to apply.",
-            footer_path=f"laborethics.org{ny_live['url'].rstrip('/')}",
-        ),
-        CardSpec(
-            filename="draft-human-review-first.png",
-            kind="brief",
-            header_tag="BRIEF · READY",
-            header_tag_color="notice-yellow",
-            accent_color="valid-green",
-            title=hrf["title"].upper(),
-            deck=hrf["headline"],
-            stage_label=hrf_stage_text,
-            stage_color="valid-green",
-            footer_path=f"laborethics.org/drafts/{hrf['slug']}",
-        ),
-        CardSpec(
-            filename="draft-honest-pay-ranges.png",
-            kind="brief",
-            header_tag="BRIEF · DRAFT",
-            header_tag_color="ink-on-dark-muted",
-            accent_color="notice-yellow",
-            title=pay["title"].upper(),
-            deck=pay["headline"],
-            stage_label=pay_stage_text,
-            stage_color="notice-yellow",
-            footer_path=f"laborethics.org/drafts/{pay['slug']}",
-        ),
-        CardSpec(
-            filename="draft-ghost-jobs.png",
-            kind="brief",
-            header_tag="BRIEF · SCOPING",
-            header_tag_color="ink-on-dark-muted",
-            accent_color="civic-blue",
-            title=ghost["title"].upper(),
-            deck=ghost["headline"],
-            stage_label=ghost_stage_text,
-            stage_color="civic-blue",
-            footer_path=f"laborethics.org/drafts/{ghost['slug']}",
-        ),
     ]
+
+    for item in items:
+        for live in item.get("rollout", {}).get("liveStates", []):
+            st = live["abbr"].lower()
+            specs.append(
+                make_campaign_spec(
+                    filename=f"{st}-{item['slug']}.png",
+                    state_name=live["name"],
+                    abbr=live["abbr"],
+                    title=item["title"],
+                    deck=CAMPAIGN_DECK_OVERRIDES.get((live["region"], item["slug"]), item["headline"]),
+                    footer_path=campaign_footer_path(live["url"]),
+                )
+            )
+
+    for item in items:
+        stage = item["stage"]
+        if stage not in STAGE_STYLES:
+            raise ValueError(f"Unsupported campaign stage {stage!r} for {item['slug']!r}")
+        header_tag_color, accent_color, stage_color = STAGE_STYLES[stage]
+        live_states = item.get("rollout", {}).get("liveStates", [])
+        q_count = len(item.get("openQuestions", []))
+        if stage == "ready":
+            live_abbrs = ", ".join(s["abbr"] for s in live_states)
+            stage_label = f"READY · LIVE IN {live_abbrs}" if live_abbrs else "READY"
+        else:
+            stage_upper = stage.upper()
+            stage_label = (
+                f"{stage_upper} · {q_count} OPEN {'QUESTION' if q_count == 1 else 'QUESTIONS'}"
+                if q_count > 0
+                else stage_upper
+            )
+
+        specs.append(
+            CardSpec(
+                filename=f"draft-{item['slug']}.png",
+                kind="brief",
+                header_tag=f"BRIEF · {stage.upper()}",
+                header_tag_color=header_tag_color,
+                accent_color=accent_color,
+                title=item["title"].upper(),
+                deck=item["headline"],
+                stage_label=stage_label,
+                stage_color=stage_color,
+                footer_path=f"laborethics.org/drafts/{item['slug']}",
+            )
+        )
+
+    return specs
 
 
 def render_card(
@@ -468,14 +504,42 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--write", action="store_true", help="Write PNG files to public/og/ (default)")
     group.add_argument("--check", action="store_true", help="Verify public/og/*.png match deterministic output")
+    group.add_argument("--render-campaign", action="store_true", help="Render a single live-state campaign card")
+    parser.add_argument("--state", help="Full state/region name for --render-campaign (e.g. 'Ohio')")
+    parser.add_argument("--abbr", help="Two-letter postal abbreviation for --render-campaign (e.g. 'OH')")
+    parser.add_argument("--title", help="Campaign title for --render-campaign (e.g. 'Human Review First')")
+    parser.add_argument("--deck", help="One- or two-line subtitle for --render-campaign")
+    parser.add_argument("--path", help="Footer canonical path for --render-campaign (e.g. 'oh.laborethics.org/human-review-first')")
+    parser.add_argument("--out", help="Output PNG file path for --render-campaign")
     args = parser.parse_args()
 
-    check_only = args.check
     colors = load_tokens()
-    catalog = load_catalog()
     vault = FontVault(FONTS_DIR)
     le_mark = render_le_mark(42, colors)
-    specs = build_card_specs(catalog)
+
+    if args.render_campaign:
+        required = ("state", "abbr", "title", "deck", "path", "out")
+        missing = [f"--{name}" for name in required if not getattr(args, name)]
+        if missing:
+            parser.error(f"--render-campaign requires {', '.join(missing)}")
+        out_path = Path(args.out).resolve()
+        spec = make_campaign_spec(
+            filename=out_path.name,
+            state_name=args.state,
+            abbr=args.abbr,
+            title=args.title,
+            deck=args.deck,
+            footer_path=args.path,
+        )
+        png_bytes = render_card(spec, colors, vault, le_mark)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(png_bytes)
+        print(f"WROTE   {out_path} ({len(png_bytes):,} bytes)")
+        return 0
+
+    check_only = args.check
+    catalog_items = load_catalog()
+    specs = build_card_specs(catalog_items)
 
     if not check_only:
         OG_DIR.mkdir(parents=True, exist_ok=True)

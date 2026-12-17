@@ -106,9 +106,10 @@ Hygiene & privacy rules:
 
 1. Confirm at least **1 verified state volunteer contact** has agreed to `docs/CHAPTER_AGREEMENT.md` and update that state's entry in `public/coverage.json` (`status: "active"`, `leadsCount >= 1`, confirmed `roles`).
 2. Confirm `public/regions/us-<st>.json` (and optional `us-<st>.bounds.json`) was built and spot-checked per `regions/AGENTS.md`, and `campaigns/<slug>/states/us-<st>.json` passes `node scripts/validate.mjs` in `laborethics/campaigns`.
-3. Sync campaigns and rebuild hosting config:
+3. Sync campaigns, regenerate social share cards, and rebuild hosting config:
    ```bash
    node scripts/sync_campaigns.mjs --from /path/to/campaigns --write
+   python3 scripts/build_social_cards.py --write
    node scripts/build_hosting_config.mjs --write
    ```
    *(Pass `--routing-mode subdomain` once custom domain DNS for `<st>.laborethics.org` is attached on Firebase Hosting.)*
@@ -122,6 +123,7 @@ node tests/run_all.mjs
 node scripts/sync_campaigns.mjs --check
 node scripts/sync_design_tokens.mjs --check
 node scripts/build_hosting_config.mjs --check
+python3 scripts/build_social_cards.py --check
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 

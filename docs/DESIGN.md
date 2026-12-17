@@ -225,6 +225,12 @@ All panels, inputs, buttons, callout boxes, and table borders use crisp `0px` sq
 - **Hearing Notice (`.hearing-notice`):** Container-queried hearing and public-comment card framed by a `4px` `ink-black` left border, a `notice-yellow` `.hearing-notice-head` (with `.hearing-date` in tabular mono), `.hearing-notice-body`, a `.hearing-meta` definition grid (collapsing to one column at `@container (max-width: 520px)`), and `.hearing-actions`.
 - **Evidence Excerpt (`.evidence-excerpt`):** Primary-source or statutory quotation card with a `4px` `civic-blue` left accent (or `ink-black` on `paper-ledger` via `.evidence-excerpt--statute`), `.evidence-quote` (supporting `.evidence-mark` `notice-yellow` highlights), and `.evidence-citation` (with tabular mono `.evidence-ref`).
 
+### Social Share Cards (`1200×630` Open Graph &amp; Twitter PNGs)
+Generated deterministically into `public/og/*.png` by [`scripts/build_social_cards.py`](../scripts/build_social_cards.py) from `tokens.json`, `catalog.json`, and the self-hosted WOFF2 fonts (`Barlow Condensed` 800, `Public Sans` 500, `JetBrains Mono` 700), with zero gradients, `0px` corners, and `76px` horizontal / `48px` vertical body safe margins:
+- **Live State Campaign (`campaign-yellow`):** `public/og/<st>-<slug>.png`, emitted automatically for every `liveStates` entry in `catalog.json` (and previewable via `--render-campaign`). Uses a `92px` `ink-black` top bar (`42px` square LE mark, `LABOR ETHICS`, `<STATE> · LIVE CAMPAIGN` in `notice-yellow`), a `notice-yellow` poster body framed by `4px` `ink-black` side rules, `96px`/`84px` uppercase `Barlow Condensed 800` title, `34px` `Public Sans 500` deck in `ink-on-yellow-sub`, and a `68px` `ink-black` footer showing the canonical path in `notice-yellow`.
+- **Brief Dossier (`brief`):** `public/og/draft-<slug>.png`, emitted automatically for every campaign in `catalog.json`. Uses a `paper-white` body with a `16px` left stage accent bar (`valid-green` ready, `notice-yellow` draft, `civic-blue` scoping), `82px`/`74px` title, `30px` `ink-muted` deck, and a borderless `12px` square stage indicator + uppercase mono label.
+- **Hub &amp; Platform (`hub`):** `public/og/<page>.png` (`home`, `drafts`, `volunteer`, `platform`, `style-guide`). Uses a `paper-white` body with a `16px` `notice-yellow` (visitor pages) or `civic-blue` (organizer/design pages) left accent bar.
+
 ## Machine-Readable Enforcement
 
 Design tokens, component contracts, and visual/accessibility invariants are machine-checked rather than left to manual review:

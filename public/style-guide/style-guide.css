@@ -387,6 +387,127 @@ dialog.sg-index-dialog::backdrop {
   color: var(--ink-muted);
 }
 
+/* Social Share Cards (1200x630 Placard Templates) */
+.sg-social-block {
+  margin-block-start: 2rem;
+  padding-block-start: 1.75rem;
+  border-block-start: var(--border-heavy) solid var(--ink-black);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.sg-social-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 72ch;
+}
+
+.sg-social-head h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-subhead);
+  text-transform: uppercase;
+  color: var(--ink-black);
+}
+
+.sg-social-head p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.sg-social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.sg-social-card {
+  display: flex;
+  flex-direction: column;
+  border: var(--border-heavy) solid var(--ink-black);
+  background-color: var(--paper-white);
+}
+
+.sg-social-preview {
+  border-block-end: var(--border-heavy) solid var(--ink-black);
+  background-color: var(--ink-black);
+}
+
+.sg-social-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sg-social-body {
+  padding: 1rem 1.25rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+
+.sg-social-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sg-social-title-row h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-subhead);
+  text-transform: uppercase;
+  color: var(--ink-black);
+}
+
+.sg-social-title-row code {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  font-weight: 700;
+  color: var(--civic-blue);
+}
+
+.sg-social-body > p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.sg-social-spec {
+  margin: 0.25rem 0 0;
+  padding-block-start: 0.65rem;
+  border-block-start: var(--border-thin) solid var(--paper-wash);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 0.75rem;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.sg-social-spec dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  font-weight: 700;
+  color: var(--ink-black);
+}
+
+.sg-social-spec dd {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.sg-social-assets .sg-asset-row {
+  grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr) auto;
+}
+
 /* Swatches & Copy Button */
 .sg-swatch-groups {
   display: flex;
@@ -1313,6 +1434,7 @@ dialog.sg-index-dialog::backdrop {
 @media (max-width: 1080px) {
   .sg-title-frame,
   .sg-brand-grid,
+  .sg-social-grid,
   .sg-type-row,
   .sg-two-col,
   .sg-rules-grid {

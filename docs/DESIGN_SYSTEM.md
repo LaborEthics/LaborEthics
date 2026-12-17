@@ -14,8 +14,9 @@ This repository ships zero `package.json`, zero `node_modules`, zero CSS preproc
 
 1. **Token Source ([`public/style-guide/tokens.json`](../public/style-guide/tokens.json)):** Single source of truth for colors, font stacks, type scale, spacing, border widths, layout geometry, elevation, and 28 WCAG AA contrast pairs.
 2. **Token Sync & Parity CLI ([`scripts/sync_design_tokens.mjs`](../scripts/sync_design_tokens.mjs)):** Pure Node 18+ ESM script that validates `tokens.json` and syncs/checks CSS custom properties across [`public/styles.css`](../public/styles.css) and [`tools/district-evidence/district-evidence.css`](../tools/district-evidence/district-evidence.css), plus hex parity in [`docs/DESIGN.md`](./DESIGN.md) and [`public/style-guide/index.html`](../public/style-guide/index.html).
-3. **Component Registry & Interactive Workbench ([`public/style-guide/components.json`](../public/style-guide/components.json) + [`public/style-guide/index.html`](../public/style-guide/index.html)):** Machine-readable catalog of shared CSS components paired with a live static workbench hosted canonically at `/style-guide/` (`https://laborethics.org/style-guide/`, with `https://design.laborethics.org/` configured as a `301` edge redirect to `/style-guide/`, see [CHAPTERS.md](./CHAPTERS.md) §4.3) so sibling assets (`./style-guide.css`, `./tokens.json`, `./components.json`) resolve identically in local preview, on the hub, and on independent single-domain forks (responsive width preview toggles, interactive form states, `<dialog>` preview, and copyable canonical HTML).
-4. **Automated Design-System CI Gate ([`tests/test_design_system.mjs`](../tests/test_design_system.mjs)):** Runs inside `node tests/run_all.mjs` and GitHub Actions ([`.github/workflows/verify.yml`](../.github/workflows/verify.yml)) alongside `node scripts/sync_design_tokens.mjs --check`.
+3. **Component Registry & Interactive Workbench ([`public/style-guide/components.json`](../public/style-guide/components.json) + [`public/style-guide/index.html`](../public/style-guide/index.html)):** Machine-readable catalog of shared CSS components paired with a live static workbench hosted canonically at `/style-guide/` (`https://laborethics.org/style-guide/`, with `https://design.laborethics.org/` configured as a `301` edge redirect to `/style-guide/`, see [CHAPTERS.md](./CHAPTERS.md) §4.3) so sibling assets (`./style-guide.css`, `./tokens.json`, `./components.json`) resolve identically in local preview, on the hub, and on independent single-domain forks (responsive width preview toggles, interactive form states, `<dialog>` preview, brand icons, reproducible `1200×630` social share card templates, and copyable canonical HTML).
+4. **Social Share Card Generator ([`scripts/build_social_cards.py`](../scripts/build_social_cards.py)):** Deterministic Python generator (Pillow + `fontTools`) that reads `tokens.json`, `catalog.json`, and self-hosted WOFF2 fonts to write and verify (`--write` / `--check`) all `1200×630` PNG social cards in `public/og/`, including reproducible `campaign-yellow` cards for every live state campaign and a `--render-campaign` preview mode.
+5. **Automated Design-System CI Gate ([`tests/test_design_system.mjs`](../tests/test_design_system.mjs) & [`tests/test_seo_metadata.mjs`](../tests/test_seo_metadata.mjs)):** Runs inside `node tests/run_all.mjs` and GitHub Actions ([`.github/workflows/verify.yml`](../.github/workflows/verify.yml)) alongside `node scripts/sync_design_tokens.mjs --check`.
 
 **Why this beats Storybook at current scale:**
 - **Zero-friction forking:** Anyone cloning the repo for a new state or country ([FORKING.md](./FORKING.md)) can edit plain HTML/CSS/ESM, preview with `python3 -m http.server 5050 --bind 127.0.0.1 -d public`, and deploy `public/` to any static host without installing npm dependencies or maintaining lockfiles.
@@ -76,6 +77,13 @@ This repository ships zero `package.json`, zero `node_modules`, zero CSS preproc
 5. **Component Registry Contract (`public/style-guide/components.json`):**
    - Valid `schemaVersion: 1`, unique kebab-case IDs, valid `category` and `status`, non-empty `whenToUse`/`whenNotToUse`/`accessibility`/`html`.
    - Every `cssSection` and declared `.class` exists in `public/styles.css`, every `specimenId` exists in `public/style-guide/index.html`, and every canonical `html` snippet is CSP-safe and uses at least one declared class.
+
+### 2.4 Reproducible Social Share Cards (`scripts/build_social_cards.py`)
+
+`public/og/*.png` holds deterministic `1200×630` Open Graph / Twitter share cards rendered from `tokens.json`, `catalog.json`, and `public/fonts/*.woff2`:
+- **`python3 scripts/build_social_cards.py --write`** generates the 5 hub/platform cards, one `draft-<slug>.png` (`brief`) card per proposal in `catalog.json`, and one `<st>-<slug>.png` (`campaign-yellow`) card for every entry in `rollout.liveStates`.
+- **`python3 scripts/build_social_cards.py --check`** verifies every PNG in `public/og/` matches the deterministic output byte-for-byte.
+- **`python3 scripts/build_social_cards.py --render-campaign --state ... --abbr ... --title ... --deck ... --path ... --out ...`** renders a standalone `campaign-yellow` card preview before a new state launch is added to `catalog.json`.
 
 ---
 
@@ -154,7 +162,7 @@ To re-theme an independent fork without breaking accessibility or CI checks:
    node tests/run_all.mjs
    ```
    The 28-pair `contrastPairs` check in `sync_design_tokens.mjs` automatically fails if any re-themed foreground/background combination drops below WCAG AA (`4.5:1` for text, `3.0:1` for `--border-control` borders).
-5. **Replace brand mark & icons:** Swap `public/logo.svg` for your own organization's mark and regenerate or replace the PNG/ICO favicons in `public/` (`python3 scripts/export_icons.py` if reusing the Python exporter).
+5. **Replace brand mark, icons & social cards:** Swap `public/logo.svg` for your own organization's mark, regenerate the PNG/ICO favicons in `public/` (`python3 scripts/export_icons.py` if reusing the Python exporter), and regenerate `public/og/*.png` (`python3 scripts/build_social_cards.py --write`, updating the static hub titles/domains inside `build_card_specs()` for your fork).
 
 ---
 
