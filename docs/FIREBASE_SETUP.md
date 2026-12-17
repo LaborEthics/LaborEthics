@@ -26,7 +26,7 @@ There is no server code. No Cloud Functions, no App Hosting, no Realtime Databas
 - A Google account you control for the long run. Whoever owns the project is the data controller for every signature in it.
 - **Node 20 or newer.** The Firebase CLI stopped supporting Node 18. Every command below runs the CLI through `npx`, so nothing is installed globally.
 - **Google Cloud CLI (`gcloud`)**, optional but recommended. It is needed for step 8 and it lets step 7 run without a key file.
-- **JDK 21 or newer**, only for the local emulator tests in step 6 and the rehearsal at the end.
+- **JDK 25 or newer**, only for the local emulator tests in step 6 and the rehearsal at the end (`firebase-tools@latest` dropped older Java runtimes).
 - Decide two things that **cannot be changed later**: the project ID, and where the data is stored (the Firestore location and the Storage bucket location).
 
 Sign the CLI in once:
@@ -105,7 +105,7 @@ Do this step **after** step 4. A config captured before the bucket existed has a
 
 ## Step 6: Test, Then Deploy
 
-Run the checks from the repository root. The two emulator suites need JDK 21 or newer (and also run automatically on every pull request in `.github/workflows/verify.yml`).
+Run the checks from the repository root. The two emulator suites need JDK 25 or newer (and also run automatically on every pull request in `.github/workflows/verify.yml`).
 
 ```bash
 node tests/run_all.mjs
@@ -356,7 +356,7 @@ Brief-page signals launch **without App Check** for the same reason, as a record
 
 You can run the whole intake on your own computer, including the organizer sign-in. `firebase.json` pins the ports: Authentication `9099`, Firestore `8080` and Storage `9199` (the ones the code connects to), Hosting `5060`, and the emulator dashboard on `4000`.
 
-1. Start the emulators (needs JDK 21 or newer):
+1. Start the emulators (needs JDK 25 or newer):
 
 ```bash
 npx -y firebase-tools@latest emulators:start --only auth,firestore,storage --project demo-hrf-ny
@@ -402,7 +402,7 @@ One project can serve several Hosting sites (hub plus state chapters). That is P
 | Desk: Google button fails with `auth/unauthorized-domain` | `localhost` is not an authorized domain | Step 7, or use email and password |
 | Desk: Google button fails with `auth/admin-restricted-operation` | Sign-up is off and this Google account has never signed in | Step 7: allow sign-up briefly, or use email and password |
 | `set_admin_claim.mjs`: 403 | The message names the reason. `PERMISSION_DENIED` or `USER_PROJECT_DENIED`: your Google account lacks rights on the project. `SERVICE_DISABLED`: Authentication was never opened in the console | Use an Owner or Editor account (or one with both Firebase Authentication Admin and Service Usage Consumer). For `SERVICE_DISABLED`, do step 7.1 first |
-| Emulators refuse to start | Java older than 21, or a port is already in use | Install JDK 21+, or stop whatever holds the port |
+| Emulators refuse to start | Java older than 25, or a port is already in use | Install JDK 25+, or stop whatever holds the port |
 
 ---
 

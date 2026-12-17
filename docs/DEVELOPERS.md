@@ -102,7 +102,7 @@ node scripts/build_hosting_config.mjs --check
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 
-### Firebase Rules Tests (Requires Node 20+, JDK 21+, and Firebase CLI)
+### Firebase Rules Tests (Requires Node 20+, JDK 25+, and Firebase CLI)
 
 ```bash
 npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"

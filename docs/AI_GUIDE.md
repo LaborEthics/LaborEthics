@@ -490,7 +490,7 @@ If editing an **independent fork**, also verify NY branding is scrubbed:
 grep -rniE "labor ?ethics" . --exclude-dir=.git --exclude-dir=.local --exclude-dir=node_modules
 ```
 
-If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 20+, JDK 21+, and Firebase CLI):
+If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 20+, JDK 25+, and Firebase CLI):
 
 ```bash
 npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
