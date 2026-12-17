@@ -503,7 +503,7 @@ function renderEvidenceSourcesFootnote(campaign, overlay) {
   return `${dateLabel}: ${parts.join('; ')}.`;
 }
 
-function renderFooterNavHtml({ relPrefix, currentRelPath, singleLive, routingMode }) {
+function makeHubLinkHelpers({ relPrefix, currentRelPath, routingMode }) {
   const isCampaignPage = /^[a-z]{2}\/[^/]+\/index\.html$/.test(currentRelPath);
   const hubHref = (subpath) => {
     if (isCampaignPage) {
@@ -514,6 +514,152 @@ function renderFooterNavHtml({ relPrefix, currentRelPath, singleLive, routingMod
     return subpath.startsWith('#') && currentRelPath === 'index.html' ? subpath : `${relPrefix}${subpath}`;
   };
   const hubAttr = (subpath) => (isCampaignPage ? ` data-hub-link="${escapeHtml(subpath)}"` : '');
+  return { isCampaignPage, hubHref, hubAttr };
+}
+
+function renderMenuAndDirectoryHtml({
+  relPrefix,
+  currentRelPath,
+  catalogItems = [],
+  liveRollouts = [],
+  routingMode = 'path',
+  directoryId = 'site-directory'
+}) {
+  const { isCampaignPage, hubHref, hubAttr } = makeHubLinkHelpers({ relPrefix, currentRelPath, routingMode });
+  const dirLink = (targetRelDir, label, tag = '') => {
+    const targetFile = `${targetRelDir}index.html`;
+    const tagHtml = tag ? `<span class="site-directory-tag">${escapeHtml(tag)}</span>` : '';
+    if (currentRelPath === targetFile) {
+      return `<a href="./" aria-current="page"><span>${escapeHtml(label)}</span>${tagHtml}</a>`;
+    }
+    return `<a href="${escapeHtml(hubHref(targetRelDir))}"${hubAttr(targetRelDir)}><span>${escapeHtml(label)}</span>${tagHtml}</a>`;
+  };
+
+  const liveCampaignLinks = liveRollouts.map((live) => {
+    const liveFile = `${live.st}/${live.slug}/index.html`;
+    if (currentRelPath === liveFile) {
+      return `                <li><a href="./" aria-current="page"><span>${escapeHtml(live.title)}</span><span class="site-directory-tag">Live</span></a></li>`;
+    }
+    let target = live.url;
+    if (live.url.startsWith('/')) {
+      target = isCampaignPage && routingMode === 'subdomain'
+        ? `${CANONICAL_HUB_URL}${live.url.slice(1)}`
+        : `${relPrefix}${live.url.slice(1)}`;
+    }
+    return `                <li><a href="${escapeHtml(target)}"><span>${escapeHtml(live.title)}</span><span class="site-directory-tag">Live</span></a></li>`;
+  }).join('\n');
+
+  const proposalLinks = catalogItems.map((item) => {
+    const stageTag = item.stage === 'ready' ? 'Ready' : item.stage === 'draft' ? 'Draft' : 'Scoping';
+    return `                <li>${dirLink(`drafts/${item.slug}/`, item.title, stageTag)}</li>`;
+  }).join('\n');
+
+  return [
+    `        <button type="button" class="masthead-menu-btn" popovertarget="${escapeHtml(directoryId)}" aria-controls="${escapeHtml(directoryId)}">`,
+    '          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>',
+    '          <span>Menu</span>',
+    '        </button>',
+    `        <div id="${escapeHtml(directoryId)}" class="site-directory" popover="auto" role="region" aria-label="Site directory">`,
+    '          <div class="site-directory-head">',
+    '            <p class="site-directory-title">Site Directory</p>',
+    `            <button type="button" class="btn-secondary-sm site-directory-close" popovertarget="${escapeHtml(directoryId)}" popovertargetaction="hide">Close</button>`,
+    '          </div>',
+    '          <div class="site-directory-grid">',
+    '            <div class="site-directory-group">',
+    `              <p class="site-directory-group-title" id="${escapeHtml(directoryId)}-g1">Act in Your State</p>`,
+    `              <ul class="site-directory-list" aria-labelledby="${escapeHtml(directoryId)}-g1">`,
+    `                <li><a href="${escapeHtml(hubHref('#find-your-state'))}"${hubAttr('#find-your-state')}><span>Find Your State</span><span class="site-directory-tag">ZIP lookup</span></a></li>`,
+    `                <li><a href="${escapeHtml(hubHref('#campaigns'))}"${hubAttr('#campaigns')}><span>Active Campaigns</span></a></li>`,
+    ...(liveCampaignLinks ? [liveCampaignLinks] : []),
+    '              </ul>',
+    '            </div>',
+    '            <div class="site-directory-group">',
+    `              <p class="site-directory-group-title" id="${escapeHtml(directoryId)}-g2">Proposals</p>`,
+    `              <ul class="site-directory-list" aria-labelledby="${escapeHtml(directoryId)}-g2">`,
+    `                <li>${dirLink('drafts/', 'All Proposals')}</li>`,
+    ...(proposalLinks ? [proposalLinks] : []),
+    '              </ul>',
+    '            </div>',
+    '            <div class="site-directory-group">',
+    `              <p class="site-directory-group-title" id="${escapeHtml(directoryId)}-g3">Get Involved</p>`,
+    `              <ul class="site-directory-list" aria-labelledby="${escapeHtml(directoryId)}-g3">`,
+    `                <li>${dirLink('volunteer/', 'Volunteer by State')}</li>`,
+    `                <li>${dirLink('platform/', 'For Organizers')}</li>`,
+    `                <li>${dirLink('style-guide/', 'Style Guide')}</li>`,
+    '                <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="site-directory-tag" aria-hidden="true">↗</span></a></li>',
+    '              </ul>',
+    '            </div>',
+    '          </div>',
+    '        </div>'
+  ].join('\n');
+}
+
+function renderPlatformMastheadHtml({
+  relPrefix,
+  currentRelPath,
+  catalogItems = [],
+  liveRollouts = [],
+  routingMode = 'path',
+  directoryId = 'site-directory'
+}) {
+  const isHome = currentRelPath === 'index.html';
+  const isDossier = /^drafts\/[^/]+\/index\.html$/.test(currentRelPath);
+  const brandHref = isHome ? './' : relPrefix;
+  const brandAttrs = isHome ? ' aria-current="page"' : ' aria-label="Labor Ethics home"';
+
+  const navLink = (targetRelDir, label, activeSection = false) => {
+    const targetFile = `${targetRelDir}index.html`;
+    if (currentRelPath === targetFile) {
+      return `<a href="./" aria-current="page">${escapeHtml(label)}</a>`;
+    }
+    const sectionAttr = activeSection ? ' data-active-section="true"' : '';
+    return `<a href="${escapeHtml(`${relPrefix}${targetRelDir}`)}"${sectionAttr}>${escapeHtml(label)}</a>`;
+  };
+
+  const ctaHref = isHome ? '#find-your-state' : `${relPrefix}#find-your-state`;
+  const menuHtml = renderMenuAndDirectoryHtml({
+    relPrefix,
+    currentRelPath,
+    catalogItems,
+    liveRollouts,
+    routingMode,
+    directoryId
+  });
+
+  return [
+    '<header class="masthead masthead--platform">',
+    '    <div class="masthead-inner">',
+    '      <div class="masthead-brand">',
+    `        <a class="masthead-brand-link" href="${escapeHtml(brandHref)}"${brandAttrs}>`,
+    '          <span class="seal-mark" aria-hidden="true">',
+    `            <img src="${escapeHtml(relPrefix)}logo.svg" width="25" height="25" alt="" decoding="async">`,
+    '          </span>',
+    '          <span class="masthead-title">LABOR ETHICS</span>',
+    '        </a>',
+    '      </div>',
+    '      <nav class="masthead-nav" aria-label="Primary">',
+    `        ${navLink('drafts/', 'Proposals', isDossier)}`,
+    `        ${navLink('volunteer/', 'Volunteer')}`,
+    `        ${navLink('platform/', 'For Organizers')}`,
+    `        <a class="masthead-cta" href="${escapeHtml(ctaHref)}">Find Your State</a>`,
+    menuHtml,
+    '      </nav>',
+    '    </div>',
+    '  </header>'
+  ].join('\n');
+}
+
+function updateHtmlPlatformMasthead(html, options) {
+  const pattern = /<header\b[^>]*class\s*=\s*["'][^"']*\bmasthead--platform\b[^"']*["'][^>]*>[\s\S]*?<\/header>/i;
+  if (!pattern.test(html)) {
+    throw new Error(`Missing <header class="masthead masthead--platform"> in public/${options.currentRelPath}`);
+  }
+  const rendered = renderPlatformMastheadHtml(options);
+  return html.replace(pattern, rendered);
+}
+
+function renderFooterNavHtml({ relPrefix, currentRelPath, singleLive, routingMode }) {
+  const { isCampaignPage, hubHref, hubAttr } = makeHubLinkHelpers({ relPrefix, currentRelPath, routingMode });
   const linkTo = (targetRelDir, label, isHubAnchor = false) => {
     if (isHubAnchor) {
       return `<a href="${escapeHtml(hubHref(targetRelDir))}"${hubAttr(targetRelDir)}>${escapeHtml(label)}</a>`;
@@ -550,7 +696,7 @@ function renderFooterNavHtml({ relPrefix, currentRelPath, singleLive, routingMod
     '          <h2 class="footer-col-title">Campaigns</h2>',
     '          <ul class="footer-links">',
     `            <li>${linkTo('#campaigns', 'Active Campaigns', true)}</li>`,
-    `            <li>${linkTo('drafts/', 'Draft Proposals')}</li>`,
+    `            <li>${linkTo('drafts/', 'Proposals')}</li>`,
     `            <li>${linkTo('#find-your-state', 'Find Your State', true)}</li>`,
     `            <li>${fourthCampaignLink}</li>`,
     '          </ul>',
@@ -584,7 +730,9 @@ function compileCampaignPage({
   hasBounds,
   routingMode,
   subdomainRegions,
-  singleLive
+  singleLive,
+  catalogItems = [],
+  liveRollouts = []
 }) {
   const slug = campaign.slug;
   const st = overlay.region.slice(3).toLowerCase();
@@ -729,6 +877,22 @@ function compileCampaignPage({
     singleLive,
     routingMode
   });
+  const campaignMenuHtml = renderMenuAndDirectoryHtml({
+    relPrefix: '../../',
+    currentRelPath: `${st}/${slug}/index.html`,
+    catalogItems,
+    liveRollouts,
+    routingMode,
+    directoryId: 'site-directory'
+  });
+  const dossierRelPath = `drafts/${slug}/`;
+  const dossierHref = `${hubBaseLink}${dossierRelPath}`;
+  const briefLinkIntro = page.briefLinkIntro
+    || `Not in ${regionName}, or looking for full statutory citations?`;
+  const briefLinkLabel = page.briefLinkLabel
+    || (overlay.region.startsWith('US-')
+      ? 'Read the national brief & 50-state status'
+      : 'Read the full research brief & status');
 
   const boundsLine = hasBounds
     ? `  <meta name="region-bounds" content="../../regions/us-${escapeHtml(st)}.bounds.json">\n`
@@ -785,6 +949,7 @@ ${firebaseMetaLine}${externalPetitionMetaLine}  <meta name="theme-color" content
         <a href="#platforms">Who Does This</a>
         <a href="#albany-contacts" data-hide-in-static>${escapeHtml(contactsNavLabel)}</a>
         <a class="masthead-cta" id="masthead-cta" href="#petition">${escapeHtml(mastheadNavAction)}</a>
+${campaignMenuHtml}
       </nav>
     </div>
   </header>
@@ -807,6 +972,10 @@ ${proposalItemsHtml}
 
             <p class="loophole-note">
               <strong>${escapeHtml(overlay.loophole.heading)}</strong> ${escapeHtml(overlay.loophole.body)}
+            </p>
+
+            <p class="hero-sub campaign-brief-bridge">
+              ${escapeHtml(briefLinkIntro)} <a href="${escapeHtml(dossierHref)}" data-hub-link="${escapeHtml(dossierRelPath)}">${escapeHtml(briefLinkLabel)}</a>.
             </p>
           </div>
 
@@ -1812,7 +1981,7 @@ export function computePromotionChecklist({ item, pack, decisions = [] }) {
    (docs/PARTICIPATION.md §9), laid out as flat alternating bands. Built only from reviewed,
    validated pack data with every value escaped. The page is complete without scripts;
    public/dossier.js reads the embedded JSON block to add the state picker. */
-function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode, parseDecisionRecordPath = () => null, intake = { mode: 'static', firebaseConfig: '' }, discussions = { provider: 'none' } }) {
+function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMode, catalogItems = [], liveRollouts = [], parseDecisionRecordPath = () => null, intake = { mode: 'static', firebaseConfig: '' }, discussions = { provider: 'none' } }) {
   const slug = item.slug;
   const stage = item.stage;
   const liveStates = item.rollout?.liveStates || [];
@@ -1889,7 +2058,7 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   if (item.proposals.length) {
     const heading = stage === 'ready' ? 'What We Ask Lawmakers to Do' : 'Draft Asks (Still Being Researched)';
     bands.push((tone) => [
-      `    <section class="band band--${tone}" aria-labelledby="dossier-asks-heading">`,
+      `    <section id="asks" class="band band--${tone}" aria-labelledby="dossier-asks-heading">`,
       '      <div class="section-container">',
       '        <div class="band-head">',
       `          <h2 id="dossier-asks-heading">${escapeHtml(heading)}</h2>`,
@@ -2028,7 +2197,7 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   if (evidenceRows.length || scopingSources.length) {
     bands.push((tone) => {
       const lines = [
-        `    <section class="band band--${tone}" aria-labelledby="dossier-evidence-heading">`,
+        `    <section id="sources" class="band band--${tone}" aria-labelledby="dossier-evidence-heading">`,
         '      <div class="section-container">',
         '        <div class="band-head">',
         '          <h2 id="dossier-evidence-heading">Evidence &amp; Primary Sources</h2>',
@@ -2069,7 +2238,7 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
     const count = item.openQuestions.length;
     bands.push((tone) => {
       const lines = [
-        `    <section class="band band--${tone}" aria-labelledby="dossier-questions-heading">`,
+        `    <section id="questions" class="band band--${tone}" aria-labelledby="dossier-questions-heading">`,
         '      <div class="section-container">'
       ];
       if (count) {
@@ -2179,6 +2348,22 @@ function renderBriefDossierPage({ item, pack, regionNames, singleLive, routingMo
   // Bands alternate white and ledger in the order they are actually rendered.
   const bandsHtml = bands.map((render, idx) => render(idx % 2 === 0 ? 'white' : 'ledger')).join('\n\n');
 
+  const jumpItems = [];
+  if (item.proposals.length) jumpItems.push('<li><a href="#asks">Asks</a></li>');
+  jumpItems.push('<li><a href="#your-state">Your State</a></li>');
+  if (evidenceRows.length || scopingSources.length) jumpItems.push('<li><a href="#sources">Sources</a></li>');
+  jumpItems.push(`<li><a href="#questions">${item.openQuestions.length ? 'Open Questions' : 'Launch Checklist'}</a></li>`);
+  jumpItems.push('<li><a href="#dossier-discussion">Discussion</a></li>');
+
+  const mastheadHtml = renderPlatformMastheadHtml({
+    relPrefix: '../../',
+    currentRelPath: `drafts/${slug}/index.html`,
+    catalogItems,
+    liveRollouts,
+    routingMode,
+    directoryId: 'site-directory'
+  });
+
   const footerNav = renderFooterNavHtml({
     relPrefix: '../../',
     currentRelPath: `drafts/${slug}/index.html`,
@@ -2223,24 +2408,23 @@ ${discussionScriptLine}</head>
 <body>
   <a class="skip-link" href="#main-heading">Skip to main content</a>
 
-  <header class="masthead masthead--platform">
-    <div class="masthead-inner">
-      <div class="masthead-brand">
-        <a class="masthead-brand-link" href="../../" aria-label="Labor Ethics home">
-          <span class="seal-mark" aria-hidden="true">
-            <img src="../../logo.svg" width="25" height="25" alt="" decoding="async">
-          </span>
-          <span class="masthead-title">LABOR ETHICS</span>
-        </a>
-        <span class="masthead-role">Campaign Brief</span>
-      </div>
-      <nav class="masthead-nav" aria-label="Primary">
-        <a href="../../#campaigns">Active Campaigns</a>
-        <a href="../">All Proposals</a>
-        <a class="masthead-cta" href="../../volunteer/">Volunteer</a>
+  ${mastheadHtml}
+
+  <div class="context-strip">
+    <div class="context-strip-inner">
+      <nav class="context-breadcrumb" aria-label="Breadcrumb">
+        <ol class="context-breadcrumb-list">
+          <li><a href="../">Proposals</a></li>
+          <li aria-current="page">${escapeHtml(item.title)}</li>
+        </ol>
+      </nav>
+      <nav class="context-jumps" aria-label="On this page">
+        <ul class="context-jumps-list">
+          ${jumpItems.join('\n          ')}
+        </ul>
       </nav>
     </div>
-  </header>
+  </div>
 
   <main id="main-content">
 ${bandsHtml}
@@ -2584,7 +2768,9 @@ export async function syncCampaigns({
       hasBounds,
       routingMode: effectiveRoutingMode,
       subdomainRegions,
-      singleLive
+      singleLive,
+      catalogItems,
+      liveRollouts
     });
     expectedFiles.set(relPage, html);
     compiledCampaignRelPaths.add(relPage);
@@ -2617,6 +2803,13 @@ export async function syncCampaigns({
     throw new Error('public/index.html is missing #hub-coverage-counts');
   }
   hubHtml = hubHtml.replace(coverageRe, `$1${escapeHtml(coverageLine)}$2`);
+  hubHtml = updateHtmlPlatformMasthead(hubHtml, {
+    relPrefix: './',
+    currentRelPath: 'index.html',
+    catalogItems,
+    liveRollouts,
+    routingMode: effectiveRoutingMode
+  });
   hubHtml = updateHtmlFooterNav(hubHtml, {
     relPrefix: './',
     currentRelPath: 'index.html',
@@ -2625,7 +2818,7 @@ export async function syncCampaigns({
   });
   expectedFiles.set('public/index.html', hubHtml);
 
-  // Update public/drafts/index.html (synced drafts ledger + footer)
+  // Update public/drafts/index.html (synced drafts ledger + masthead + footer)
   const draftsPath = join(absRoot, 'public', 'drafts', 'index.html');
   let draftsHtml = readFileSync(draftsPath, 'utf8');
   const prevLevel = detectPrecedingHeadingLevel(draftsHtml, SYNC_DRAFTS_START);
@@ -2636,6 +2829,13 @@ export async function syncCampaigns({
     renderDraftsLedgerSyncBlock(catalogItems, { groupHeadingLevel: prevLevel + 1 }),
     'public/drafts/index.html'
   );
+  draftsHtml = updateHtmlPlatformMasthead(draftsHtml, {
+    relPrefix: '../',
+    currentRelPath: 'drafts/index.html',
+    catalogItems,
+    liveRollouts,
+    routingMode: effectiveRoutingMode
+  });
   draftsHtml = updateHtmlFooterNav(draftsHtml, {
     relPrefix: '../',
     currentRelPath: 'drafts/index.html',
@@ -2656,6 +2856,8 @@ export async function syncCampaigns({
       regionNames: dossierRegionNames,
       singleLive,
       routingMode: effectiveRoutingMode,
+      catalogItems,
+      liveRollouts,
       parseDecisionRecordPath: validators.parseDecisionRecordPath,
       intake: briefIntake,
       discussions: briefDiscussions
@@ -2663,18 +2865,28 @@ export async function syncCampaigns({
     compiledDossierRelPaths.add(relDossier);
   }
 
-  // Update footers on all remaining existing public/**/*.html files
+  // Update mastheads and footers on all remaining existing public/**/*.html files
   const publicDir = join(absRoot, 'public');
   for (const fullHtmlPath of findHtmlFiles(publicDir)) {
     const relFromRoot = relative(absRoot, fullHtmlPath).replace(/\\/g, '/');
     if (relFromRoot === 'public/index.html' || relFromRoot === 'public/drafts/index.html') continue;
     if (compiledCampaignRelPaths.has(relFromRoot)) continue;
-    // Generated dossiers (current or stale) are never footer-patched in place.
+    // Generated dossiers (current or stale) are never patched in place.
     if (/^public\/drafts\/[^/]+\/index\.html$/.test(relFromRoot)) continue;
     const currentRelPath = relFromRoot.slice('public/'.length);
     const depth = currentRelPath.split('/').length - 1;
     const relPrefix = depth === 0 ? './' : '../'.repeat(depth);
-    const updatedHtml = updateHtmlFooterNav(readFileSync(fullHtmlPath, 'utf8'), {
+    let updatedHtml = readFileSync(fullHtmlPath, 'utf8');
+    if (/\bmasthead--platform\b/.test(updatedHtml)) {
+      updatedHtml = updateHtmlPlatformMasthead(updatedHtml, {
+        relPrefix,
+        currentRelPath,
+        catalogItems,
+        liveRollouts,
+        routingMode: effectiveRoutingMode
+      });
+    }
+    updatedHtml = updateHtmlFooterNav(updatedHtml, {
       relPrefix,
       currentRelPath,
       singleLive,

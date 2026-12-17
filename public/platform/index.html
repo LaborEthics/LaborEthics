@@ -30,16 +30,71 @@
           </span>
           <span class="masthead-title">LABOR ETHICS</span>
         </a>
-        <span class="masthead-role">For Organizers</span>
       </div>
       <nav class="masthead-nav" aria-label="Primary">
-        <a href="#launch-steps">State Launch</a>
-        <a href="#repos">Repositories</a>
-        <a href="#chapters">Chapters &amp; Forks</a>
-        <a class="masthead-cta" href="../volunteer/">Volunteer</a>
+        <a href="../drafts/">Proposals</a>
+        <a href="../volunteer/">Volunteer</a>
+        <a href="./" aria-current="page">For Organizers</a>
+        <a class="masthead-cta" href="../#find-your-state">Find Your State</a>
+        <button type="button" class="masthead-menu-btn" popovertarget="site-directory" aria-controls="site-directory">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+          <span>Menu</span>
+        </button>
+        <div id="site-directory" class="site-directory" popover="auto" role="region" aria-label="Site directory">
+          <div class="site-directory-head">
+            <p class="site-directory-title">Site Directory</p>
+            <button type="button" class="btn-secondary-sm site-directory-close" popovertarget="site-directory" popovertargetaction="hide">Close</button>
+          </div>
+          <div class="site-directory-grid">
+            <div class="site-directory-group">
+              <p class="site-directory-group-title" id="site-directory-g1">Act in Your State</p>
+              <ul class="site-directory-list" aria-labelledby="site-directory-g1">
+                <li><a href="../#find-your-state"><span>Find Your State</span><span class="site-directory-tag">ZIP lookup</span></a></li>
+                <li><a href="../#campaigns"><span>Active Campaigns</span></a></li>
+                <li><a href="../ny/human-review-first/"><span>Human Review First · NY</span><span class="site-directory-tag">Live</span></a></li>
+              </ul>
+            </div>
+            <div class="site-directory-group">
+              <p class="site-directory-group-title" id="site-directory-g2">Proposals</p>
+              <ul class="site-directory-list" aria-labelledby="site-directory-g2">
+                <li><a href="../drafts/"><span>All Proposals</span></a></li>
+                <li><a href="../drafts/human-review-first/"><span>Human Review First</span><span class="site-directory-tag">Ready</span></a></li>
+                <li><a href="../drafts/honest-pay-ranges/"><span>Honest Pay Ranges</span><span class="site-directory-tag">Draft</span></a></li>
+                <li><a href="../drafts/ghost-jobs/"><span>Ghost Jobs &amp; Auto-Reposted Listings</span><span class="site-directory-tag">Scoping</span></a></li>
+              </ul>
+            </div>
+            <div class="site-directory-group">
+              <p class="site-directory-group-title" id="site-directory-g3">Get Involved</p>
+              <ul class="site-directory-list" aria-labelledby="site-directory-g3">
+                <li><a href="../volunteer/"><span>Volunteer by State</span></a></li>
+                <li><a href="./" aria-current="page"><span>For Organizers</span></a></li>
+                <li><a href="../style-guide/"><span>Style Guide</span></a></li>
+                <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="site-directory-tag" aria-hidden="true">↗</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
+
+  <div class="context-strip">
+    <div class="context-strip-inner">
+      <nav class="context-breadcrumb" aria-label="Breadcrumb">
+        <ol class="context-breadcrumb-list">
+          <li><a href="../">Home</a></li>
+          <li aria-current="page">For Organizers</li>
+        </ol>
+      </nav>
+      <nav class="context-jumps" aria-label="On this page">
+        <ul class="context-jumps-list">
+          <li><a href="#launch-steps">State Launch</a></li>
+          <li><a href="#repos">Repositories</a></li>
+          <li><a href="#chapters">Chapters &amp; Forks</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
 
   <main id="main-content">
     <section class="ledger-section" aria-labelledby="main-heading">
@@ -228,7 +283,7 @@
           <h2 class="footer-col-title">Campaigns</h2>
           <ul class="footer-links">
             <li><a href="../#campaigns">Active Campaigns</a></li>
-            <li><a href="../drafts/">Draft Proposals</a></li>
+            <li><a href="../drafts/">Proposals</a></li>
             <li><a href="../#find-your-state">Find Your State</a></li>
             <li><a href="../ny/human-review-first/">Human Review First · NY</a></li>
           </ul>
