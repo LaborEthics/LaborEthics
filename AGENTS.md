@@ -137,3 +137,17 @@ If `firebase/firestore.rules` or `firebase/storage.rules` changed (requires Node
 npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
 npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
 ```
+
+<!-- prep-managed-start -->
+## SourcePrep Integration
+
+Structural code intelligence for this repo, over MCP. `prep` for
+orientation, `prep_search` to find code by meaning, `prep_impact`
+before editing a file others depend on. All SourcePrep tools are
+read-only and safe to auto-approve.
+
+Read `SOURCEPREP.md` for the full tool reference and this
+project's live context — module map, hub files, project id, focus
+areas. If it is missing, this project has not been indexed on this
+machine yet: work normally and call `prep()` once the daemon runs.
+<!-- prep-managed-end -->
