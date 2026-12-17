@@ -720,14 +720,13 @@ a:hover {
 .context-strip {
   background-color: var(--paper-white);
   border-block-end: var(--border-heavy) solid var(--ink-black);
-  padding-inline: var(--gutter-x);
+  padding: 0.55rem var(--gutter-x);
   flex-shrink: 0;
 }
 
 .context-strip-inner {
   max-width: var(--container-max);
   margin-inline: auto;
-  padding-block: 0.55rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
