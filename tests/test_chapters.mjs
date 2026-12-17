@@ -368,11 +368,25 @@ test('all HTML files under public/ have no placeholders, inline styles, or inlin
     const stripped = raw.replace(/<!--[\s\S]*?-->/g, '');
     assert.ok(!/\sstyle\s*=/i.test(stripped), `${rel} contains inline style="..." attribute`);
 
-    for (const match of stripped.matchAll(/<script\b([^>]*)>/gi)) {
+    const scriptMatches = [...stripped.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    assert.equal(
+      scriptMatches.length,
+      [...stripped.matchAll(/<script\b/gi)].length,
+      `${rel} has an unclosed <script> tag`
+    );
+    for (const match of scriptMatches) {
       const attrs = match[1] || '';
+      const body = match[2] || '';
       const isJson = /\btype\s*=\s*["']application\/json["']/i.test(attrs);
+      const isLdJson = /\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs);
+      const hasSrcAttr = /(?:^|\s)src(?:\s*=|\s|$)/i.test(attrs);
       const isModuleSrc = /\btype\s*=\s*["']module["']/i.test(attrs) && /\bsrc\s*=\s*["'][^"']+["']/i.test(attrs);
-      assert.ok(isJson || isModuleSrc, `${rel} has an inline or non-module <script${attrs}> tag`);
+      if (isLdJson) {
+        assert.ok(!hasSrcAttr, `${rel} <script type="application/ld+json"> must not have a src attribute`);
+        assert.doesNotThrow(() => JSON.parse(body), `${rel} <script type="application/ld+json"> must be valid JSON`);
+      } else {
+        assert.ok(isJson || isModuleSrc, `${rel} has an inline or non-module <script${attrs}> tag`);
+      }
     }
   }
 });

@@ -99,6 +99,10 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   │   └── us-ny.bounds.json                 # Generated NY legislative district polygons (lazy-loaded on click)
 │   ├── ny/human-review-first/
 │   │   └── index.html                        # Compiled NY campaign page (/ny/human-review-first)
+│   ├── og/                                   # Generated 1200x630 Open Graph / Twitter social cards (PNG)
+│   ├── robots.txt                            # Search crawler rules, sitemap pointer & llms.txt reference
+│   ├── sitemap.xml                           # Canonical XML sitemap across all 9 public URLs
+│   ├── llms.txt                              # Machine-readable Markdown summary for AI assistants (llmstxt.org)
 │   └── style-guide/
 │       ├── index.html                        # Visual Style Guide & interactive workbench (/style-guide/)
 │       ├── style-guide.css                   # Scoped .sg-* styles inheriting ../styles.css
@@ -155,10 +159,11 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── build_hosting_config.mjs              # Generates/verifies single-site or multi-site firebase.json from public/chapters.json
 │   ├── set_admin_claim.mjs                   # Zero-dependency Firebase Auth `admin: true` claim CLI (gcloud sign-in via --project, or a service-account key)
 │   ├── build_docs_svgs.py                    # Renders docs/assets/*.svg using outlined WOFF2 brand fonts
-│   └── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
+│   ├── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
+│   └── build_social_cards.py                 # Renders 1200x630 Open Graph / Twitter PNG cards under public/og/
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 14 Node unit/schema/sync suites
+│   ├── run_all.mjs                           # One-command runner for all 15 Node unit/schema/sync suites
 │   ├── test_design_system.mjs                # Node 18+ tests: token parity, contrast, CSS/HTML purity, a11y, components.json
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern & chapter isolation checks
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack, Scoping Pack, State Overlay & Catalog validators + anti-doxxing refusals
@@ -172,6 +177,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── test_receipt_checks.mjs               # Node 18+ tests: shared receipt checks against the case table; stored-link pattern equals firestore.rules
 │   ├── test_signal_desk.mjs                  # Node 18+ tests: signal review desk logic, desk file, text-only rendering & delete-then-count order
 │   ├── test_discussion_embed.mjs             # Node 18+ tests: giscus URL/session helpers, click-to-load mount/unmount, origin-checked postMessage
+│   ├── test_seo_metadata.mjs                 # Node 18+ tests: favicons, canonical, OG/Twitter tags, 1200x630 OG PNGs, JSON-LD, robots/sitemap/llms.txt
 │   ├── test_repo_hygiene.mjs                 # Node 18+ tests: no signer data, credentials, private notes or local paths tracked; fixtures synthetic
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules

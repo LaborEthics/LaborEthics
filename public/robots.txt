@@ -1,0 +1,5 @@
+# LLM summary: https://laborethics.org/llms.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://laborethics.org/sitemap.xml

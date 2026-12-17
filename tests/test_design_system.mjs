@@ -153,10 +153,22 @@ export function lintHtmlText(htmlText, { relPath = 'test.html' } = {}) {
     const attrs = match[1] || '';
     const body = match[2] || '';
     const isJson = /\btype\s*=\s*["']application\/json["']/i.test(attrs);
+    const isLdJson = /\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs);
     const src = getAttr(attrs, 'src');
+    const hasSrcAttr = src !== null || /(?:^|\s)src(?:\s*=|\s|$)/i.test(attrs);
     const isModule = /\btype\s*=\s*["']module["']/i.test(attrs);
     const isLocalModuleSrc = isModule && Boolean(src) && !/^(?:https?:)?\/\//i.test(src.trim()) && !/\S/.test(body);
-    if (!isJson && !isLocalModuleSrc) {
+    if (isLdJson) {
+      if (hasSrcAttr) {
+        errors.push(`${relPath}: <script type="application/ld+json"> must not have a src attribute.`);
+      } else {
+        try {
+          JSON.parse(body);
+        } catch (err) {
+          errors.push(`${relPath}: <script type="application/ld+json"> contains invalid JSON (${err.message}).`);
+        }
+      }
+    } else if (!isJson && !isLocalModuleSrc) {
       errors.push(`${relPath}: has inline or external executable <script${attrs}>.`);
     }
   }
@@ -697,6 +709,19 @@ function runSuite() {
     assert.ok(
       lintHtmlText(baseHtml('<button type="button" popovertarget="missing-pop">Open</button>')).length > 0,
       'expected unmatched popovertarget failure'
+    );
+    assert.ok(
+      lintHtmlText(baseHtml('<script type="application/ld+json" src="./bad.js"></script>')).length > 0,
+      'expected JSON-LD with src attribute to fail'
+    );
+    assert.ok(
+      lintHtmlText(baseHtml('<script type="application/ld+json">{bad json</script>')).length > 0,
+      'expected malformed JSON-LD to fail'
+    );
+    assert.deepEqual(
+      lintHtmlText(baseHtml('<script type="application/ld+json">{"@context":"https://schema.org"}</script>')),
+      [],
+      'expected valid inline JSON-LD to pass'
     );
   });
 
