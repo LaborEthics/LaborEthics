@@ -7,6 +7,7 @@ import {
 } from './email-composer.js';
 import { checkBoundsPack, locateDistricts } from './district-locate.js';
 import { placeForPostalCode, resolveFirebaseConfigSpec, resolveHubLinkHref } from './chapters.js';
+import { syncNavRegionLinks } from './nav.js';
 
 /* This file holds no facts about a place. Everything the page knows about its region (name, postal
    codes, chambers, offices, who holds them) comes from the region pack named in
@@ -594,6 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
       a.href = resolveHubLinkHref(rawHubMeta, a.getAttribute('data-hub-link') || '', document.baseURI);
     });
   }
+  syncNavRegionLinks();
 
   const petitionPanel = document.getElementById('petition');
   const petitionHeaderFirebase = document.getElementById('petition-header-firebase');

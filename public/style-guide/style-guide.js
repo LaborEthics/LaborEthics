@@ -1,5 +1,7 @@
 /* Style Guide Workbench interactions: Invoker Commands with zero-double-fire legacy fallback */
 
+import '../nav.js';
+
 const timers = new WeakMap();
 let lastMessage = '';
 

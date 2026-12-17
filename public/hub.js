@@ -9,6 +9,7 @@
 
 import { checkChapterRegistry, chapterForRegion, isAllowedChapterUrl, placeForPostalCode } from './chapters.js';
 import { checkCoveragePack, formatHubCoverageLine } from './coverage.js';
+import { syncNavRegionLinks } from './nav.js';
 
 const form = document.getElementById('state-finder');
 const input = document.getElementById('hub-zip');
@@ -82,12 +83,14 @@ const NEAR_LINE_NOTE = 'ZIP codes are matched by their first three digits, so a 
 async function lookup(raw) {
   const zip = String(raw ?? '').replace(/\D/g, '').slice(0, 5);
   if (zip.length !== 5) {
+    syncNavRegionLinks('');
     show('invalid', [el('p', 'Enter a 5-digit US ZIP code.')]);
     return;
   }
 
   const place = placeForPostalCode(zip);
   if (!place) {
+    syncNavRegionLinks('');
     const p = el('p', `We couldn't match ${zip} to a US state. Outside the US? `);
     p.append(el('a', 'Organizers anywhere can copy the platform', { href: './platform/#chapters' }), '.');
     show('none', [p]);
@@ -95,9 +98,12 @@ async function lookup(raw) {
   }
 
   if (place.kind === 'military') {
+    syncNavRegionLinks('');
     show('none', [el('p', `${zip} is a ${place.name} ZIP code. Use the ZIP code where you are registered to vote.`)]);
     return;
   }
+
+  syncNavRegionLinks(place.region || '');
 
   const [registry, catalog] = await Promise.all([loadRegistry(), loadCatalog()]);
   const chapter = registry ? chapterForRegion(registry, place.region) : null;

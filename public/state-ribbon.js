@@ -8,6 +8,8 @@
    Region codes and names are read from the <select> the page already contains, so nothing
    here names a region, a campaign or a brand. DOM is built with textContent only. */
 
+import { syncNavRegionLinks } from './nav.js';
+
 export const STATE_STATUS_ORDER = ['live', 'verifying', 'open', 'partial', 'excluded'];
 
 /* One wording for each status, used by the key, the button labels and the select menu. */
@@ -153,6 +155,7 @@ export function createStateRibbon({
     }
 
     syncControls();
+    syncNavRegionLinks(valid);
     if (notify && onChange) onChange(valid);
     return valid;
   }

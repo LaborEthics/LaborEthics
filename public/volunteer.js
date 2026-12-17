@@ -21,6 +21,7 @@ import {
   placeForPostalCode,
   resolveFirebaseConfigSpec
 } from './chapters.js';
+import { syncNavRegionLinks } from './nav.js';
 
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const GITHUB_HANDLE_REGEX = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
@@ -543,6 +544,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const match = state.pack.regions.find((r) => r.code === code);
     if (!match) return;
     state.selectedCode = match.code;
+    syncNavRegionLinks(match.code);
     if (syncSelect && regionSelect && regionSelect.value !== match.code) {
       regionSelect.value = match.code;
       regionSelect.setCustomValidity('');
