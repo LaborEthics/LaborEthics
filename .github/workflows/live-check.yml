@@ -1,0 +1,50 @@
+name: Live Site Check
+
+# Compares the published site with main: every file in public/ byte for byte, the security headers,
+# and that nothing outside public/ (tools/, rules, the repository) is being served.
+# Read-only GET requests. The job holds no secret and publishes nothing.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "scripts/check_live_site.mjs"
+      - "scripts/build_hosting_config.mjs"
+      - "scripts/brief-discussions.json"
+      - ".github/workflows/live-check.yml"
+  schedule:
+    # Daily 07:41 UTC: a publish that stopped, a changed host setting or a lapsed domain shows up within a day.
+    - cron: "41 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # Only the newest commit has to be live, so a newer run replaces one that is still waiting.
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live-check:
+    name: Published site matches main
+    # The site address comes from public/sitemap.xml. A fork that publishes its own site changes this line.
+    if: github.repository == 'LaborEthics/LaborEthics'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      # After a push the host needs a moment to publish, so the check retries for up to 10 minutes.
+      - name: Compare the published site with this commit
+        run: node scripts/check_live_site.mjs --wait 600

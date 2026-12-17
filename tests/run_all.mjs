@@ -22,6 +22,7 @@ const SUITES = [
   'test_signal_desk.mjs',
   'test_discussion_embed.mjs',
   'test_seo_metadata.mjs',
+  'test_live_check.mjs',
   'test_repo_hygiene.mjs'
 ];
 

@@ -146,8 +146,10 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │
 ├── .github/
 │   ├── CODEOWNERS                            # Shared engine & per-chapter ownership rules
+│   ├── dependabot.yml                        # Weekly grouped updates to the commit-pinned GitHub Actions (nothing else is watched)
 │   └── workflows/
-│       └── verify.yml                        # Read-only PR CI: tests/run_all.mjs, sync/hosting/token checks, and Firestore/Storage emulator rule suites
+│       ├── verify.yml                        # Read-only CI, no secrets: tests/run_all.mjs, sync/hosting/token checks, social cards, Firestore/Storage emulator rule suites
+│       └── live-check.yml                    # Read-only, no secrets: scripts/check_live_site.mjs after each push to main and once a day
 │
 ├── scripts/                                  # Offline Python/Node build, sync, hosting, token-sync, claim & asset helpers
 │   ├── sync_campaigns.mjs                    # Compiles `laborethics/campaigns` packs & state overlays into `public/`, `firebase/chapters/` & snapshot
@@ -157,13 +159,15 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── build_us_region.py                    # Builds public/regions/<code>.json from OpenStates + 2024 US Census
 │   ├── build_us_bounds.py                    # Builds public/regions/<code>.bounds.json from 2024 Census TIGER
 │   ├── build_hosting_config.mjs              # Generates/verifies single-site or multi-site firebase.json from public/chapters.json
+│   ├── check_live_site.mjs                   # Read-only: compares a published site with the checkout (every public/ file, headers, nothing private served)
 │   ├── set_admin_claim.mjs                   # Zero-dependency Firebase Auth `admin: true` claim CLI (gcloud sign-in via --project, or a service-account key)
 │   ├── build_docs_svgs.py                    # Renders docs/assets/*.svg using outlined WOFF2 brand fonts
 │   ├── export_icons.py                       # Renders crisp raster PNG/ICO favicons from logo geometry
-│   └── build_social_cards.py                 # Renders 1200x630 Open Graph / Twitter PNG cards under public/og/
+│   ├── build_social_cards.py                 # Renders 1200x630 Open Graph / Twitter PNG cards under public/og/ (--check compares pixels)
+│   └── requirements.txt                      # Exact Pillow / fontTools / brotli versions for the three image generators
 │
 ├── tests/                                    # Automated verification suites
-│   ├── run_all.mjs                           # One-command runner for all 15 Node unit/schema/sync suites
+│   ├── run_all.mjs                           # One-command runner for all 16 Node unit/schema/sync suites
 │   ├── test_design_system.mjs                # Node 18+ tests: token parity, contrast, CSS/HTML purity, a11y, components.json
 │   ├── test_region_pack.mjs                  # Node 18+ tests: hard-case fixture, refusals, HTML/rules pattern & chapter isolation checks
 │   ├── test_campaign_pack.mjs                # Node 18+ tests: Campaign Pack, Scoping Pack, State Overlay & Catalog validators + anti-doxxing refusals
@@ -178,7 +182,8 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── test_signal_desk.mjs                  # Node 18+ tests: signal review desk logic, desk file, text-only rendering & delete-then-count order
 │   ├── test_discussion_embed.mjs             # Node 18+ tests: giscus URL/session helpers, click-to-load mount/unmount, origin-checked postMessage
 │   ├── test_seo_metadata.mjs                 # Node 18+ tests: favicons, canonical, OG/Twitter tags, 1200x630 OG PNGs, JSON-LD, robots/sitemap/llms.txt
-│   ├── test_repo_hygiene.mjs                 # Node 18+ tests: no signer data, credentials, private notes or local paths tracked; fixtures synthetic
+│   ├── test_live_check.mjs                   # Node 18+ tests: check_live_site.mjs against a pretend host (stale files, wrong headers, served tools/)
+│   ├── test_repo_hygiene.mjs                 # Node 18+ tests: no signer data, credentials, private notes or local paths tracked; fixtures synthetic; workflow safety rules
 │   ├── test_firestore_rules.mjs              # Firebase Emulator test suite for firebase/firestore.rules
 │   ├── test_storage_rules.mjs                # Firebase Emulator test suite for firebase/storage.rules
 │   └── fixtures/
@@ -475,7 +480,7 @@ None of these is built. Do not describe any of them to a user as available. They
 Run these commands from the repo root after any edit:
 
 ```bash
-# 1. All 11 pure-Node verification suites (region, campaign, campaign sync, district locate, email composer, chapters, coverage, submission packet, district evidence, design system, repo hygiene)
+# 1. Every pure-Node verification suite (tests/run_all.mjs lists them)
 node tests/run_all.mjs
 
 # 2. Confirm synced campaigns, catalog, and compiled HTML match scripts/campaigns-snapshot.json
@@ -497,7 +502,7 @@ If editing an **independent fork**, also verify NY branding is scrubbed:
 grep -rniE "labor ?ethics" . --exclude-dir=.git --exclude-dir=.local --exclude-dir=node_modules
 ```
 
-If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 20+, JDK 25+, and Firebase CLI):
+If **`intake-mode="firebase"`** is active and `firebase/firestore.rules` or `firebase/storage.rules` changed, run both local Firebase emulator suites (requires Node 22+, JDK 25+, and Firebase CLI):
 
 ```bash
 npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"

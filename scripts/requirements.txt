@@ -1,0 +1,11 @@
+# Python packages for the image generators: build_social_cards.py, build_docs_svgs.py and
+# export_icons.py. The region builders (build_us_region.py, build_us_bounds.py) need none of them.
+#
+#     python3 -m pip install -r scripts/requirements.txt
+#
+# The versions are exact on purpose. build_social_cards.py --check compares rendered pixels with
+# the committed public/og/*.png, so the text renderer must be the same build everywhere. After
+# changing a version here, run build_social_cards.py --write and commit any card that changed.
+Pillow==12.1.1
+fonttools==4.54.1
+brotli==1.2.0

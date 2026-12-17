@@ -110,6 +110,28 @@ function headersForHub(discussionProvider) {
   return base;
 }
 
+// The four shapes of "source" used above. An unknown shape fails instead of silently matching nothing.
+function sourceMatches(source, pathname) {
+  if (source === '**') return true;
+  if (/^\*\*\/\*\.[a-z0-9]+$/.test(source)) return pathname.endsWith(source.slice(4));
+  if (/^\/[^*]+\/\*\*$/.test(source)) return pathname.startsWith(source.slice(0, -2));
+  if (!source.includes('*')) return pathname === source;
+  throw new Error(`build_hosting_config: no matcher for header source "${source}"`);
+}
+
+/* The headers the hub must send for one URL path, as a Map of lower-case name -> value. Every
+   matching rule applies in order and a later rule replaces an earlier header of the same name,
+   so a /drafts/ page carries the drafts policy alone, never two policies at once.
+   scripts/check_live_site.mjs compares a published site against this. */
+export function expectedHeadersForPath(pathname, { discussionProvider = readConfiguredDiscussionProvider() } = {}) {
+  const expected = new Map();
+  for (const rule of headersForHub(discussionProvider)) {
+    if (!sourceMatches(rule.source, pathname)) continue;
+    for (const { key, value } of rule.headers) expected.set(key.toLowerCase(), value);
+  }
+  return expected;
+}
+
 const FIRESTORE = {
   rules: 'firebase/firestore.rules',
   indexes: 'firebase/firestore.indexes.json'

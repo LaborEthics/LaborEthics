@@ -9,6 +9,8 @@ and Pillow.
 Usage:
     python3 scripts/build_social_cards.py --write   # generate all PNGs in public/og/ (default)
     python3 scripts/build_social_cards.py --check   # exit 1 if any PNG is missing or stale
+        # --check compares decoded pixels, so it gives the same answer on macOS, Linux and Windows
+        # as long as the packages pinned in scripts/requirements.txt are the ones installed.
     python3 scripts/build_social_cards.py --render-campaign \\
         --state "Ohio" --abbr OH --title "Human Review First" \\
         --deck "Stop mandatory AI and one-way video interviews just to apply." \\
@@ -102,7 +104,11 @@ class FontVault:
         key = (filename, wght, size)
         if key not in self._cache:
             raw_ttf, _ = self._prepare(filename, wght)
-            self._cache[key] = ImageFont.truetype(io.BytesIO(raw_ttf), size)
+            # Basic layout on every machine. Left to its default, Pillow switches to Raqm wherever
+            # the FriBiDi library happens to be installed, and Raqm kerns the same text differently.
+            self._cache[key] = ImageFont.truetype(
+                io.BytesIO(raw_ttf), size, layout_engine=ImageFont.Layout.BASIC
+            )
         return self._cache[key]
 
     def assert_glyphs(self, filename: str, text: str, wght: int | None = None) -> None:
@@ -499,6 +505,19 @@ def render_card(
     return out.getvalue()
 
 
+def same_pixels(committed: bytes, rendered: bytes) -> bool:
+    """True when two PNG files decode to the same image.
+
+    The compressed bytes depend on the zlib build inside Pillow, which differs between operating
+    systems and processor types. The decoded pixels do not, so they are what --check compares.
+    """
+    try:
+        with Image.open(io.BytesIO(committed)) as a, Image.open(io.BytesIO(rendered)) as b:
+            return a.size == b.size and a.mode == b.mode and a.tobytes() == b.tobytes()
+    except (OSError, ValueError):
+        return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build or verify 1200x630 Labor Ethics social share PNGs.")
     group = parser.add_mutually_exclusive_group()
@@ -549,13 +568,19 @@ def main() -> int:
         png_bytes = render_card(spec, colors, vault, le_mark)
         out_path = OG_DIR / spec.filename
         rel = out_path.relative_to(ROOT)
+        committed = out_path.read_bytes() if out_path.is_file() else None
         if check_only:
-            if not out_path.is_file():
+            if committed is None:
                 mismatches.append(f"MISSING {rel}")
-            elif out_path.read_bytes() != png_bytes:
-                mismatches.append(f"DRIFT   {rel}")
-            else:
+            elif committed == png_bytes:
                 print(f"OK      {rel} ({len(png_bytes):,} bytes)")
+            elif same_pixels(committed, png_bytes):
+                print(f"OK      {rel} (same pixels; this machine compresses the PNG differently)")
+            else:
+                mismatches.append(f"DRIFT   {rel}")
+        elif committed is not None and committed != png_bytes and same_pixels(committed, png_bytes):
+            # Leave the committed file alone, so a rebuild on another machine changes nothing in git.
+            print(f"KEPT    {rel} (same pixels)")
         else:
             out_path.write_bytes(png_bytes)
             print(f"WROTE   {rel} ({len(png_bytes):,} bytes)")
