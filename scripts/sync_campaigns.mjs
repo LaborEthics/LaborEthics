@@ -523,7 +523,8 @@ function renderMenuAndDirectoryHtml({
   catalogItems = [],
   liveRollouts = [],
   routingMode = 'path',
-  directoryId = 'site-directory'
+  directoryId = 'site-directory',
+  localJumps = []
 }) {
   const { isCampaignPage, hubHref, hubAttr } = makeHubLinkHelpers({ relPrefix, currentRelPath, routingMode });
   const dirLink = (targetRelDir, label, tag = '') => {
@@ -554,6 +555,20 @@ function renderMenuAndDirectoryHtml({
     return `                <li>${dirLink(`drafts/${item.slug}/`, item.title, stageTag)}</li>`;
   }).join('\n');
 
+  const localJumpsHtml = localJumps.length
+    ? [
+        '          <div class="site-directory-local">',
+        `            <p class="site-directory-local-label" id="${escapeHtml(directoryId)}-local">On This Page</p>`,
+        `            <ul class="site-directory-local-links" aria-labelledby="${escapeHtml(directoryId)}-local">`,
+        ...localJumps.map((j) => {
+          const hideAttr = j.hideInStatic ? ' data-hide-in-static' : '';
+          return `              <li${hideAttr}><a href="${escapeHtml(j.href)}">${escapeHtml(j.label)}</a></li>`;
+        }),
+        '            </ul>',
+        '          </div>'
+      ].join('\n')
+    : '';
+
   return [
     `        <button type="button" class="masthead-menu-btn" popovertarget="${escapeHtml(directoryId)}" aria-controls="${escapeHtml(directoryId)}" aria-label="Menu">`,
     '          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13"/></svg>',
@@ -563,6 +578,7 @@ function renderMenuAndDirectoryHtml({
     '            <p class="site-directory-title">Site Directory</p>',
     `            <button type="button" class="btn-secondary-sm site-directory-close" popovertarget="${escapeHtml(directoryId)}" popovertargetaction="hide">Close</button>`,
     '          </div>',
+    ...(localJumpsHtml ? [localJumpsHtml] : []),
     '          <div class="site-directory-grid">',
     '            <div class="site-directory-group">',
     `              <p class="site-directory-group-title" id="${escapeHtml(directoryId)}-g1">Act in Your State</p>`,
@@ -882,7 +898,12 @@ function compileCampaignPage({
     catalogItems,
     liveRollouts,
     routingMode,
-    directoryId: 'site-directory'
+    directoryId: 'site-directory',
+    localJumps: [
+      { href: '#platforms', label: 'Who Does This' },
+      { href: '#albany-contacts', label: contactsNavLabel, hideInStatic: true },
+      { href: '#privacy', label: 'Your Privacy' }
+    ]
   });
   const dossierRelPath = `drafts/${slug}/`;
   const dossierHref = `${hubBaseLink}${dossierRelPath}`;

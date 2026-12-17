@@ -7,7 +7,7 @@ import {
 } from './email-composer.js';
 import { checkBoundsPack, locateDistricts } from './district-locate.js';
 import { placeForPostalCode, resolveFirebaseConfigSpec, resolveHubLinkHref } from './chapters.js';
-import { syncNavRegionLinks } from './nav.js';
+import { syncMastheadLayouts, syncNavRegionLinks } from './nav.js';
 
 /* This file holds no facts about a place. Everything the page knows about its region (name, postal
    codes, chambers, offices, who holds them) comes from the region pack named in
@@ -704,6 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-hide-in-static]').forEach((el) => {
       el.hidden = true;
     });
+    syncMastheadLayouts();
     if (skipLink) {
       skipLink.textContent = 'Skip to Lawmaker Lookup';
       skipLink.setAttribute('href', '#petition');
