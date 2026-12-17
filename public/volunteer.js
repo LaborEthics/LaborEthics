@@ -312,7 +312,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const intakeMode = ['static', 'external', 'firebase'].includes(intakeModeRaw) ? intakeModeRaw : 'firebase';
 
   const regionSelect = document.getElementById('volunteer-region');
-  const roleSelect = document.getElementById('volunteer-role');
+  const roleGroup = document.getElementById('volunteer-role');
+  const selectedRole = () => form.querySelector('input[name="role"]:checked')?.value || '';
   const nameInput = document.getElementById('volunteer-name');
   const emailInput = document.getElementById('volunteer-email');
   const availabilitySelect = document.getElementById('volunteer-availability');
@@ -326,7 +327,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const banner = document.getElementById('selected-region-banner');
   const bannerTitle = document.getElementById('banner-title');
   const bannerCopy = document.getElementById('banner-copy');
-  const bannerRoles = document.getElementById('banner-roles');
   const bannerLinkWrap = document.getElementById('banner-link-wrap');
   const bannerChapterLink = document.getElementById('banner-chapter-link');
 
@@ -401,31 +401,49 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function updateRoleWaitlistState(region) {
-    if (!roleSelect) return;
+    if (!roleGroup) return;
     const tracks = state.pack?.roleTracks || DEFAULT_ROLE_TRACKS;
     const desc = region ? describeRegionCoverage(region, state.pack?.unitLabel, tracks) : null;
-    const previousVal = roleSelect.value;
+    const previousVal = selectedRole();
 
-    const options = (desc ? desc.roles : tracks.map((t) => ({ id: t.id, label: t.label, optionSuffix: 'Open' }))).map((r) => {
-      const displayLabel = r.id === 'research' && r.label === 'Policy & Lawmaker Verification'
-        ? ROLE_LABELS.research
-        : r.label;
-      return el('option', { value: r.id }, `${displayLabel} — ${r.optionSuffix}`);
-    });
-    options.push(el('option', { value: 'general_volunteer' }, 'Backup / General State Volunteer'));
-    roleSelect.replaceChildren(...options);
+    const roles = (desc ? desc.roles : tracks.map((t) => ({
+      id: t.id, label: t.label, shortLabel: t.shortLabel, state: 'open', stateLabel: 'Open'
+    })));
+    const choices = [
+      ...roles.map((r) => ({
+        ...r,
+        label: r.id === 'research' && r.label === 'Policy & Lawmaker Verification' ? ROLE_LABELS.research : r.label,
+        stateLabel: r.state === 'filled' ? 'Filled · Waitlist' : r.stateLabel
+      })),
+      { id: 'general_volunteer', label: 'General State Volunteer', shortLabel: 'Backup', state: 'backup', stateLabel: 'Always open' }
+    ];
 
-    if (state.roleEditedByUser && [...roleSelect.options].some((o) => o.value === previousVal)) {
-      roleSelect.value = previousVal;
-    } else if (desc?.recommendedRole) {
-      roleSelect.value = desc.recommendedRole;
-    }
+    const nextVal = state.roleEditedByUser && choices.some((c) => c.id === previousVal)
+      ? previousVal
+      : (desc?.recommendedRole || previousVal || choices[0].id);
+
+    roleGroup.replaceChildren(...choices.map((c) => {
+      const radio = el('input', { type: 'radio', name: 'role', value: c.id, required: '' });
+      radio.checked = c.id === nextVal;
+      return el(
+        'li',
+        {},
+        el(
+          'label',
+          { class: 'role-slot-item role-slot-choice', 'data-seat': c.state },
+          radio,
+          el('span', { class: 'role-slot-name' }, c.shortLabel || c.label),
+          el('span', { class: 'visually-hidden' }, c.label),
+          el('span', { class: 'role-slot-state' }, c.stateLabel)
+        )
+      );
+    }));
   }
 
   function buildStaticSummaryText() {
     const region = selectedRegionObj();
     const regionLabel = region ? `${region.name} (${region.code})` : (regionSelect.value || 'Unspecified');
-    const roleVal = roleSelect.value || 'state_lead';
+    const roleVal = selectedRole() || 'state_lead';
     const roleLabel = ROLE_LABELS[roleVal] || roleVal;
     const name = nameInput.value.trim() || '(not entered yet)';
     const email = emailInput.value.trim() || '(not entered yet)';
@@ -487,7 +505,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       banner.dataset.status = region.status;
       bannerTitle.textContent = `${region.name} (${region.abbr}) · ${desc.badgeText}`;
       bannerCopy.textContent = desc.summaryText;
-      renderRoleSlots(bannerRoles, desc.roles);
       if (region.status === 'active' && region.chapterUrl) {
         bannerLinkWrap.hidden = false;
         bannerChapterLink.href = resolveRelativeHref(region.chapterUrl);
@@ -675,7 +692,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (regionSelect.value) selectRegion(regionSelect.value, { syncSelect: false });
   });
 
-  roleSelect?.addEventListener('change', () => {
+  roleGroup?.addEventListener('change', () => {
     state.roleEditedByUser = true;
     updateStaticLinks();
   });
@@ -713,7 +730,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (hpInput && hpInput.value) return;
 
     const regionCode = (regionSelect?.value || '').trim();
-    const role = (roleSelect?.value || '').trim();
+    const role = selectedRole().trim();
     const volunteerName = (nameInput?.value || '').trim();
     const volunteerEmail = (emailInput?.value || '').trim();
     const githubHandle = (githubInput?.value || '').trim().replace(/^@+/, '');

@@ -109,7 +109,6 @@
             <div id="selected-region-banner" class="volunteer-region-banner" data-status="open" aria-live="polite" hidden>
               <strong id="banner-title">Select a state below or in the menu</strong>
               <p id="banner-copy"></p>
-              <ul id="banner-roles" class="role-slots-list" aria-label="Role availability"></ul>
               <p id="banner-link-wrap" hidden><a id="banner-chapter-link" href="../">Open active campaign</a></p>
             </div>
 
@@ -131,19 +130,16 @@
                 </div>
               </div>
 
-              <div class="field">
-                <label for="volunteer-role">Primary role <span class="req-mark" aria-hidden="true">*</span></label>
+              <fieldset class="field role-choice-fieldset" aria-describedby="volunteer-role-hint">
+                <legend>Primary role <span class="req-mark" aria-hidden="true">*</span></legend>
                 <span id="volunteer-role-hint" class="hint">Willing to cover a second open role temporarily? Mention it in your note.</span>
-                <select id="volunteer-role" name="role" required data-error="volunteer-role-error" aria-describedby="volunteer-role-hint">
-                  <option value="state_lead">Chapter Co-Lead</option>
-                  <option value="research">Policy, Drafts &amp; Lawmaker Verification</option>
-                  <option value="tech">Technical &amp; Region Pack</option>
-                  <option value="general_volunteer">Backup / General State Volunteer</option>
-                </select>
-                <div id="volunteer-role-error" class="error-msg">
-                  <span>Select a volunteer role.</span>
-                </div>
-              </div>
+                <ul id="volunteer-role" class="role-slots-list role-choice-list">
+                  <li><label class="role-slot-item role-slot-choice" data-seat="open"><input type="radio" name="role" value="state_lead" required checked><span class="role-slot-name">Lead</span><span class="visually-hidden">Chapter Co-Lead</span><span class="role-slot-state">Open</span></label></li>
+                  <li><label class="role-slot-item role-slot-choice" data-seat="open"><input type="radio" name="role" value="research" required><span class="role-slot-name">Policy</span><span class="visually-hidden">Policy, Drafts &amp; Lawmaker Verification</span><span class="role-slot-state">Open</span></label></li>
+                  <li><label class="role-slot-item role-slot-choice" data-seat="open"><input type="radio" name="role" value="tech" required><span class="role-slot-name">Tech</span><span class="visually-hidden">Technical &amp; Region Pack</span><span class="role-slot-state">Open</span></label></li>
+                  <li><label class="role-slot-item role-slot-choice" data-seat="backup"><input type="radio" name="role" value="general_volunteer" required><span class="role-slot-name">Backup</span><span class="visually-hidden">General State Volunteer</span><span class="role-slot-state">Always open</span></label></li>
+                </ul>
+              </fieldset>
 
               <div class="field">
                 <label for="volunteer-name">Your name or preferred alias <span class="req-mark" aria-hidden="true">*</span></label>

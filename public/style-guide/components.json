@@ -426,19 +426,22 @@
         ".coverage-tile",
         ".coverage-selection-bar",
         ".role-slots-list",
-        ".role-slot-item"
+        ".role-slot-item",
+        ".role-choice-fieldset",
+        ".role-slot-choice"
       ],
       "specimenId": "specimen-coverage-board",
       "summary": "Data-driven 0px square tile grid and selection banner displaying subdivision lead coverage (active, forming, open) and per-role seat availability (open, covered temp, filled) without publishing personal volunteer names.",
       "whenToUse": "Use on /volunteer/ and fork volunteer pages to show honest subdivision coverage and per-role availability so visitors can pick an open or shared role.",
       "whenNotToUse": "Never render unverified live counts or publish volunteer names/emails on public tiles.",
-      "accessibility": "Render interactive tiles as native <button type=\"button\" aria-pressed=\"...\"> elements with explicit text status slots, high-contrast selected states, and an accessible fallback table.",
+      "accessibility": "Render interactive tiles as native <button type=\"button\" aria-pressed=\"...\"> elements with explicit text status slots, high-contrast selected states, and an accessible fallback table. When role slots double as a form choice, wrap each .role-slot-choice label around a native <input type=\"radio\"> inside a <fieldset class=\"role-choice-fieldset\"> with a <legend>, so the seat status and the selection are one control.",
       "variants": [
         ".coverage-tile[data-status=\"active\"] (valid-green wash)",
         ".coverage-tile[data-status=\"forming\"] (safety-yellow fill)",
         ".coverage-tile[data-status=\"open\"] (white/control border)",
         ".coverage-tile[aria-pressed=\"true\"] (civic-blue selected state)",
-        ".role-slot-item[data-seat=\"filled\" | \"shared\" | \"open\"]"
+        ".role-slot-item[data-seat=\"filled\" | \"shared\" | \"open\"]",
+        ".role-slot-choice (role-slot-item wrapped as a native radio label inside .role-choice-fieldset; civic-blue wash when checked)"
       ],
       "html": "<div class=\"coverage-board\">\n  <div class=\"coverage-grid-wrap\">\n    <div class=\"coverage-grid\" data-cols=\"4\">\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"active\" aria-pressed=\"false\">\n        <span class=\"coverage-tile-abbr\">SP-A</span>\n        <span class=\"coverage-tile-slots\">LIVE</span>\n      </button>\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"forming\" aria-pressed=\"false\">\n        <span class=\"coverage-tile-abbr\">SP-B</span>\n        <span class=\"coverage-tile-slots\">1/3</span>\n      </button>\n      <button type=\"button\" class=\"coverage-tile\" data-status=\"open\" aria-pressed=\"true\">\n        <span class=\"coverage-tile-abbr\">SP-C</span>\n        <span class=\"coverage-tile-slots\">0/3</span>\n      </button>\n    </div>\n  </div>\n  <div class=\"coverage-selection-bar\" data-status=\"open\">\n    <div class=\"coverage-selection-copy\">\n      <h3>Specimen Region C · Needs Leads</h3>\n      <p>0 of 3 co-leads confirmed (illustrative specimen only).</p>\n      <ul class=\"role-slots-list\" aria-label=\"Specimen role availability\">\n        <li class=\"role-slot-item\" data-seat=\"filled\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Lead</span><span class=\"role-slot-state\">Filled</span></li>\n        <li class=\"role-slot-item\" data-seat=\"shared\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Policy</span><span class=\"role-slot-state\">Covered temp · Open</span></li>\n        <li class=\"role-slot-item\" data-seat=\"open\"><span class=\"role-slot-dot\" aria-hidden=\"true\"></span><span class=\"role-slot-name\">Tech</span><span class=\"role-slot-state\">Open</span></li>\n      </ul>\n    </div>\n  </div>\n</div>"
     },
