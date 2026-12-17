@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "about": "Site-wide switch for the no-login signal form on every /drafts/<slug>/ brief page. mode is \"static\" (hand off to the public GitHub form, no database) or \"firebase\" (write to the draftSignals collection of the project in firebaseConfig). After changing it run: node scripts/sync_campaigns.mjs --write. See docs/FIREBASE_SETUP.md.",
-  "mode": "static",
+  "mode": "firebase",
   "firebaseConfig": "../../volunteer/firebase-config.js"
 }

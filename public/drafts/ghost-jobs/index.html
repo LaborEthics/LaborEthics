@@ -9,8 +9,9 @@
   <meta name="theme-color" content="#11161F">
   <meta name="campaign-slug" content="ghost-jobs">
   <meta name="campaign-stage" content="scoping">
-  <meta name="discussion-provider" content="none">
-  <meta name="intake-mode" content="static">
+  <meta name="discussion-provider" content="giscus">
+  <meta name="intake-mode" content="firebase">
+  <meta name="firebase-config" content="../../volunteer/firebase-config.js">
   <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
   <link rel="icon" href="../../favicon-48x48.png" type="image/png" sizes="48x48">
@@ -23,6 +24,7 @@
   <link rel="stylesheet" href="../../fonts.css">
   <link rel="stylesheet" href="../../styles.css">
   <script type="module" src="../../dossier.js"></script>
+  <script type="module" src="../../discussion-embed.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-heading">Skip to main content</a>
@@ -201,31 +203,35 @@
       <div class="section-container">
         <div class="band-head">
           <h2 id="dossier-questions-heading">Open Questions</h2>
-          <p class="band-sub">Volunteers are gathering public examples and answering these before drafting proposals. Threads for these questions have not been opened yet. <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Browse discussions on GitHub<span aria-hidden="true"> ↗</span></a></p>
+          <p class="band-sub">Volunteers are gathering public examples and answering these before drafting proposals. A question with its own thread links to it on GitHub. Anyone can read a thread; replying needs a GitHub account.</p>
         </div>
         <ol class="questions-rows" role="list">
           <li class="question-row">
             <span class="mono-index" aria-hidden="true">01</span>
             <div class="question-row-body">
               <p>How to distinguish abandoned or resume-harvesting listings from bona fide specialized searches taking longer than 45–60 days?</p>
+              <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions/9" target="_blank" rel="noopener noreferrer">Discuss question 1 (#9) on GitHub<span aria-hidden="true"> ↗</span></a>
             </div>
           </li>
           <li class="question-row">
             <span class="mono-index" aria-hidden="true">02</span>
             <div class="question-row-body">
               <p>What executive action occurs on NY S8877 / A6292A, and which loopholes remain afterward—such as the uncovered 1099 contractor postings and the open-ended &quot;seeking resumes to review in the future&quot; listings the bill allows with no time limit?</p>
+              <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions/10" target="_blank" rel="noopener noreferrer">Discuss question 2 (#10) on GitHub<span aria-hidden="true"> ↗</span></a>
             </div>
           </li>
           <li class="question-row">
             <span class="mono-index" aria-hidden="true">03</span>
             <div class="question-row-body">
               <p>Should the employer threshold target 15+ employees, 25+ employees, or 10+ employees plus 1099 contractor platforms?</p>
+              <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions/11" target="_blank" rel="noopener noreferrer">Discuss question 3 (#11) on GitHub<span aria-hidden="true"> ↗</span></a>
             </div>
           </li>
           <li class="question-row">
             <span class="mono-index" aria-hidden="true">04</span>
             <div class="question-row-body">
               <p>What primary-source evidence (reposted dates, layoff overlaps, same-week rejection + repost) is easiest for applicants to submit?</p>
+              <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions/12" target="_blank" rel="noopener noreferrer">Discuss question 4 (#12) on GitHub<span aria-hidden="true"> ↗</span></a>
             </div>
           </li>
         </ol>
@@ -253,8 +259,24 @@
       <div class="section-container">
         <div class="band-head">
           <h2 id="dossier-discussion-heading">Discussion</h2>
+          <p class="band-sub">This brief has one thread, #3, in laborethics/campaigns on GitHub. Each open question with a thread is linked above.</p>
         </div>
-        <p class="discussion-none">No discussion thread has been opened for this brief yet. <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Browse all discussions on GitHub<span aria-hidden="true"> ↗</span></a></p>
+        <div class="discussion-panel" data-discussion-panel data-giscus-repo="laborethics/campaigns" data-giscus-number="3" data-brief-title="Ghost Jobs &amp; Auto-Reposted Listings">
+          <div class="discussion-strip">
+            <p>Reading needs no account. Replying needs a GitHub account and a one-time approval of the giscus app, and replies are public. Loading the thread here connects your browser to <code class="inline-code">giscus.app</code> and GitHub; nothing connects until you choose to.</p>
+            <div class="discussion-actions">
+              <button type="button" class="btn-secondary" data-load-discussion aria-expanded="false" aria-controls="dossier-discussion-frame-wrap" hidden>Load discussion</button>
+              <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions/3" target="_blank" rel="noopener noreferrer">Open it on GitHub instead<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+          <div id="dossier-discussion-frame-wrap" class="discussion-loaded" data-discussion-loaded hidden>
+            <p class="discussion-error" data-discussion-error role="alert" hidden></p>
+            <div class="discussion-frame-slot" data-discussion-slot></div>
+            <div class="discussion-loaded-bar">
+              <button type="button" class="btn-secondary-sm" data-hide-discussion>Hide discussion</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

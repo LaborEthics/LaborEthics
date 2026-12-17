@@ -1021,11 +1021,11 @@ await test('site-wide discussion switch controls click-to-load giscus panel comp
     const briefPage = (slug) => readFileSync(join(platformRoot, 'public', 'drafts', slug, 'index.html'), 'utf8');
     const sync = (extra = {}) => syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true, routingMode: 'path', ...extra });
 
-    // Committed switch defaults safely to none
+    // Committed switch matches schema and helper output (none or giscus)
     const committed = JSON.parse(read(...BRIEF_DISCUSSIONS_FILE.split('/')));
     assert.equal(committed.schemaVersion, 1);
-    assert.equal(committed.provider, 'none');
-    assert.equal(readBriefDiscussions(ROOT).provider, 'none');
+    assert.ok(['none', 'giscus'].includes(committed.provider));
+    assert.equal(readBriefDiscussions(ROOT).provider, committed.provider);
 
     // Pin a discussion thread on human-review-first only; leave honest-pay-ranges without one
     const hrfPath = join(campaignsRepo, 'campaigns', 'human-review-first', 'campaign.json');

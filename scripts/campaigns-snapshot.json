@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceRepo": "https://github.com/laborethics/campaigns",
-  "sourceCommit": "1b6d2ca001e0baa3bf9b3c89b1f8f6c32fd9eaa4",
+  "sourceCommit": "4c7e996f3e5823c822dda94c258aed63fb2dfd39",
   "routingMode": "path",
   "subdomainRegions": [],
   "campaigns": {
@@ -61,7 +61,15 @@
         "repoUrl": "https://github.com/laborethics/campaigns",
         "folderPath": "campaigns/honest-pay-ranges",
         "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
-        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges"
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges",
+        "discussionNumber": 2,
+        "openQuestionDiscussions": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "companyField": {
         "label": "Issue encountered (optional)",
@@ -264,7 +272,8 @@
         "repoUrl": "https://github.com/laborethics/campaigns",
         "folderPath": "campaigns/human-review-first",
         "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
-        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first"
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first",
+        "discussionNumber": 1
       },
       "companyField": {
         "label": "Company that required a video (optional)",
@@ -455,7 +464,14 @@
         "repoUrl": "https://github.com/laborethics/campaigns",
         "folderPath": "campaigns/ghost-jobs",
         "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
-        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Aghost-jobs"
+        "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Aghost-jobs",
+        "discussionNumber": 3,
+        "openQuestionDiscussions": [
+          9,
+          10,
+          11,
+          12
+        ]
       }
     }
   },

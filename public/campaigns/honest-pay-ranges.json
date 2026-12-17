@@ -54,7 +54,15 @@
     "repoUrl": "https://github.com/laborethics/campaigns",
     "folderPath": "campaigns/honest-pay-ranges",
     "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
-    "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges"
+    "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges",
+    "discussionNumber": 2,
+    "openQuestionDiscussions": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
   },
   "companyField": {
     "label": "Issue encountered (optional)",

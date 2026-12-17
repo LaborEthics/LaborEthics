@@ -1,5 +1,5 @@
 {
   "schemaVersion": 1,
   "about": "Site-wide switch for the embedded discussion on /drafts/<slug>/ brief pages. provider is \"none\" (links to GitHub Discussions only, strict CSP everywhere) or \"giscus\" (click-to-load self-hosted giscus loader and path-scoped /drafts/** CSP). After changing it run: node scripts/sync_campaigns.mjs --write && node scripts/build_hosting_config.mjs --write.",
-  "provider": "none"
+  "provider": "giscus"
 }

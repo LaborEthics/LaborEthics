@@ -9,8 +9,9 @@
   <meta name="theme-color" content="#11161F">
   <meta name="campaign-slug" content="human-review-first">
   <meta name="campaign-stage" content="ready">
-  <meta name="discussion-provider" content="none">
-  <meta name="intake-mode" content="static">
+  <meta name="discussion-provider" content="giscus">
+  <meta name="intake-mode" content="firebase">
+  <meta name="firebase-config" content="../../volunteer/firebase-config.js">
   <link rel="icon" href="../../favicon.ico" sizes="32x32">
   <link rel="icon" href="../../logo.svg" type="image/svg+xml">
   <link rel="icon" href="../../favicon-48x48.png" type="image/png" sizes="48x48">
@@ -23,6 +24,7 @@
   <link rel="stylesheet" href="../../fonts.css">
   <link rel="stylesheet" href="../../styles.css">
   <script type="module" src="../../dossier.js"></script>
+  <script type="module" src="../../discussion-embed.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-heading">Skip to main content</a>
@@ -337,8 +339,24 @@
       <div class="section-container">
         <div class="band-head">
           <h2 id="dossier-discussion-heading">Discussion</h2>
+          <p class="band-sub">This brief has one thread, #1, in laborethics/campaigns on GitHub.</p>
         </div>
-        <p class="discussion-none">No discussion thread has been opened for this brief yet. <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions" target="_blank" rel="noopener noreferrer">Browse all discussions on GitHub<span aria-hidden="true"> ↗</span></a></p>
+        <div class="discussion-panel" data-discussion-panel data-giscus-repo="laborethics/campaigns" data-giscus-number="1" data-brief-title="Human Review First">
+          <div class="discussion-strip">
+            <p>Reading needs no account. Replying needs a GitHub account and a one-time approval of the giscus app, and replies are public. Loading the thread here connects your browser to <code class="inline-code">giscus.app</code> and GitHub; nothing connects until you choose to.</p>
+            <div class="discussion-actions">
+              <button type="button" class="btn-secondary" data-load-discussion aria-expanded="false" aria-controls="dossier-discussion-frame-wrap" hidden>Load discussion</button>
+              <a class="quiet-jump-link" href="https://github.com/laborethics/campaigns/discussions/1" target="_blank" rel="noopener noreferrer">Open it on GitHub instead<span aria-hidden="true"> ↗</span></a>
+            </div>
+          </div>
+          <div id="dossier-discussion-frame-wrap" class="discussion-loaded" data-discussion-loaded hidden>
+            <p class="discussion-error" data-discussion-error role="alert" hidden></p>
+            <div class="discussion-frame-slot" data-discussion-slot></div>
+            <div class="discussion-loaded-bar">
+              <button type="button" class="btn-secondary-sm" data-hide-discussion>Hide discussion</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

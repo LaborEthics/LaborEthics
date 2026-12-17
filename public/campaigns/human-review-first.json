@@ -24,7 +24,8 @@
     "repoUrl": "https://github.com/laborethics/campaigns",
     "folderPath": "campaigns/human-review-first",
     "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
-    "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first"
+    "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first",
+    "discussionNumber": 1
   },
   "companyField": {
     "label": "Company that required a video (optional)",

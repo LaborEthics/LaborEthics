@@ -255,14 +255,14 @@ There is no field for a name, an email address or a file, and the document ID mu
 node scripts/sync_campaigns.mjs --write
 ```
 
-3. Run `node scripts/sync_campaigns.mjs --check` and `node tests/run_all.mjs`, commit the change through review, and deploy Hosting.
+3. Run `node scripts/sync_campaigns.mjs --check` and `node tests/run_all.mjs`, commit the change through review, and publish (`npx -y firebase-tools@latest deploy --only hosting --project <YOUR_PROJECT_ID>`, or push `main` when your static host builds/publishes directly from git).
 4. Send and delete one test note (step 9.9).
 
 **Review signals** at [tools/manage-signals.html](../tools/manage-signals.html), one at a time. Promote keeps a stripped draft for the public receipt form and deletes the signal; Hold counts it for its state and leaves it in Firestore; Delete removes it. A Firestore delete cannot be taken back, so the desk waits a few seconds before it sends one and offers Undo in that time. Holds, the internal tally by state and the stripped drafts are never written to Firestore: they live in the desk file the organizer saves as `.local/exports/draft-signals-desk-<date>.json` and loads again next time. **No count of signals goes on any public page.**
 
 **Pause it** (spam, abuse, or nobody free to review). Do both, because a page in `static` mode does not stop a script writing straight to the API:
 
-1. Set `"mode": "static"` in `firebase/brief-intake.json`, run `node scripts/sync_campaigns.mjs --write`, and deploy Hosting. Every brief page goes back to the GitHub hand-off as browsers load the new page; a browser may reuse a copy it already has for a while (Firebase Hosting serves pages with a one-hour cache lifetime by default). A visitor still on an old copy is sent to the same hand-off the moment the write is refused, which is one more reason to do step 2.
+1. Set `"mode": "static"` in `firebase/brief-intake.json`, run `node scripts/sync_campaigns.mjs --write`, and publish the site (deploy Hosting, or push `main` if Netlify / Cloudflare Pages publishes from git — Netlify serves `cache-control: public,max-age=0,must-revalidate` using `public/_headers`, while Firebase Hosting caches pages for one hour by default). A visitor still on an old copy is sent to the GitHub hand-off the moment the write is refused, which is one more reason to do step 2.
 2. In `firebase/firestore.rules`, change the `draftSignals` line to `allow create: if false;` and deploy the rules. Leave `read` and `delete` as they are, so the desk can still clear what arrived. Commit the pause if it will last; unlike a chapter's temporary lock, this collection has one owner.
 
 To resume, reverse the two steps in the "turn it on" order.

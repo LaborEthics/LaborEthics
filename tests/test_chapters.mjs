@@ -411,7 +411,8 @@ test('discussionProvider giscus scopes frame-src and CSS CORS strictly to hub /d
 });
 
 test('buildHostingConfig builds multi-site targets cleanly for forceMultisite and Phase 2 registries', () => {
-  const baselineHeaders = JSON.parse(read('firebase.json')).hosting.headers;
+  const hubBaselineHeaders = JSON.parse(read('firebase.json')).hosting.headers;
+  const chapterBaselineHeaders = buildHostingConfig(shipped(), { discussionProvider: 'none' }).hosting.headers;
 
   const preview = buildHostingConfig(shipped(), { forceMultisite: true });
   assert.ok(Array.isArray(preview.hosting));
@@ -446,8 +447,9 @@ test('buildHostingConfig builds multi-site targets cleanly for forceMultisite an
   assert.deepEqual(out.hosting.map((h) => h.target), ['hub', 'ny', 'ca']);
 
   const [hub, ny, ca] = out.hosting;
-  for (const site of out.hosting) {
-    assert.deepEqual(site.headers, baselineHeaders, `${site.target} headers must match baseline`);
+  assert.deepEqual(hub.headers, hubBaselineHeaders, 'hub headers must match committed hub baseline');
+  for (const site of [ny, ca]) {
+    assert.deepEqual(site.headers, chapterBaselineHeaders, `${site.target} headers must match strict baseline`);
   }
 
   assert.equal(hub.redirects.length, 4);

@@ -2,7 +2,7 @@
 
 # Participation, Discussion & Decision-Making Plan
 
-> **Status: Proposed direction, under review (December 2026). Phase A repository code is built:** Phases 0, A1 (Brief Dossier pages at `/drafts/<slug>/`), A2 (zero-login `draftSignals` form and `/tools/manage-signals.html` review desk), A3 (`public/discussion-embed.js`, `public/giscus/placard.css`, `scripts/brief-discussions.json`, and `/drafts/**`-scoped CSP), and A4 (`consent-gate.yml` and `scripts/consent_gate.mjs` in `laborethics/campaigns`) are built and verified by automated tests. Both site-wide switches remain **off** by default (`firebase/brief-intake.json` is `"mode": "static"` and `scripts/brief-discussions.json` is `"provider": "none"`), and operational GitHub organization setup (installing the giscus and Consent-Gate apps, branch rulesets, opening discussion threads, and Firebase `draftSignals` deploy) plus all of **Option B** are **not set up or built yet**.
+> **Status: Proposed direction, under review (December 2026). Phases A1–A3 are live:** Phases 0 (GitHub categories, 12 initial threads, 4 org teams, 11 labels), A1 (Brief Dossier pages at `/drafts/<slug>/`), A2 (zero-login `draftSignals` form with `firebase/brief-intake.json` = `"firebase"`, rules deployed, and `/tools/manage-signals.html` review desk), and A3 (`scripts/brief-discussions.json` = `"giscus"`, `public/discussion-embed.js`, `public/giscus/placard.css`, and `/drafts/**`-scoped CSP) are live. Phase A4 (`consent-gate.yml` and `scripts/consent_gate.mjs` in `laborethics/campaigns`) is pushed and awaits only the Consent Gate GitHub App secrets + `main` branch ruleset. All of **Option B** (recently decided: narrow D11 exception + Cloudflare Workers + Static Assets, with an early static Flow 2C builder) is **not built yet**.
 > This document explains how the public, GitHub contributors, and verified state chapter volunteers would each take part in Labor Ethics campaigns, who decides which campaigns launch or get promoted, and the two-stage technical plan (Option A, then Option B) for a branded front end that ties drafts, discussions, and decisions together. Anything marked **Phase A**, **Phase B**, or **Open** is **not live**—do not describe it on public pages or in copy as if it exists.
 >
 > Companion documents: [CHAPTERS.md](./CHAPTERS.md) (hosting, chapters, registry), [CHAPTER_AGREEMENT.md](./CHAPTER_AGREEMENT.md) (chapter ground rules), [PRODUCT.md](./PRODUCT.md) (honesty and voice rules), [ROADMAP.md](./ROADMAP.md) (post-launch roadmap; item 6 is Phase B of this plan).
@@ -756,9 +756,9 @@ Repository files (prepared in a `laborethics/campaigns` working copy, awaiting r
 GitHub settings (organization admin, in the GitHub web UI):
 
 - [ ] Review and adopt this document (D6-equivalent while bootstrapping: maintainers + public comment period).
-- [ ] Create Discussion categories (§8.1) and one **Campaign Dossiers** thread per existing campaign; one **Open Questions** thread per open question on `honest-pay-ranges` (5) and `ghost-jobs` (4); then add the thread numbers to each pack.
-- [ ] Create teams (§8.3) and labels (§8.5).
-- [ ] Turn on branch rules (§8.4) once the consent-gate check exists.
+- [x] Create Discussion categories (§8.1) and one **Campaign Dossiers** thread per existing campaign (`#1`–`#3`); one **Open Questions** thread per open question on `honest-pay-ranges` (`#4`–`#8`) and `ghost-jobs` (`#9`–`#12`); and add the thread numbers to each pack.
+- [x] Create teams (§8.3) and labels (§8.5).
+- [ ] Turn on branch rules (§8.4) once the Consent Gate GitHub App secrets exist.
 
 ### Phase A1 — Brief Dossier pages
 
@@ -774,11 +774,11 @@ GitHub settings (organization admin, in the GitHub web UI):
 - [x] Signal form on dossier pages (`public/dossier.js`) with static-mode fallback, switched for every brief page at once by `firebase/brief-intake.json`.
 - [x] Local review desk `tools/manage-signals.html`, saving its desk file to `.local/exports/` by default; logic covered by `tests/test_signal_desk.mjs`.
 - [x] Retention and deletion duties for `draftSignals` added to [SECURITY.md](../SECURITY.md) and [FIREBASE_SETUP.md](./FIREBASE_SETUP.md).
-- [ ] Rules deployed to the hub project, the switch set to `firebase`, and one test signal sent, reviewed and deleted on the live site (FIREBASE_SETUP.md, "turn it on, in this order").
+- [x] Rules deployed to the hub project, `firebase/brief-intake.json` set to `"firebase"`, unauthenticated `403`s verified, and write + delete smoke-tested. (Live UI walkthrough on `manage-signals.html` follows live publish.)
 
 ### Phase A3 — giscus discussion panel
 
-- [ ] Install the giscus app on `laborethics/campaigns`; keep `giscus.json` origin restrictions verified in live production once discussions exist (then flip `scripts/brief-discussions.json` from `"none"` to `"giscus"`).
+- [x] Install the giscus app on `laborethics/campaigns`, verify `giscus.json` origin restrictions, and flip `scripts/brief-discussions.json` to `"giscus"`.
 - [x] `public/discussion-embed.js` self-hosted loader (click-to-load, persistent `localStorage` session with sign-out, origin-checked `postMessage`).
 - [x] `public/giscus/placard.css` custom theme.
 - [x] `build_hosting_config.mjs`: `frame-src https://giscus.app` for `/drafts/**` only; CORS header for the theme file; regression tests for campaign-page and chapter CSP.

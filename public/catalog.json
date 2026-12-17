@@ -49,7 +49,8 @@
         "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
         "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahuman-review-first",
         "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
-        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml"
+        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml",
+        "discussionNumber": 1
       }
     },
     {
@@ -128,7 +129,15 @@
         "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
         "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Ahonest-pay-ranges",
         "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
-        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml"
+        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml",
+        "discussionNumber": 2,
+        "openQuestionDiscussions": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       }
     },
     {
@@ -160,7 +169,14 @@
         "discussionUrl": "https://github.com/laborethics/campaigns/discussions",
         "issuesUrl": "https://github.com/laborethics/campaigns/issues?q=is%3Aopen+label%3Aghost-jobs",
         "shareReceiptUrl": "https://github.com/laborethics/campaigns/issues/new?template=01-share-receipt.yml",
-        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml"
+        "launchStateUrl": "https://github.com/laborethics/campaigns/issues/new?template=03-launch-in-my-state.yml",
+        "discussionNumber": 3,
+        "openQuestionDiscussions": [
+          9,
+          10,
+          11,
+          12
+        ]
       }
     }
   ]
