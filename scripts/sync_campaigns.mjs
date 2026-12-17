@@ -779,7 +779,6 @@ function renderFooterNavHtml({ relPrefix, currentRelPath, routingMode }) {
     '          <ul class="footer-links">',
     `            <li>${linkTo('volunteer/', 'Volunteer by State')}</li>`,
     `            <li>${linkTo('platform/', 'For Organizers')}</li>`,
-    `            <li>${linkTo('style-guide/', 'Style Guide')}</li>`,
     '            <li><a href="https://github.com/laborethics" target="_blank" rel="noopener noreferrer">GitHub</a></li>',
     '          </ul>',
     '        </div>',

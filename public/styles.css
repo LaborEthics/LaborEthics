@@ -3920,8 +3920,7 @@ dialog.confirm-dialog p {
 
 .footer-links a[aria-current="page"] {
   color: var(--paper-white);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
 }
 
 .footer-brand .btn-footer-link {

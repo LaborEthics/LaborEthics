@@ -741,6 +741,10 @@ function runSuite() {
       title: 'Campaigns',
       links: ['Active Campaigns', 'Proposals', 'Find Your State', 'State Coverage']
     });
+    assert.deepEqual(baseFooterNav?.[1], {
+      title: 'Project',
+      links: ['Volunteer by State', 'For Organizers', 'GitHub']
+    });
     for (const page of publicPages) {
       const footerNavMatch = page.html.match(/<footer\b[\s\S]*?<nav\b[^>]*class\s*=\s*["'][^"']*\bfooter-groups\b[^"']*["'][^>]*>([\s\S]*?)<\/nav>[\s\S]*?<\/footer>/i);
       assert.ok(footerNavMatch, `${page.relPath}: missing footer navigation`);
@@ -751,8 +755,18 @@ function runSuite() {
           false,
           `${page.relPath}: footer must not hardcode a state campaign route (${href})`
         );
+        assert.equal(
+          href.includes('style-guide/'),
+          false,
+          `${page.relPath}: footer must not link to style-guide/ (${href})`
+        );
       }
     }
+
+    const stylesCss = read('public', 'styles.css');
+    const footerCurrentRule = stylesCss.match(/\.footer-links\s+a\[aria-current="page"\]\s*\{([^}]*)\}/);
+    assert.ok(footerCurrentRule, 'expected .footer-links a[aria-current="page"] rule in public/styles.css');
+    assert.equal(/text-decoration\s*:\s*underline/i.test(footerCurrentRule[1]), false, 'selected footer link must not be underlined');
 
     const toolHtmlFiles = findFiles(join(ROOT, 'tools'), '.html');
     const toolPages = toolHtmlFiles.map((file) => ({
