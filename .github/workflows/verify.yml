@@ -1,30 +1,45 @@
 name: Verify
 
+# Read-only checks. No job here holds a secret, so the same checks run on pull requests from forks.
+
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Mondays 08:23 UTC: catches a date-based test or a change on the hosted runners
+    # without waiting for the next pull request.
+    - cron: "23 8 * * 1"
+  workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # An exact version, not "latest": a new major release must not fail checks on an unrelated change.
+  # Raise it by hand, together with the JDK below if the new release needs a newer one.
+  FIREBASE_TOOLS_VERSION: "16.0.0"
 
 jobs:
-  verify:
+  static-and-sync:
+    name: Tests and generated files
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-
-      - name: Set up Java (for Firebase emulators)
-        uses: actions/setup-java@v5
-        with:
-          distribution: "temurin"
-          java-version: "25"
 
       - name: Run automated verification suites
         run: node tests/run_all.mjs
@@ -32,14 +47,60 @@ jobs:
       - name: Check synced campaigns match snapshot and generated files
         run: node scripts/sync_campaigns.mjs --check
 
-      - name: Check firebase.json matches public/chapters.json
+      - name: Check firebase.json and public/_headers match public/chapters.json
         run: node scripts/build_hosting_config.mjs --check
 
       - name: Check design tokens match public/style-guide/tokens.json
         run: node scripts/sync_design_tokens.mjs --check
 
+  social-cards:
+    name: Social share cards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the pinned image packages
+        run: python -m pip install --disable-pip-version-check -r scripts/requirements.txt
+
+      - name: Check public/og/ cards match the catalog and design tokens
+        run: python scripts/build_social_cards.py --check
+
+  firebase-rules:
+    name: Firebase rules (emulators)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Set up Java (for Firebase emulators)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: "temurin"
+          java-version: "25"
+
       - name: Run Firestore security rules emulator tests
-        run: npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
+        run: npx -y "firebase-tools@${FIREBASE_TOOLS_VERSION}" emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
 
       - name: Run Storage security rules emulator tests
-        run: npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"
+        run: npx -y "firebase-tools@${FIREBASE_TOOLS_VERSION}" emulators:exec --only storage --project demo-hrf-ny "node tests/test_storage_rules.mjs"

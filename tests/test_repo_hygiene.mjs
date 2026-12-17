@@ -1,6 +1,7 @@
 /* Checks that nothing private is tracked by git or about to be added: no signer data, no
    credentials, no working notes, no paths from someone's own computer. It also checks that the
-   test fixtures use made-up people only. AGENTS.md section 3 is the filing rule this protects.
+   test fixtures use made-up people only, and that the GitHub Actions workflows keep to a few
+   safety rules. AGENTS.md section 3 is the filing rule this protects.
 
    Run from the project root, no install needed:
        node tests/test_repo_hygiene.mjs
@@ -145,6 +146,125 @@ test('every email address in tests/fixtures/ uses a reserved example domain', ()
     }
   }
   none(found, 'Fixtures must not hold real addresses. Use example.org or a name ending in .example:');
+});
+
+/* 4. GitHub Actions workflows. Each run is handed a token for this repository, so these rules keep
+   that token read-only by default and keep other people's code and text away from it. They are
+   read line by line (no YAML package), which works because the workflows keep GitHub's usual
+   two-space layout; a workflow these checks cannot read fails instead of passing unread. */
+const workflows = texts.filter(([rel]) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(rel));
+const indentOf = (line) => line.length - line.trimStart().length;
+const isBlankOrComment = (line) => /^\s*(#.*)?$/.test(line);
+
+/* The lines of the step (the "- ..." list item) that holds line number `index`. */
+function stepAround(lines, index) {
+  let start = index;
+  while (start > 0 && !/^\s*- /.test(lines[start])) start -= 1;
+  const indent = indentOf(lines[start]);
+  let end = start + 1;
+  while (end < lines.length && (isBlankOrComment(lines[end]) || indentOf(lines[end]) > indent)) end += 1;
+  return lines.slice(start, end);
+}
+
+/* The shell script of every "run:" step, one-line or block, with the line number it starts on. */
+function runScripts(text) {
+  const lines = text.split('\n');
+  const scripts = [];
+  lines.forEach((line, index) => {
+    const run = /^(\s*(?:- )?)run:\s*(.*)$/.exec(line);
+    if (!run) return;
+    if (!/^[|>][+-]?\s*$/.test(run[2])) {
+      scripts.push([index + 1, run[2]]);
+      return;
+    }
+    const body = [];
+    for (let j = index + 1; j < lines.length; j += 1) {
+      if (lines[j].trim() !== '' && indentOf(lines[j]) <= run[1].length) break;
+      body.push(lines[j]);
+    }
+    scripts.push([index + 1, body.join('\n')]);
+  });
+  return scripts;
+}
+
+/* Each job under "jobs:", as [id, its lines]. */
+function jobBlocks(text) {
+  const lines = text.split('\n');
+  const jobs = [];
+  for (let i = lines.findIndex((line) => /^jobs:\s*$/.test(line)) + 1; i > 0 && i < lines.length; i += 1) {
+    if (isBlankOrComment(lines[i])) continue;
+    if (indentOf(lines[i]) === 0) break;
+    const id = /^ {2}([A-Za-z_][\w-]*):\s*$/.exec(lines[i]);
+    if (id) jobs.push([id[1], []]);
+    else if (jobs.length) jobs.at(-1)[1].push(lines[i]);
+  }
+  return jobs;
+}
+
+test('every action is pinned to a full commit hash, with its version in a comment', () => {
+  const found = [];
+  for (const [rel, text] of workflows) {
+    text.split('\n').forEach((line, index) => {
+      const uses = /^\s*(?:- )?uses:\s*(\S+)\s*(.*)$/.exec(line);
+      if (!uses || uses[1].startsWith('./')) return;
+      const pinned = /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(uses[1]) && /^#\s*v\d/.test(uses[2]);
+      if (!pinned) found.push(`  ${rel}:${index + 1}  ${uses[1]}`);
+    });
+  }
+  none(found, 'Write "uses: owner/action@<40-character commit hash> # v1.2.3". A tag such as @v4 can be moved to different code:');
+});
+
+test('every workflow starts with no permissions, and every job has a time limit', () => {
+  const found = [];
+  for (const [rel, text] of workflows) {
+    if (!/^permissions:\s*\{\}\s*$/m.test(text)) found.push(`  ${rel}: add "permissions: {}" at the top level`);
+    const jobs = jobBlocks(text);
+    if (jobs.length === 0) found.push(`  ${rel}: no job could be read under "jobs:"`);
+    for (const [id, lines] of jobs) {
+      if (!lines.some((line) => /^ {4}timeout-minutes:\s*\d+\s*$/.test(line))) {
+        found.push(`  ${rel}: job "${id}" needs timeout-minutes`);
+      }
+    }
+  }
+  none(found, 'Grant each job only what it needs under its own "permissions:", and cap how long it may run:');
+});
+
+test('no workflow runs on pull_request_target', () => {
+  // That trigger hands a write token and the repository's secrets to a run started by a stranger's
+  // pull request. Nothing in this repository needs it: "pull_request" runs the same checks read-only.
+  const found = [];
+  for (const [rel, text] of workflows) {
+    text.split('\n').forEach((line, index) => {
+      if (!isBlankOrComment(line) && /\bpull_request_target\b/.test(line)) found.push(`  ${rel}:${index + 1}`);
+    });
+  }
+  none(found, 'Use "pull_request" instead:');
+});
+
+test('every checkout drops its token afterwards', () => {
+  const found = [];
+  for (const [rel, text] of workflows) {
+    const lines = text.split('\n');
+    lines.forEach((line, index) => {
+      if (!/^\s*(?:- )?uses:\s*actions\/checkout@/.test(line)) return;
+      if (!stepAround(lines, index).some((l) => /^\s*persist-credentials:\s*false\s*$/.test(l))) {
+        found.push(`  ${rel}:${index + 1}`);
+      }
+    });
+  }
+  none(found, 'Add "with: persist-credentials: false", so later steps cannot read the token from .git/config:');
+});
+
+test('no ${{ }} expression is written inside a run: script', () => {
+  // GitHub pastes the value into the script before the shell reads it, so a pull request title or
+  // branch name can become a command. Put the value in "env:" and read "$NAME" in the script.
+  const found = [];
+  for (const [rel, text] of workflows) {
+    for (const [line, script] of runScripts(text)) {
+      if (script.includes('${{')) found.push(`  ${rel}:${line}`);
+    }
+  }
+  none(found, 'Move the expression to the step\'s "env:" and use the environment variable in the script:');
 });
 
 if (failures.length) {

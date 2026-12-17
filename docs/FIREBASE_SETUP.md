@@ -24,7 +24,7 @@ There is no server code. No Cloud Functions, no App Hosting, no Realtime Databas
 ### Before you start
 
 - A Google account you control for the long run. Whoever owns the project is the data controller for every signature in it.
-- **Node 20 or newer.** The Firebase CLI stopped supporting Node 18. Every command below runs the CLI through `npx`, so nothing is installed globally.
+- **Node 22 or newer.** The Firebase CLI stopped supporting Node 20. Every command below runs the CLI through `npx`, so nothing is installed globally.
 - **Google Cloud CLI (`gcloud`)**, optional but recommended. It is needed for step 8 and it lets step 7 run without a key file.
 - **JDK 25 or newer**, only for the local emulator tests in step 6 and the rehearsal at the end (`firebase-tools@latest` dropped older Java runtimes).
 - Decide two things that **cannot be changed later**: the project ID, and where the data is stored (the Firestore location and the Storage bucket location).

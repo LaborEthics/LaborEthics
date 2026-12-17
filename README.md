@@ -60,7 +60,7 @@ Modern AI tools auto-load **[AGENTS.md](./AGENTS.md)** from the repository root 
 - **`docs/`** — Documentation (`OVERVIEW.md`, `DEVELOPERS.md`, `FORKING.md`, `FORK_AGENT.md`, `CHAPTERS.md`, `CHAPTER_AGREEMENT.md`, `PARTICIPATION.md`, `AI_GUIDE.md`, `PRODUCT.md`, `DESIGN.md`, `DESIGN_SYSTEM.md`, `ROADMAP.md`, `FIREBASE_SETUP.md`), generated `assets/`, and 50-state legislative directory research (`docs/research/`)
 - **`scripts/`** & **`tests/`** — Offline Python/Node pack, campaign-sync (`sync_campaigns.mjs`, `brief-discussions.json`, `campaigns-snapshot.json`), token, hosting, social-card (`build_social_cards.py`), and admin builders plus automated Node/emulator test suites (`tests/run_all.mjs` including `test_campaign_sync.mjs`, `test_discussion_embed.mjs`, and `test_seo_metadata.mjs`)
 - **`tools/`** — Local-only organizer tools (`index.html` hub & custody policies, `browse-campaigns.html`, `manage-submissions.html`, `manage-volunteers.html`, `manage-signals.html`, and `district-evidence/`; never deployed publicly)
-- **`.github/`** — `CODEOWNERS` and the read-only `workflows/verify.yml` CI workflow
+- **`.github/`** — `CODEOWNERS`, `dependabot.yml`, and the read-only `workflows/verify.yml` (CI checks) and `workflows/live-check.yml` (published site matches `main`)
 - **Root files** — `firebase.json` (generated), `README.md`, `LICENSE`, `SECURITY.md`, `AGENTS.md`, `.gitignore`
 - **`.local/`** — Not in the repository: each contributor's own notes, exports and deployment details, ignored by git ([AGENTS.md](./AGENTS.md) section 3 has the filing rules)
 

@@ -85,13 +85,13 @@ gcloud storage buckets update gs://<YOUR_BUCKET> --cors-file=firebase/storage.co
 
 ### Node Unit & Schema Tests (No Emulator Needed)
 
-Run all eleven suites in one command from the repository root:
+Run every suite in one command from the repository root:
 
 ```bash
 node tests/run_all.mjs
 ```
 
-*(Or run individual suites in `tests/`: `test_region_pack.mjs`, `test_campaign_pack.mjs`, `test_campaign_sync.mjs`, `test_district_locate.mjs`, `test_email_composer.mjs`, `test_chapters.mjs`, `test_coverage.mjs`, `test_submission_packet.mjs`, `test_district_evidence.mjs`, `test_design_system.mjs`, `test_repo_hygiene.mjs`.)*
+*(Or run one suite on its own, for example `node tests/test_region_pack.mjs`. `tests/run_all.mjs` lists all sixteen.)*
 
 Also verify synced campaigns, design tokens, generated hosting config, and that no unresolved fork placeholders remain inside `public/`:
 
@@ -102,7 +102,16 @@ node scripts/build_hosting_config.mjs --check
 grep -rn "launch-placeholder" public/ --include="*.html"
 ```
 
-### Firebase Rules Tests (Requires Node 20+, JDK 25+, and Firebase CLI)
+### Social Share Cards (Requires Python 3.10+)
+
+```bash
+python3 -m pip install -r scripts/requirements.txt
+python3 scripts/build_social_cards.py --check
+```
+
+`scripts/requirements.txt` pins exact versions of Pillow, fontTools and brotli. The check compares rendered pixels with the committed `public/og/*.png`, so it gives the same answer on macOS, Linux and Windows as long as those versions are the ones installed.
+
+### Firebase Rules Tests (Requires Node 22+, JDK 25+, and Firebase CLI)
 
 ```bash
 npx -y firebase-tools@latest emulators:exec --only firestore --project demo-hrf-ny "node tests/test_firestore_rules.mjs"
@@ -110,6 +119,22 @@ npx -y firebase-tools@latest emulators:exec --only storage --project demo-hrf-ny
 ```
 
 To try the whole intake on your own computer, organizer sign-in included, see [Rehearse Locally With the Emulators](./FIREBASE_SETUP.md#rehearse-locally-with-the-emulators-no-cloud-project). `firebase.json` pins the emulator ports the client code connects to.
+
+### What Runs Automatically
+
+- **`.github/workflows/verify.yml`** runs everything above on every pull request and push to `main`, and once a week. It holds no secrets, so it runs the same way on a pull request from a fork. It installs one exact Firebase CLI version (`FIREBASE_TOOLS_VERSION` in the workflow) instead of `latest`, so a new CLI release cannot fail a change that has nothing to do with it; raise that version by hand.
+- **`.github/workflows/live-check.yml`** runs `scripts/check_live_site.mjs` after each push to `main` that changes `public/`, and once a day.
+- **`.github/dependabot.yml`** opens one pull request a week when a pinned GitHub Action has a newer release.
+
+`tests/test_repo_hygiene.mjs` checks every workflow file: each action pinned to a full commit hash, `permissions: {}` at the top, a time limit on every job, no `pull_request_target`, and no `${{ }}` expression inside a `run:` script.
+
+### After a Publish
+
+```bash
+node scripts/check_live_site.mjs
+```
+
+Compares the published site with your checkout using read-only GET requests: every file in `public/` is live and identical, the response headers match `scripts/build_hosting_config.mjs`, and nothing outside `public/` (the organizer desks in `tools/`, the rules, the repository) is served. The site address is read from `public/sitemap.xml`; pass `--base-url https://your-site.example` to check another copy, or `--wait 600` to keep retrying while the host is still publishing.
 
 ### Region, Sync, Icon, Admin & SVG Helpers (`scripts/`)
 
@@ -202,9 +227,9 @@ Matches [AGENTS.md §2](../AGENTS.md#2-repository-structure):
 - `regions/` — Source configs (`us-ny.config.json`) + [regions/AGENTS.md](../regions/AGENTS.md)
 - `firebase/` — Optional write-only root `firestore.rules`, `firestore.indexes.json`, `storage.rules`, `storage.cors.json`, `brief-intake.json` (site-wide switch for the no-login form on brief pages), plus `chapters/` (isolated per-chapter rules bundles)
 - `docs/` — Guides, specs, generated `assets/`, and `research/`
-- `scripts/` & `tests/` — Offline Python/Node builders (`sync_campaigns.mjs`, `brief-discussions.json`, `campaigns-snapshot.json`, `build_us_region.py`, `build_us_bounds.py`, `sync_design_tokens.mjs`, `build_hosting_config.mjs`, `set_admin_claim.mjs`, `build_docs_svgs.py`, `export_icons.py`, `build_social_cards.py`) and 15 Node test suites (`tests/run_all.mjs` including `test_campaign_sync.mjs`, `test_signal_desk.mjs`, `test_discussion_embed.mjs`, and `test_seo_metadata.mjs`) + 2 Firebase emulator rule suites
+- `scripts/` & `tests/` — Offline Python/Node builders (`sync_campaigns.mjs`, `brief-discussions.json`, `campaigns-snapshot.json`, `build_us_region.py`, `build_us_bounds.py`, `sync_design_tokens.mjs`, `build_hosting_config.mjs`, `check_live_site.mjs`, `set_admin_claim.mjs`, `build_docs_svgs.py`, `export_icons.py`, `build_social_cards.py`, `requirements.txt`) and 16 Node test suites (`tests/run_all.mjs` including `test_campaign_sync.mjs`, `test_signal_desk.mjs`, `test_discussion_embed.mjs`, `test_seo_metadata.mjs`, and `test_live_check.mjs`) + 2 Firebase emulator rule suites
 - `tools/` — Local-only organizer utilities (`index.html`, `browse-campaigns.html`, `manage-submissions.html`, `manage-volunteers.html`, `manage-signals.html` + `manage-signals.mjs`, `district-evidence/`; never deployed)
-- `.github/` — `CODEOWNERS` and `workflows/verify.yml`
+- `.github/` — `CODEOWNERS`, `dependabot.yml`, `workflows/verify.yml`, and `workflows/live-check.yml`
 - Root files — `firebase.json`, `README.md`, `LICENSE`, `SECURITY.md`, `AGENTS.md`, `.gitignore`
 - `.local/` — Gitignored private notes, handoffs, exports, and briefings
 
