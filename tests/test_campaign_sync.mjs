@@ -23,6 +23,7 @@ const {
   computePromotionChecklist,
   readBriefDiscussions,
   readBriefIntake,
+  serializeJsonLd,
   syncCampaigns
 } = await import(
   pathToFileURL(join(ROOT, 'scripts', 'sync_campaigns.mjs')).href
@@ -366,6 +367,100 @@ function collectPublicHtmlPages(platformRoot) {
   return found.sort((a, b) => a.relPath.localeCompare(b.relPath));
 }
 
+function assertSocialSeoAndJsonLd(html, {
+  relPath,
+  expectedCanonical,
+  expectedImage,
+  expectedBreadcrumbs,
+  expectedLicense = null,
+  expectedSpatialCoverage = null,
+  minCitations = 1
+}) {
+  for (const iconHref of [
+    '../../favicon.ico',
+    '../../logo.svg',
+    '../../favicon-48x48.png',
+    '../../favicon-32x32.png',
+    '../../favicon-16x16.png',
+    '../../apple-touch-icon.png',
+    '../../site.webmanifest'
+  ]) {
+    assert.ok(html.includes(`href="${iconHref}"`), `${relPath} missing icon/manifest link ${iconHref}`);
+  }
+  assert.match(html, /<meta name="theme-color" content="#11161F">/);
+  assert.ok(html.includes(`<link rel="canonical" href="${expectedCanonical}">`), `${relPath} canonical mismatch`);
+  assert.match(html, /<meta name="robots" content="index, follow, max-image-preview:large">/);
+  assert.match(html, /<meta property="og:type" content="article">/);
+  assert.match(html, /<meta property="og:site_name" content="Labor Ethics">/);
+  assert.match(html, /<meta property="og:locale" content="en_US">/);
+  assert.ok(html.includes(`<meta property="og:url" content="${expectedCanonical}">`), `${relPath} og:url mismatch`);
+  assert.match(html, /<meta property="og:title" content="[^"]+">/);
+  assert.match(html, /<meta property="og:description" content="[^"]+">/);
+  assert.ok(html.includes(`<meta property="og:image" content="${expectedImage}">`), `${relPath} og:image mismatch`);
+  assert.match(html, /<meta property="og:image:type" content="image\/png">/);
+  assert.match(html, /<meta property="og:image:width" content="1200">/);
+  assert.match(html, /<meta property="og:image:height" content="630">/);
+  assert.match(html, /<meta property="og:image:alt" content="[^"]+">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.match(html, /<meta name="twitter:title" content="[^"]+">/);
+  assert.match(html, /<meta name="twitter:description" content="[^"]+">/);
+  assert.ok(html.includes(`<meta name="twitter:image" content="${expectedImage}">`), `${relPath} twitter:image mismatch`);
+  assert.match(html, /<meta name="twitter:image:alt" content="[^"]+">/);
+
+  const ldMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+  assert.equal(ldMatches.length, 1, `${relPath} must contain exactly 1 JSON-LD script block`);
+  const jsonLd = JSON.parse(ldMatches[0][1]);
+  assert.equal(jsonLd['@context'], 'https://schema.org');
+  assert.ok(Array.isArray(jsonLd['@graph']));
+
+  const org = jsonLd['@graph'].find((n) => n['@type'] === 'Organization');
+  assert.ok(org, `${relPath} JSON-LD missing Organization`);
+  assert.equal(org['@id'], 'https://laborethics.org/#organization');
+  assert.equal(org.name, 'Labor Ethics');
+  assert.equal(org.url, 'https://laborethics.org/');
+  assert.equal(org.logo?.['@type'], 'ImageObject');
+  assert.equal(org.logo?.url, 'https://laborethics.org/icon-512.png');
+  assert.deepEqual(org.sameAs, ['https://github.com/laborethics']);
+
+  const breadcrumbs = jsonLd['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+  assert.ok(breadcrumbs, `${relPath} JSON-LD missing BreadcrumbList`);
+  assert.deepEqual(
+    breadcrumbs.itemListElement.map((e) => [e.position, e.name, e.item]),
+    expectedBreadcrumbs
+  );
+
+  const article = jsonLd['@graph'].find((n) => n['@type'] === 'Article');
+  assert.ok(article, `${relPath} JSON-LD missing Article`);
+  assert.equal(article['@id'], `${expectedCanonical}#article`);
+  assert.equal(article.url, expectedCanonical);
+  assert.equal(article.inLanguage, 'en-US');
+  assert.equal(article.image, expectedImage);
+  assert.equal(article.publisher?.['@id'], 'https://laborethics.org/#organization');
+  assert.ok(typeof article.headline === 'string' && article.headline.length > 0);
+  assert.ok(typeof article.description === 'string' && article.description.length > 0);
+  assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(Array.isArray(article.citation) && article.citation.length >= minCitations);
+  assert.equal(new Set(article.citation).size, article.citation.length, `${relPath} citation URLs must be unique`);
+  assert.ok(article.citation.every((u) => u.startsWith('https://')), `${relPath} citation URLs must use https://`);
+  if (expectedLicense) {
+    assert.equal(article.license, expectedLicense);
+  }
+  if (expectedSpatialCoverage) {
+    assert.deepEqual(article.spatialCoverage, { '@type': 'AdministrativeArea', name: expectedSpatialCoverage });
+  }
+  assert.equal(
+    serializeJsonLd({ text: '</script><x>&' }).includes('</script>'),
+    false,
+    'serializeJsonLd must escape < as \\u003c'
+  );
+  assert.equal(
+    JSON.parse(serializeJsonLd({ text: '</script><x>&' })).text,
+    '</script><x>&'
+  );
+
+  return jsonLd;
+}
+
 /* 1. Verify live repo if snapshot is already committed */
 if (existsSync(join(ROOT, 'scripts', 'campaigns-snapshot.json'))) {
   await test('committed scripts/campaigns-snapshot.json passes offline --check CLI', () => {
@@ -432,6 +527,17 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
     assert.match(nyHtml, /data-fallback-recipient/);
     assert.match(nyHtml, /December 31, 2027/);
     assert.match(nyHtml, /href="\.\.\/\.\.\/drafts\/human-review-first\/"[^>]*data-hub-link="drafts\/human-review-first\/"/);
+    assertSocialSeoAndJsonLd(nyHtml, {
+      relPath: 'public/ny/human-review-first/index.html',
+      expectedCanonical: 'https://laborethics.org/ny/human-review-first/',
+      expectedImage: 'https://laborethics.org/og/ny-human-review-first.png',
+      expectedBreadcrumbs: [
+        [1, 'Home', 'https://laborethics.org/'],
+        [2, 'Human Review First NY', 'https://laborethics.org/ny/human-review-first/']
+      ],
+      expectedSpatialCoverage: 'New York',
+      minCitations: 5
+    });
 
     // Synced hub & drafts blocks + N=1 footer parity
     const hubHtml = readFileSync(join(platformRoot, 'public', 'index.html'), 'utf8');
@@ -457,12 +563,25 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
       const rel = `public/drafts/${slug}/index.html`;
       const dossier = readFileSync(join(platformRoot, rel), 'utf8');
       assert.deepEqual(lintHtmlText(dossier, { relPath: rel }), [], `${rel} must pass the HTML linter`);
-      // One module script and one inert JSON data block; nothing executable is written inline
+      // One module script, one inert JSON data block, and one JSON-LD block; nothing executable is written inline
       const scripts = dossier.match(/<script\b[^>]*>/gi) || [];
       assert.deepEqual(scripts.sort(), [
         '<script type="application/json" id="dossier-data">',
+        '<script type="application/ld+json">',
         '<script type="module" src="../../dossier.js">'
-      ], `${rel} must ship only the dossier module and its data block`);
+      ], `${rel} must ship only the dossier module, its data block, and JSON-LD`);
+      assertSocialSeoAndJsonLd(dossier, {
+        relPath: rel,
+        expectedCanonical: `https://laborethics.org/drafts/${slug}/`,
+        expectedImage: `https://laborethics.org/og/draft-${slug}.png`,
+        expectedBreadcrumbs: [
+          [1, 'Home', 'https://laborethics.org/'],
+          [2, 'Proposals', 'https://laborethics.org/drafts/'],
+          [3, slug === 'human-review-first' ? 'Human Review First' : slug === 'honest-pay-ranges' ? 'Honest Pay Ranges' : 'Ghost Jobs & Auto-Reposted Listings', `https://laborethics.org/drafts/${slug}/`]
+        ],
+        expectedLicense: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        minCitations: 1
+      });
       const dataBlock = /<script type="application\/json" id="dossier-data">([\s\S]*?)<\/script>/.exec(dossier);
       assert.equal(JSON.parse(dataBlock[1]).slug, slug, `${rel} data block must describe its own brief`);
       assert.match(dossier, /<meta name="discussion-provider" content="none">/);
@@ -537,6 +656,17 @@ await test('routingMode "subdomain" flips chapters.json, hub-url, and buildHosti
     const nyHtml = readFileSync(join(platformRoot, 'public', 'ny', 'human-review-first', 'index.html'), 'utf8');
     assert.match(nyHtml, /<meta name="hub-url" content="https:\/\/laborethics\.org\/">/);
     assert.match(nyHtml, /href="https:\/\/laborethics\.org\/drafts\/human-review-first\/"[^>]*data-hub-link="drafts\/human-review-first\/"/);
+    assertSocialSeoAndJsonLd(nyHtml, {
+      relPath: 'public/ny/human-review-first/index.html (subdomain)',
+      expectedCanonical: 'https://ny.laborethics.org/human-review-first/',
+      expectedImage: 'https://laborethics.org/og/ny-human-review-first.png',
+      expectedBreadcrumbs: [
+        [1, 'Home', 'https://laborethics.org/'],
+        [2, 'Human Review First NY', 'https://ny.laborethics.org/human-review-first/']
+      ],
+      expectedSpatialCoverage: 'New York',
+      minCitations: 5
+    });
 
     const hubHtml = readFileSync(join(platformRoot, 'public', 'index.html'), 'utf8');
     assert.match(hubHtml, /href="https:\/\/ny\.laborethics\.org\/human-review-first\/"/);
@@ -964,7 +1094,7 @@ await test('site-wide switch sets the intake mode of every brief page and refuse
       assert.match(html, /<a id="dossier-signal-link" class="btn-primary" href="https:\/\/github\.com\//);
       assert.doesNotMatch(html, /<form\b/, 'the form is built by dossier.js, never compiled into the page');
       const scripts = html.match(/<script\b[^>]*>/gi) || [];
-      assert.equal(scripts.length, 2, `${rel} ships no extra script in firebase mode`);
+      assert.equal(scripts.length, 3, `${rel} ships no extra script in firebase mode`);
     }
     assert.equal((await syncCampaigns({ rootDir: platformRoot, write: false })).ok, true);
     // The petition page is untouched by the brief-page switch
