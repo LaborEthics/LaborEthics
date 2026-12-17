@@ -21,6 +21,8 @@ const {
   validateTokens
 } = await import(pathToFileURL(join(ROOT, 'scripts', 'sync_design_tokens.mjs')).href);
 
+const { applyRegionToHref } = await import(pathToFileURL(join(ROOT, 'public', 'nav.js')).href);
+
 const TOKEN_HOST_FILES = new Set([
   'public/styles.css',
   'public/giscus/placard.css',
@@ -281,6 +283,29 @@ export function lintHtmlText(htmlText, { relPath = 'test.html' } = {}) {
     }
   }
 
+  const idCounts = new Map();
+  const popoverIds = new Set();
+  for (const match of markup.matchAll(/<[a-z0-9-]+\b([^>]*)>/gi)) {
+    const attrs = match[1] || '';
+    const id = (getAttr(attrs, 'id') || '').trim();
+    if (!id) continue;
+    idCounts.set(id, (idCounts.get(id) || 0) + 1);
+    if (/(?:^|\s)popover(?:\s*=|\s|$)/i.test(attrs)) {
+      popoverIds.add(id);
+    }
+  }
+
+  for (const match of markup.matchAll(/\bpopovertarget\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    const targetId = (match[1] ?? match[2] ?? '').trim();
+    if (!targetId) {
+      errors.push(`${relPath}: popovertarget attribute must not be empty.`);
+    } else if (!popoverIds.has(targetId)) {
+      errors.push(`${relPath}: popovertarget="${targetId}" does not match any element with [popover].`);
+    } else if ((idCounts.get(targetId) || 0) !== 1) {
+      errors.push(`${relPath}: popover target id="${targetId}" is duplicated (${idCounts.get(targetId)} elements).`);
+    }
+  }
+
   return errors;
 }
 
@@ -431,6 +456,126 @@ export function checkFooterNavParity(pages) {
   return errors;
 }
 
+function extractPageMasthead(htmlText) {
+  const stripped = htmlText.replace(/<!--[\s\S]*?-->/g, '');
+  const scope = stripped.split(/<main\b/i)[0];
+  const headerMatch = scope.match(/<header\b([^>]*)>([\s\S]*?)<\/header>/i);
+  if (!headerMatch) return null;
+  const headerClasses = classTokens(headerMatch[1] || '');
+  if (!headerClasses.includes('masthead')) return null;
+
+  const body = headerMatch[2];
+  const isPlatform = headerClasses.includes('masthead--platform');
+  const hasRoleTag = /\bmasthead-role\b/.test(body);
+
+  const navMatch = body.match(/<nav\b[^>]*class\s*=\s*["'][^"']*\bmasthead-nav\b[^"']*["'][^>]*>([\s\S]*?)<\/nav>/i);
+  const navHtml = navMatch ? navMatch[1] : '';
+  const topBarHtml = navHtml.split(/<(?:button|div)\b/i)[0];
+  const topLinks = [...topBarHtml.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((m) => ({
+    href: (getAttr(m[1] || '', 'href') || '').trim(),
+    classes: classTokens(m[1] || ''),
+    ariaCurrent: (getAttr(m[1] || '', 'aria-current') || '').trim(),
+    label: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+  }));
+
+  const menuBtnMatch = navHtml.match(/<button\b([^>]*class\s*=\s*["'][^"']*\bmasthead-menu-btn\b[^"']*["'][^>]*)>/i);
+  const menuTarget = menuBtnMatch ? (getAttr(menuBtnMatch[1] || '', 'popovertarget') || '').trim() : '';
+
+  const dirGroups = [];
+  const dirMatch = navHtml.match(/<div\b([^>]*class\s*=\s*["'][^"']*\bsite-directory\b[^"']*["'][^>]*)>([\s\S]*?)<\/div>\s*$/i);
+  const dirAttrs = dirMatch ? (dirMatch[1] || '') : '';
+  const dirId = dirMatch ? (getAttr(dirAttrs, 'id') || '').trim() : '';
+  const dirHasPopover = /(?:^|\s)popover(?:\s*=|\s|$)/i.test(dirAttrs);
+  if (dirMatch) {
+    for (const grpMatch of dirMatch[2].matchAll(/<div\b[^>]*class\s*=\s*["'][^"']*\bsite-directory-group\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)) {
+      const grpHtml = grpMatch[1];
+      const titleMatch = grpHtml.match(/<p\b[^>]*class\s*=\s*["'][^"']*\bsite-directory-group-title\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i);
+      const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
+      const links = [...grpHtml.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => {
+        const inner = m[1];
+        const firstSpan = inner.match(/<span\b[^>]*>([\s\S]*?)<\/span>/i);
+        const raw = firstSpan ? firstSpan[1] : inner;
+        return raw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      });
+      dirGroups.push({ title, links });
+    }
+  }
+
+  return {
+    isPlatform,
+    hasRoleTag,
+    topLinks,
+    menuTarget,
+    dirId,
+    dirHasPopover,
+    dirGroups
+  };
+}
+
+/**
+ * Verify masthead link parity across all platform pages and directory parity across all public pages.
+ */
+export function checkMastheadNavParity(pages) {
+  const errors = [];
+  if (pages.length === 0) return errors;
+
+  let baselinePlatform = null;
+  let baselineDir = null;
+
+  for (const page of pages) {
+    const m = extractPageMasthead(page.html);
+    if (!m) {
+      errors.push(`${page.relPath}: missing <header class="masthead">.`);
+      continue;
+    }
+    if (m.hasRoleTag) {
+      errors.push(`${page.relPath}: <header class="masthead"> must not contain .masthead-role.`);
+    }
+    if (!m.menuTarget || !m.dirHasPopover || m.dirId !== m.menuTarget) {
+      errors.push(`${page.relPath}: masthead must include .masthead-menu-btn linked to .site-directory[popover].`);
+    }
+    if (m.dirGroups.length === 0) {
+      errors.push(`${page.relPath}: missing .site-directory-group lists inside masthead directory.`);
+    } else {
+      const sig = JSON.stringify(m.dirGroups);
+      if (!baselineDir) {
+        baselineDir = { relPath: page.relPath, sig };
+      } else if (sig !== baselineDir.sig) {
+        errors.push(
+          `${page.relPath}: directory popover differs from ${baselineDir.relPath}.\n` +
+          `    expected: ${baselineDir.sig}\n` +
+          `    actual:   ${sig}`
+        );
+      }
+    }
+
+    if (m.isPlatform) {
+      const labels = m.topLinks.map((l) => l.label);
+      const sig = JSON.stringify(labels);
+      if (!baselinePlatform) {
+        baselinePlatform = { relPath: page.relPath, sig };
+      } else if (sig !== baselinePlatform.sig) {
+        errors.push(
+          `${page.relPath}: platform masthead links differ from ${baselinePlatform.relPath}.\n` +
+          `    expected: ${baselinePlatform.sig}\n` +
+          `    actual:   ${sig}`
+        );
+      }
+      for (const link of m.topLinks) {
+        if (!link.classes.includes('masthead-cta') && link.href.startsWith('#')) {
+          errors.push(`${page.relPath}: platform masthead link "${link.label}" must not use an on-page #anchor (${link.href}).`);
+        }
+      }
+      const currentCount = m.topLinks.filter((l) => l.ariaCurrent === 'page').length;
+      if (currentCount > 1) {
+        errors.push(`${page.relPath}: platform masthead has ${currentCount} aria-current="page" links (expected <= 1).`);
+      }
+    }
+  }
+
+  return errors;
+}
+
 function runSuite() {
   let passed = 0;
   const failures = [];
@@ -549,9 +694,13 @@ function runSuite() {
       lintHtmlText(baseHtml('<input type="text" id="orphan">')).length > 0,
       'expected unlabeled input failure'
     );
+    assert.ok(
+      lintHtmlText(baseHtml('<button type="button" popovertarget="missing-pop">Open</button>')).length > 0,
+      'expected unmatched popovertarget failure'
+    );
   });
 
-  test('Group 4: footer navigation labels and columns match across all public/ pages and across all tools/*.html pages', () => {
+  test('Group 4: masthead and footer navigation parity match across all public/ pages (and tools/ footers)', () => {
     const publicHtmlFiles = findFiles(join(ROOT, 'public'), '.html');
     const hubPath = join(ROOT, 'public', 'index.html');
     const orderedPublic = [hubPath, ...publicHtmlFiles.filter((f) => f !== hubPath)];
@@ -559,6 +708,7 @@ function runSuite() {
       relPath: relative(ROOT, file).replace(/\\/g, '/'),
       html: readFileSync(file, 'utf8')
     }));
+    assert.deepEqual(checkMastheadNavParity(publicPages), []);
     assert.deepEqual(checkFooterNavParity(publicPages), []);
 
     const toolHtmlFiles = findFiles(join(ROOT, 'tools'), '.html');
@@ -567,6 +717,44 @@ function runSuite() {
       html: readFileSync(file, 'utf8')
     }));
     assert.deepEqual(checkFooterNavParity(toolPages), []);
+  });
+
+  test('Group 4 refusal: checkMastheadNavParity() catches drifted links, #anchor leaks, and .masthead-role tags', () => {
+    const mkMasthead = ({ links, role = false }) => `
+      <header class="masthead masthead--platform">
+        ${role ? '<span class="masthead-role">Role</span>' : ''}
+        <nav class="masthead-nav">
+          ${links.map(([href, label, cta]) => `<a${cta ? ' class="masthead-cta"' : ''} href="${href}">${label}</a>`).join('')}
+          <button type="button" class="masthead-menu-btn" popovertarget="site-directory">Menu</button>
+          <div id="site-directory" class="site-directory" popover="auto">
+            <div class="site-directory-group"><p class="site-directory-group-title">Act</p><ul class="site-directory-list"><li><a href="./"><span>Home</span></a></li></ul></div>
+          </div>
+        </nav>
+      </header><main><h1>T</h1></main>`;
+    const validA = mkMasthead({ links: [['./drafts/', 'Proposals'], ['./volunteer/', 'Volunteer'], ['./#find', 'Find', true]] });
+    const driftedB = mkMasthead({ links: [['./drafts/', 'Drafts'], ['./volunteer/', 'Volunteer'], ['./#find', 'Find', true]] });
+    const anchorLeak = mkMasthead({ links: [['#top', 'Proposals'], ['./volunteer/', 'Volunteer'], ['./#find', 'Find', true]] });
+    const withRole = mkMasthead({ links: [['./drafts/', 'Proposals'], ['./volunteer/', 'Volunteer'], ['./#find', 'Find', true]], role: true });
+
+    assert.ok(checkMastheadNavParity([{ relPath: 'a.html', html: validA }, { relPath: 'b.html', html: driftedB }]).length > 0);
+    assert.ok(checkMastheadNavParity([{ relPath: 'a.html', html: anchorLeak }]).length > 0);
+    assert.ok(checkMastheadNavParity([{ relPath: 'a.html', html: withRole }]).length > 0);
+  });
+
+  test('Group 4: applyRegionToHref() carries valid ?region=US-XX across hub links and leaves external links untouched', () => {
+    assert.equal(applyRegionToHref('../drafts/', 'US-OH', 'https://laborethics.org/volunteer/'), '../drafts/?region=US-OH');
+    assert.equal(applyRegionToHref('./drafts/honest-pay-ranges/', 'us-ca', 'https://laborethics.org/'), './drafts/honest-pay-ranges/?region=US-CA');
+    assert.equal(applyRegionToHref('../platform/#chapters', 'US-OH', 'https://laborethics.org/volunteer/'), '../platform/?region=US-OH#chapters');
+    assert.equal(applyRegionToHref('../drafts/?region=US-OH', '', 'https://laborethics.org/volunteer/'), '../drafts/');
+    assert.equal(applyRegionToHref('../drafts/?region=US-OH', 'US-999', 'https://laborethics.org/volunteer/'), '../drafts/');
+    assert.equal(applyRegionToHref('#find-your-state', 'US-OH', 'https://laborethics.org/'), '#find-your-state');
+    assert.equal(applyRegionToHref('mailto:privacy@laborethics.org', 'US-OH', 'https://laborethics.org/'), 'mailto:privacy@laborethics.org');
+    assert.equal(applyRegionToHref('https://github.com/laborethics', 'US-OH', 'https://laborethics.org/'), 'https://github.com/laborethics');
+    assert.equal(applyRegionToHref('./ny/human-review-first/', 'US-OH', 'https://laborethics.org/'), './ny/human-review-first/');
+    assert.equal(
+      applyRegionToHref('https://laborethics.org/drafts/', 'US-OH', 'https://ny.laborethics.org/human-review-first/'),
+      'https://laborethics.org/drafts/?region=US-OH'
+    );
   });
 
   test('Group 4 refusal: checkFooterNavParity() catches drifted link labels or column titles', () => {

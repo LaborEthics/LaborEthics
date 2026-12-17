@@ -65,7 +65,7 @@
     },
     {
       "id": "masthead",
-      "name": "Masthead",
+      "name": "Masthead & Site Directory",
       "category": "chrome",
       "status": "stable",
       "cssSection": "Masthead",
@@ -75,18 +75,51 @@
         ".masthead-inner",
         ".masthead-brand",
         ".masthead-nav",
-        ".masthead-cta"
+        ".masthead-cta",
+        ".masthead-menu-btn",
+        ".site-directory",
+        ".site-directory-head",
+        ".site-directory-title",
+        ".site-directory-grid",
+        ".site-directory-group-title",
+        ".site-directory-list",
+        ".site-directory-tag"
       ],
       "specimenId": "specimen-masthead",
-      "summary": "Sticky ink-black top bar pairing the cap-height aligned LE seal mark and condensed wordmark with concise section navigation and a high-contrast primary CTA.",
-      "whenToUse": "Include exactly one <header class=\"masthead\"> per page: use .masthead--platform for the hub, organizer docs, style guide, and local tools, and .masthead--campaign for state campaign pages.",
-      "whenNotToUse": "Do not overload .masthead-nav with dropdown menus, search bars, or more than 4–5 concise top-level links.",
-      "accessibility": "Wrap navigation in <nav aria-label=\"...\">, provide descriptive aria-label on the home link, mark decorative slash separators and SVG icons aria-hidden=\"true\", and preserve yellow :focus-visible rings.",
+      "summary": "Sticky ink-black top bar pairing the cap-height aligned LE seal mark with invariant global navigation (.masthead--platform) or focused campaign section links (.masthead--campaign) plus a native popover site directory.",
+      "whenToUse": "Include exactly one <header class=\"masthead\"> per page: use .masthead--platform for the hub, proposal ledger, brief dossiers, volunteer board, organizer docs, and style guide, and .masthead--campaign for state campaign pages.",
+      "whenNotToUse": "Do not place .masthead-role tags or on-page #anchor links in .masthead--platform (use .context-strip below the masthead instead), and never place h1-h6 headings inside the directory popover.",
+      "accessibility": "Wrap navigation in <nav aria-label=\"...\">, mark the active page with aria-current=\"page\" (or data-active-section=\"true\" on parent sections), place the popover immediately after its popovertarget button, and use <p id=\"...\"> + aria-labelledby inside the directory instead of headings.",
       "variants": [
-        ".masthead--platform (white-outlined .masthead-cta + optional .masthead-role descriptor)",
-        ".masthead--campaign (solid safety-yellow .masthead-cta + BRAND / CAMPAIGN breadcrumb)"
+        ".masthead--platform (invariant Proposals, Volunteer, For Organizers, outlined Find Your State CTA, and Menu directory popover)",
+        ".masthead--campaign (solid safety-yellow .masthead-cta + BRAND / CAMPAIGN breadcrumb + Menu directory popover)"
       ],
-      "html": "<header class=\"masthead masthead--platform\">\n  <div class=\"masthead-inner\">\n    <div class=\"masthead-brand\">\n      <a class=\"masthead-brand-link\" href=\"../\" aria-label=\"Labor Ethics home\">\n        <span class=\"seal-mark\" aria-hidden=\"true\">\n          <img src=\"../logo.svg\" width=\"25\" height=\"25\" alt=\"\" decoding=\"async\">\n        </span>\n        <span class=\"masthead-title\">LABOR ETHICS</span>\n      </a>\n      <span class=\"masthead-role\">Worker Rights</span>\n    </div>\n    <nav class=\"masthead-nav\" aria-label=\"Primary\">\n      <a href=\"#section-one\">Section One</a>\n      <a class=\"masthead-cta\" href=\"#action\">Take Action</a>\n    </nav>\n  </div>\n</header>"
+      "html": "<header class=\"masthead masthead--platform\">\n  <div class=\"masthead-inner\">\n    <div class=\"masthead-brand\">\n      <a class=\"masthead-brand-link\" href=\"../\" aria-label=\"Labor Ethics home\">\n        <span class=\"seal-mark\" aria-hidden=\"true\">\n          <img src=\"../logo.svg\" width=\"25\" height=\"25\" alt=\"\" decoding=\"async\">\n        </span>\n        <span class=\"masthead-title\">LABOR ETHICS</span>\n      </a>\n    </div>\n    <nav class=\"masthead-nav\" aria-label=\"Primary\">\n      <a href=\"../drafts/\" aria-current=\"page\">Proposals</a>\n      <a href=\"../volunteer/\">Volunteer</a>\n      <a href=\"../platform/\">For Organizers</a>\n      <a class=\"masthead-cta\" href=\"../#find-your-state\">Find Your State</a>\n      <button type=\"button\" class=\"masthead-menu-btn\" popovertarget=\"site-directory\" aria-controls=\"site-directory\">\n        <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M2 4h12M2 8h12M2 12h12\"/></svg>\n        <span>Menu</span>\n      </button>\n      <div id=\"site-directory\" class=\"site-directory\" popover=\"auto\" role=\"region\" aria-label=\"Site directory\">\n        <div class=\"site-directory-head\">\n          <p class=\"site-directory-title\">Site Directory</p>\n          <button type=\"button\" class=\"btn-secondary-sm site-directory-close\" popovertarget=\"site-directory\" popovertargetaction=\"hide\">Close</button>\n        </div>\n        <div class=\"site-directory-grid\">\n          <div class=\"site-directory-group\">\n            <p class=\"site-directory-group-title\" id=\"site-directory-g1\">Act in Your State</p>\n            <ul class=\"site-directory-list\" aria-labelledby=\"site-directory-g1\">\n              <li><a href=\"../#find-your-state\"><span>Find Your State</span><span class=\"site-directory-tag\">ZIP lookup</span></a></li>\n            </ul>\n          </div>\n        </div>\n      </div>\n    </nav>\n  </div>\n</header>"
+    },
+    {
+      "id": "context-strip",
+      "name": "Context Strip",
+      "category": "chrome",
+      "status": "stable",
+      "cssSection": "Context Strip (Tier 2 Breadcrumb & Page Jumps)",
+      "classes": [
+        ".context-strip",
+        ".context-strip-inner",
+        ".context-breadcrumb",
+        ".context-breadcrumb-list",
+        ".context-jumps",
+        ".context-jumps-list"
+      ],
+      "specimenId": "specimen-context-strip",
+      "summary": "Non-sticky Tier 2 navigation bar pairing a parent breadcrumb trail with horizontal in-page section jumps on deep pages.",
+      "whenToUse": "Place directly below <header class=\"masthead\"> and above <main> on multi-section or child pages (Brief Dossiers, For Organizers, Style Guide) to separate page jumps from the global masthead.",
+      "whenNotToUse": "Do not make .context-strip sticky on top of the masthead, and omit it on single-screen or focused constituent campaign pages.",
+      "accessibility": "Wrap the breadcrumb in <nav aria-label=\"Breadcrumb\"> using an <ol> with aria-current=\"page\" on the final item, and wrap section jumps in a separate <nav aria-label=\"On this page\">.",
+      "variants": [
+        "Breadcrumb + in-page section links (Brief Dossiers, For Organizers)",
+        "Breadcrumb + section links + modal index trigger (Style Guide)"
+      ],
+      "html": "<div class=\"context-strip\">\n  <div class=\"context-strip-inner\">\n    <nav class=\"context-breadcrumb\" aria-label=\"Breadcrumb\">\n      <ol class=\"context-breadcrumb-list\">\n        <li><a href=\"../\">Specimen Parent</a></li>\n        <li aria-current=\"page\">Specimen Page</li>\n      </ol>\n    </nav>\n    <nav class=\"context-jumps\" aria-label=\"On this page\">\n      <ul class=\"context-jumps-list\">\n        <li><a href=\"#section-one\">Section One</a></li>\n        <li><a href=\"#section-two\">Section Two</a></li>\n      </ul>\n    </nav>\n  </div>\n</div>"
     },
     {
       "id": "site-footer",
@@ -130,6 +163,7 @@
         ".hero-argument-sticky",
         ".proposal-list",
         ".loophole-note",
+        ".campaign-brief-bridge",
         ".petition-panel"
       ],
       "specimenId": "specimen-poster-hero",

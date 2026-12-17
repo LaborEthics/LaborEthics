@@ -112,7 +112,7 @@
             </p>
           </div>
           <div class="sg-title-meta">
-            <p class="sg-title-stats">18 Colors · 22 Components · 28 AA Pairs · 0px Corners</p>
+            <p class="sg-title-stats">18 Colors · 23 Components · 28 AA Pairs · 0px Corners</p>
             <div class="sg-title-links">
               <a href="./tokens.json">tokens.json</a>
               <span aria-hidden="true">·</span>
@@ -699,7 +699,7 @@
       <div class="section-container">
         <div class="section-header-split">
           <h2 id="components-heading">Components &amp; Civic Kit</h2>
-          <p>17 registered components from <code class="inline-code">public/styles.css</code>. All examples use placeholder copy.</p>
+          <p>23 registered components from <code class="inline-code">public/styles.css</code>. All examples use placeholder copy.</p>
         </div>
 
         <div class="sg-workbench-bar" role="region" aria-label="Component category and width controls">
@@ -712,7 +712,7 @@
             <button type="button" class="sg-tab-btn" command="--cat-civic" commandfor="sg-components-stage" aria-pressed="false">Civic Kit</button>
           </div>
           <div class="sg-workbench-widths" role="group" aria-label="Component preview width">
-            <span id="sg-component-count" class="sg-workbench-count" aria-live="polite">17 shown</span>
+            <span id="sg-component-count" class="sg-workbench-count" aria-live="polite">23 shown</span>
             <button type="button" class="sg-width-btn" command="--width-full" commandfor="sg-components-stage" aria-pressed="true">Full</button>
             <button type="button" class="sg-width-btn" command="--width-tablet" commandfor="sg-components-stage" aria-pressed="false">768px</button>
             <button type="button" class="sg-width-btn" command="--width-mobile" commandfor="sg-components-stage" aria-pressed="false">360px</button>
@@ -1005,12 +1005,12 @@
             <article class="sg-specimen" id="specimen-masthead" data-category="layout">
               <div class="sg-specimen-head">
                 <div class="sg-specimen-title-row">
-                  <h3>Masthead</h3>
+                  <h3>Masthead &amp; Site Directory</h3>
                   <a class="sg-anchor-link" href="#specimen-masthead" aria-label="Link to Masthead">#</a>
                 </div>
                 <code class="sg-specimen-id">masthead</code>
               </div>
-              <p class="sg-specimen-desc">Sticky ink-black bar in platform and campaign modes.</p>
+              <p class="sg-specimen-desc">Sticky ink-black bar in platform and campaign modes with native popover directory.</p>
               <div class="sg-specimen-canvas">
                 <div class="sg-masthead-preview">
                   <header class="masthead masthead--platform">
@@ -1022,12 +1022,45 @@
                           </span>
                           <span class="masthead-title">LABOR ETHICS</span>
                         </a>
-                        <span class="masthead-role">Worker Rights</span>
                       </div>
                       <nav class="masthead-nav" aria-label="Specimen platform navigation">
-                        <a href="#specimen-campaign-card">Campaigns</a>
-                        <a href="#layout">Organizers</a>
+                        <a href="#specimen-masthead" aria-current="page">Proposals</a>
+                        <a href="#specimen-coverage-board">Volunteer</a>
+                        <a href="#layout">For Organizers</a>
                         <a class="masthead-cta" href="#specimen-form-field">Find Your State</a>
+                        <button type="button" class="masthead-menu-btn" popovertarget="specimen-directory-platform" aria-controls="specimen-directory-platform">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+                          <span>Menu</span>
+                        </button>
+                        <div id="specimen-directory-platform" class="site-directory" popover="auto" role="region" aria-label="Specimen site directory">
+                          <div class="site-directory-head">
+                            <p class="site-directory-title">Site Directory (Specimen)</p>
+                            <button type="button" class="btn-secondary-sm site-directory-close" popovertarget="specimen-directory-platform" popovertargetaction="hide">Close</button>
+                          </div>
+                          <div class="site-directory-grid">
+                            <div class="site-directory-group">
+                              <p class="site-directory-group-title" id="specimen-directory-platform-g1">Act in Your State</p>
+                              <ul class="site-directory-list" aria-labelledby="specimen-directory-platform-g1">
+                                <li><a href="#specimen-form-field"><span>Find Your State</span><span class="site-directory-tag">ZIP lookup</span></a></li>
+                                <li><a href="#specimen-campaign-card"><span>Specimen State · ST</span><span class="site-directory-tag">Live</span></a></li>
+                              </ul>
+                            </div>
+                            <div class="site-directory-group">
+                              <p class="site-directory-group-title" id="specimen-directory-platform-g2">Proposals</p>
+                              <ul class="site-directory-list" aria-labelledby="specimen-directory-platform-g2">
+                                <li><a href="#specimen-campaign-pipeline" aria-current="page"><span>All Proposals</span></a></li>
+                                <li><a href="#specimen-brief-dossier"><span>Specimen Brief</span><span class="site-directory-tag">Draft</span></a></li>
+                              </ul>
+                            </div>
+                            <div class="site-directory-group">
+                              <p class="site-directory-group-title" id="specimen-directory-platform-g3">Get Involved</p>
+                              <ul class="site-directory-list" aria-labelledby="specimen-directory-platform-g3">
+                                <li><a href="#specimen-coverage-board"><span>Volunteer by State</span></a></li>
+                                <li><a href="#layout"><span>For Organizers</span></a></li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
                       </nav>
                     </div>
                   </header>
@@ -1047,6 +1080,24 @@
                       <nav class="masthead-nav" aria-label="Specimen campaign navigation">
                         <a href="#specimen-statutory-table">Evidence</a>
                         <a class="masthead-cta" href="#specimen-form-field">Sign Petition</a>
+                        <button type="button" class="masthead-menu-btn" popovertarget="specimen-directory-campaign" aria-controls="specimen-directory-campaign">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+                          <span>Menu</span>
+                        </button>
+                        <div id="specimen-directory-campaign" class="site-directory" popover="auto" role="region" aria-label="Specimen campaign site directory">
+                          <div class="site-directory-head">
+                            <p class="site-directory-title">Site Directory (Specimen)</p>
+                            <button type="button" class="btn-secondary-sm site-directory-close" popovertarget="specimen-directory-campaign" popovertargetaction="hide">Close</button>
+                          </div>
+                          <div class="site-directory-grid">
+                            <div class="site-directory-group">
+                              <p class="site-directory-group-title" id="specimen-directory-campaign-g1">Act in Your State</p>
+                              <ul class="site-directory-list" aria-labelledby="specimen-directory-campaign-g1">
+                                <li><a href="#specimen-campaign-card" aria-current="page"><span>Specimen Campaign · ST</span><span class="site-directory-tag">Live</span></a></li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
                       </nav>
                     </div>
                   </header>
@@ -1075,14 +1126,80 @@
         &lt;/span&gt;
         &lt;span class="masthead-title"&gt;LABOR ETHICS&lt;/span&gt;
       &lt;/a&gt;
-      &lt;span class="masthead-role"&gt;Worker Rights&lt;/span&gt;
     &lt;/div&gt;
     &lt;nav class="masthead-nav" aria-label="Primary"&gt;
-      &lt;a href="#section-one"&gt;Section One&lt;/a&gt;
-      &lt;a class="masthead-cta" href="#action"&gt;Take Action&lt;/a&gt;
+      &lt;a href="../drafts/" aria-current="page"&gt;Proposals&lt;/a&gt;
+      &lt;a href="../volunteer/"&gt;Volunteer&lt;/a&gt;
+      &lt;a href="../platform/"&gt;For Organizers&lt;/a&gt;
+      &lt;a class="masthead-cta" href="../#find-your-state"&gt;Find Your State&lt;/a&gt;
+      &lt;button type="button" class="masthead-menu-btn" popovertarget="site-directory" aria-controls="site-directory"&gt;
+        &lt;span&gt;Menu&lt;/span&gt;
+      &lt;/button&gt;
     &lt;/nav&gt;
   &lt;/div&gt;
 &lt;/header&gt;</code></pre>
+                </div>
+              </details>
+            </article>
+
+            <article class="sg-specimen" id="specimen-context-strip" data-category="layout">
+              <div class="sg-specimen-head">
+                <div class="sg-specimen-title-row">
+                  <h3>Context Strip</h3>
+                  <a class="sg-anchor-link" href="#specimen-context-strip" aria-label="Link to Context Strip">#</a>
+                </div>
+                <code class="sg-specimen-id">context-strip</code>
+              </div>
+              <p class="sg-specimen-desc">Non-sticky Tier 2 bar separating parent breadcrumbs and page section jumps from the global masthead.</p>
+              <div class="sg-specimen-canvas">
+                <div class="context-strip">
+                  <div class="context-strip-inner">
+                    <nav class="context-breadcrumb" aria-label="Specimen breadcrumb">
+                      <ol class="context-breadcrumb-list">
+                        <li><a href="#specimen-campaign-pipeline">Specimen Proposals</a></li>
+                        <li aria-current="page">Specimen Brief</li>
+                      </ol>
+                    </nav>
+                    <nav class="context-jumps" aria-label="Specimen on this page">
+                      <ul class="context-jumps-list">
+                        <li><a href="#specimen-brief-dossier">Asks</a></li>
+                        <li><a href="#specimen-state-ribbon">Your State</a></li>
+                        <li><a href="#specimen-evidence-excerpt">Sources</a></li>
+                      </ul>
+                    </nav>
+                  </div>
+                </div>
+              </div>
+              <details class="sg-code-disclosure">
+                <summary>View HTML</summary>
+                <div class="sg-code-body">
+                  <div class="sg-code-toolbar">
+                    <span class="sg-code-label">context-strip · public/styles.css</span>
+                    <span class="sg-copy-wrap">
+                      <button type="button" class="sg-copy-btn" command="--copy" commandfor="code-context-strip" aria-label="Copy Context Strip canonical HTML">
+                        <svg class="sg-icon-copy" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+                        <svg class="sg-icon-check" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+                        <span>Copy HTML</span>
+                      </button>
+                      <span class="sg-copy-tip" role="status"></span>
+                    </span>
+                  </div>
+                  <pre class="sg-code-pre"><code id="code-context-strip">&lt;div class="context-strip"&gt;
+  &lt;div class="context-strip-inner"&gt;
+    &lt;nav class="context-breadcrumb" aria-label="Breadcrumb"&gt;
+      &lt;ol class="context-breadcrumb-list"&gt;
+        &lt;li&gt;&lt;a href="../"&gt;Specimen Parent&lt;/a&gt;&lt;/li&gt;
+        &lt;li aria-current="page"&gt;Specimen Page&lt;/li&gt;
+      &lt;/ol&gt;
+    &lt;/nav&gt;
+    &lt;nav class="context-jumps" aria-label="On this page"&gt;
+      &lt;ul class="context-jumps-list"&gt;
+        &lt;li&gt;&lt;a href="#section-one"&gt;Section One&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#section-two"&gt;Section Two&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
                 </div>
               </details>
             </article>
@@ -2723,9 +2840,10 @@
           </div>
 
           <div class="sg-nav-group">
-            <p class="sg-nav-group-title">Chrome &amp; Layout (6)</p>
+            <p class="sg-nav-group-title">Chrome &amp; Layout (7)</p>
             <ul>
-              <li data-keywords="masthead header navigation chrome"><a href="#specimen-masthead">Masthead</a></li>
+              <li data-keywords="masthead header navigation directory popover chrome"><a href="#specimen-masthead">Masthead &amp; Site Directory</a></li>
+              <li data-keywords="context strip tier 2 breadcrumb jumps on this page chrome"><a href="#specimen-context-strip">Context Strip</a></li>
               <li data-keywords="site footer links chrome"><a href="#specimen-site-footer">Site Footer</a></li>
               <li data-keywords="poster hero split proposal list loophole"><a href="#specimen-poster-hero">Poster Hero</a></li>
               <li data-keywords="campaign card hub list"><a href="#specimen-campaign-card">Campaign Card</a></li>

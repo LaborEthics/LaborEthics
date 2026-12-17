@@ -36,7 +36,7 @@ const { checkChapterRegistry } = await import(
 const { checkCoverageAgainstChapters, checkCoveragePack, formatHubCoverageLine } = await import(
   pathToFileURL(join(ROOT, 'public', 'coverage.js')).href
 );
-const { checkFooterNavParity, lintHtmlText } = await import(
+const { checkFooterNavParity, checkMastheadNavParity, lintHtmlText } = await import(
   pathToFileURL(join(ROOT, 'tests', 'test_design_system.mjs')).href
 );
 const { validateFirebasePageRules } = await import(
@@ -431,6 +431,7 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
     assert.match(nyHtml, /<!-- copy:fork/);
     assert.match(nyHtml, /data-fallback-recipient/);
     assert.match(nyHtml, /December 31, 2027/);
+    assert.match(nyHtml, /href="\.\.\/\.\.\/drafts\/human-review-first\/"[^>]*data-hub-link="drafts\/human-review-first\/"/);
 
     // Synced hub & drafts blocks + N=1 footer parity
     const hubHtml = readFileSync(join(platformRoot, 'public', 'index.html'), 'utf8');
@@ -447,6 +448,7 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
     assert.match(draftsHtml, /data-campaign-slug="ghost-jobs" data-campaign-stage="scoping"/);
 
     const pages = collectPublicHtmlPages(platformRoot);
+    assert.deepEqual(checkMastheadNavParity(pages), []);
     assert.deepEqual(checkFooterNavParity(pages), []);
     assert.ok(hubHtml.includes('Human Review First · NY'));
 
@@ -534,6 +536,7 @@ await test('routingMode "subdomain" flips chapters.json, hub-url, and buildHosti
 
     const nyHtml = readFileSync(join(platformRoot, 'public', 'ny', 'human-review-first', 'index.html'), 'utf8');
     assert.match(nyHtml, /<meta name="hub-url" content="https:\/\/laborethics\.org\/">/);
+    assert.match(nyHtml, /href="https:\/\/laborethics\.org\/drafts\/human-review-first\/"[^>]*data-hub-link="drafts\/human-review-first\/"/);
 
     const hubHtml = readFileSync(join(platformRoot, 'public', 'index.html'), 'utf8');
     assert.match(hubHtml, /href="https:\/\/ny\.laborethics\.org\/human-review-first\/"/);
@@ -626,8 +629,9 @@ await test('second live chapter (OH firebase) generates isolated chapter rules a
       rootFirestoreRules: readFileSync(join(platformRoot, 'firebase', 'firestore.rules'), 'utf8')
     });
 
-    // Global footer graduated to "State Coverage" across ALL pages
+    // Global masthead & footer graduated to "State Coverage" across ALL pages
     const pages = collectPublicHtmlPages(platformRoot);
+    assert.deepEqual(checkMastheadNavParity(pages), []);
     assert.deepEqual(checkFooterNavParity(pages), []);
     for (const p of pages) {
       assert.ok(p.html.includes('State Coverage'), `${p.relPath} should graduate footer to State Coverage`);

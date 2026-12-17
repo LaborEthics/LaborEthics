@@ -76,6 +76,7 @@ As of December 2026, only Phase 1 of `CHAPTERS.md` is built: the NY campaign sti
 │   ├── giscus/
 │   │   └── placard.css                       # Custom giscus theme synced to tokens.json (CORS-allowed only for giscus.app when enabled)
 │   ├── state-ribbon.js                       # Pure-DOM state picker shared by drafts.js and dossier.js (ribbon, legend, select, ?region=)
+│   ├── nav.js                                # Progressive-enhancement ?region=US-XX link carry-through and directory popover dismiss
 │   ├── receipt-checks.js                     # Pure ESM: shared checks for primary-source receipts (links, contacts, markup, ellipsis)
 │   ├── drafts/
 │   │   ├── index.html                        # Drafts & proposals ledger (/drafts/)

@@ -735,6 +735,10 @@ a:hover {
   flex-wrap: wrap;
 }
 
+.context-breadcrumb {
+  min-width: 0;
+}
+
 .context-breadcrumb-list {
   list-style: none;
   margin: 0;
