@@ -1,0 +1,29 @@
+# Labor Ethics
+
+> Labor Ethics gathers workers' and job seekers' concerns, organizes sourced proposals for state law, and helps residents contact their own state lawmakers. It proposes changes and asks lawmakers to introduce new bills; it does not write legislation.
+
+Labor Ethics publishes open-source campaign software (`MIT`) and public-domain policy research packs (`CC0-1.0`). State chapters run on hosted `<state>.laborethics.org` pages with zero server management, and independent groups can fork the platform under their own name.
+
+- [Labor Ethics Home](https://laborethics.org/): Visitor hub with active state campaigns and a 5-digit ZIP state lookup.
+
+## Live Campaigns
+
+- [Human Review First · NY](https://laborethics.org/ny/human-review-first/): Active New York campaign asking lawmakers to ban mandatory pre-application AI and one-way video interviews, require human shortlisting before video interviews, and void AI-training rights over applicant recordings.
+
+## Research Briefs & Open Questions
+
+- [Drafts & Proposals Ledger](https://laborethics.org/drafts/): Synced ledger of ready, draft, and early scoping proposals with a U.S. state eligibility filter.
+- [Human Review First Brief](https://laborethics.org/drafts/human-review-first/): Sourced pre-hire video interview standard ready for state launch (`CC0-1.0`).
+- [Honest Pay Ranges Brief](https://laborethics.org/drafts/honest-pay-ranges/): Draft proposal asking lawmakers to require real upon-hire base pay ranges, curb overly wide spreads, and separate cash pay from equity and bonuses.
+- [Ghost Jobs & Auto-Reposted Listings Brief](https://laborethics.org/drafts/ghost-jobs/): Early statutory research into indefinite or auto-reposted listings without active hiring, tracking New York S8877 / A6292A and open scoping questions.
+
+## Volunteering & Organizer Platform
+
+- [Volunteer & State Coverage](https://laborethics.org/volunteer/): Join a 1 to 3 person state chapter team and inspect current U.S. state coverage.
+- [For Organizers](https://laborethics.org/platform/): Overview of zero-hosting state chapters, companion repositories, and independent forks.
+- [Style Guide](https://laborethics.org/style-guide/): Design tokens, component registry, and live UI workbench for Labor Ethics.
+
+## GitHub & Licenses
+
+- [Labor Ethics Platform Repository](https://github.com/laborethics/LaborEthics): Website engine, state legislative ZIP packs, and verification suites (`MIT`).
+- [Labor Ethics Campaigns Repository](https://github.com/laborethics/campaigns): Public-domain policy proposals, primary-source receipts, and state law checks (`CC0-1.0`).
