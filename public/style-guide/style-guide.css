@@ -1222,7 +1222,7 @@ dialog.sg-index-dialog::backdrop {
   .masthead .masthead-sep,
   .masthead .masthead-sub,
   .masthead .masthead-role,
-  .masthead-nav a:not(.masthead-cta) {
+  .masthead-nav > a:not(.masthead-cta) {
     display: none;
   }
 
@@ -1231,7 +1231,7 @@ dialog.sg-index-dialog::backdrop {
     flex-wrap: nowrap;
   }
 
-  .masthead-nav .masthead-cta {
+  .masthead-nav > .masthead-cta {
     padding: 0.35rem 0.65rem;
     font-size: var(--text-xs);
     white-space: nowrap;

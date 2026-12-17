@@ -510,31 +510,31 @@ a:hover {
   flex-wrap: wrap;
 }
 
-.masthead-nav a {
+.masthead-nav > a {
   color: var(--paper-white);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
 }
 
-.masthead-nav a:not(.masthead-cta) {
+.masthead-nav > a:not(.masthead-cta) {
   padding-block: 0.25rem;
   border-block-end: 3px solid transparent;
 }
 
-.masthead-nav a:hover {
+.masthead-nav > a:hover {
   color: var(--notice-yellow);
   text-decoration: underline;
 }
 
-.masthead-nav a:not(.masthead-cta)[aria-current="page"],
-.masthead-nav a:not(.masthead-cta)[data-active-section="true"] {
+.masthead-nav > a:not(.masthead-cta)[aria-current="page"],
+.masthead-nav > a:not(.masthead-cta)[data-active-section="true"] {
   color: var(--notice-yellow);
   border-block-end-color: var(--notice-yellow);
   text-decoration: none;
 }
 
-.masthead-nav .masthead-cta {
+.masthead-nav > .masthead-cta {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height-sm);
@@ -545,7 +545,7 @@ a:hover {
   border: var(--border-thin) solid var(--notice-yellow);
 }
 
-.masthead-nav .masthead-cta:hover {
+.masthead-nav > .masthead-cta:hover {
   background-color: var(--paper-white);
   border-color: var(--paper-white);
   color: var(--ink-black);
@@ -553,13 +553,13 @@ a:hover {
 }
 
 /* Platform hub / docs / tools mode: distinct white-outlined CTA vs solid yellow campaign action */
-.masthead--platform .masthead-nav .masthead-cta {
+.masthead--platform .masthead-nav > .masthead-cta {
   background-color: transparent;
   color: var(--paper-white);
   border: var(--border-control-w) solid var(--paper-white);
 }
 
-.masthead--platform .masthead-nav .masthead-cta:hover {
+.masthead--platform .masthead-nav > .masthead-cta:hover {
   background-color: var(--notice-yellow);
   border-color: var(--notice-yellow);
   color: var(--ink-black);
@@ -611,6 +611,10 @@ a:hover {
 
 .site-directory::backdrop {
   background-color: var(--scrim-dark);
+}
+
+.site-directory :focus-visible {
+  outline-color: var(--civic-blue);
 }
 
 .site-directory-head {
@@ -4771,7 +4775,7 @@ dialog.confirm-dialog p {
   .masthead .masthead-sep,
   .masthead .masthead-sub,
   .masthead .masthead-role,
-  .masthead-nav a:not(.masthead-cta) {
+  .masthead-nav > a:not(.masthead-cta) {
     display: none;
   }
 
@@ -4780,7 +4784,7 @@ dialog.confirm-dialog p {
     flex-wrap: nowrap;
   }
 
-  .masthead-nav .masthead-cta {
+  .masthead-nav > .masthead-cta {
     padding: 0.35rem 0.65rem;
     font-size: var(--text-xs);
     white-space: nowrap;
