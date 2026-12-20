@@ -166,77 +166,133 @@ function stepAround(lines, index) {
   return lines.slice(start, end);
 }
 
-/* The shell script of every "run:" step, one-line or block, with the line number it starts on. */
-function runScripts(text) {
+/* The shell script of every "run:" step (one-line, block scalar with optional indicator/comment,
+   or plain multi-line scalar), plus the set of 0-based line indices belonging to script bodies. */
+function parseRunScripts(text) {
   const lines = text.split('\n');
   const scripts = [];
+  const bodyLines = new Set();
   lines.forEach((line, index) => {
     const run = /^(\s*(?:- )?)run:\s*(.*)$/.exec(line);
     if (!run) return;
-    if (!/^[|>][+-]?\s*$/.test(run[2])) {
-      scripts.push([index + 1, run[2]]);
+    const keyIndent = line.indexOf('run:');
+    const rhs = run[2];
+    const isBlock = /^[|>](?:\d[+-]?|[+-]?\d)?(?:\s+#.*|\s*)$/.test(rhs);
+    const isEmpty = rhs.trim() === '' || /^#/.test(rhs);
+    if (!isBlock && !isEmpty) {
+      scripts.push([index + 1, rhs]);
       return;
     }
     const body = [];
     for (let j = index + 1; j < lines.length; j += 1) {
-      if (lines[j].trim() !== '' && indentOf(lines[j]) <= run[1].length) break;
+      if (lines[j].trim() !== '' && indentOf(lines[j]) <= keyIndent) break;
       body.push(lines[j]);
+      bodyLines.add(j);
     }
     scripts.push([index + 1, body.join('\n')]);
   });
-  return scripts;
+  return { scripts, bodyLines };
 }
 
 /* Each job under "jobs:", as [id, its lines]. */
 function jobBlocks(text) {
   const lines = text.split('\n');
   const jobs = [];
-  for (let i = lines.findIndex((line) => /^jobs:\s*$/.test(line)) + 1; i > 0 && i < lines.length; i += 1) {
+  for (let i = lines.findIndex((line) => /^jobs:\s*(?:#.*)?$/.test(line)) + 1; i > 0 && i < lines.length; i += 1) {
     if (isBlankOrComment(lines[i])) continue;
     if (indentOf(lines[i]) === 0) break;
-    const id = /^ {2}([A-Za-z_][\w-]*):\s*$/.exec(lines[i]);
+    const id = /^ {2}([A-Za-z_][\w-]*):\s*(?:#.*)?$/.exec(lines[i]);
     if (id) jobs.push([id[1], []]);
     else if (jobs.length) jobs.at(-1)[1].push(lines[i]);
   }
   return jobs;
 }
 
+function findUnpinnedActions(text) {
+  const found = [];
+  const { bodyLines } = parseRunScripts(text);
+  text.split('\n').forEach((line, index) => {
+    if (bodyLines.has(index) || isBlankOrComment(line)) return;
+    if (/[{,]\s*uses\s*:/.test(line)) {
+      found.push(`${index + 1}  flow-style uses: mapping is not allowed`);
+      return;
+    }
+    const uses = /^\s*(?:- )?uses:\s*(\S+)\s*(.*)$/.exec(line);
+    if (!uses || uses[1].startsWith('./')) return;
+    const pinned = /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(uses[1]) && /^#\s*v\d/.test(uses[2]);
+    if (!pinned) found.push(`${index + 1}  ${uses[1]}`);
+  });
+  return found;
+}
+
+function findPermissionIssues(text) {
+  const issues = [];
+  const { bodyLines } = parseRunScripts(text);
+  if (!/^permissions:\s*\{\}\s*(?:#.*)?$/m.test(text)) issues.push('add "permissions: {}" at the top level');
+  const jobs = jobBlocks(text);
+  if (jobs.length === 0) issues.push('no job could be read under "jobs:"');
+  for (const [id, lines] of jobs) {
+    if (!lines.some((line) => /^ {4}timeout-minutes:\s*\d+\s*(?:#.*)?$/.test(line))) {
+      issues.push(`job "${id}" needs timeout-minutes`);
+    }
+    if (!lines.some((line) => /^ {4}permissions:/.test(line))) {
+      issues.push(`job "${id}" needs explicit read-only permissions`);
+    }
+  }
+  text.split('\n').forEach((line, index) => {
+    if (bodyLines.has(index) || isBlankOrComment(line)) return;
+    const uncommented = line.replace(/#.*$/, '');
+    if (/\bwrite-all\b/.test(uncommented) || /:\s*write\b/.test(uncommented)) {
+      issues.push(`line ${index + 1} grants write permission`);
+    }
+    if (/\bsecrets\./.test(uncommented)) {
+      issues.push(`line ${index + 1} references secrets.`);
+    }
+  });
+  return issues;
+}
+
+function findUnsafeTriggers(text) {
+  const found = [];
+  const { bodyLines } = parseRunScripts(text);
+  text.split('\n').forEach((line, index) => {
+    if (bodyLines.has(index) || isBlankOrComment(line)) return;
+    const uncommented = line.replace(/#.*$/, '');
+    if (/\b(pull_request_target|workflow_run)\b/.test(uncommented)) found.push(index + 1);
+  });
+  return found;
+}
+
+function findRunInjections(text) {
+  const found = [];
+  for (const [line, script] of parseRunScripts(text).scripts) {
+    if (script.includes('${{')) found.push(line);
+  }
+  return found;
+}
+
 test('every action is pinned to a full commit hash, with its version in a comment', () => {
   const found = [];
   for (const [rel, text] of workflows) {
-    text.split('\n').forEach((line, index) => {
-      const uses = /^\s*(?:- )?uses:\s*(\S+)\s*(.*)$/.exec(line);
-      if (!uses || uses[1].startsWith('./')) return;
-      const pinned = /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(uses[1]) && /^#\s*v\d/.test(uses[2]);
-      if (!pinned) found.push(`  ${rel}:${index + 1}  ${uses[1]}`);
-    });
+    for (const hit of findUnpinnedActions(text)) found.push(`  ${rel}:${hit}`);
   }
   none(found, 'Write "uses: owner/action@<40-character commit hash> # v1.2.3". A tag such as @v4 can be moved to different code:');
 });
 
-test('every workflow starts with no permissions, and every job has a time limit', () => {
+test('every workflow starts with no permissions, keeps jobs read-only with no secrets, and sets time limits', () => {
   const found = [];
   for (const [rel, text] of workflows) {
-    if (!/^permissions:\s*\{\}\s*$/m.test(text)) found.push(`  ${rel}: add "permissions: {}" at the top level`);
-    const jobs = jobBlocks(text);
-    if (jobs.length === 0) found.push(`  ${rel}: no job could be read under "jobs:"`);
-    for (const [id, lines] of jobs) {
-      if (!lines.some((line) => /^ {4}timeout-minutes:\s*\d+\s*$/.test(line))) {
-        found.push(`  ${rel}: job "${id}" needs timeout-minutes`);
-      }
-    }
+    for (const hit of findPermissionIssues(text)) found.push(`  ${rel}: ${hit}`);
   }
-  none(found, 'Grant each job only what it needs under its own "permissions:", and cap how long it may run:');
+  none(found, 'Grant each job only read permissions under its own "permissions:", keep workflows secret-free, and cap how long they may run:');
 });
 
-test('no workflow runs on pull_request_target', () => {
-  // That trigger hands a write token and the repository's secrets to a run started by a stranger's
-  // pull request. Nothing in this repository needs it: "pull_request" runs the same checks read-only.
+test('no workflow runs on pull_request_target or workflow_run', () => {
+  // Those triggers hand a write token and the repository's secrets to a run started by a stranger's
+  // pull request. Nothing in this repository needs them: "pull_request" runs the same checks read-only.
   const found = [];
   for (const [rel, text] of workflows) {
-    text.split('\n').forEach((line, index) => {
-      if (!isBlankOrComment(line) && /\bpull_request_target\b/.test(line)) found.push(`  ${rel}:${index + 1}`);
-    });
+    for (const line of findUnsafeTriggers(text)) found.push(`  ${rel}:${line}`);
   }
   none(found, 'Use "pull_request" instead:');
 });
@@ -245,9 +301,11 @@ test('every checkout drops its token afterwards', () => {
   const found = [];
   for (const [rel, text] of workflows) {
     const lines = text.split('\n');
+    const { bodyLines } = parseRunScripts(text);
     lines.forEach((line, index) => {
+      if (bodyLines.has(index) || isBlankOrComment(line)) return;
       if (!/^\s*(?:- )?uses:\s*actions\/checkout@/.test(line)) return;
-      if (!stepAround(lines, index).some((l) => /^\s*persist-credentials:\s*false\s*$/.test(l))) {
+      if (!stepAround(lines, index).some((l) => /^\s*persist-credentials:\s*false\s*(?:#.*)?$/.test(l))) {
         found.push(`  ${rel}:${index + 1}`);
       }
     });
@@ -260,11 +318,21 @@ test('no ${{ }} expression is written inside a run: script', () => {
   // branch name can become a command. Put the value in "env:" and read "$NAME" in the script.
   const found = [];
   for (const [rel, text] of workflows) {
-    for (const [line, script] of runScripts(text)) {
-      if (script.includes('${{')) found.push(`  ${rel}:${line}`);
-    }
+    for (const line of findRunInjections(text)) found.push(`  ${rel}:${line}`);
   }
   none(found, 'Move the expression to the step\'s "env:" and use the environment variable in the script:');
+});
+
+test('workflow security checks catch common YAML bypasses', () => {
+  assert.ok(findRunInjections('steps:\n  - run: | # comment\n      echo ${{ github.head_ref }}\n').length === 1);
+  assert.ok(findRunInjections('steps:\n  - run: |2\n        echo ${{ github.event.pull_request.title }}\n').length === 1);
+  assert.ok(findRunInjections('steps:\n  - run:\n      echo ${{ github.head_ref }}\n').length === 1);
+  assert.ok(findUnpinnedActions('steps:\n  - { name: x, uses: actions/checkout@v4 }\n').length === 1);
+  assert.ok(findUnsafeTriggers('on:\n  workflow_run:\n    workflows: [Verify]\n').length === 1);
+  const badPerm = 'permissions: {}\njobs:\n  j:\n    timeout-minutes: 5\n    permissions:\n      contents: write\n';
+  assert.ok(findPermissionIssues(badPerm).some((msg) => msg.includes('write permission')));
+  const withSecret = 'permissions: {}\njobs:\n  j:\n    timeout-minutes: 5\n    permissions:\n      contents: read\n    steps:\n      - env:\n          T: ${{ secrets.GITHUB_TOKEN }}\n';
+  assert.ok(findPermissionIssues(withSecret).some((msg) => msg.includes('secrets.')));
 });
 
 if (failures.length) {

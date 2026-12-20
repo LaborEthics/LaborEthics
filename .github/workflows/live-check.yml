@@ -9,6 +9,8 @@ on:
     branches: [main]
     paths:
       - "public/**"
+      - "tools/**"
+      - "firebase.json"
       - "scripts/check_live_site.mjs"
       - "scripts/build_hosting_config.mjs"
       - "scripts/brief-discussions.json"

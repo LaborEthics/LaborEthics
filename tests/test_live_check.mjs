@@ -51,6 +51,7 @@ function pretendHost({ discussionProvider, change = () => null, serveRepositoryR
     const rel = path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1);
     const headers = new Headers([...expectedHeadersForPath(path, { discussionProvider })]);
     for (const dir of serveRepositoryRoot ? ['public', '.'] : ['public']) {
+      if (dir === 'public' && (rel === '_headers' || rel === 'firebase.json')) continue;
       const file = join(ROOT, dir, rel);
       if (existsSync(file) && statSync(file).isFile()) {
         return new Response(readFileSync(file), { status: 200, headers });
@@ -97,7 +98,7 @@ await test('the published file list covers public/ and leaves out the host confi
 await test('the private path list holds every organizer tool and nothing that public/ ships', () => {
   const paths = privatePaths();
   for (const path of ['/tools/', '/tools/index.html', '/tools/manage-submissions.html', '/tools/manage-signals.mjs',
-    '/.git/config', '/firebase/firestore.rules', '/firebase.json']) {
+    '/.git/config', '/_headers', '/firebase/firestore.rules', '/firebase.json']) {
     assert.ok(paths.includes(path), `missing ${path}`);
   }
   const published = new Set(publishedFiles().map(urlPathForFile));
@@ -254,6 +255,52 @@ await test('a server error on a private path is not taken for "not found"', asyn
     change: (path) => path === '/.git/config' ? new Response('error', { status: 500 }) : null
   });
   onlyGroup(result, 'private', 1);
+});
+
+await test('/_headers is verified to return not found even though public/_headers exists', async () => {
+  const result = await run({
+    discussionProvider: 'none',
+    change: (path) => path === '/_headers' ? new Response('/*\n  X-Frame-Options: DENY\n', { status: 200 }) : null
+  });
+  onlyGroup(result, 'private', 1);
+  assert.match(result.failures.private[0], /^\/_headers\s+answered 200, expected "not found"$/);
+});
+
+await test('a mid-body timeout or reset is reported, not thrown', async () => {
+  const bodyError = () => ({
+    status: 200,
+    headers: new Headers(),
+    arrayBuffer: async () => { throw Object.assign(new TypeError('terminated'), { cause: { code: 'ECONNRESET' } }); }
+  });
+  const result = await run({
+    discussionProvider: 'none',
+    change: (path) => (path === '/robots.txt' || path === '/_headers') ? bodyError() : null
+  });
+  assert.equal(result.failures.content.length, 1);
+  assert.equal(result.failures.headers.length, 0);
+  assert.equal(result.failures.private.length, 1);
+  assert.match(result.failures.content[0], /\/robots\.txt\s+request failed \(ECONNRESET\)/);
+  assert.match(result.failures.private[0], /\/_headers\s+request failed \(ECONNRESET\)/);
+});
+
+await test('an unexpected or stale CORS header is reported', async () => {
+  const staleGiscusCors = await run({
+    discussionProvider: 'none',
+    change: (path) => path === '/giscus/placard.css'
+      ? faithful(path, 'none', (h) => h.set('access-control-allow-origin', 'https://giscus.app'))
+      : null
+  });
+  onlyGroup(staleGiscusCors, 'headers', 1);
+  assert.match(staleGiscusCors.failures.headers[0], /^\/giscus\/placard\.css\s+unexpected access-control-allow-origin \(https:\/\/giscus\.app\)$/);
+
+  const homeCors = await run({
+    discussionProvider: 'giscus',
+    change: (path) => path === '/'
+      ? faithful(path, 'giscus', (h) => h.set('access-control-allow-origin', '*'))
+      : null
+  });
+  onlyGroup(homeCors, 'headers', 1);
+  assert.match(homeCors.failures.headers[0], /^\/\s+unexpected access-control-allow-origin \(\*\)$/);
 });
 
 if (failures.length) {

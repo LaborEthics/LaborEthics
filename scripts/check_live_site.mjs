@@ -39,6 +39,7 @@ const PRIVATE_SENTINELS = [
   'AGENTS.md',
   'README.md',
   'firebase.json',
+  '_headers',
   'firebase/firestore.rules',
   'firebase/storage.rules',
   'scripts/set_admin_claim.mjs',
@@ -81,7 +82,7 @@ export function privatePaths(root = ROOT) {
   const toolsDir = join(root, 'tools');
   const tools = existsSync(toolsDir) ? walk(toolsDir, 'tools') : [];
   return [...new Set([...PRIVATE_SENTINELS, ...tools])]
-    .filter((rel) => !existsSync(join(root, 'public', rel)))
+    .filter((rel) => NOT_PUBLISHED.has(rel) || !existsSync(join(root, 'public', rel)))
     .map((rel) => encodeURI(`/${rel}`))
     .sort();
 }
@@ -126,11 +127,13 @@ async function inBatches(items, size, fn) {
 
 async function get(fetchImpl, url) {
   try {
-    return await fetchImpl(url, {
+    const res = await fetchImpl(url, {
       redirect: 'manual',
       headers: { 'cache-control': 'no-cache' },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
+    const body = Buffer.from(await res.arrayBuffer());
+    return { status: res.status, headers: res.headers, body };
   } catch (err) {
     return { failed: err?.cause?.code || err?.name || String(err) };
   }
@@ -152,21 +155,27 @@ export async function checkSite({ baseUrl, root = ROOT, fetchImpl = fetch, discu
       failures.content.push(`${path}  request failed (${res.failed})`);
       return;
     }
-    const body = Buffer.from(await res.arrayBuffer());
     if (res.status !== 200) {
       const where = res.headers.get('location');
       failures.content.push(`${path}  answered ${res.status}${where ? ` -> ${where}` : ''}, expected 200`);
       return;
     }
-    if (sha256(body) !== sha256(readFileSync(join(root, 'public', rel)))) {
+    if (sha256(res.body) !== sha256(readFileSync(join(root, 'public', rel)))) {
       failures.content.push(`${path}  is not the same as public/${rel}`);
     }
-    for (const [name, expected] of expectedHeadersForPath(path, headerOptions)) {
+    const expected = expectedHeadersForPath(path, headerOptions);
+    for (const [name, expectedValue] of expected) {
       const got = res.headers.get(name);
       if (got === null) {
         failures.headers.push(`${path}  ${name} is missing`);
-      } else if (normalizeHeader(got) !== normalizeHeader(expected)) {
-        failures.headers.push(`${path}  ${name} is wrong\n          sent:     ${got}\n          expected: ${expected}`);
+      } else if (normalizeHeader(got) !== normalizeHeader(expectedValue)) {
+        failures.headers.push(`${path}  ${name} is wrong\n          sent:     ${got}\n          expected: ${expectedValue}`);
+      }
+    }
+    if (!expected.has('access-control-allow-origin')) {
+      const cors = res.headers.get('access-control-allow-origin');
+      if (cors !== null) {
+        failures.headers.push(`${path}  unexpected access-control-allow-origin (${cors})`);
       }
     }
   });
@@ -177,7 +186,6 @@ export async function checkSite({ baseUrl, root = ROOT, fetchImpl = fetch, discu
       failures.private.push(`${path}  request failed (${res.failed})`);
       return;
     }
-    await res.arrayBuffer();
     if (res.status < 400 || res.status > 499) {
       failures.private.push(`${path}  answered ${res.status}, expected "not found"`);
     }
@@ -242,9 +250,17 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (;;) {
     result = await checkSite({ baseUrl });
     const differences = countFailures(result);
-    if (differences === 0 || Date.now() + RETRY_PAUSE_MS > deadline) break;
-    console.log(`${differences} difference(s) so far. The host may still be publishing; checking again in ${RETRY_PAUSE_MS / 1000} seconds.`);
-    await new Promise((done) => setTimeout(done, RETRY_PAUSE_MS));
+    if (differences === 0) break;
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) break;
+    const pauseMs = Math.min(RETRY_PAUSE_MS, remainingMs);
+    const { content, headers, private: served } = result.failures;
+    const sample = [...content, ...headers, ...served]
+      .slice(0, 3)
+      .map((line) => line.split('\n')[0].trim())
+      .join('; ');
+    console.log(`${differences} difference(s) so far (${content.length} content, ${headers.length} headers, ${served.length} private: ${sample}). Checking again in ${Math.ceil(pauseMs / 1000)} seconds.`);
+    await new Promise((done) => setTimeout(done, pauseMs));
   }
 
   console.log(formatReport(result, baseUrl).join('\n'));
