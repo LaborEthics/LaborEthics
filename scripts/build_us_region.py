@@ -87,7 +87,7 @@ def party_abbrev(party: str) -> str:
 def normalize_district(raw: str) -> str:
     """District ids as people write them: no padding zeros, so Census "007" and "07A" become "7" and "7A"."""
     value = (raw or "").strip()
-    return value.lstrip("0") if value[:1].isdigit() else value
+    return (value.lstrip("0") or "0") if value[:1].isdigit() else value
 
 
 def district_sort_key(district: str) -> tuple:

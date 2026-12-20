@@ -23,11 +23,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = resolve(SCRIPT_DIR, '..');
 
+const chaptersSource = readFileSync(join(DEFAULT_ROOT, 'public', 'chapters.js'), 'utf8');
+const { TRUSTED_HUB_DOMAIN } = await import(
+  `data:text/javascript;base64,${Buffer.from(chaptersSource).toString('base64')}`
+);
+
 export const CANONICAL_CAMPAIGNS_REPO_URL = 'https://github.com/laborethics/campaigns';
-export const CANONICAL_HUB_URL = 'https://laborethics.org/';
+export const CANONICAL_HUB_URL = `https://${TRUSTED_HUB_DOMAIN}/`;
 export const ROUTING_MODES = ['path', 'subdomain'];
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const STATE_DIR_RE = /^[a-z]{2}$/;
+const NON_STATE_PUBLIC_DIRS = new Set(['og', 'js']);
+const isStateDir = (name) => STATE_DIR_RE.test(name) && !NON_STATE_PUBLIC_DIRS.has(name);
+const isStateCampaignHtmlPath = (relFromRoot) => {
+  const match = relFromRoot.match(/^public\/([^/]+)\/[^/]+\/index\.html$/);
+  return Boolean(match && isStateDir(match[1]));
+};
 const STATE_FILE_RE = /^([a-z]{2}-[a-z0-9]{1,3})\.json$/;
 const STAGE_ORDER = { ready: 0, draft: 1, scoping: 2 };
 const SYNC_ACTIVE_START = '<!-- sync:active-campaigns:start -->';
@@ -432,7 +444,7 @@ function loadFromSnapshot(rootDir, validators) {
 function resolveCampaignUrls(slug, overlay, regionPack, routingMode, subdomainRegions) {
   const st = overlay.region.slice(3).toLowerCase();
   const isSubdomain = routingMode === 'subdomain' || subdomainRegions.includes(overlay.region);
-  const url = isSubdomain ? `https://${st}.laborethics.org/${slug}/` : `/${st}/${slug}/`;
+  const url = isSubdomain ? `https://${st}.${TRUSTED_HUB_DOMAIN}/${slug}/` : `/${st}/${slug}/`;
   const hubMeta = isSubdomain ? CANONICAL_HUB_URL : '../../';
   const title = overlay.page?.shortTitle || `${overlay._campaignTitle} · ${regionPack.region.abbr}`;
   return { st, isSubdomain, url, hubMeta, title };
@@ -3069,6 +3081,8 @@ export async function syncCampaigns({
     if (compiledCampaignRelPaths.has(relFromRoot)) continue;
     // Generated dossiers (current or stale) are never patched in place.
     if (/^public\/drafts\/[^/]+\/index\.html$/.test(relFromRoot)) continue;
+    // Generated state campaign pages (current or stale) are never patched in place.
+    if (isStateCampaignHtmlPath(relFromRoot)) continue;
     const currentRelPath = relFromRoot.slice('public/'.length);
     const depth = currentRelPath.split('/').length - 1;
     const relPrefix = depth === 0 ? './' : '../'.repeat(depth);
@@ -3114,6 +3128,20 @@ export async function syncCampaigns({
       if (!entry.isDirectory()) continue;
       const rel = `public/drafts/${entry.name}/index.html`;
       if (existsSync(join(absRoot, rel)) && !compiledDossierRelPaths.has(rel)) staleFiles.push(rel);
+    }
+  }
+  // Detect stale compiled state campaign pages in public/<st>/<slug>/index.html
+  if (existsSync(publicDir)) {
+    for (const stateEntry of readdirSync(publicDir, { withFileTypes: true })) {
+      if (!stateEntry.isDirectory() || !isStateDir(stateEntry.name)) continue;
+      const stateDir = join(publicDir, stateEntry.name);
+      for (const slugEntry of readdirSync(stateDir, { withFileTypes: true })) {
+        if (!slugEntry.isDirectory()) continue;
+        const rel = `public/${stateEntry.name}/${slugEntry.name}/index.html`;
+        if (existsSync(join(absRoot, rel)) && !compiledCampaignRelPaths.has(rel)) {
+          staleFiles.push(rel);
+        }
+      }
     }
   }
 

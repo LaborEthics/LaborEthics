@@ -44,10 +44,18 @@ def fetch_bytes(url: str) -> bytes:
 
 def parse_dbf(data: bytes) -> list[dict[str, str]]:
     """Minimal pure-stdlib dBASE III/IV (.dbf) reader sufficient for Census TIGER tables."""
+    if len(data) < 32:
+        raise ValueError(f"Truncated DBF header ({len(data)} bytes)")
     num_records, header_len, record_len = struct.unpack_from("<IHH", data, 4)
+    if header_len < 32 or header_len > len(data):
+        raise ValueError(f"Invalid DBF header length {header_len} for {len(data)}-byte file")
+    if record_len == 0 and num_records > 0:
+        raise ValueError("Invalid DBF record length 0 with non-zero record count")
     fields = []
     pos = 32
     while pos < header_len and data[pos] != 0x0D:
+        if pos + 32 > header_len or pos + 32 > len(data):
+            raise ValueError(f"Truncated DBF field descriptor at offset {pos}")
         name = data[pos:pos + 11].split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
         length = data[pos + 16]
         fields.append((name, length))
@@ -57,7 +65,9 @@ def parse_dbf(data: bytes) -> list[dict[str, str]]:
     offset = header_len
     for _ in range(num_records):
         if offset + record_len > len(data):
-            break
+            raise ValueError(
+                f"Truncated DBF record at offset {offset} (expected {record_len} bytes, have {len(data) - offset})"
+            )
         rec = data[offset:offset + record_len]
         offset += record_len
         if rec[0:1] == b"*":  # deleted record
@@ -65,6 +75,8 @@ def parse_dbf(data: bytes) -> list[dict[str, str]]:
         cursor = 1
         row = {}
         for name, length in fields:
+            if cursor + length > len(rec):
+                raise ValueError(f"DBF field {name!r} extends past record length {len(rec)}")
             raw = rec[cursor:cursor + length]
             cursor += length
             row[name] = raw.decode("utf-8", errors="replace").strip()
@@ -74,28 +86,44 @@ def parse_dbf(data: bytes) -> list[dict[str, str]]:
 
 def parse_shp_polygons(data: bytes) -> list[list[list[tuple[float, float]]]]:
     """Minimal pure-stdlib ESRI Shapefile (.shp) reader for Polygon records (shape type 5)."""
+    if len(data) < 100:
+        raise ValueError(f"Truncated SHP header ({len(data)} bytes)")
     polygons = []
     pos = 100  # standard 100-byte file header
     total = len(data)
-    while pos + 8 <= total:
+    while pos < total:
+        if pos + 8 > total:
+            raise ValueError(f"Truncated SHP record header at offset {pos}")
         _rec_num, content_words = struct.unpack_from(">II", data, pos)
         pos += 8
         content_bytes = content_words * 2
         end = pos + content_bytes
-        if end > total:
-            break
+        if content_bytes < 4 or end > total:
+            raise ValueError(f"Truncated SHP record body at offset {pos} ({content_bytes} bytes)")
         shape_type = struct.unpack_from("<I", data, pos)[0]
         if shape_type == 0:
             polygons.append([])
         elif shape_type == 5:
+            if content_bytes < 44:
+                raise ValueError(f"Truncated SHP polygon header at offset {pos} ({content_bytes} bytes)")
             num_parts, num_points = struct.unpack_from("<II", data, pos + 36)
+            parts_end = pos + 44 + 4 * num_parts
+            pts_end = parts_end + 16 * num_points
+            if pts_end > end:
+                raise ValueError(
+                    f"SHP polygon data exceeds record boundary at offset {pos} "
+                    f"(parts={num_parts}, points={num_points}, record={content_bytes} bytes)"
+                )
             parts = struct.unpack_from(f"<{num_parts}I", data, pos + 44)
-            pts_offset = pos + 44 + 4 * num_parts
-            raw_pts = struct.unpack_from(f"<{num_points * 2}d", data, pts_offset)
+            raw_pts = struct.unpack_from(f"<{num_points * 2}d", data, parts_end)
             points = [(raw_pts[i], raw_pts[i + 1]) for i in range(0, len(raw_pts), 2)]
             rings = []
             for idx, start in enumerate(parts):
                 stop = parts[idx + 1] if idx + 1 < num_parts else num_points
+                if start > stop or stop > num_points:
+                    raise ValueError(
+                        f"Invalid SHP polygon part range [{start}, {stop}) for {num_points} points"
+                    )
                 ring = points[start:stop]
                 if len(ring) >= 4:
                     rings.append(ring)
@@ -209,8 +237,13 @@ def load_chamber_bounds(layer: str, fips: str) -> dict[str, dict]:
     raw_zip = fetch_bytes(url)
     with zipfile.ZipFile(io.BytesIO(raw_zip)) as zf:
         names = zf.namelist()
-        shp_name = next(n for n in names if n.lower().endswith(".shp"))
-        dbf_name = next(n for n in names if n.lower().endswith(".dbf"))
+        shp_name = next((n for n in names if n.lower().endswith(".shp")), None)
+        dbf_name = next((n for n in names if n.lower().endswith(".dbf")), None)
+        if not shp_name or not dbf_name:
+            missing = [ext for ext, found in ((".shp", shp_name), (".dbf", dbf_name)) if not found]
+            raise FileNotFoundError(
+                f"{layer}: ZIP archive {url} is missing required file(s): {', '.join(missing)}"
+            )
         rows = parse_dbf(zf.read(dbf_name))
         polygons = parse_shp_polygons(zf.read(shp_name))
 

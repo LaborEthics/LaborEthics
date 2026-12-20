@@ -642,6 +642,32 @@ await test('sync --from --write compiles pure packs, catalog, chapters, NY HTML,
     assert.ok(staleWrite.removed.includes('public/drafts/retired-brief/index.html'));
     assert.equal(existsSync(join(platformRoot, 'public', 'drafts', 'retired-brief', 'index.html')), false);
 
+    // A compiled state campaign page left behind in public/<st>/<slug>/index.html is reported stale
+    // and removed on --write (never patched in place), without flagging non-state 2-letter folders like public/og/.
+    mkdirSync(join(platformRoot, 'public', 'ny', 'retired-campaign'), { recursive: true });
+    writeFileSync(join(platformRoot, 'public', 'ny', 'retired-campaign', 'index.html'), '<!DOCTYPE html>\n');
+    mkdirSync(join(platformRoot, 'public', 'ca', 'old-campaign'), { recursive: true });
+    writeFileSync(join(platformRoot, 'public', 'ca', 'old-campaign', 'index.html'), '<!DOCTYPE html>\n');
+    mkdirSync(join(platformRoot, 'public', 'og', 'preview'), { recursive: true });
+    writeFileSync(
+      join(platformRoot, 'public', 'og', 'preview', 'index.html'),
+      '<!DOCTYPE html><html><body><footer class="site-footer"><nav class="footer-groups"></nav></footer></body></html>\n'
+    );
+    const staleCampaignCheck = await syncCampaigns({ rootDir: platformRoot, write: false });
+    assert.equal(staleCampaignCheck.ok, false);
+    assert.ok(staleCampaignCheck.drifted.includes('public/ny/retired-campaign/index.html (stale)'));
+    assert.ok(staleCampaignCheck.drifted.includes('public/ca/old-campaign/index.html (stale)'));
+    assert.ok(!staleCampaignCheck.drifted.includes('public/ny/retired-campaign/index.html'));
+    assert.ok(!staleCampaignCheck.drifted.includes('public/ca/old-campaign/index.html'));
+    assert.ok(!staleCampaignCheck.drifted.includes('public/og/preview/index.html (stale)'));
+    const staleCampaignWrite = await syncCampaigns({ rootDir: platformRoot, fromDir: campaignsRepo, write: true });
+    assert.ok(staleCampaignWrite.removed.includes('public/ny/retired-campaign/index.html'));
+    assert.ok(staleCampaignWrite.removed.includes('public/ca/old-campaign/index.html'));
+    assert.equal(existsSync(join(platformRoot, 'public', 'ny', 'retired-campaign', 'index.html')), false);
+    assert.equal(existsSync(join(platformRoot, 'public', 'ca', 'old-campaign', 'index.html')), false);
+    assert.equal(existsSync(join(platformRoot, 'public', 'og', 'preview', 'index.html')), true);
+    rmSync(join(platformRoot, 'public', 'og', 'preview'), { recursive: true, force: true });
+
     // Tampering is detected by offline --check
     writeFileSync(join(platformRoot, 'public', 'catalog.json'), '{"tampered":true}\n');
     const tampered = await syncCampaigns({ rootDir: platformRoot, write: false });

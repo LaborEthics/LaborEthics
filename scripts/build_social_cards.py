@@ -559,6 +559,7 @@ def main() -> int:
     check_only = args.check
     catalog_items = load_catalog()
     specs = build_card_specs(catalog_items)
+    expected_filenames = {spec.filename for spec in specs}
 
     if not check_only:
         OG_DIR.mkdir(parents=True, exist_ok=True)
@@ -584,6 +585,17 @@ def main() -> int:
         else:
             out_path.write_bytes(png_bytes)
             print(f"WROTE   {rel} ({len(png_bytes):,} bytes)")
+
+    if OG_DIR.is_dir():
+        for existing_path in sorted(OG_DIR.glob("*.png")):
+            if existing_path.name in expected_filenames:
+                continue
+            rel = existing_path.relative_to(ROOT)
+            if check_only:
+                mismatches.append(f"STALE   {rel}")
+            else:
+                existing_path.unlink()
+                print(f"REMOVED {rel}")
 
     if mismatches:
         for msg in mismatches:

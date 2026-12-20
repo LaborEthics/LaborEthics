@@ -58,14 +58,23 @@ export const DRAFTS_GISCUS_CSP = BASELINE_CSP.replace(
 const BRIEF_DISCUSSIONS_PATH = join(ROOT, 'scripts', 'brief-discussions.json');
 
 export function readConfiguredDiscussionProvider() {
-  if (!existsSync(BRIEF_DISCUSSIONS_PATH)) return 'none';
+  let text;
   try {
-    const raw = JSON.parse(readFileSync(BRIEF_DISCUSSIONS_PATH, 'utf8'));
-    if (raw?.provider === 'giscus') return 'giscus';
-  } catch {
-    // Fall back to strict CSP if the switch is unreadable; sync_campaigns checks schema separately.
+    text = readFileSync(BRIEF_DISCUSSIONS_PATH, 'utf8');
+  } catch (err) {
+    if (err?.code === 'ENOENT') return 'none';
+    throw new Error(`Unable to read scripts/brief-discussions.json: ${err.message}`);
   }
-  return 'none';
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch (err) {
+    throw new Error(`Invalid JSON in scripts/brief-discussions.json: ${err.message}`);
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('scripts/brief-discussions.json must be a JSON object.');
+  }
+  return raw.provider === 'giscus' ? 'giscus' : 'none';
 }
 
 const HEADERS = [
