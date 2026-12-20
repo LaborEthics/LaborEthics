@@ -33,13 +33,21 @@ const page = read('tools', 'manage-signals.html');
 
 let passed = 0;
 const failures = [];
+const pendingTests = [];
 function test(name, fn) {
-  try {
-    fn();
-    passed += 1;
-  } catch (err) {
+  const fail = (err) => {
     failures.push(name);
     console.error(`FAIL: ${name}\n  ${String(err.message).split('\n').join('\n  ')}`);
+  };
+  try {
+    const out = fn();
+    if (out && typeof out.then === 'function') {
+      pendingTests.push(out.then(() => { passed += 1; }, fail));
+    } else {
+      passed += 1;
+    }
+  } catch (err) {
+    fail(err);
   }
 }
 
@@ -480,7 +488,7 @@ test('single-key shortcuts are off until switched on and ignore modifiers and he
 
 test('Promote needs the strip step and the reviewer\'s confirmation', () => {
   assert.match(code, /Boolean\(signal\.stripped\) && signal\.confirmed === true/);
-  assert.match(code, /els\.promoteBtn\.disabled = !canPromote\(signal\);/);
+  assert.match(code, /els\.promoteBtn\.disabled = sending \|\| !canPromote\(signal\);/);
   assert.match(code, /if \(action === 'promote' && !canPromote\(signal\)\)/);
   assert.match(code, /signal\.confirmed = false;/);
 });
@@ -541,6 +549,57 @@ test('the desk file name is on the ignore list and in the hygiene check', () => 
   assert.match(read('tests', 'test_repo_hygiene.mjs'), /draft-signals-desk-/);
   assert.match(desk.exportFileName(), /^draft-signals-desk-\d{4}-\d{2}-\d{2}\.json$/);
 });
+
+test('delete coordinator serializes in-flight deletes and cancels stale post-delete mutations on sign-out', async () => {
+  assert.equal(typeof desk.createDeleteCoordinator, 'function');
+  const queue = desk.createDeleteCoordinator();
+  let resolveDelete;
+  const events = [];
+  const mutState = { promoted: 0 };
+
+  const first = queue.run(async (isStale) => {
+    events.push('delete:start');
+    await new Promise((resolve) => { resolveDelete = resolve; });
+    events.push('delete:resolved');
+    if (isStale()) return;
+    mutState.promoted += 1;
+    events.push('state:mutated');
+  });
+
+  // Wait for first task to begin running
+  await Promise.resolve();
+  assert.ok(queue.inFlight);
+
+  let flushedAfterDelete = false;
+  let followUpRan = false;
+  const flushing = queue.flush(async () => {
+    flushedAfterDelete = events.includes('delete:resolved');
+    followUpRan = true;
+  });
+
+  assert.equal(followUpRan, false, 'flush must await in-flight delete before continuing');
+  queue.invalidate(); // simulates clearSignals() on sign-out or project switch
+  resolveDelete();
+  await Promise.all([first, flushing]);
+
+  assert.equal(flushedAfterDelete, true);
+  assert.equal(followUpRan, true);
+  assert.equal(mutState.promoted, 0, 'stale delete completion must not mutate desk state after sign-out');
+  assert.equal(queue.inFlight, null);
+});
+
+test('sendPending disables action buttons while sending and clearSignals invalidates session generation', () => {
+  assert.match(code, /function clearSignals\(\) \{[^}]*deleteQueue\.invalidate\(\);/);
+  assert.match(code, /const sending = Boolean\(state\.pending\?\.sending\);/);
+  assert.match(code, /els\.promoteBtn\.disabled = sending \|\| !canPromote\(signal\);/);
+  assert.match(code, /els\.holdBtn\.disabled = sending \|\|/);
+  assert.match(code, /els\.deleteBtn\.disabled = sending \|\|/);
+  assert.match(code, /async function fetchSignals\(\{ more = false \} = \{\}\) \{[\s\S]*?const gen = deleteQueue\.gen;[\s\S]*?await flushPending\(\);[\s\S]*?if \(deleteQueue\.gen !== gen \|\| !isAdmin\(\)\) return;/);
+  assert.match(code, /if \(state\.firebase\) clearSignals\(\);/);
+  assert.match(code, /p: \(\) => !els\.promoteBtn\.disabled && scheduleDelete\(current\(\), 'promote'\)/);
+});
+
+await Promise.all(pendingTests);
 
 if (failures.length) {
   console.error(`\n${failures.length} signal desk test(s) FAILED:\n  - ${failures.join('\n  - ')}`);

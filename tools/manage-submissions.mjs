@@ -21,7 +21,7 @@ const state = {
   rawRecords: [],
   normalizedRecords: [],
   summary: null,
-  erasurePlan: { matchedRecords: [], docIdsToDelete: [], screenshotPathsToDelete: [] },
+  erasurePlan: { matchedRecords: [], docIdsToDelete: [], screenshotPathsToDelete: [], prefixCollision: false, collisionDocIds: [] },
   firebase: null, // { app, auth, db, storage, fns, user, isAdmin }
   canvas: {
     bitmap: null,
@@ -222,8 +222,8 @@ function recomputeAll() {
 
   state.normalizedRecords = state.rawRecords
     .map(normalizeSubmission)
-    .filter((rec) => (!regionCode || !rec.region || rec.region === regionCode)
-      && (!campaign || !rec.campaign || rec.campaign === campaign));
+    .filter((rec) => (!regionCode || rec.region === regionCode)
+      && (!campaign || rec.campaign === campaign));
 
   state.summary = summarizeSubmissions(state.rawRecords, {
     region: state.region,
@@ -443,8 +443,49 @@ function updateRedactorButtons() {
   els.downloadRedactedBtn.disabled = !hasImage;
 }
 
+function resetRedactionCanvas() {
+  state.canvas.bitmap?.close?.();
+  state.canvas.bitmap = null;
+  state.canvas.boxes = [];
+  state.canvas.dragStart = null;
+  state.canvas.dragCurrent = null;
+  state.canvas.fileLabel = 'redacted-evidence';
+  els.redactionCanvas.width = 640;
+  els.redactionCanvas.height = 240;
+  redrawCanvas();
+  updateRedactorButtons();
+  els.redactStatus.textContent = '';
+}
+
+function clearSubmissionData() {
+  state.rawRecords = [];
+  state.normalizedRecords = [];
+  state.summary = null;
+  state.erasurePlan = {
+    matchedRecords: [],
+    docIdsToDelete: [],
+    screenshotPathsToDelete: [],
+    prefixCollision: false,
+    collisionDocIds: []
+  };
+  els.offlineStatus.textContent = '';
+  els.exportStatus.textContent = '';
+  els.eraseCodeInput.value = '';
+  els.eraseNameInput.value = '';
+  els.erasePostalInput.value = '';
+  els.eraseStatus.textContent = '';
+  els.erasureResults.replaceChildren();
+  if (els.confirmErasureDialog.open) els.confirmErasureDialog.close();
+  resetRedactionCanvas();
+  renderRollup();
+  renderScreenshotPicker();
+  renderExportPreview();
+  updateErasureDeleteButton();
+}
+
 async function loadBlobIntoRedactor(blob, label) {
   const bitmap = await createImageBitmap(blob);
+  state.canvas.bitmap?.close?.();
   state.canvas.bitmap = bitmap;
   state.canvas.boxes = [];
   state.canvas.dragStart = null;
@@ -460,11 +501,15 @@ async function loadBlobIntoRedactor(blob, label) {
 function canvasPointFromPointer(event) {
   const canvas = els.redactionCanvas;
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / Math.max(1, rect.width);
-  const scaleY = canvas.height / Math.max(1, rect.height);
+  const borderLeft = canvas.clientLeft || 0;
+  const borderTop = canvas.clientTop || 0;
+  const innerWidth = Math.max(1, canvas.clientWidth || (rect.width - borderLeft * 2));
+  const innerHeight = Math.max(1, canvas.clientHeight || (rect.height - borderTop * 2));
+  const scaleX = canvas.width / innerWidth;
+  const scaleY = canvas.height / innerHeight;
   return {
-    x: Math.max(0, Math.min(canvas.width, (event.clientX - rect.left) * scaleX)),
-    y: Math.max(0, Math.min(canvas.height, (event.clientY - rect.top) * scaleY))
+    x: Math.max(0, Math.min(canvas.width, (event.clientX - rect.left - borderLeft) * scaleX)),
+    y: Math.max(0, Math.min(canvas.height, (event.clientY - rect.top - borderTop) * scaleY))
   };
 }
 
@@ -633,6 +678,10 @@ async function connectFirebase() {
     connectStorageEmulator(storage, '127.0.0.1', 9199);
   }
 
+  if (state.firebase && state.firebase.projectId !== config.projectId) {
+    clearSubmissionData();
+  }
+
   state.firebase = {
     app,
     auth,
@@ -649,15 +698,22 @@ async function connectFirebase() {
 
   onAuthStateChanged(auth, async (user) => {
     if (!state.firebase || state.firebase.auth !== auth) return;
+    const prevUid = state.firebase.user?.uid || '';
     state.firebase.user = user;
     if (!user) {
       state.firebase.isAdmin = false;
       els.signoutBtn.hidden = true;
       els.fetchFirebaseBtn.disabled = true;
-      renderScreenshotPicker();
-      updateErasureDeleteButton();
+      if (prevUid) clearSubmissionData();
+      else {
+        renderScreenshotPicker();
+        updateErasureDeleteButton();
+      }
       setAuthStatus('', el('span', {}, `Connected to project "${config.projectId}". Sign in with an organizer account.`));
       return;
+    }
+    if (prevUid && prevUid !== user.uid) {
+      clearSubmissionData();
     }
 
     els.signoutBtn.hidden = false;
@@ -785,6 +841,17 @@ function updateErasureDeleteButton() {
   els.eraseDeleteBtn.disabled = !(hasMatches && liveReady);
 }
 
+function renderErasureResults(plan) {
+  els.erasureResults.replaceChildren(...plan.matchedRecords.map((rec) => {
+    const roleTag = rec.isSignature ? 'Primary signature' : `Follow-up screenshot of ${rec.followUpOf}`;
+    return el('li', { class: 'erasure-item' },
+      el('strong', {}, `#${rec.confirmationCode || 'LOCAL'} · ${rec.signerName || '(no name)'} · ${rec.postalCode || '(no postal)'} · ${roleTag}`),
+      el('span', { class: 'erasure-meta' }, `Doc ID: ${rec.id || '(local)'} · Created: ${rec.createdAtIso || '(unknown)'}`),
+      el('span', { class: 'erasure-meta' }, `Screenshot: ${rec.screenshotPath || 'None'}`)
+    );
+  }));
+}
+
 function runErasureSearch() {
   const plan = findErasureMatches(state.rawRecords, {
     confirmationCode: els.eraseCodeInput.value,
@@ -800,24 +867,21 @@ function runErasureSearch() {
     return;
   }
 
-  els.eraseStatus.textContent = `Found ${plan.matchedRecords.length} record(s) and ${plan.screenshotPathsToDelete.length} Storage screenshot(s).`;
-  els.erasureResults.replaceChildren(...plan.matchedRecords.map((rec) => {
-    const roleTag = rec.isSignature ? 'Primary signature' : `Follow-up screenshot of ${rec.followUpOf}`;
-    return el('li', { class: 'erasure-item' },
-      el('strong', {}, `#${rec.confirmationCode || 'LOCAL'} · ${rec.signerName || '(no name)'} · ${rec.postalCode || '(no postal)'} · ${roleTag}`),
-      el('span', { class: 'erasure-meta' }, `Doc ID: ${rec.id || '(local)'} · Created: ${rec.createdAtIso || '(unknown)'}`),
-      el('span', { class: 'erasure-meta' }, `Screenshot: ${rec.screenshotPath || 'None'}`)
-    );
-  }));
+  const collisionNote = plan.prefixCollision
+    ? ` WARNING: Multiple distinct submissions share this code prefix (${plan.collisionDocIds.join(', ')}). Enter the full 8-character code or add Name + Postal Code before deleting.`
+    : '';
+  els.eraseStatus.textContent = `Found ${plan.matchedRecords.length} record(s) and ${plan.screenshotPathsToDelete.length} Storage screenshot(s).${collisionNote}`;
+  renderErasureResults(plan);
   updateErasureDeleteButton();
 }
 
 els.eraseSearchBtn.addEventListener('click', runErasureSearch);
 
 els.eraseDeleteBtn.addEventListener('click', () => {
-  const { docIdsToDelete, screenshotPathsToDelete } = state.erasurePlan;
+  const { docIdsToDelete, screenshotPathsToDelete, prefixCollision } = state.erasurePlan;
   if (!docIdsToDelete.length || !state.firebase?.isAdmin) return;
-  els.erasureDialogSummary.textContent = `Permanently delete ${docIdsToDelete.length} Firestore submission document(s) and ${screenshotPathsToDelete.length} Storage screenshot(s) from project "${state.firebase.projectId}"?`;
+  const warning = prefixCollision ? ' WARNING: Multiple distinct submissions share this confirmation-code prefix — confirm every listed record before proceeding.' : '';
+  els.erasureDialogSummary.textContent = `Permanently delete ${docIdsToDelete.length} Firestore submission document(s) and ${screenshotPathsToDelete.length} Storage screenshot(s) from project "${state.firebase.projectId}"?${warning}`;
   els.confirmErasureDialog.showModal();
 });
 
@@ -826,32 +890,89 @@ els.confirmErasureDialog.addEventListener('close', async () => {
   if (!state.firebase?.isAdmin) return;
 
   const { db, storage, fns } = state.firebase;
-  const { docIdsToDelete, screenshotPathsToDelete } = state.erasurePlan;
+  const { matchedRecords, docIdsToDelete, screenshotPathsToDelete } = state.erasurePlan;
   els.eraseStatus.textContent = 'Deleting matched Storage object(s) and Firestore document(s)…';
 
-  try {
-    for (const path of screenshotPathsToDelete) {
-      try {
-        await fns.deleteObject(fns.ref(storage, path));
-      } catch (err) {
-        if (err?.code !== 'storage/object-not-found') throw err;
+  const deletedShots = new Set();
+  const failedShots = [];
+  for (const path of screenshotPathsToDelete) {
+    try {
+      await fns.deleteObject(fns.ref(storage, path));
+      deletedShots.add(path);
+    } catch (err) {
+      if (err?.code === 'storage/object-not-found') {
+        deletedShots.add(path);
+      } else {
+        failedShots.push({ path, error: err?.message || String(err) });
       }
     }
-
-    for (const docId of docIdsToDelete) {
-      await fns.deleteDoc(fns.doc(db, 'submissions', docId));
-    }
-
-    const deletedSet = new Set(docIdsToDelete);
-    state.rawRecords = state.rawRecords.filter((rec) => !deletedSet.has(String(rec?.id ?? '').trim()));
-    state.erasurePlan = { matchedRecords: [], docIdsToDelete: [], screenshotPathsToDelete: [] };
-    els.erasureResults.replaceChildren();
-    recomputeAll();
-    updateErasureDeleteButton();
-    els.eraseStatus.textContent = `Deleted ${docIdsToDelete.length} Firestore document(s) and ${screenshotPathsToDelete.length} Storage file(s).`;
-  } catch (err) {
-    els.eraseStatus.textContent = `Deletion failed: ${err.message}`;
   }
+
+  const deletedDocs = new Set();
+  const failedDocs = [];
+  const skippedDocs = [];
+  for (const docId of docIdsToDelete) {
+    const linkedShots = matchedRecords
+      .filter((rec) => rec.id === docId && rec.screenshotPath)
+      .map((rec) => rec.screenshotPath);
+    if (linkedShots.some((p) => !deletedShots.has(p))) {
+      skippedDocs.push(docId);
+      continue;
+    }
+    try {
+      await fns.deleteDoc(fns.doc(db, 'submissions', docId));
+      deletedDocs.add(docId);
+    } catch (err) {
+      failedDocs.push({ docId, error: err?.message || String(err) });
+    }
+  }
+
+  state.rawRecords = state.rawRecords.filter((rec) => !deletedDocs.has(String(rec?.id ?? '').trim()));
+
+  const regionCode = state.region?.code || '';
+  const campaign = els.campaignSlugInput.value.trim();
+  state.normalizedRecords = state.rawRecords
+    .map(normalizeSubmission)
+    .filter((rec) => (!regionCode || rec.region === regionCode)
+      && (!campaign || rec.campaign === campaign));
+  state.summary = summarizeSubmissions(state.rawRecords, {
+    region: state.region,
+    regionCode,
+    campaign,
+    companyLabels: state.companyLabels
+  });
+
+  const remainingDocs = docIdsToDelete.filter((id) => !deletedDocs.has(id));
+  const remainingShots = screenshotPathsToDelete.filter((p) => !deletedShots.has(p));
+  const remainingRecords = matchedRecords
+    .filter((rec) => !deletedDocs.has(rec.id))
+    .map((rec) => (rec.screenshotPath && deletedShots.has(rec.screenshotPath) ? { ...rec, screenshotPath: '' } : rec));
+  const remainingPrimaryIds = [...new Set(remainingRecords.map((rec) => rec.followUpOf || rec.id).filter(Boolean))];
+  const prefixCollision = remainingPrimaryIds.length > 1;
+  state.erasurePlan = {
+    matchedRecords: remainingRecords,
+    docIdsToDelete: remainingDocs,
+    screenshotPathsToDelete: remainingShots,
+    prefixCollision,
+    collisionDocIds: prefixCollision ? remainingDocs : []
+  };
+
+  renderRollup();
+  renderScreenshotPicker();
+  renderExportPreview();
+  renderErasureResults(state.erasurePlan);
+  updateErasureDeleteButton();
+
+  if (failedShots.length === 0 && failedDocs.length === 0 && skippedDocs.length === 0) {
+    els.eraseStatus.textContent = `Deleted ${deletedDocs.size} Firestore document(s) and ${deletedShots.size} Storage file(s).`;
+    return;
+  }
+
+  const firstError = failedShots[0]?.error || failedDocs[0]?.error || 'unknown error';
+  const skippedNote = skippedDocs.length
+    ? ` Skipped ${skippedDocs.length} doc(s) whose Storage screenshot deletion failed.`
+    : '';
+  els.eraseStatus.textContent = `Partial deletion: deleted ${deletedDocs.size} of ${docIdsToDelete.length} Firestore document(s) (${remainingDocs.length} remaining) and ${deletedShots.size} of ${screenshotPathsToDelete.length} Storage file(s) (${remainingShots.length} remaining).${skippedNote} First error: ${firstError}`;
 });
 
 /* Initial Boot */

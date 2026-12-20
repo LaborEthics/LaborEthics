@@ -85,9 +85,24 @@ function el(tag, attrs = {}, ...children) {
 }
 
 function recordCreatedMs(raw) {
-  if (!raw) return null;
-  if (typeof raw?.toDate === 'function') return raw.toDate().getTime();
-  if (typeof raw?.seconds === 'number') return raw.seconds * 1000;
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw?.toDate === 'function') {
+    const ms = raw.toDate().getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof raw === 'object') {
+    const secs = typeof raw.seconds === 'number'
+      ? raw.seconds
+      : (typeof raw._seconds === 'number' ? raw._seconds : null);
+    if (secs !== null) {
+      const nanos = typeof raw.nanoseconds === 'number'
+        ? raw.nanoseconds
+        : (typeof raw._nanoseconds === 'number' ? raw._nanoseconds : 0);
+      return secs * 1000 + Math.floor(nanos / 1e6);
+    }
+    return null;
+  }
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
   if (typeof raw === 'string') {
     const parsed = Date.parse(raw);
     return Number.isFinite(parsed) ? parsed : null;
@@ -96,7 +111,7 @@ function recordCreatedMs(raw) {
 }
 
 function recordAgeDays(v, nowMs = Date.now()) {
-  const createdMs = recordCreatedMs(v?.createdAt || v?.createdAtIso);
+  const createdMs = recordCreatedMs(v?.createdAt ?? v?.createdAtIso);
   if (createdMs === null) return null;
   return Math.max(0, Math.floor((nowMs - createdMs) / MS_PER_DAY));
 }
@@ -233,7 +248,7 @@ function renderVolunteerTable() {
     if (v.role === 'state_lead') leadApplicants += 1;
     if (v.region && openSet.has(v.region)) openWithSignups.add(v.region);
     const ageDays = recordAgeDays(v, nowMs);
-    if (ageDays !== null && ageDays > RETENTION_MAX_DAYS) overdueCount += 1;
+    if (ageDays !== null && ageDays >= RETENTION_MAX_DAYS) overdueCount += 1;
   }
 
   els.kpiTotal.textContent = String(state.volunteers.length);
@@ -248,7 +263,7 @@ function renderVolunteerTable() {
     if (regionFilter && v.region !== regionFilter) return false;
     if (roleFilter && v.role !== roleFilter) return false;
     const ageDays = recordAgeDays(v, nowMs);
-    const isOverdue = ageDays !== null && ageDays > RETENTION_MAX_DAYS;
+    const isOverdue = ageDays !== null && ageDays >= RETENTION_MAX_DAYS;
     if (retentionFilter === 'overdue' && !isOverdue) return false;
     if (retentionFilter === 'within' && isOverdue) return false;
     if (searchQuery) {
@@ -280,8 +295,8 @@ function renderVolunteerTable() {
     if (!canDelete || !v.id) deleteBtn.disabled = true;
 
     const ageDays = recordAgeDays(v, nowMs);
-    const isOverdue = ageDays !== null && ageDays > RETENTION_MAX_DAYS;
-    const dateChildren = [el('span', {}, formatTimestamp(v.createdAt || v.createdAtIso))];
+    const isOverdue = ageDays !== null && ageDays >= RETENTION_MAX_DAYS;
+    const dateChildren = [el('span', {}, formatTimestamp(v.createdAt ?? v.createdAtIso))];
     if (isOverdue) {
       dateChildren.push(el('br'), el('span', { class: 'retention-badge', 'data-tone': 'warn' }, `PAST 12M (${ageDays}d)`));
     }
@@ -445,6 +460,14 @@ async function initFirebaseSessionConfig() {
   if (cached) els.firebaseConfigInput.value = cached;
 }
 
+function clearVolunteers() {
+  state.volunteers = [];
+  state.pendingDeleteId = null;
+  els.offlineStatus.textContent = '';
+  if (els.confirmDeleteDialog.open) els.confirmDeleteDialog.close();
+  renderVolunteerTable();
+}
+
 async function connectFirebase() {
   const raw = els.firebaseConfigInput.value.trim();
   if (!raw) {
@@ -492,6 +515,10 @@ async function connectFirebase() {
     connectFirestoreEmulator(db, '127.0.0.1', 8080);
   }
 
+  if (state.firebase && state.firebase.projectId !== config.projectId) {
+    clearVolunteers();
+  }
+
   state.firebase = {
     app,
     auth,
@@ -507,14 +534,19 @@ async function connectFirebase() {
 
   onAuthStateChanged(auth, async (user) => {
     if (!state.firebase || state.firebase.auth !== auth) return;
+    const prevUid = state.firebase.user?.uid || '';
     state.firebase.user = user;
     if (!user) {
       state.firebase.isAdmin = false;
       els.signoutBtn.hidden = true;
       els.fetchFirebaseBtn.disabled = true;
-      renderVolunteerTable();
+      if (prevUid) clearVolunteers();
+      else renderVolunteerTable();
       setAuthStatus('', el('span', {}, `Connected to "${config.projectId}". Sign in with an organizer account.`));
       return;
+    }
+    if (prevUid && prevUid !== user.uid) {
+      clearVolunteers();
     }
 
     els.signoutBtn.hidden = false;

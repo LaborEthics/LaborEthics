@@ -57,7 +57,8 @@ export async function fetchSubmissions({ fetch, token, project, database = '(def
   let pageToken = '';
   for (let page = 0; page < 10000; page += 1) {
     const res = await fetch(documentsUrl({ apiBase, project, database, pageSize, pageToken }), {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      signal: AbortSignal.timeout(30_000)
     });
     let body = null;
     try {

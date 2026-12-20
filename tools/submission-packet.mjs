@@ -7,7 +7,7 @@ import { holdersOf, seatName } from '../public/region.js';
 
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const PHONE_RE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}\b/g;
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^[\s\r\n]*[=+\-@\t\r]/;
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -235,15 +235,25 @@ export function summarizeSubmissions(rawRecords, { region = null, regionCode = '
   };
 }
 
-function escapeCsvCell(value) {
+export function escapeCsvCell(value) {
   let str = String(value ?? '');
   if (FORMULA_PREFIX_RE.test(str)) {
-    str = ` ${str}`;
+    str = `'${str}`;
   }
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
+}
+
+function escapeMarkdownText(value) {
+  return String(value ?? '')
+    .replace(/\|/g, '\\|')
+    .replace(/^([ \t]*)([#>\-*+\[])/gm, '$1\\$2');
+}
+
+function escapeMarkdownCell(value) {
+  return escapeMarkdownText(String(value ?? '').replace(/\r?\n/g, ' '));
 }
 
 export function buildDistrictCountsCsv(summary) {
@@ -316,9 +326,9 @@ export function buildLegislativeBriefingMarkdown(
   const title = campaignTitle || summary?._campaign || 'Constituent Evidence Packet';
   const where = regionLabel || region?.longName || summary?._regionCode || 'Active Region';
 
-  lines.push(`# ${title} — Legislative Briefing Packet`);
-  lines.push(`**Region:** ${where}  `);
-  lines.push(`**Generated:** ${generatedAt}  `);
+  lines.push(`# ${escapeMarkdownText(title)} — Legislative Briefing Packet`);
+  lines.push(`**Region:** ${escapeMarkdownText(where)}  `);
+  lines.push(`**Generated:** ${escapeMarkdownText(generatedAt)}  `);
   lines.push(`**Unique Constituent Signatures:** ${summary?.signatureCount ?? 0} *(follow-up evidence uploads excluded from signer count: ${summary?.followUpCount ?? 0})*  `);
   lines.push(`**Uploaded Screenshots:** ${summary?.screenshotCount ?? 0} · **Constituent Notes:** ${summary?.noteCount ?? 0}`);
   lines.push('');
@@ -330,7 +340,7 @@ export function buildLegislativeBriefingMarkdown(
     lines.push('| *(No records)* | 0 | 0 |');
   } else {
     for (const row of summary.byCompany) {
-      lines.push(`| ${row.label} | ${row.signatures} | ${row.screenshots} |`);
+      lines.push(`| ${escapeMarkdownCell(row.label)} | ${row.signatures} | ${row.screenshots} |`);
     }
   }
   lines.push('');
@@ -341,7 +351,7 @@ export function buildLegislativeBriefingMarkdown(
     lines.push('*(No region chambers loaded.)*');
   } else {
     for (const chamber of chambers) {
-      lines.push(`### ${chamber.chamberName}`);
+      lines.push(`### ${escapeMarkdownText(chamber.chamberName)}`);
       const rows = (chamber.offices || []).filter((office) => (
         officeId
           ? office.officeId === officeId
@@ -354,7 +364,7 @@ export function buildLegislativeBriefingMarkdown(
         lines.push('| :--- | :--- | ---: | ---: | ---: |');
         for (const office of rows) {
           const holders = office.holderNames.length ? office.holderNames.join(', ') : 'Vacant / On file';
-          lines.push(`| ${office.seatLabel} | ${holders} | ${office.confirmedSignatures} | ${office.splitPostalSignatures} | ${office.screenshots} |`);
+          lines.push(`| ${escapeMarkdownCell(office.seatLabel)} | ${escapeMarkdownCell(holders)} | ${office.confirmedSignatures} | ${office.splitPostalSignatures} | ${office.screenshots} |`);
         }
       }
       if (!officeId && (chamber.unlistedPostalSignatures > 0 || chamber.outOfRegionSignatures > 0)) {
@@ -382,10 +392,10 @@ export function buildLegislativeBriefingMarkdown(
           ? (summary?._companyLabels?.[rec.company] || rec.company)
           : '';
         const dateTag = rec.createdAtIso ? rec.createdAtIso.slice(0, 10) : '';
-        const metaParts = [area, compLabel, dateTag].filter(Boolean).join(' · ');
+        const metaParts = [area, compLabel, dateTag].filter(Boolean).map(escapeMarkdownText).join(' · ');
         const scrubbed = scrubNotePii(rec.note, rec);
         if (scrubbed) {
-          lines.push(`- **[${metaParts}]** ${scrubbed}`);
+          lines.push(`- **[${metaParts}]** ${escapeMarkdownText(scrubbed)}`);
         }
       }
     }
@@ -403,13 +413,20 @@ export function findErasureMatches(rawRecords, { confirmationCode = '', signerNa
   const hasCode = codeQuery.length >= 6;
   const hasNameAndPostal = nameQuery.length >= 2 && postalQuery.length >= 3;
   if (!hasCode && !hasNameAndPostal) {
-    return { matchedRecords: [], docIdsToDelete: [], screenshotPathsToDelete: [] };
+    return {
+      matchedRecords: [],
+      docIdsToDelete: [],
+      screenshotPathsToDelete: [],
+      prefixCollision: false,
+      collisionDocIds: []
+    };
   }
 
   const normalized = (Array.isArray(rawRecords) ? rawRecords : []).map(normalizeSubmission);
   const primaryMatches = normalized.filter((rec) => {
     if (hasCode) {
-      const codeMatches = rec.id.toUpperCase() === codeQuery || rec.confirmationCode === codeQuery;
+      const codeMatches = rec.id.toUpperCase() === codeQuery
+        || (codeQuery.length <= 8 && rec.confirmationCode.startsWith(codeQuery));
       if (!codeMatches) return false;
       if (nameQuery && rec.signerName.toLowerCase() !== nameQuery) return false;
       if (postalQuery && rec.postalCode.toLowerCase() !== postalQuery) return false;
@@ -418,19 +435,36 @@ export function findErasureMatches(rawRecords, { confirmationCode = '', signerNa
     return rec.signerName.toLowerCase() === nameQuery && rec.postalCode.toLowerCase() === postalQuery;
   });
 
+  const distinctPrimaryIds = [...new Set(primaryMatches.map((rec) => rec.followUpOf || rec.id).filter(Boolean))];
+  const prefixCollision = hasCode && (distinctPrimaryIds.length > 1 || (primaryMatches.length > 1 && distinctPrimaryIds.length === 0));
+  const collisionDocIds = prefixCollision ? [...new Set(primaryMatches.map((rec) => rec.id).filter(Boolean))] : [];
+
   const matchedIds = new Set(primaryMatches.map((rec) => rec.id).filter(Boolean));
   const matchedRecords = [...primaryMatches];
+  const seenRecords = new Set(primaryMatches);
 
-  // Cascade to follow-up screenshot documents linked via followUpOf.
-  for (const rec of normalized) {
-    if (rec.followUpOf && matchedIds.has(rec.followUpOf) && !matchedIds.has(rec.id)) {
-      if (rec.id) matchedIds.add(rec.id);
-      matchedRecords.push(rec);
+  // Fixed-point BFS loop to collect all follow-up documents linked via followUpOf in any order.
+  let added = true;
+  while (added) {
+    added = false;
+    for (const rec of normalized) {
+      if (rec.followUpOf && matchedIds.has(rec.followUpOf) && !seenRecords.has(rec)) {
+        seenRecords.add(rec);
+        if (rec.id) matchedIds.add(rec.id);
+        matchedRecords.push(rec);
+        added = true;
+      }
     }
   }
 
   const docIdsToDelete = [...new Set(matchedRecords.map((rec) => rec.id).filter(Boolean))];
   const screenshotPathsToDelete = [...new Set(matchedRecords.map((rec) => rec.screenshotPath).filter(Boolean))];
 
-  return { matchedRecords, docIdsToDelete, screenshotPathsToDelete };
+  return {
+    matchedRecords,
+    docIdsToDelete,
+    screenshotPathsToDelete,
+    prefixCollision,
+    collisionDocIds
+  };
 }

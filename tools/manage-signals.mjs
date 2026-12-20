@@ -321,6 +321,33 @@ export function buildReceiptDraft(draft, { campaignTitle = '', regionName = '', 
   return { text: lines.join('\n'), issueUrl, filled, total: RECEIPT_FORM_FIELD_COUNT };
 }
 
+/* Coordinates in-flight deletes and session invalidation across sign-out and project switches.
+   Kept pure so tests/test_signal_desk.mjs can exercise serialization and stale cancellation. */
+export function createDeleteCoordinator() {
+  let inFlight = null;
+  let sessionGen = 0;
+  return {
+    get gen() { return sessionGen; },
+    get inFlight() { return inFlight; },
+    invalidate() { sessionGen += 1; },
+    async flush(sendIfPending) {
+      if (inFlight) await inFlight;
+      if (sendIfPending) await sendIfPending();
+    },
+    async run(task) {
+      const gen = sessionGen;
+      const isStale = () => sessionGen !== gen;
+      const promise = Promise.resolve().then(() => task(isStale));
+      inFlight = promise;
+      try {
+        return await promise;
+      } finally {
+        if (inFlight === promise) inFlight = null;
+      }
+    }
+  };
+}
+
 /* ======================================================================================
    The desk. Everything below needs a page.
    ====================================================================================== */
@@ -388,6 +415,8 @@ function startDesk() {
   $('delete-delay-seconds').textContent = String(DELETE_DELAY_SECONDS);
   els.fetchMoreBtn.textContent = `Fetch the Next ${FETCH_PAGE_SIZE}`;
   $('fetch-page-size').textContent = String(FETCH_PAGE_SIZE);
+
+  const deleteQueue = createDeleteCoordinator();
 
   const state = {
     firebase: null,
@@ -541,6 +570,7 @@ function startDesk() {
       connectFirestoreEmulator(db, '127.0.0.1', 8080);
     }
 
+    if (state.firebase) clearSignals();
     state.firebase = {
       auth, db, projectId: config.projectId, user: null, isAdmin: false,
       fns: {
@@ -548,6 +578,7 @@ function startDesk() {
         collection, query, orderBy, limit, startAfter, getDocs, doc, deleteDoc
       }
     };
+    render();
 
     onAuthStateChanged(auth, async (user) => {
       if (!state.firebase || state.firebase.auth !== auth) return;
@@ -586,6 +617,7 @@ function startDesk() {
      counting down is dropped, never sent: the signal stays in Firestore. */
   function clearSignals() {
     cancelPendingTimers();
+    deleteQueue.invalidate();
     state.pending = null;
     state.signals = [];
     state.lastDoc = null;
@@ -596,13 +628,16 @@ function startDesk() {
   async function fetchSignals({ more = false } = {}) {
     if (!isAdmin()) return;
     const { db, fns } = state.firebase;
+    const gen = deleteQueue.gen;
     setAuthStatus('', el('span', {}, 'Fetching signals from Firestore…'));
     try {
       await flushPending();
+      if (deleteQueue.gen !== gen || !isAdmin()) return;
       const parts = [fns.collection(db, SIGNAL_COLLECTION), fns.orderBy('createdAt', 'asc')];
       if (more && state.lastDoc) parts.push(fns.startAfter(state.lastDoc));
       parts.push(fns.limit(FETCH_PAGE_SIZE));
       const snap = await fns.getDocs(fns.query(...parts));
+      if (deleteQueue.gen !== gen || !isAdmin()) return;
       const fetched = snap.docs.map((d) => normalizeSignal(d.id, d.data()));
       if (!more) {
         state.signals = [];
@@ -617,6 +652,7 @@ function startDesk() {
         ? `Fetched ${fetched.length} signal(s), oldest first. That is all of them.`
         : `Fetched the ${more ? 'next' : 'oldest'} ${fetched.length} signals. There may be more: use Fetch the Next ${FETCH_PAGE_SIZE}.`));
     } catch (err) {
+      if (deleteQueue.gen !== gen) return;
       setAuthStatus('warn', el('span', {}, `Firestore query failed: ${err.message}`));
     }
     render();
@@ -724,12 +760,14 @@ function startDesk() {
 
   /* Promote and Delete both end in a Firestore delete. Neither sends it at once. */
   async function scheduleDelete(signal, action) {
-    if (!signal || !isAdmin()) return;
+    if (!signal || !isAdmin() || state.pending?.sending) return;
     if (action === 'promote' && !canPromote(signal)) {
       setFeedback('Promote is off until you click Strip Contact Details and tick the box saying you have read the link and the note.', 'warn');
       return;
     }
+    const gen = deleteQueue.gen;
     await flushPending();
+    if (deleteQueue.gen !== gen || !isAdmin()) return;
     const index = state.signals.indexOf(signal);
     if (index === -1) return;
     state.signals.splice(index, 1);
@@ -756,48 +794,57 @@ function startDesk() {
   /* Sends the delete that is counting down, now. Local counts change only once Firestore has
      confirmed it, so the tally never claims a deletion that did not happen. */
   async function sendPending() {
+    if (deleteQueue.inFlight) {
+      await deleteQueue.inFlight;
+      if (!state.pending || state.pending.sending) return;
+    }
     const pending = state.pending;
     if (!pending || pending.sending) return;
     pending.sending = true;
     cancelPendingTimers();
+    renderButtons();
     renderPending();
     const { signal, action, wasHeld, counted } = pending;
-    try {
-      const { db, fns } = state.firebase;
-      await fns.deleteDoc(fns.doc(db, SIGNAL_COLLECTION, signal.id));
-    } catch (err) {
-      if (state.pending === pending) restorePending();
-      setFeedback(`Delete failed, so the signal is back in the queue and nothing was counted: ${err.message}`, 'warn');
+    await deleteQueue.run(async (isStale) => {
+      try {
+        const { db, fns } = state.firebase;
+        await fns.deleteDoc(fns.doc(db, SIGNAL_COLLECTION, signal.id));
+      } catch (err) {
+        if (state.pending === pending) restorePending();
+        if (isStale()) return;
+        setFeedback(`Delete failed, so the signal is back in the queue and nothing was counted: ${err.message}`, 'warn');
+        render();
+        return;
+      }
+      if (state.pending === pending) state.pending = null;
+      if (isStale()) return;
+      if (wasHeld) delete state.desk.holds[signal.id];
+      if (action === 'promote') {
+        const copy = working(signal);
+        bumpTally(state.desk.tally, signal.region, signal.campaign, 'promoted');
+        state.desk.drafts.unshift({
+          id: signal.id, campaign: signal.campaign, region: signal.region, kind: signal.kind,
+          sourceUrl: copy.sourceUrl, note: copy.note, promotedAt: new Date().toISOString()
+        });
+        setFeedback(`Promoted and deleted from Firestore. The stripped draft for ${regionLabel(signal.region)} is in panel 4. Save the desk file to keep it.`, 'ok');
+      } else if (wasHeld) {
+        bumpTally(state.desk.tally, signal.region, signal.campaign, 'agedOut');
+        setFeedback('Deleted from Firestore for good. It was on hold, so the tally keeps counting it as aged out.', 'ok');
+      } else if (counted) {
+        bumpTally(state.desk.tally, signal.region, signal.campaign, 'rejected');
+        setFeedback('Deleted from Firestore for good and counted as rejected.', 'ok');
+      } else {
+        // A made-up brief or state is discarded without a tally row, so a flood of junk names
+        // cannot fill the desk file.
+        setFeedback('Deleted from Firestore for good. It named a brief, a state or a kind this checkout does not know, so it was not counted.', 'ok');
+      }
+      if (action === 'promote' || wasHeld || counted) markDirty();
       render();
-      return;
-    }
-    if (state.pending === pending) state.pending = null;
-    if (wasHeld) delete state.desk.holds[signal.id];
-    if (action === 'promote') {
-      const copy = working(signal);
-      bumpTally(state.desk.tally, signal.region, signal.campaign, 'promoted');
-      state.desk.drafts.unshift({
-        id: signal.id, campaign: signal.campaign, region: signal.region, kind: signal.kind,
-        sourceUrl: copy.sourceUrl, note: copy.note, promotedAt: new Date().toISOString()
-      });
-      setFeedback(`Promoted and deleted from Firestore. The stripped draft for ${regionLabel(signal.region)} is in panel 4. Save the desk file to keep it.`, 'ok');
-    } else if (wasHeld) {
-      bumpTally(state.desk.tally, signal.region, signal.campaign, 'agedOut');
-      setFeedback('Deleted from Firestore for good. It was on hold, so the tally keeps counting it as aged out.', 'ok');
-    } else if (counted) {
-      bumpTally(state.desk.tally, signal.region, signal.campaign, 'rejected');
-      setFeedback('Deleted from Firestore for good and counted as rejected.', 'ok');
-    } else {
-      // A made-up brief or state is discarded without a tally row, so a flood of junk names
-      // cannot fill the desk file.
-      setFeedback('Deleted from Firestore for good. It named a brief, a state or a kind this checkout does not know, so it was not counted.', 'ok');
-    }
-    if (action === 'promote' || wasHeld || counted) markDirty();
-    render();
+    });
   }
 
   async function flushPending() {
-    if (state.pending) await sendPending();
+    await deleteQueue.flush(() => (state.pending ? sendPending() : null));
   }
 
   function undo() {
@@ -950,11 +997,12 @@ function startDesk() {
   function renderButtons() {
     const signal = current();
     const busy = Boolean(state.pending);
+    const sending = Boolean(state.pending?.sending);
     const admin = isAdmin();
-    els.promoteBtn.disabled = !canPromote(signal);
-    els.holdBtn.disabled = !signal || !admin || isHeld(signal) || !countable(signal);
-    els.deleteBtn.disabled = !signal || !admin;
-    els.undoBtn.disabled = !(busy && !state.pending.sending) && !state.lastLocal;
+    els.promoteBtn.disabled = sending || !canPromote(signal);
+    els.holdBtn.disabled = sending || !signal || !admin || isHeld(signal) || !countable(signal);
+    els.deleteBtn.disabled = sending || !signal || !admin;
+    els.undoBtn.disabled = !(busy && !sending) && !state.lastLocal;
     els.fetchBtn.disabled = !admin;
     els.fetchMoreBtn.disabled = !admin || state.reachedEnd || !state.lastDoc;
     els.exportBtn.disabled = false;
@@ -1135,7 +1183,7 @@ function startDesk() {
     const key = event.key.toLowerCase();
     const run = { d: () => !els.deleteBtn.disabled && scheduleDelete(current(), 'delete'),
       h: () => !els.holdBtn.disabled && hold(current()),
-      p: () => scheduleDelete(current(), 'promote'),
+      p: () => !els.promoteBtn.disabled && scheduleDelete(current(), 'promote'),
       z: () => undo() }[key];
     if (!run) return;
     event.preventDefault();

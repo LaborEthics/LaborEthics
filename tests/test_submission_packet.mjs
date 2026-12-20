@@ -14,6 +14,7 @@ import {
   buildDistrictCountsCsv,
   buildLegislativeBriefingMarkdown,
   confirmationCodeFor,
+  escapeCsvCell,
   findErasureMatches,
   normalizeSubmission,
   scrubNotePii,
@@ -229,6 +230,13 @@ test('zero-PII leakage in CSV and Markdown briefing exports', () => {
 });
 
 test('buildDistrictCountsCsv neutralizes formula injection prefixes', () => {
+  assert.equal(escapeCsvCell('=CMD'), "'=CMD");
+  assert.equal(escapeCsvCell(' =1+1'), "' =1+1");
+  assert.equal(escapeCsvCell('\n=1+1'), '"\'\n=1+1"');
+  assert.equal(escapeCsvCell('\t+1'), "'\t+1");
+  assert.equal(escapeCsvCell('\r-1'), '"\'\r-1"');
+  assert.equal(escapeCsvCell('@SUM(A1)'), "'@SUM(A1)");
+
   const evilRegion = createRegion({
     ...readJson('tests', 'fixtures', 'hard-cases.region.json'),
     chambers: [{
@@ -244,9 +252,50 @@ test('buildDistrictCountsCsv neutralizes formula injection prefixes', () => {
   });
   const summary = summarizeSubmissions([], { region: evilRegion });
   const csv = buildDistrictCountsCsv(summary);
+  assert.ok(csv.includes(",'=CMD|calc,"));
+  assert.ok(csv.includes(',"\'+SUM(1,2)",'));
+  assert.ok(csv.includes(",'@EvilHolder,"));
   assert.ok(!csv.includes(',=CMD'));
   assert.ok(!csv.includes(',+SUM'));
   assert.ok(!csv.includes(',@EvilHolder'));
+});
+
+test('buildLegislativeBriefingMarkdown escapes pipes and leading Markdown control chars', () => {
+  const mdRegion = createRegion({
+    ...readJson('tests', 'fixtures', 'hard-cases.region.json'),
+    chambers: [{
+      key: 'senate',
+      name: 'Senate | Test',
+      shortName: 'Senate',
+      memberTitle: 'Senator',
+      offices: {
+        A: { name: 'District | A', holders: [{ name: '#Injected | Holder' }] }
+      }
+    }],
+    postalCodes: { '90001': { senate: ['A'] } }
+  });
+  const rec = {
+    id: 'mdEscapeDoc123456789',
+    region: 'ZZ-TST',
+    campaign: 'video-gates',
+    zipCode: '90001',
+    signerName: 'Sam Example',
+    company: 'evilco',
+    note: '# Fake heading\n> Fake quote | pipe'
+  };
+  const summary = summarizeSubmissions([rec], {
+    region: mdRegion,
+    regionCode: 'ZZ-TST',
+    campaign: 'video-gates',
+    companyLabels: { evilco: 'Evil | Co' }
+  });
+  const md = buildLegislativeBriefingMarkdown(summary, [rec], {
+    includeScrubbedNotes: true,
+    generatedAt: '2026-12-12'
+  });
+  assert.ok(md.includes('| Evil \\| Co | 1 | 0 |'));
+  assert.ok(md.includes('| District \\| A | \\#Injected \\| Holder | 1 | 0 | 0 |'));
+  assert.ok(md.includes('\\# Fake heading\n\\> Fake quote \\| pipe'));
 });
 
 test('findErasureMatches cascades followUpOf documents and refuses underspecified queries', () => {
@@ -297,6 +346,62 @@ test('findErasureMatches cascades followUpOf documents and refuses underspecifie
   // Conflicting name on code match prevents accidental deletion
   const mismatch = findErasureMatches(records, { confirmationCode: 'X9KP2LMN', signerName: 'Pat Taylor' });
   assert.deepEqual(mismatch.docIdsToDelete, []);
+});
+
+test('findErasureMatches supports >=6 prefix matching, flags collisions, and cascades reverse multi-hop chains', () => {
+  const records = [
+    // Reverse-ordered chain: c -> b -> a
+    {
+      id: 'chainC00000000000000',
+      followUpOf: 'chainB00000000000000',
+      screenshotPath: 'evidence/US-NY/video-gates/11238_c.png'
+    },
+    {
+      id: 'chainB00000000000000',
+      followUpOf: 'chainA00000000000000',
+      screenshotPath: 'evidence/US-NY/video-gates/11238_b.png'
+    },
+    {
+      id: 'chainA00000000000000',
+      screenshotPath: 'evidence/US-NY/video-gates/11238_a.png'
+    },
+    // Prefix collision on 6-char prefix ABCDEF
+    {
+      id: 'ABCDEF11111111111111',
+      signerName: 'Alice Example'
+    },
+    {
+      id: 'ABCDEF22222222222222',
+      signerName: 'Bob Example'
+    }
+  ];
+
+  // 6-char prefix matches reverse multi-hop chain c -> b -> a
+  const chainMatch = findErasureMatches(records, { confirmationCode: 'CHAINA' });
+  assert.equal(chainMatch.prefixCollision, false);
+  assert.deepEqual(
+    [...chainMatch.docIdsToDelete].sort(),
+    ['chainA00000000000000', 'chainB00000000000000', 'chainC00000000000000']
+  );
+  assert.deepEqual(
+    [...chainMatch.screenshotPathsToDelete].sort(),
+    [
+      'evidence/US-NY/video-gates/11238_a.png',
+      'evidence/US-NY/video-gates/11238_b.png',
+      'evidence/US-NY/video-gates/11238_c.png'
+    ]
+  );
+
+  // Prefix collision surfaces both distinct doc IDs
+  const collided = findErasureMatches(records, { confirmationCode: 'ABCDEF' });
+  assert.equal(collided.prefixCollision, true);
+  assert.deepEqual([...collided.collisionDocIds].sort(), ['ABCDEF11111111111111', 'ABCDEF22222222222222']);
+  assert.deepEqual([...collided.docIdsToDelete].sort(), ['ABCDEF11111111111111', 'ABCDEF22222222222222']);
+
+  // Full 8-char code resolves the collision
+  const resolved = findErasureMatches(records, { confirmationCode: 'ABCDEF11' });
+  assert.equal(resolved.prefixCollision, false);
+  assert.deepEqual(resolved.docIdsToDelete, ['ABCDEF11111111111111']);
 });
 
 if (failures.length) {

@@ -392,6 +392,9 @@ test('csvCell quotes commas, quotes and line breaks, and defuses spreadsheet for
   assert.equal(csvCell('say "hi"'), '"say ""hi"""');
   assert.equal(csvCell('line\nbreak'), '"line\nbreak"');
   assert.equal(csvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
+  assert.equal(csvCell('=CMD'), "'=CMD");
+  assert.equal(csvCell(' =1+1'), "' =1+1");
+  assert.equal(csvCell('\n=1+1'), '"\'\n=1+1"');
   assert.equal(csvCell('+1'), "'+1");
   assert.equal(csvCell('-1'), "'-1");
   assert.equal(csvCell('@SUM'), "'@SUM");
@@ -489,6 +492,7 @@ test('fetchSubmissions follows pages and sends the token only in the Authorizati
   assert.deepEqual(docs.map((d) => d.id), ['AAAAAAAAAAAAAAAAAAAA', 'BBBBBBBBBBBBBBBBBBBB']);
   assert.equal(seen.length, 2);
   assert.equal(seen[0].init.headers.Authorization, 'Bearer test-token');
+  assert.ok(seen[0].init.signal instanceof AbortSignal, 'fetchSubmissions must pass an AbortSignal timeout');
   assert.equal(seen.some(({ url }) => url.includes('test-token')), false);
   assert.equal(new URL(seen[1].url).searchParams.get('pageToken'), 'p2');
 });

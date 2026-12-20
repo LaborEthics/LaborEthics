@@ -60,7 +60,7 @@ const seatsText = (chamber, ids) => (ids && ids.length ? seatList(chamber, ids) 
 export function csvCell(value) {
   if (typeof value === 'number') return String(value);
   let cell = String(value ?? '');
-  if (/^[=+\-@\t\r]/.test(cell)) cell = `'${cell}`;
+  if (/^[\s\r\n]*[=+\-@\t\r]/.test(cell)) cell = `'${cell}`;
   return /[",\r\n]/.test(cell) || cell !== cell.trim() ? `"${cell.replace(/"/g, '""')}"` : cell;
 }
 
