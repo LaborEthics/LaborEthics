@@ -116,6 +116,13 @@ const cases = [
   ['signed-in user without the admin claim cannot delete', 403, async () => statusOf(
     objectUrl(await existingFile()), { method: 'DELETE', headers: asUser({}) }
   )],
+  ['signed-in user whose admin claim is text "true" cannot download', 403, async () => statusOf(
+    `${objectUrl(await existingFile())}?alt=media`, { headers: asUser({ admin: 'true' }) }
+  )],
+  ['signed-in user whose admin claim is text "true" cannot delete', 403, async () => statusOf(
+    objectUrl(await existingFile()), { method: 'DELETE', headers: asUser({ admin: 'true' }) }
+  )],
+  ['file name stem of 65 characters (over 64-character limit)', 403, () => upload(`${FOLDER}/${'a'.repeat(65)}.png`)],
   ['organizer with the admin claim can download', 200, async () => statusOf(
     `${objectUrl(await existingFile())}?alt=media`, { headers: asUser({ admin: true }) }
   )],

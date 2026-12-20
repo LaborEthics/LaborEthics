@@ -438,8 +438,10 @@ service cloud.firestore {
     // ===============================================================
 
     match /submissions/{submissionId} {
-      // Public write-only petition signature & story intake (no signup friction)
-      allow create: if isValidSubmission(request.resource.data);
+      // Public write-only petition signature & story intake (no signup friction).
+      // The ID must look like one Firestore generates, matching draftSignals.
+      allow create: if submissionId.matches('^[A-Za-z0-9]{20}$')
+        && isValidSubmission(request.resource.data);
 
       // Protect signer PII & stories: admin organizers only
       allow read: if isAdmin();
@@ -450,8 +452,10 @@ service cloud.firestore {
     }
 
     match /volunteers/{volunteerId} {
-      // Public write-only volunteer intake (no signup friction)
-      allow create: if isValidVolunteer(request.resource.data);
+      // Public write-only volunteer intake (no signup friction).
+      // The ID must look like one Firestore generates, matching submissions and draftSignals.
+      allow create: if volunteerId.matches('^[A-Za-z0-9]{20}$')
+        && isValidVolunteer(request.resource.data);
 
       // Protect volunteer PII: admin organizers only
       allow read: if isAdmin();

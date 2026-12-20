@@ -1810,7 +1810,8 @@ ${companyListLines}
     }
 
     match /submissions/{submissionId} {
-      allow create: if isValidSubmission(request.resource.data);
+      allow create: if submissionId.matches('^[A-Za-z0-9]{20}$')
+        && isValidSubmission(request.resource.data);
       allow read: if isAdmin();
       allow update: if false;
       allow delete: if isAdmin();

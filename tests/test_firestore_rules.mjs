@@ -19,12 +19,12 @@ let seq = 0;
 const newId = () => `test${String(++seq).padStart(16, '0')}`;
 
 // Creates /submissions/{id} the way public/app.js does: client fields plus a server timestamp.
-async function create(fields, id = newId()) {
-  return createInCollection('submissions', fields, id);
+async function create(fields, id = newId(), options = {}) {
+  return createInCollection('submissions', fields, id, options);
 }
 
-async function createVolunteer(fields, id = newId()) {
-  return createInCollection('volunteers', fields, id);
+async function createVolunteer(fields, id = newId(), options = {}) {
+  return createInCollection('volunteers', fields, id, options);
 }
 
 // serverTime: false leaves createdAt to the caller, to prove the rules refuse a client's own clock.
@@ -175,6 +175,21 @@ const cases = [
   // Handshake AI is intentionally excluded from the company list (see campaigns/human-review-first/RESEARCH.md).
   ['removed company value handshake_ai', 403, () => create({ ...base, company: str('handshake_ai') })],
   ['unknown company value', 403, () => create({ ...base, company: str('acme') })],
+  ['submission with no createdAt', 403, () => create(base, newId(), { serverTime: false })],
+  ['submission with forged createdAt timestamp', 403, () => create({
+    ...base, createdAt: { timestampValue: '2020-01-01T00:00:00Z' }
+  }, newId(), { serverTime: false })],
+  ['submission with a short chosen ID', 403, () => create(base, 'my-submission')],
+  ['submission with a 21-character ID', 403, () => create(base, 'a'.repeat(21))],
+  ['submission with a 20-character ID containing underscore', 403, () => create(base, `test_${'0'.repeat(15)}`)],
+  ['submission with an email address as its ID', 403, () => create(base, 'sender@example.org')],
+  ['submission with a short chosen ID sent by an admin (claim is no bypass)', 403, () => create(
+    base, 'my-submission', { headers: ADMIN }
+  )],
+  ['document written beneath a submission', 403, async () => {
+    const first = await create(base);
+    return createInCollection(`submissions/${first.id}/notes`, base);
+  }],
   ['public read of the collection', 403, async () => ({ status: (await fetch(`${BASE}/submissions`)).status })],
   ['public overwrite of an existing signature', 403, async () => {
     const first = await create(base);
@@ -184,6 +199,46 @@ const cases = [
       body: JSON.stringify({ fields: { signerName: str('Changed') } })
     });
     return { status: res.status };
+  }],
+  ['public delete of an existing submission', 403, async () => {
+    const first = await create(base);
+    return { status: (await fetch(`${BASE}/submissions/${first.id}`, { method: 'DELETE' })).status };
+  }],
+  ['signed-in non-admin reading submissions', 403, async () => ({
+    status: (await fetch(`${BASE}/submissions`, { headers: NOT_ADMIN })).status
+  })],
+  ['signed-in non-admin deleting a submission', 403, async () => {
+    const first = await create(base);
+    return { status: (await fetch(`${BASE}/submissions/${first.id}`, { method: 'DELETE', headers: NOT_ADMIN })).status };
+  }],
+  ['signed-in user with text admin claim reading submissions', 403, async () => ({
+    status: (await fetch(`${BASE}/submissions`, { headers: ADMIN_CLAIM_AS_TEXT })).status
+  })],
+  ['signed-in user with text admin claim deleting a submission', 403, async () => {
+    const first = await create(base);
+    return { status: (await fetch(`${BASE}/submissions/${first.id}`, { method: 'DELETE', headers: ADMIN_CLAIM_AS_TEXT })).status };
+  }],
+  ['admin reading submissions collection', 200, async () => ({
+    status: (await fetch(`${BASE}/submissions`, { headers: ADMIN })).status
+  })],
+  ['admin reading one submission', 200, async () => {
+    const first = await create(base);
+    return { status: (await fetch(`${BASE}/submissions/${first.id}`, { headers: ADMIN })).status };
+  }],
+  ['admin overwrite of an existing submission (immutable)', 403, async () => {
+    const first = await create(base);
+    const res = await fetch(`${BASE}/submissions/${first.id}?updateMask.fieldPaths=signerName`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...ADMIN },
+      body: JSON.stringify({ fields: { signerName: str('Changed') } })
+    });
+    return { status: res.status };
+  }],
+  ['admin deleting a submission, which is then gone', 404, async () => {
+    const first = await create(base);
+    const removed = await fetch(`${BASE}/submissions/${first.id}`, { method: 'DELETE', headers: ADMIN });
+    if (removed.status !== 200) return { status: removed.status };
+    return { status: (await fetch(`${BASE}/submissions/${first.id}`, { headers: ADMIN })).status };
   }],
 
   // /volunteers/{volunteerId}
@@ -224,6 +279,21 @@ const cases = [
   ['volunteer invalid githubHandle with spaces/url', 403, () => createVolunteer({ ...volunteerBase, githubHandle: str('https://github.com/test') })],
   ['volunteer note over 1000 chars', 403, () => createVolunteer({ ...volunteerBase, note: str('x'.repeat(1001)) })],
   ['volunteer unknown extra field', 403, () => createVolunteer({ ...volunteerBase, admin: { booleanValue: true } })],
+  ['volunteer with no createdAt', 403, () => createVolunteer(volunteerBase, newId(), { serverTime: false })],
+  ['volunteer with forged createdAt timestamp', 403, () => createVolunteer({
+    ...volunteerBase, createdAt: { timestampValue: '2020-01-01T00:00:00Z' }
+  }, newId(), { serverTime: false })],
+  ['volunteer with a short chosen ID', 403, () => createVolunteer(volunteerBase, 'my-volunteer')],
+  ['volunteer with a 21-character ID', 403, () => createVolunteer(volunteerBase, 'a'.repeat(21))],
+  ['volunteer with a 20-character ID containing underscore', 403, () => createVolunteer(volunteerBase, `test_${'0'.repeat(15)}`)],
+  ['volunteer with an email address as its ID', 403, () => createVolunteer(volunteerBase, 'sender@example.org')],
+  ['volunteer with a short chosen ID sent by an admin (claim is no bypass)', 403, () => createVolunteer(
+    volunteerBase, 'my-volunteer', { headers: ADMIN }
+  )],
+  ['document written beneath a volunteer', 403, async () => {
+    const first = await createVolunteer(volunteerBase);
+    return createInCollection(`volunteers/${first.id}/notes`, volunteerBase);
+  }],
   ['public read of volunteers collection', 403, async () => ({ status: (await fetch(`${BASE}/volunteers`)).status })],
   ['public overwrite of an existing volunteer', 403, async () => {
     const first = await createVolunteer(volunteerBase);
@@ -238,6 +308,42 @@ const cases = [
     const first = await createVolunteer(volunteerBase);
     const res = await fetch(`${BASE}/volunteers/${first.id}`, { method: 'DELETE' });
     return { status: res.status };
+  }],
+  ['signed-in non-admin reading volunteers', 403, async () => ({
+    status: (await fetch(`${BASE}/volunteers`, { headers: NOT_ADMIN })).status
+  })],
+  ['signed-in non-admin deleting a volunteer', 403, async () => {
+    const first = await createVolunteer(volunteerBase);
+    return { status: (await fetch(`${BASE}/volunteers/${first.id}`, { method: 'DELETE', headers: NOT_ADMIN })).status };
+  }],
+  ['signed-in user with text admin claim reading volunteers', 403, async () => ({
+    status: (await fetch(`${BASE}/volunteers`, { headers: ADMIN_CLAIM_AS_TEXT })).status
+  })],
+  ['signed-in user with text admin claim deleting a volunteer', 403, async () => {
+    const first = await createVolunteer(volunteerBase);
+    return { status: (await fetch(`${BASE}/volunteers/${first.id}`, { method: 'DELETE', headers: ADMIN_CLAIM_AS_TEXT })).status };
+  }],
+  ['admin reading volunteers collection', 200, async () => ({
+    status: (await fetch(`${BASE}/volunteers`, { headers: ADMIN })).status
+  })],
+  ['admin reading one volunteer', 200, async () => {
+    const first = await createVolunteer(volunteerBase);
+    return { status: (await fetch(`${BASE}/volunteers/${first.id}`, { headers: ADMIN })).status };
+  }],
+  ['admin overwrite of an existing volunteer (immutable)', 403, async () => {
+    const first = await createVolunteer(volunteerBase);
+    const res = await fetch(`${BASE}/volunteers/${first.id}?updateMask.fieldPaths=volunteerName`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...ADMIN },
+      body: JSON.stringify({ fields: { volunteerName: str('Changed') } })
+    });
+    return { status: res.status };
+  }],
+  ['admin deleting a volunteer, which is then gone', 404, async () => {
+    const first = await createVolunteer(volunteerBase);
+    const removed = await fetch(`${BASE}/volunteers/${first.id}`, { method: 'DELETE', headers: ADMIN });
+    if (removed.status !== 200) return { status: removed.status };
+    return { status: (await fetch(`${BASE}/volunteers/${first.id}`, { headers: ADMIN })).status };
   }],
 
   // /draftSignals/{signalId}: anonymous notes from brief pages
