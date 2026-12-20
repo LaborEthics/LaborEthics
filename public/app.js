@@ -721,11 +721,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const loadBoundsPack = () => {
     if (!boundsMetaPath) return Promise.resolve(null);
     if (!boundsPackPromise) {
-      boundsPackPromise = (async () => {
+      const attempt = (async () => {
         const url = new URL(boundsMetaPath, document.baseURI);
         if (url.origin !== location.origin) return null;
         const res = await fetch(url);
-        if (!res.ok) return null;
+        if (!res.ok) {
+          if (boundsPackPromise === attempt) boundsPackPromise = null;
+          return null;
+        }
         const pack = await res.json();
         const problems = checkBoundsPack(pack);
         if (problems.length) {
@@ -739,9 +742,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return pack;
       })().catch((err) => {
         console.error('Region bounds pack unavailable:', err);
-        boundsPackPromise = null;
+        if (boundsPackPromise === attempt) boundsPackPromise = null;
         return null;
       });
+      boundsPackPromise = attempt;
     }
     return boundsPackPromise;
   };
@@ -816,7 +820,6 @@ document.addEventListener('DOMContentLoaded', () => {
     presetId: 'short',
     providerId: 'mailto',
     providerChosenByUser: false,
-    providerHintedFromEmail: false,
     subject: emailSubjectInput?.value || presets.short.subject || FALLBACK_EMAIL_SUBJECT,
     body: constituentTemplate?.value || '',
     subjectDirty: false,
@@ -992,13 +995,8 @@ document.addEventListener('DOMContentLoaded', () => {
       radio.checked = radio.value === provider.id;
     });
     if (providerHintNote) {
-      if (state.providerHintedFromEmail && !state.providerChosenByUser) {
-        providerHintNote.hidden = false;
-        providerHintNote.textContent = `Suggested from the email address you entered (${provider.label}). Switch anytime.`;
-      } else {
-        providerHintNote.hidden = true;
-        providerHintNote.textContent = '';
-      }
+      providerHintNote.hidden = true;
+      providerHintNote.textContent = '';
     }
   };
 
@@ -1360,7 +1358,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // The device's default email app stays the default until the visitor picks another service.
     if (!state.providerChosenByUser) {
       state.providerId = 'mailto';
-      state.providerHintedFromEmail = false;
     }
 
     const activePreset = presets[state.presetId] || presets.short;
@@ -1709,7 +1706,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!radio.matches?.('input[name="email-provider"]')) return;
     state.providerId = radio.value;
     state.providerChosenByUser = true;
-    state.providerHintedFromEmail = false;
     syncProviderControls();
     if (state.lastPlan) renderComposeAction(state.lastPlan);
     if (serviceDisclosure) serviceDisclosure.open = false;
@@ -1810,8 +1806,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    const expectedCode = state.code;
     try {
       const [boundsPack, position] = await Promise.all([loadBoundsPack(), getPosition()]);
+      if (state.code !== expectedCode) return;
       if (!boundsPack) {
         setLocateStatus('Could not load the local district map. Pick your district below or check on the official site.', 'warning');
         return;
@@ -1870,6 +1868,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setLocateStatus(`Your current location appears to be outside ${region.longName}.`, 'warning');
       }
     } catch (err) {
+      if (state.code !== expectedCode) return;
       if (err?.code === 1) {
         setLocateStatus('Location permission was declined. Pick your district below or check on the official site.', 'warning');
       } else {

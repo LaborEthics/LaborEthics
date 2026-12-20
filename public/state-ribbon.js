@@ -163,6 +163,11 @@ export function createStateRibbon({
   /* Rebuild buttons, key and menu labels. Call again whenever the statuses may have changed. */
   function render() {
     const present = new Set(['open']);
+    const active = document.activeElement;
+    const focusWasInside = Boolean(ribbonEl && active && ribbonEl.contains(active));
+    const focusedRegion = focusWasInside
+      ? (active.dataset?.region || state.focusCode || '')
+      : '';
 
     if (ribbonEl) {
       ribbonEl.replaceChildren();
@@ -224,6 +229,10 @@ export function createStateRibbon({
     }
 
     syncControls();
+    if (focusWasInside && focusedRegion) {
+      const target = buttons().find((btn) => btn.dataset.region === focusedRegion);
+      if (target) target.focus();
+    }
   }
 
   /* Hand focus back to whichever picker is on screen. */

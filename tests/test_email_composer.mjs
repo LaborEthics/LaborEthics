@@ -427,6 +427,30 @@ test('Windows mailto length safeguard flags long drafts honestly without affecti
   assert.equal(winGmail.truncatedOnWindows, false);
 });
 
+test('Windows mailto fallback never splits emoji surrogate pairs and stays within SAFE_MAILTO_LENGTH', () => {
+  const emojiGreeting = 'a' + '😀'.repeat(105);
+  const emojiRes = buildProviderUrl('mailto', {
+    to: ['kavanagh@nysenate.gov'],
+    subject: 'Test',
+    body: `${emojiGreeting}\n\n${'x'.repeat(1000)}`,
+    isWindows: true
+  });
+  assert.equal(emojiRes.truncatedOnWindows, true);
+  assert.ok(emojiRes.url.length <= SAFE_MAILTO_LENGTH, `emoji url length ${emojiRes.url.length} > ${SAFE_MAILTO_LENGTH}`);
+  assert.ok(decodeURIComponent(emojiRes.url).includes(PASTE_PLACEHOLDER));
+
+  const euroGreeting = '€'.repeat(200);
+  const euroRes = buildProviderUrl('mailto', {
+    to: ['kavanagh@nysenate.gov'],
+    subject: 'Test',
+    body: `${euroGreeting}\n\n${'x'.repeat(100)}`,
+    isWindows: true
+  });
+  assert.equal(euroRes.truncatedOnWindows, true);
+  assert.ok(euroRes.url.length <= SAFE_MAILTO_LENGTH, `euro url length ${euroRes.url.length} > ${SAFE_MAILTO_LENGTH}`);
+  assert.ok(decodeURIComponent(euroRes.url).includes(PASTE_PLACEHOLDER));
+});
+
 test('formatRecipientsForCopy combines To and CC cleanly', () => {
   assert.equal(
     formatRecipientsForCopy({ to: ['a@ny.gov', 'b@ny.gov'], cc: ['c@ny.gov'] }),

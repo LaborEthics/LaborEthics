@@ -1660,6 +1660,16 @@ input[type="file"]::file-selector-button:hover {
   border-block-start-color: var(--ink-black);
 }
 
+.state-ribbon-btn[data-status="partial"] {
+  background-color: var(--civic-blue-wash);
+  color: var(--civic-blue);
+  border-block-start-color: var(--civic-blue);
+}
+
+.state-ribbon-btn[data-status="partial"] .state-mark {
+  color: var(--civic-blue);
+}
+
 .state-ribbon-btn[data-status="excluded"] {
   background-color: var(--paper-ledger);
   color: var(--ink-black);
@@ -1671,6 +1681,7 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .state-ribbon-btn[data-status="live"]:hover,
+.state-ribbon-btn[data-status="partial"]:hover,
 .state-ribbon-btn[data-status="excluded"]:hover {
   background-color: var(--notice-yellow);
   color: var(--ink-black);
@@ -2622,10 +2633,6 @@ input[type="file"]::file-selector-button:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.fork-lead--after {
-  margin-block: var(--space-lg) 0;
-}
-
 /* --------------------------------------------------------------------------
    Hub: Find Your State (public/index.html + public/hub.js)
    -------------------------------------------------------------------------- */
@@ -2677,12 +2684,6 @@ input[type="file"]::file-selector-button:hover {
 
 .state-result a {
   font-weight: 700;
-}
-
-.hub-note {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--ink-muted);
 }
 
 .zip-status a {
@@ -2754,12 +2755,6 @@ input[type="file"]::file-selector-button:hover {
   max-width: 66ch;
   color: var(--ink-muted);
   font-size: var(--text-body);
-}
-
-.fork-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
 }
 
 .fork-cta-row {
@@ -4523,7 +4518,10 @@ dialog.confirm-dialog p {
 }
 
 .coverage-tile[data-muted="true"] {
-  opacity: 0.38;
+  opacity: 1;
+  background-color: var(--paper-ledger);
+  color: var(--ink-muted);
+  border-color: var(--border-control);
 }
 
 .coverage-tile[aria-pressed="true"] {
@@ -4560,6 +4558,10 @@ dialog.confirm-dialog p {
 
 .coverage-tile[aria-pressed="true"] .coverage-tile-slots {
   color: var(--paper-white);
+}
+
+.coverage-tile[data-muted="true"]:not([aria-pressed="true"]) .coverage-tile-slots {
+  color: var(--ink-muted);
 }
 
 .coverage-selection-bar {
@@ -4831,7 +4833,6 @@ dialog.confirm-dialog p {
   .contacts-layout,
   .section-header-split,
   .modes-grid,
-  .fork-steps,
   .footer-inner {
     grid-template-columns: minmax(0, 1fr);
   }

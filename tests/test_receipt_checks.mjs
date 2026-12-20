@@ -396,6 +396,60 @@ test('unsafe-markup pattern is the one public/campaign.js uses', () => {
   assert.equal(pattern(source, 'public/receipt-checks.js'), pattern(read('public', 'campaign.js'), 'public/campaign.js'));
 });
 
+/* 5. Non-conflicting security & ReDoS regression checks (fixture table kept intact). */
+
+test('LinkedIn normalization catches port, backslash, double-slash, encoded, /pub/, and punctuation boundaries', () => {
+  const badUrls = [
+    'https://linkedin.com:443/in/jane-doe',
+    'https://linkedin.com/in\\jane-doe',
+    'https://www.linkedin.com.//in//jane-doe',
+    'https://linkedin.com/%69n/jane-doe',
+    'https://www.linkedin.com/pub/jane-doe/1/2/3'
+  ];
+  for (const url of badUrls) {
+    assert.equal(checks.isPersonalLinkedin(url), true, `isPersonalLinkedin: ${url}`);
+    const report = checks.inspect(url);
+    assert.ok(codesOf(report).includes('linkedin'), `inspect codes for ${url}: ${codesOf(report)}`);
+  }
+
+  for (const text of [
+    'see,linkedin.com/in/jane-doe',
+    'ref:linkedin.com/in/jane-doe',
+    '[linkedin.com/in/jane-doe]',
+    '`linkedin.com/in/jane-doe`',
+    'linkedin.com/pub/jane-doe/1/2/3',
+    'linkedin.com/in\\jane-doe'
+  ]) {
+    const report = checks.inspect(text, { requireLink: false });
+    assert.ok(codesOf(report).includes('linkedin'), `bare linkedin in "${text}"`);
+  }
+});
+
+test('trailing dot on shortener host is caught', () => {
+  const report = checks.inspect('https://bit.ly./specimen');
+  assert.ok(codesOf(report).includes('shortener'));
+  assert.deepEqual(report.shortenerUrls, ['https://bit.ly./specimen']);
+});
+
+test('zero-width characters do not evade email detection or redaction', () => {
+  const obfuscated = 'Contact rec\u200Bruiter@staffing.example or a\u200Db\uFEFF@example.test.';
+  const report = checks.inspect(obfuscated, { requireLink: false });
+  assert.ok(codesOf(report).includes('contact'));
+  assert.deepEqual(report.emails, ['recruiter@staffing.example', 'ab@example.test']);
+  const redacted = checks.redactContacts(obfuscated);
+  assert.equal(redacted, 'Contact [email removed] or [email removed].');
+  assert.deepEqual(checks.inspect(redacted, { requireLink: false }).emails, []);
+});
+
+test('EMAIL_PATTERN stays fast on 20k chars without @ (ReDoS guard)', () => {
+  const payload = 'a'.repeat(20000);
+  const start = performance.now();
+  const report = checks.inspect(payload, { requireLink: false });
+  const elapsedMs = performance.now() - start;
+  assert.equal(report.ok, true);
+  assert.ok(elapsedMs < 50, `inspect(20k chars) took ${elapsedMs.toFixed(1)} ms (>= 50 ms)`);
+});
+
 if (failures.length) {
   console.error(`\n${failures.length} receipt check test(s) FAILED:\n  - ${failures.join('\n  - ')}`);
   console.error(`\n${passed} passed, ${failures.length} failed.`);

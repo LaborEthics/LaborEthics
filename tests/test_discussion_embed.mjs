@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const {
+  GISCUS_OAUTH_PENDING_KEY,
   GISCUS_ORIGIN,
   GISCUS_SESSION_KEY,
   buildGiscusWidgetUrl,
@@ -40,7 +41,8 @@ function makeFakeDom({
   briefTitle = 'Human Review First',
   description = 'Example proposal summary.',
   href = 'https://laborethics.org/drafts/human-review-first/',
-  storedSessionRaw = null
+  storedSessionRaw = null,
+  oauthPending = false
 } = {}) {
   const attrs = new Map();
   function makeElement(tagName) {
@@ -86,6 +88,14 @@ function makeFakeDom({
       },
       replaceChildren(...nodes) {
         el.children = nodes;
+      },
+      insertBefore(node, ref) {
+        const existing = el.children.indexOf(node);
+        if (existing >= 0) el.children.splice(existing, 1);
+        const idx = el.children.indexOf(ref);
+        if (idx >= 0) el.children.splice(idx, 0, node);
+        else el.children.push(node);
+        return node;
       },
       focus() {
         doc.activeElement = el;
@@ -139,11 +149,22 @@ function makeFakeDom({
     removeItem(k) { store.delete(k); }
   };
 
+  const sessionStore = new Map();
+  if (oauthPending) {
+    sessionStore.set(GISCUS_OAUTH_PENDING_KEY, '1');
+  }
+  const sessionStorage = {
+    getItem(k) { return sessionStore.has(k) ? sessionStore.get(k) : null; },
+    setItem(k, v) { sessionStore.set(k, String(v)); },
+    removeItem(k) { sessionStore.delete(k); }
+  };
+
   const winListeners = new Map();
   const replaceStateCalls = [];
   const win = {
     location: { href },
     localStorage,
+    sessionStorage,
     history: {
       replaceState(_state, _title, url) {
         replaceStateCalls.push(url);
@@ -185,6 +206,7 @@ function makeFakeDom({
     doc,
     win,
     store,
+    sessionStore,
     replaceStateCalls,
     panel,
     loadBtn,
@@ -313,8 +335,16 @@ test('initDiscussionEmbed stays click-to-load with stored session, resizes only 
   assert.equal(frame1.title, 'GitHub discussion for Human Review First (via giscus)');
   assert.ok(frame1.classList.contains('giscus-frame'));
   assert.ok(frame1.classList.contains('giscus-frame--loading'));
+  const loadingStatus = env.loadedWrap.children[0];
+  assert.ok(loadingStatus);
+  assert.equal(loadingStatus.getAttribute('role'), 'status');
+  assert.equal(loadingStatus.hidden, false);
+  assert.equal(loadingStatus.textContent, 'Loading discussion…');
   frame1.dispatch('load');
   assert.equal(frame1.classList.contains('giscus-frame--loading'), false);
+  assert.equal(loadingStatus.hidden, true);
+  assert.equal(loadingStatus.textContent, '');
+  assert.equal(env.sessionStore.get(GISCUS_OAUTH_PENDING_KEY), '1');
 
   const src1 = new URL(frame1.src);
   assert.equal(src1.searchParams.get('session'), 'persisted-session-1');
@@ -340,11 +370,12 @@ test('initDiscussionEmbed stays click-to-load with stored session, resizes only 
   assert.equal(env.errorBox.hidden, false);
   assert.ok(env.errorBox.textContent.includes('rate-limited'));
 
-  // Hide discussion removes iframe, clears error, updates aria-expanded, and restores focus.
+  // Hide discussion removes iframe, clears error and OAuth pending flag, updates aria-expanded, and restores focus.
   env.hideBtn.dispatch('click');
   assert.equal(env.slot.children.length, 0);
   assert.equal(env.loadedWrap.hidden, true);
   assert.equal(env.errorBox.hidden, true);
+  assert.equal(env.sessionStore.has(GISCUS_OAUTH_PENDING_KEY), false);
   assert.equal(env.loadBtn.getAttribute('aria-expanded'), 'false');
   assert.equal(env.doc.activeElement, env.loadBtn);
 
@@ -352,10 +383,11 @@ test('initDiscussionEmbed stays click-to-load with stored session, resizes only 
   assert.equal(env.listenerCount(), 0);
 });
 
-test('initDiscussionEmbed handles ?giscus= OAuth return: persists session, strips query token, and auto-mounts', () => {
+test('initDiscussionEmbed handles legitimate ?giscus= OAuth return when same-tab flag is set', () => {
   const env = makeFakeDom({
     provider: 'giscus',
-    href: 'https://laborethics.org/drafts/human-review-first/?giscus=fresh-oauth-tok#dossier-discussion'
+    href: 'https://laborethics.org/drafts/human-review-first/?giscus=fresh-oauth-tok#dossier-discussion',
+    oauthPending: true
   });
   const ctrl = initDiscussionEmbed(env.doc, env.win);
   assert.ok(ctrl);
@@ -370,6 +402,29 @@ test('initDiscussionEmbed handles ?giscus= OAuth return: persists session, strip
   env.win.emitMessage(GISCUS_ORIGIN, { giscus: { error: 'State has expired' } });
   assert.equal(env.store.has(GISCUS_SESSION_KEY), false);
   assert.equal(new URL(env.slot.children[0].src).searchParams.get('session'), '');
+
+  ctrl.destroy();
+});
+
+test('initDiscussionEmbed blocks unsolicited ?giscus= links when same-tab OAuth flag is absent', () => {
+  const env = makeFakeDom({
+    provider: 'giscus',
+    href: 'https://laborethics.org/drafts/human-review-first/?giscus=ATTACKER_SESSION#dossier-discussion',
+    storedSessionRaw: JSON.stringify('existing-session'),
+    oauthPending: false
+  });
+  const ctrl = initDiscussionEmbed(env.doc, env.win);
+  assert.ok(ctrl);
+
+  // Strips ?giscus= from URL, refuses to overwrite localStorage, and does not auto-mount.
+  assert.deepEqual(env.replaceStateCalls, ['https://laborethics.org/drafts/human-review-first/']);
+  assert.equal(env.store.get(GISCUS_SESSION_KEY), JSON.stringify('existing-session'));
+  assert.equal(env.loadedWrap.hidden, true);
+  assert.equal(env.slot.children.length, 0);
+
+  // Clicking Load discussion uses the pre-existing session, not the unsolicited token.
+  env.loadBtn.dispatch('click');
+  assert.equal(new URL(env.slot.children[0].src).searchParams.get('session'), 'existing-session');
 
   ctrl.destroy();
 });

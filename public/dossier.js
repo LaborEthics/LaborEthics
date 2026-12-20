@@ -265,9 +265,16 @@ document.addEventListener('DOMContentLoaded', () => {
   let ui = null;
   let backendAttempt = null;
   let sending = false;
+  let selectionGen = 0;
 
   function getBackend() {
-    if (!backendAttempt) backendAttempt = resolveSignalBackend();
+    if (!backendAttempt) {
+      const attempt = resolveSignalBackend().catch((err) => {
+        if (backendAttempt === attempt) backendAttempt = null;
+        throw err;
+      });
+      backendAttempt = attempt;
+    }
     return backendAttempt;
   }
 
@@ -284,6 +291,10 @@ document.addEventListener('DOMContentLoaded', () => {
         el('label', { class: 'choice-label', for: id }, el('strong', {}, kind.label), el('span', {}, kind.detail))
       ));
     }
+    const kindFieldset = el('fieldset', { class: 'choice-fieldset' },
+      el('legend', { class: 'choice-legend' }, 'What happened? ', el('span', { class: 'req-mark', 'aria-hidden': 'true' }, '*')),
+      kindList
+    );
 
     const linkInput = el('input', {
       type: 'text', id: 'dossier-signal-url', name: 'sourceUrl', inputmode: 'url', autocomplete: 'off', autocapitalize: 'off',
@@ -307,10 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         trap
       ),
       echo,
-      el('fieldset', { class: 'choice-fieldset' },
-        el('legend', { class: 'choice-legend' }, 'What happened? ', el('span', { class: 'req-mark', 'aria-hidden': 'true' }, '*')),
-        kindList
-      ),
+      kindFieldset,
       el('div', { class: 'field' },
         el('label', { for: 'dossier-signal-url' }, 'Public link (optional)'),
         el('span', { class: 'hint', id: 'dossier-signal-url-hint' }, 'A full https:// address anyone can open without logging in: a job posting, published terms or an agency page.'),
@@ -345,7 +353,17 @@ document.addEventListener('DOMContentLoaded', () => {
       noteCount.textContent = `${noteInput.value.length} of ${SIGNAL_NOTE_MAX} characters`;
     };
     updateCount();
-    noteInput.addEventListener('input', updateCount);
+    noteInput.addEventListener('input', () => {
+      updateCount();
+      if (noteInput.getAttribute('aria-invalid') === 'true') clearFieldInvalid(noteInput);
+    });
+    linkInput.addEventListener('input', () => {
+      if (linkInput.getAttribute('aria-invalid') === 'true') clearFieldInvalid(linkInput);
+    });
+    kindFieldset.addEventListener('change', () => {
+      clearFieldInvalid(kindFieldset);
+      kindFieldset.querySelectorAll('input[name="kind"]').forEach((r) => clearFieldInvalid(r));
+    });
     // Start loading the backend when the visitor shows intent, so sending is not the slow step.
     form.addEventListener('focusin', () => { getBackend().then(showStorageNote, () => {}); }, { once: true });
     form.addEventListener('submit', onSubmit);
@@ -357,8 +375,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     sheet.root.append(form, receipt);
-    ui = { form, trap, echo, linkInput, noteInput, error, submit, submitLabel, storageNote, publicLink, publicLinkLine, receipt, receiptHeading, receiptBody, stateError, updateCount };
+    ui = { form, trap, echo, kindFieldset, linkInput, noteInput, error, submit, submitLabel, storageNote, publicLink, publicLinkLine, receipt, receiptHeading, receiptBody, stateError, updateCount };
     return ui;
+  }
+
+  const ERROR_ID = 'dossier-signal-error';
+
+  function setFieldInvalid(field) {
+    if (!field) return;
+    field.setAttribute('aria-invalid', 'true');
+    const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    if (!ids.includes(ERROR_ID)) ids.push(ERROR_ID);
+    field.setAttribute('aria-describedby', ids.join(' '));
+  }
+
+  function clearFieldInvalid(field) {
+    if (!field) return;
+    field.removeAttribute('aria-invalid');
+    const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== ERROR_ID);
+    if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+    else field.removeAttribute('aria-describedby');
+  }
+
+  function clearAllInvalid() {
+    clearFieldInvalid(ui.linkInput);
+    clearFieldInvalid(ui.noteInput);
+    clearFieldInvalid(ui.kindFieldset);
+    ui.form.querySelectorAll('input[name="kind"]').forEach((r) => clearFieldInvalid(r));
   }
 
   function resetForm() {
@@ -367,10 +410,11 @@ document.addEventListener('DOMContentLoaded', () => {
     clearError();
   }
 
-  function showError(message, focusTarget) {
+  function showError(message, focusTarget, invalidField = focusTarget) {
     ui.error.textContent = message;
     ui.error.hidden = false;
-    focusTarget?.focus();
+    if (invalidField) setFieldInvalid(invalidField);
+    if (focusTarget && !ui.form.hidden) focusTarget.focus();
   }
 
   function clearError() {
@@ -378,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ui.error.textContent = '';
     ui.stateError.hidden = true;
     ui.stateError.textContent = '';
+    clearAllInvalid();
   }
 
   /* Developer status only, shown on a local preview host. Visitors do not need backend details. */
@@ -432,7 +477,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const kind = ui.form.querySelector('input[name="kind"]:checked')?.value || '';
     if (!SIGNAL_KINDS.some((k) => k.value === kind)) {
-      showError('Choose whether this affects you or you have a public example.', ui.form.querySelector('input[name="kind"]'));
+      const firstRadio = ui.form.querySelector('input[name="kind"]');
+      setFieldInvalid(firstRadio);
+      showError('Choose whether this affects you or you have a public example.', firstRadio, ui.kindFieldset);
       return;
     }
 
@@ -454,21 +501,37 @@ document.addEventListener('DOMContentLoaded', () => {
       showError('Remove the HTML tags from the note. It is stored as plain text.', ui.noteInput);
       return;
     }
-    // The same checks the project's issue triage runs on a public receipt. The link stays optional here.
-    const report = inspect(`${rawLink} ${note}`, { requireLink: false });
-    if (!report.ok) {
-      const linkIsFine = !rawLink || inspect(rawLink, { requireLink: false }).ok;
-      showError(report.problems.map((p) => p.message).join(' '), linkIsFine ? ui.noteInput : ui.linkInput);
-      return;
+    // Check both rawLink and normalized sourceUrl separately from note so normalized LinkedIn/shortener variants cannot slip past validation.
+    if (rawLink) {
+      const linkReport = inspect(`${rawLink} ${sourceUrl}`, { requireLink: false });
+      if (!linkReport.ok) {
+        const seen = new Set();
+        const messages = [];
+        for (const problem of linkReport.problems) {
+          if (seen.has(problem.code)) continue;
+          seen.add(problem.code);
+          messages.push(problem.message);
+        }
+        showError(messages.join(' '), ui.linkInput);
+        return;
+      }
+    }
+    if (note) {
+      const noteReport = inspect(note, { requireLink: false });
+      if (!noteReport.ok) {
+        showError(noteReport.problems.map((p) => p.message).join(' '), ui.noteInput);
+        return;
+      }
     }
 
     if (navigator.onLine === false) {
-      showError('You are offline, so your note was not sent. Reconnect and try again.');
+      showError('You are offline, so your note was not sent. Reconnect and try again.', null, null);
       return;
     }
 
     const signal = { campaign: data.slug, region: selected.code, kind, sourceUrl, note };
     const sentFor = selected.name || selected.code;
+    const submitStateToken = selectionGen;
     sending = true;
     ui.submit.disabled = true;
     ui.submitLabel.textContent = 'Sending…';
@@ -487,9 +550,11 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       if (backend.mode === 'firebase') {
         await backend.send(signal);
+        if (selectionGen !== submitStateToken) return;
         ui.receiptBody.textContent = `Your ${kind === 'example' ? 'example' : 'note'} for ${sentFor} went to the volunteers working on this proposal. It is not posted on this site, and there is nothing more you need to do.`;
       } else {
         const count = stageSignalLocally(signal);
+        if (selectionGen !== submitStateToken) return;
         ui.receiptBody.textContent = `Local preview: staged in this browser only for ${sentFor} (entry ${count}). Nothing was sent.`;
       }
       resetForm();
@@ -503,7 +568,9 @@ document.addEventListener('DOMContentLoaded', () => {
         fallBackToStatic('This form is not taking notes right now, so nothing was sent.');
         return;
       }
-      showError('Your note was not sent. Check your connection and try again.');
+      if (selectionGen === submitStateToken) {
+        showError('Your note was not sent. Check your connection and try again.', null, null);
+      }
     } finally {
       finishSending();
     }
@@ -540,6 +607,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderSheet(code, name, status) {
     if (!sheetReady) return;
+    selectionGen += 1;
     selected.code = code;
     selected.name = name;
     selected.status = status;

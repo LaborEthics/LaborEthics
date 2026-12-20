@@ -550,14 +550,36 @@ export function buildProviderUrl(providerId, {
     return { provider, url: fullUrl, fullLength: fullUrl.length, truncatedOnWindows: false, opensNewTab: false };
   }
 
-  const greeting = (String(body).split(/\r?\n/).find((line) => line.trim()) || '').slice(0, 200);
-  const shortBody = greeting ? `${greeting}\n\n${PASTE_PLACEHOLDER}` : PASTE_PLACEHOLDER;
-  const shortQuery = encodeQuery([
-    ['cc', ccStr],
-    ['subject', subject],
-    ['body', shortBody]
-  ]);
-  const shortUrl = `mailto:${toStr}${shortQuery ? `?${shortQuery}` : ''}`;
+  const firstLine = String(body).split(/\r?\n/).find((line) => line.trim()) || '';
+  const buildShortUrl = (greetingText) => {
+    const shortBody = greetingText ? `${greetingText}\n\n${PASTE_PLACEHOLDER}` : PASTE_PLACEHOLDER;
+    const shortQuery = encodeQuery([
+      ['cc', ccStr],
+      ['subject', subject],
+      ['body', shortBody]
+    ]);
+    return `mailto:${toStr}${shortQuery ? `?${shortQuery}` : ''}`;
+  };
+
+  // Slice by Unicode code points so surrogate pairs (e.g. emoji) are never split.
+  const greetingPoints = [...firstLine].slice(0, 200);
+  let shortUrl = buildShortUrl(greetingPoints.join(''));
+  if (shortUrl.length > SAFE_MAILTO_LENGTH) {
+    let lo = 0;
+    let hi = greetingPoints.length;
+    let bestUrl = buildShortUrl('');
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const candidate = buildShortUrl(greetingPoints.slice(0, mid).join('').trimEnd());
+      if (candidate.length <= SAFE_MAILTO_LENGTH) {
+        bestUrl = candidate;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    shortUrl = bestUrl;
+  }
   return {
     provider,
     url: shortUrl,

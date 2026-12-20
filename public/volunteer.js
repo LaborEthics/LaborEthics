@@ -539,7 +539,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateStaticLinks();
   }
 
+  function clearRegionSelection() {
+    state.selectedCode = '';
+    syncNavRegionLinks('');
+    if (banner) banner.hidden = true;
+    if (gridEl) {
+      gridEl.querySelectorAll('.coverage-tile').forEach((tile) => {
+        tile.setAttribute('aria-pressed', 'false');
+      });
+    }
+    if (selectionBar) {
+      selectionBar.dataset.status = 'open';
+      if (selectionTitle) selectionTitle.textContent = 'Select a state';
+      if (selectionDetail) selectionDetail.textContent = '';
+      if (selectionRoles) selectionRoles.replaceChildren();
+      if (selectionCampaignLink) selectionCampaignLink.hidden = true;
+    }
+    updateRoleWaitlistState(null);
+    updateStaticLinks();
+  }
+
   function selectRegion(code, { syncSelect = true } = {}) {
+    if (!code) {
+      clearRegionSelection();
+      if (syncSelect && regionSelect) regionSelect.value = '';
+      return;
+    }
     if (!state.pack) return;
     const match = state.pack.regions.find((r) => r.code === code);
     if (!match) return;
@@ -667,6 +692,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       externalLink.href = extUrl;
     } else if (externalLink) {
       externalLink.setAttribute('aria-disabled', 'true');
+      externalLink.addEventListener('click', (e) => {
+        if (externalLink.getAttribute('aria-disabled') === 'true') e.preventDefault();
+      });
     }
     if (storageNote) storageNote.textContent = 'External intake mode active: submissions go to the linked form.';
   }
@@ -692,11 +720,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   regionSelect?.addEventListener('change', () => {
     if (regionSelect.value) selectRegion(regionSelect.value, { syncSelect: false });
+    else clearRegionSelection();
   });
 
   roleGroup?.addEventListener('change', () => {
     state.roleEditedByUser = true;
     updateStaticLinks();
+  });
+
+  [nameInput, emailInput, githubInput].forEach((input) => {
+    input?.addEventListener('input', () => input.setCustomValidity(''));
   });
 
   [nameInput, emailInput, availabilitySelect, githubInput, noteInput].forEach((input) => {

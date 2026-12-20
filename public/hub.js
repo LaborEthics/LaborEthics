@@ -29,19 +29,33 @@ if (countsEl) {
 
 let registryPromise = null;
 const loadRegistry = () => {
-  registryPromise ??= fetch('./chapters.json', { cache: 'no-cache' })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => (data && checkChapterRegistry(data).length === 0 ? data : null))
-    .catch(() => null);
+  if (!registryPromise) {
+    const attempt = fetch('./chapters.json', { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => (data && checkChapterRegistry(data).length === 0 ? data : null))
+      .catch(() => null)
+      .then((value) => {
+        if (!value && registryPromise === attempt) registryPromise = null;
+        return value;
+      });
+    registryPromise = attempt;
+  }
   return registryPromise;
 };
 
 let catalogPromise = null;
 const loadCatalog = () => {
-  catalogPromise ??= fetch('./catalog.json', { cache: 'no-cache' })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => (data && data.schemaVersion === 1 && Array.isArray(data.items) ? data : null))
-    .catch(() => null);
+  if (!catalogPromise) {
+    const attempt = fetch('./catalog.json', { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => (data && data.schemaVersion === 1 && Array.isArray(data.items) ? data : null))
+      .catch(() => null)
+      .then((value) => {
+        if (!value && catalogPromise === attempt) catalogPromise = null;
+        return value;
+      });
+    catalogPromise = attempt;
+  }
   return catalogPromise;
 };
 
@@ -80,7 +94,10 @@ const show = (state, nodes) => {
 
 const NEAR_LINE_NOTE = 'ZIP codes are matched by their first three digits, so a few near state lines can be off.';
 
+let lookupSeq = 0;
+
 async function lookup(raw) {
+  const seq = ++lookupSeq;
   const zip = String(raw ?? '').replace(/\D/g, '').slice(0, 5);
   if (zip.length !== 5) {
     syncNavRegionLinks('');
@@ -106,6 +123,7 @@ async function lookup(raw) {
   syncNavRegionLinks(place.region || '');
 
   const [registry, catalog] = await Promise.all([loadRegistry(), loadCatalog()]);
+  if (seq !== lookupSeq) return;
   const chapter = registry ? chapterForRegion(registry, place.region) : null;
   const campaigns = (chapter?.campaigns || []).filter((c) => isAllowedChapterUrl(c.url));
 

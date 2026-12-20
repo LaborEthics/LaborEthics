@@ -9,6 +9,7 @@
 
 export const GISCUS_ORIGIN = 'https://giscus.app';
 export const GISCUS_SESSION_KEY = 'giscus-session';
+export const GISCUS_OAUTH_PENDING_KEY = 'giscus-oauth-pending';
 
 const MAX_RESIZE_HEIGHT = 20000;
 const MIN_RESIZE_HEIGHT = 100;
@@ -163,6 +164,33 @@ function clearStoredSession(storage) {
   }
 }
 
+function readOAuthPending(storage) {
+  if (!storage) return false;
+  try {
+    return storage.getItem(GISCUS_OAUTH_PENDING_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeOAuthPending(storage) {
+  if (!storage) return;
+  try {
+    storage.setItem(GISCUS_OAUTH_PENDING_KEY, '1');
+  } catch {
+    // Ignore storage quota or private-mode errors.
+  }
+}
+
+function clearOAuthPending(storage) {
+  if (!storage) return;
+  try {
+    storage.removeItem(GISCUS_OAUTH_PENDING_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 export function initDiscussionEmbed(doc = document, win = window) {
   const provider = (doc.querySelector('meta[name="discussion-provider"]')?.content || '').trim();
   if (provider !== 'giscus') return null;
@@ -190,19 +218,53 @@ export function initDiscussionEmbed(doc = document, win = window) {
 
   const oauth = consumeOAuthSessionFromUrl(win.location.href);
   let session = '';
+  let autoMountFromOAuth = false;
   if (oauth.sessionToken) {
-    session = oauth.sessionToken;
-    writeStoredSession(win.localStorage, session);
+    const oauthPending = readOAuthPending(win.sessionStorage);
+    clearOAuthPending(win.sessionStorage);
     try {
       win.history.replaceState(undefined, doc.title, oauth.cleanUrl);
     } catch {
       // Ignore history restrictions.
+    }
+    if (oauthPending) {
+      session = oauth.sessionToken;
+      writeStoredSession(win.localStorage, session);
+      autoMountFromOAuth = true;
+    } else {
+      session = readStoredSession(win.localStorage);
     }
   } else {
     session = readStoredSession(win.localStorage);
   }
 
   let iframe = null;
+  let loadingStatus = null;
+
+  function ensureLoadingStatus() {
+    if (loadingStatus) return loadingStatus;
+    loadingStatus = doc.createElement('p');
+    loadingStatus.className = 'discussion-status';
+    loadingStatus.setAttribute('role', 'status');
+    loadingStatus.setAttribute('aria-live', 'polite');
+    loadingStatus.hidden = true;
+    if (typeof loadedWrap.insertBefore === 'function') {
+      loadedWrap.insertBefore(loadingStatus, slot);
+    }
+    return loadingStatus;
+  }
+
+  function showLoadingStatus() {
+    const status = ensureLoadingStatus();
+    status.textContent = 'Loading discussion…';
+    status.hidden = false;
+  }
+
+  function clearLoadingStatus() {
+    if (!loadingStatus) return;
+    loadingStatus.textContent = '';
+    loadingStatus.hidden = true;
+  }
 
   function showError(message) {
     if (!errorBox) return;
@@ -218,6 +280,7 @@ export function initDiscussionEmbed(doc = document, win = window) {
 
   function mountFrame(activeSession) {
     clearError();
+    writeOAuthPending(win.sessionStorage);
     const src = buildGiscusWidgetUrl({
       repo,
       number,
@@ -226,6 +289,9 @@ export function initDiscussionEmbed(doc = document, win = window) {
       session: activeSession,
       description
     });
+
+    const status = ensureLoadingStatus();
+    showLoadingStatus();
 
     const nextFrame = doc.createElement('iframe');
     nextFrame.className = 'giscus-frame giscus-frame--loading';
@@ -237,15 +303,27 @@ export function initDiscussionEmbed(doc = document, win = window) {
     nextFrame.src = src;
     nextFrame.addEventListener('load', () => {
       nextFrame.classList.remove('giscus-frame--loading');
+      clearLoadingStatus();
+    });
+    nextFrame.addEventListener('error', () => {
+      nextFrame.classList.remove('giscus-frame--loading');
+      clearLoadingStatus();
+      showError('Unable to load the discussion widget right now. Open the thread on GitHub instead.');
     });
 
-    slot.replaceChildren(nextFrame);
+    if (typeof loadedWrap.insertBefore === 'function') {
+      slot.replaceChildren(nextFrame);
+    } else {
+      slot.replaceChildren(status, nextFrame);
+    }
     iframe = nextFrame;
     loadedWrap.hidden = false;
     loadBtn.setAttribute('aria-expanded', 'true');
   }
 
   function unmountFrame() {
+    clearOAuthPending(win.sessionStorage);
+    clearLoadingStatus();
     slot.replaceChildren();
     iframe = null;
     loadedWrap.hidden = true;
@@ -292,8 +370,8 @@ export function initDiscussionEmbed(doc = document, win = window) {
 
   win.addEventListener('message', onMessage);
 
-  // When returning directly from giscus OAuth (?giscus=...), open the signed-in widget right away.
-  if (oauth.sessionToken) {
+  // When returning from a same-tab giscus OAuth flow (?giscus=...), open the signed-in widget right away.
+  if (autoMountFromOAuth) {
     mountFrame(session);
   }
 

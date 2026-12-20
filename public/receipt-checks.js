@@ -62,10 +62,11 @@ export const SHORTENER_HOSTS = new Set([
 ]);
 
 const URL_MATCH = /https?:\/\/[^\s)>"'`]+/gi;
-const PERSONAL_LINKEDIN = /(?:^|\/\/|\.)linkedin\.com\/in\//i;
-const BARE_LINKEDIN = /(?:^|[\s(/.])linkedin\.com\/in\//i;
-const EMAIL_PATTERN = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
+const PERSONAL_LINKEDIN = /(?:^|\/\/|\.)linkedin\.com(?::\d{1,5})?\/+(?:in|pub)\//i;
+const BARE_LINKEDIN = /(?:^|[\s(/.,:[`])linkedin\.com(?::\d{1,5})?\/+(?:in|pub)\//i;
+const EMAIL_PATTERN = /(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 const PHONE_PATTERN = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g;
+const ZERO_WIDTH = /[\u200B-\u200D\uFEFF]/g;
 /* Same pattern as UNSAFE_MARKUP in ./campaign.js: receipt text is plain text, so "<b>" fails
    while "fewer than 15 employees (< 15)" passes. */
 const UNSAFE_MARKUP = /<\s*\/?\s*[a-z][^>]*>|javascript\s*:/i;
@@ -86,6 +87,37 @@ export const STORED_HTTPS_URL_MAX_LENGTH = 500;
 const STORED_HTTPS_URL = new RegExp(STORED_HTTPS_URL_PATTERN);
 
 const asText = (value) => String(value || '');
+const stripZeroWidth = (text) => text.replace(ZERO_WIDTH, '');
+
+function safeDecode(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+function normalizeLinkedinText(text) {
+  return text.replace(/\\/g, '/').replace(/linkedin\.com\.+(?=[:/]|$)/i, 'linkedin.com');
+}
+
+function isLinkedinUrl(raw) {
+  const normalized = normalizeLinkedinText(asText(raw));
+  const decoded = normalizeLinkedinText(safeDecode(normalized));
+  if (PERSONAL_LINKEDIN.test(normalized) || PERSONAL_LINKEDIN.test(decoded)) return true;
+  let parsed;
+  try {
+    parsed = new URL(normalized);
+  } catch {
+    return false;
+  }
+  const host = parsed.hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
+  if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) {
+    const path = safeDecode(parsed.pathname).replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+    if (/^\/(?:in|pub)\//i.test(path)) return true;
+  }
+  return false;
+}
 
 function exemptEmailDomains(options) {
   const extra = options && Array.isArray(options.exemptEmailDomains) ? options.exemptEmailDomains : [];
@@ -106,7 +138,9 @@ function isExemptEmail(addr, domains) {
    a single address: for free text use inspect(), which also finds a profile address in the
    middle of a sentence. */
 export function isPersonalLinkedin(value) {
-  return PERSONAL_LINKEDIN.test(asText(value));
+  const text = asText(value);
+  if (!text) return false;
+  return isLinkedinUrl(text);
 }
 
 /* True when the text holds an HTML tag or a javascript: link. */
@@ -159,8 +193,8 @@ export function inspect(text, options) {
     } catch {
       continue;
     }
-    const host = parsed.hostname.toLowerCase();
-    if (PERSONAL_LINKEDIN.test(cleaned)) {
+    const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
+    if (isLinkedinUrl(cleaned)) {
       linkedinUrls.push(cleaned);
     } else if (SHORTENER_HOSTS.has(host)) {
       shortenerUrls.push(cleaned);
@@ -171,8 +205,11 @@ export function inspect(text, options) {
     }
   }
 
-  const emails = (source.match(EMAIL_PATTERN) || []).filter((addr) => !isExemptEmail(addr, exempt));
-  const phones = source.match(PHONE_PATTERN) || [];
+  const contactSource = stripZeroWidth(source);
+  const emails = (contactSource.match(EMAIL_PATTERN) || []).filter((addr) => !isExemptEmail(addr, exempt));
+  const phones = contactSource.match(PHONE_PATTERN) || [];
+  const bareLinkedinSource = normalizeLinkedinText(source);
+  const bareLinkedinDecoded = normalizeLinkedinText(safeDecode(bareLinkedinSource));
 
   // Plain-language versions of the triage comments, in the same order.
   const problems = [];
@@ -194,7 +231,7 @@ export function inspect(text, options) {
       message: `Replace the shortened link (${shortenerUrls.join(', ')}) with the full https:// address it points to.`
     });
   }
-  if (linkedinUrls.length > 0 || BARE_LINKEDIN.test(source)) {
+  if (linkedinUrls.length > 0 || BARE_LINKEDIN.test(bareLinkedinSource) || BARE_LINKEDIN.test(bareLinkedinDecoded)) {
     problems.push({
       code: 'linkedin',
       message: 'Remove the personal linkedin.com/in/ profile link. Cite companies, platforms and public records, never an individual recruiter.'
@@ -224,7 +261,7 @@ export function inspect(text, options) {
    identifies a person, so a person still reads the text before it is posted. */
 export function redactContacts(text, options) {
   const exempt = exemptEmailDomains(options);
-  return asText(text)
+  return stripZeroWidth(asText(text))
     .replace(EMAIL_PATTERN, (addr) => (isExemptEmail(addr, exempt) ? addr : '[email removed]'))
     .replace(PHONE_PATTERN, '[phone removed]');
 }
