@@ -15,7 +15,11 @@
     "is.gd",
     "buff.ly",
     "shorturl.at",
-    "rb.gy"
+    "rb.gy",
+    "lnkd.in",
+    "cutt.ly",
+    "rebrand.ly",
+    "tiny.cc"
   ],
   "inspect": [
     {
@@ -140,9 +144,8 @@
     },
     {
       "name": "www in front of a shortener host",
-      "note": "Known gap: hosts are compared exactly, so a www. prefix hides a shortener.",
       "text": "https://www.bit.ly/specimen",
-      "expect": { "ok": true, "codes": [], "httpsUrls": ["https://www.bit.ly/specimen"] }
+      "expect": { "ok": false, "codes": ["needs-https", "shortener"], "shortenerUrls": ["https://www.bit.ly/specimen"] }
     },
     {
       "name": "personal profile link beside a source",
@@ -305,13 +308,22 @@
     },
     {
       "name": "phone number formats",
-      "note": "A match starts at the first digit, so an opening bracket or a plus sign is left out of it.",
       "text": "(555) 555-0143, 555.555.0144, +1 555 555 0145 or 1-555-555-0146. Terms: https://terms.example.org/candidate-terms",
       "expect": {
         "ok": false,
         "codes": ["contact"],
         "httpsUrls": ["https://terms.example.org/candidate-terms"],
-        "phones": ["555) 555-0143", "555.555.0144", "1 555 555 0145", "1-555-555-0146"]
+        "phones": ["(555) 555-0143", "555.555.0144", "+1 555 555 0145", "1-555-555-0146"]
+      }
+    },
+    {
+      "name": "compact area-code and E.164 phone numbers",
+      "text": "Call (555)555-0149 or +15555550147. Terms: https://terms.example.org/candidate-terms",
+      "expect": {
+        "ok": false,
+        "codes": ["contact"],
+        "httpsUrls": ["https://terms.example.org/candidate-terms"],
+        "phones": ["(555)555-0149", "+15555550147"]
       }
     },
     {
@@ -321,7 +333,7 @@
     },
     {
       "name": "phone number without separators",
-      "note": "Known gap: ten digits with no separators, and a seven-digit number, are not recognised.",
+      "note": "Bare ten-digit numbers and seven-digit numbers are left alone to avoid false positives on job-posting IDs and reference numbers.",
       "text": "Text 5555550147 or 555-0148. Terms: https://terms.example.org/candidate-terms",
       "expect": { "ok": true, "codes": [], "httpsUrls": ["https://terms.example.org/candidate-terms"] }
     },
@@ -508,10 +520,9 @@
       "expect": "Read 2026-12-14 at https://terms.example.org/candidate-terms"
     },
     {
-      "name": "opening bracket and plus sign stay behind",
-      "note": "A phone match starts at the first digit.",
+      "name": "opening bracket and plus sign are removed with the number",
       "text": "(555) 555-0143 or +1 555 555 0145",
-      "expect": "([phone removed] or +[phone removed]"
+      "expect": "[phone removed] or [phone removed]"
     },
     {
       "name": "names and job titles are not found",

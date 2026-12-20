@@ -58,14 +58,18 @@ export const SHORTENER_HOSTS = new Set([
   'is.gd',
   'buff.ly',
   'shorturl.at',
-  'rb.gy'
+  'rb.gy',
+  'lnkd.in',
+  'cutt.ly',
+  'rebrand.ly',
+  'tiny.cc'
 ]);
 
 const URL_MATCH = /https?:\/\/[^\s)>"'`]+/gi;
 const PERSONAL_LINKEDIN = /(?:^|\/\/|\.)linkedin\.com(?::\d{1,5})?\/+(?:in|pub)\//i;
 const BARE_LINKEDIN = /(?:^|[\s(/.,:[`])linkedin\.com(?::\d{1,5})?\/+(?:in|pub)\//i;
 const EMAIL_PATTERN = /(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
-const PHONE_PATTERN = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g;
+const PHONE_PATTERN = /(?<![A-Za-z0-9_])(?:(?:\+1[-.\s]?|1[-.\s])?(?:\(\d{3}\)[-.\s]?|\d{3}[-.\s])\d{3}[-.\s]\d{4}|\+1\d{10})(?![A-Za-z0-9_])/g;
 const ZERO_WIDTH = /[\u200B-\u200D\uFEFF]/g;
 /* Same pattern as UNSAFE_MARKUP in ./campaign.js: receipt text is plain text, so "<b>" fails
    while "fewer than 15 employees (< 15)" passes. */
@@ -193,7 +197,7 @@ export function inspect(text, options) {
     } catch {
       continue;
     }
-    const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
+    const host = parsed.hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '');
     if (isLinkedinUrl(cleaned)) {
       linkedinUrls.push(cleaned);
     } else if (SHORTENER_HOSTS.has(host)) {

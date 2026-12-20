@@ -450,6 +450,22 @@ test('EMAIL_PATTERN stays fast on 20k chars without @ (ReDoS guard)', () => {
   assert.ok(elapsedMs < 50, `inspect(20k chars) took ${elapsedMs.toFixed(1)} ms (>= 50 ms)`);
 });
 
+test('phone pattern catches tel:+1 E.164, preserves outer parens, and stays fast on 20k digits', () => {
+  const tel = checks.inspect('Dial tel:+15555550147 now.', { requireLink: false });
+  assert.deepEqual(tel.phones, ['+15555550147']);
+  assert.equal(checks.redactContacts('Dial tel:+15555550147 now.'), 'Dial tel:[phone removed] now.');
+
+  assert.equal(checks.redactContacts('Call (555-555-0143) today.'), 'Call ([phone removed]) today.');
+  assert.equal(checks.redactContacts('Call (555)555-0149 today.'), 'Call [phone removed] today.');
+
+  const digits = '5'.repeat(20000);
+  const start = performance.now();
+  const report = checks.inspect(digits, { requireLink: false });
+  const elapsedMs = performance.now() - start;
+  assert.equal(report.ok, true);
+  assert.ok(elapsedMs < 50, `inspect(20k digits) took ${elapsedMs.toFixed(1)} ms (>= 50 ms)`);
+});
+
 if (failures.length) {
   console.error(`\n${failures.length} receipt check test(s) FAILED:\n  - ${failures.join('\n  - ')}`);
   console.error(`\n${passed} passed, ${failures.length} failed.`);
