@@ -1,38 +1,38 @@
 # Default repository ownership: maintainers review shared engine, security rules,
 # chapter registry, hosting config, and docs.
-* contact@laborethics.org
+* @LaborEthics/maintainers
 
 # Core platform engine, styles, registry, and hub
-/public/*.js contact@laborethics.org
-/public/*.css contact@laborethics.org
-/public/index.html contact@laborethics.org
-/public/catalog.json contact@laborethics.org
-/public/campaigns/ contact@laborethics.org
-/public/drafts/ contact@laborethics.org
-/public/platform/ contact@laborethics.org
-/public/volunteer/ contact@laborethics.org
-/public/coverage.json contact@laborethics.org
-/public/style-guide/ contact@laborethics.org
-/public/chapters.json contact@laborethics.org
-/public/firebase-config.js contact@laborethics.org
+/public/*.js @LaborEthics/maintainers
+/public/*.css @LaborEthics/maintainers
+/public/index.html @LaborEthics/maintainers
+/public/catalog.json @LaborEthics/maintainers
+/public/campaigns/ @LaborEthics/maintainers
+/public/drafts/ @LaborEthics/maintainers
+/public/platform/ @LaborEthics/maintainers
+/public/volunteer/ @LaborEthics/maintainers
+/public/coverage.json @LaborEthics/maintainers
+/public/style-guide/ @LaborEthics/maintainers
+/public/chapters.json @LaborEthics/maintainers
+/public/firebase-config.js @LaborEthics/maintainers
 
 # Security rules, hosting config, build scripts, tests, and CI
-/firebase/ contact@laborethics.org
-/firebase/chapters/ contact@laborethics.org
-/firebase.json contact@laborethics.org
-/scripts/ contact@laborethics.org
-/scripts/campaigns-snapshot.json contact@laborethics.org
-/tests/ contact@laborethics.org
-/.github/ contact@laborethics.org
-/LICENSE contact@laborethics.org
-/AGENTS.md contact@laborethics.org
-/regions/AGENTS.md contact@laborethics.org
-/SECURITY.md contact@laborethics.org
+/firebase/ @LaborEthics/maintainers
+/firebase/chapters/ @LaborEthics/maintainers
+/firebase.json @LaborEthics/maintainers
+/scripts/ @LaborEthics/maintainers
+/scripts/campaigns-snapshot.json @LaborEthics/maintainers
+/tests/ @LaborEthics/maintainers
+/.github/ @LaborEthics/maintainers
+/LICENSE @LaborEthics/maintainers
+/AGENTS.md @LaborEthics/maintainers
+/regions/AGENTS.md @LaborEthics/maintainers
+/SECURITY.md @LaborEthics/maintainers
 
 # New York official chapter
-/public/ny/ contact@laborethics.org
-/regions/us-ny.config.json contact@laborethics.org
-/public/regions/us-ny.* contact@laborethics.org
+/public/ny/ @LaborEthics/maintainers
+/regions/us-ny.config.json @LaborEthics/maintainers
+/public/regions/us-ny.* @LaborEthics/maintainers
 
 # Future US state chapters (add one block per onboarded chapter in docs/CHAPTERS.md Phase 3):
 # /public/ca/ @ca-organizer-1 @ca-organizer-2
