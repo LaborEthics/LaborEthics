@@ -3,6 +3,9 @@
       (/drafts/, /drafts/<slug>/, /volunteer/, /platform/) when a state is selected or in URL.
    2. Dismisses the #site-directory popover when a link inside it is clicked so same-page
       hash jumps close the overlay cleanly.
+   3. When another site shows this page in an iframe, opens links to other pages in the whole
+      window. Only the landing page may be framed (scripts/build_hosting_config.mjs), so those
+      links would otherwise show a blocked frame.
    Zero storage, zero cookies, pure DOM/URL logic. */
 
 import { TRUSTED_HUB_DOMAIN } from './chapters.js';
@@ -47,6 +50,29 @@ export function applyRegionToHref(rawHref, regionCode, baseUri = `https://${TRUS
   const queryIdx = beforeHash.indexOf('?');
   const relBase = queryIdx >= 0 ? beforeHash.slice(0, queryIdx) : beforeHash;
   return `${relBase}${url.search}${hashSuffix}`;
+}
+
+/* True when a link goes to a different page, false for same-page jumps and mailto: links. */
+export function leavesPage(rawHref, pageUrl) {
+  try {
+    const page = new URL(pageUrl);
+    const url = new URL(rawHref, page);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    return url.origin !== page.origin || url.pathname !== page.pathname;
+  } catch {
+    return false;
+  }
+}
+
+/* One listener on the document, so links added later (the ZIP lookup result) are covered too. */
+function openFramedLinksInFullWindow() {
+  if (typeof window === 'undefined' || window.top === window.self) return;
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (link && !link.target && leavesPage(link.getAttribute('href'), document.baseURI)) {
+      link.target = '_top';
+    }
+  });
 }
 
 export function syncNavRegionLinks(explicitRegion) {
@@ -148,6 +174,7 @@ function initMastheadAutoFit(root = document) {
 
 function initNav() {
   if (typeof document === 'undefined') return;
+  openFramedLinksInFullWindow();
   const setup = () => {
     syncNavRegionLinks();
     initMastheadAutoFit();

@@ -395,8 +395,10 @@ test('all HTML files under public/ have no placeholders, inline styles, or inlin
 const {
   BASELINE_CSP,
   DRAFTS_GISCUS_CSP,
+  LANDING_CSP,
   buildHostingConfig,
-  buildNetlifyHeaders
+  buildNetlifyHeaders,
+  expectedHeadersForPath
 } = await import(
   pathToFileURL(join(ROOT, 'scripts', 'build_hosting_config.mjs')).href
 );
@@ -497,9 +499,44 @@ test('discussionProvider giscus scopes frame-src and CSS CORS strictly to hub /d
   assert.ok(netlifyGiscus.includes('\n/giscus/placard.css\n  Access-Control-Allow-Origin: https://giscus.app\n'));
 });
 
+test('only the hub landing page may be framed by other sites', () => {
+  assert.equal(LANDING_CSP, BASELINE_CSP.replace("frame-ancestors 'none'", 'frame-ancestors *'));
+  assert.notEqual(LANDING_CSP, BASELINE_CSP);
+
+  const publicDir = join(ROOT, 'public');
+  for (const discussionProvider of ['none', 'giscus']) {
+    for (const file of findHtmlFiles(publicDir)) {
+      const rel = relative(publicDir, file).replace(/\\/g, '/');
+      const path = `/${rel.replace(/index\.html$/, '')}`;
+      const headers = expectedHeadersForPath(path, { discussionProvider });
+      const csp = headers.get('content-security-policy');
+      if (path === '/') assert.equal(csp, LANDING_CSP);
+      else assert.ok(csp.endsWith("; frame-ancestors 'none'"), `${path} must refuse to be framed`);
+      assert.equal(headers.get('x-frame-options'), 'DENY');
+    }
+    assert.ok(buildNetlifyHeaders({ discussionProvider }).includes(`\n/\n  Content-Security-Policy: ${LANDING_CSP}\n`));
+  }
+
+  const [, ...chapterSites] = buildHostingConfig(shipped(), { forceMultisite: true }).hosting;
+  assert.ok(chapterSites.length > 0);
+  for (const site of chapterSites) {
+    assert.ok(!JSON.stringify(site.headers).includes('frame-ancestors *'), `${site.target} must refuse to be framed`);
+  }
+});
+
+test('the frameable landing page collects nothing a visitor could be tricked into sending', () => {
+  const html = read('public', 'index.html');
+  assert.doesNotMatch(html, /name="intake-mode"|name="firebase-config"/);
+  assert.doesNotMatch(html, /type="(?:email|file|password)"|<textarea/i);
+  assert.doesNotMatch(html, /method="post"/i);
+  assert.doesNotMatch(read('public', 'hub.js'), /firebase|localStorage|sendBeacon|method:\s*['"]POST/i);
+});
+
 test('buildHostingConfig builds multi-site targets cleanly for forceMultisite and Phase 2 registries', () => {
   const hubBaselineHeaders = JSON.parse(read('firebase.json')).hosting.headers;
-  const chapterBaselineHeaders = buildHostingConfig(shipped(), { discussionProvider: 'none' }).hosting.headers;
+  // Chapter sites get the hub's rules without its "/" exception: none of their pages may be framed.
+  const chapterBaselineHeaders = buildHostingConfig(shipped(), { discussionProvider: 'none' }).hosting.headers
+    .filter((r) => r.source !== '/');
 
   const preview = buildHostingConfig(shipped(), { forceMultisite: true });
   assert.ok(Array.isArray(preview.hosting));

@@ -9,7 +9,8 @@
        - target "hub" (laborethics.org): 301 redirects from /<st>/<slug> to https://<st>.laborethics.org/<slug>
        - target "<st>" (<st>.laborethics.org): 301s for /platform, /volunteer and /style-guide back to hub,
          302 "/" -> "/<firstSlug>/" unless public/<st>/index.html exists, and rewrites "/<slug>" -> "/<st>/<slug>/index.html".
-     Every target receives the identical strict CSP and cache headers.
+     Every target receives the identical strict CSP and cache headers. Only the hub adds path rules:
+     its landing page may be framed by other sites, and /drafts/ may load giscus.
 
    Both phases also emit the same firestore, storage and emulators blocks. The emulator ports are
    the ones public/app.js and tools/manage-submissions.mjs connect to (tests/test_chapters.mjs
@@ -42,6 +43,7 @@ const IGNORE = ['firebase.json', '_headers', '**/.*', '**/node_modules/**'];
 // trailing splat, so each glob is mapped explicitly; an unknown glob fails instead of drifting.
 const NETLIFY_PATHS = {
   '**': '/*',
+  '/': '/',
   '**/*.woff2': '/fonts/*',
   '/drafts/**': '/drafts/*',
   '/giscus/placard.css': '/giscus/placard.css'
@@ -54,6 +56,12 @@ export const DRAFTS_GISCUS_CSP = BASELINE_CSP.replace(
   "; frame-ancestors 'none'",
   "; frame-src https://giscus.app; frame-ancestors 'none'"
 );
+
+/* The hub landing page is the only page other sites may show in an iframe. It has no form that
+   sends anything, so there is nothing on it to trick a visitor into submitting. Every other page
+   keeps frame-ancestors 'none'. X-Frame-Options stays DENY everywhere: it has no "allow" value,
+   and browsers ignore it on a page whose policy names frame-ancestors. */
+export const LANDING_CSP = BASELINE_CSP.replace("frame-ancestors 'none'", 'frame-ancestors *');
 
 const BRIEF_DISCUSSIONS_PATH = join(ROOT, 'scripts', 'brief-discussions.json');
 
@@ -100,6 +108,14 @@ const HEADERS = [
   }
 ];
 
+// Hub only: a state chapter's "/" is a redirect or its own page, and stays unframeable.
+const LANDING_HEADERS = [
+  {
+    source: '/',
+    headers: [{ key: 'Content-Security-Policy', value: LANDING_CSP }]
+  }
+];
+
 const GISCUS_HUB_HEADERS = [
   {
     source: '/drafts/**',
@@ -112,7 +128,7 @@ const GISCUS_HUB_HEADERS = [
 ];
 
 function headersForHub(discussionProvider) {
-  const base = structuredClone(HEADERS);
+  const base = structuredClone([...HEADERS, ...LANDING_HEADERS]);
   if (discussionProvider === 'giscus') {
     return [...base, ...structuredClone(GISCUS_HUB_HEADERS)];
   }

@@ -21,7 +21,7 @@ const {
   validateTokens
 } = await import(pathToFileURL(join(ROOT, 'scripts', 'sync_design_tokens.mjs')).href);
 
-const { applyRegionToHref } = await import(pathToFileURL(join(ROOT, 'public', 'nav.js')).href);
+const { applyRegionToHref, leavesPage } = await import(pathToFileURL(join(ROOT, 'public', 'nav.js')).href);
 
 const TOKEN_HOST_FILES = new Set([
   'public/styles.css',
@@ -834,6 +834,16 @@ function runSuite() {
       applyRegionToHref('https://laborethics.org/drafts/', 'US-OH', 'https://ny.laborethics.org/human-review-first/'),
       'https://laborethics.org/drafts/?region=US-OH'
     );
+  });
+
+  test('Group 4: leavesPage() picks out the links a framed landing page must open in the whole window', () => {
+    const page = 'https://laborethics.org/?zip=10001#find-your-state';
+    for (const href of ['./volunteer/', './volunteer/#coverage', './ny/human-review-first/', '/drafts/?region=US-OH', 'https://ny.laborethics.org/', 'https://github.com/laborethics']) {
+      assert.equal(leavesPage(href, page), true, href);
+    }
+    for (const href of ['#campaigns', './', './#campaigns', 'https://laborethics.org/', 'mailto:privacy@laborethics.org', 'https://[']) {
+      assert.equal(leavesPage(href, page), false, href);
+    }
   });
 
   test('Group 4 refusal: checkFooterNavParity() catches drifted link labels or column titles', () => {
